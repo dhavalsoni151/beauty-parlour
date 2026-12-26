@@ -260,6 +260,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Icons.cloud_upload_rounded, 'Backup & Restore',
                 'Backup or restore your data',
                 AppColors.info, () => context.push('/backup-restore')),
+              const Divider(height: 20),
+              _buildMenuTile(
+                Icons.upload_file_rounded, 'Import From a File',
+                'Add customers or services from Excel',
+                AppColors.info, () => context.push('/import')),
             ]),
             const SizedBox(height: 16),
 
@@ -354,6 +359,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildMenuTile(IconData icon, String title, String subtitle, Color color, VoidCallback onTap) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque, // the empty part of the row too
       onTap: onTap,
       child: Row(
         children: [
