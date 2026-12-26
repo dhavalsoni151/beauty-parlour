@@ -79,6 +79,16 @@ To be told when a service is due again, open the service under **Services**, tap
 
 The **Birthdays** card on the home screen shows birthdays today and in the next 7 days. Tap **Greet**, check the message, then share it. The pencil on the card changes the wording and the offer.
 
+## Send a festival message
+
+1. Open **Reminders** and tap the celebration icon at the top.
+2. Choose the message, then tap **Send** next to a customer. Check it and share it.
+
+## Ask for a Google review
+
+1. In **Settings**, tap **Google Review Link** and paste the link from your Google Business Profile.
+2. After saving a visit, tap **Ask for a Review**. The app offers this once for each customer.
+
 ## Correct a mistake
 
 | What is wrong | What to do |

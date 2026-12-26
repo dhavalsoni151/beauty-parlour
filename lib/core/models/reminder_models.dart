@@ -52,7 +52,9 @@ extension ReminderStatusX on ReminderStatus {
 enum ReminderType {
   comeBack('COME_BACK'),
   payment('PAYMENT'),
-  birthday('BIRTHDAY');
+  birthday('BIRTHDAY'),
+  campaign('CAMPAIGN'),
+  review('REVIEW');
 
   const ReminderType(this.dbValue);
   final String dbValue;

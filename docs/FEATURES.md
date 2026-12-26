@@ -129,7 +129,7 @@ Details:
 - General rule defaults: more than 25 days ago, with a latest bill of at least ₹300.
 - Results can be filtered by category and package use. The days and amount don't apply to services with a return time. Customers who have never visited have a separate list.
 - Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
-- Payment reminders and birthday messages count as contact too.
+- Payment reminders, birthday and festival messages and review requests count as contact too.
 - The home screen also highlights customers whose latest visit was exactly one month ago.
 
 The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`. The message for a due service has its own wording, with `{customer_name}`, `{due_services}`, `{last_visit_date}` and `{parlour_name}`.
@@ -148,6 +148,14 @@ The home screen lists active customers whose birthday is today or in the next 7 
 - The pencil on the card sets the wording and an optional offer, such as "20% off any facial", which can be valid for a number of days from the birthday.
 - The wording supports `{customer_name}`, `{offer}`, `{offer_expiry}` and `{parlour_name}`. Lines with `{offer}` or `{offer_expiry}` are left out when there is nothing to show.
 - The app doesn't apply the offer to a bill. Enter it as a discount.
+
+### Festival messages
+
+The celebration icon on the Reminders screen opens messages for Diwali, Karva Chauth, New Year and the wedding season. They are sent to one customer at a time, after a preview that can be edited. A customer who was sent one in the last 90 days is marked and moves to the end of the list, but can be sent it again. The pencil changes the wording, which supports `{customer_name}` and `{parlour_name}`.
+
+### Review requests
+
+Once a Google review link is saved in Settings, **Ask for a Review** appears after a visit is saved. Each customer is asked only once: it isn't offered again after the message has been shared. The app can't tell whether they left a review.
 
 ### Sending
 

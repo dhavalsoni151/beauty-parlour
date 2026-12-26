@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../security/pin_pad.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'review_link_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -156,6 +157,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ],
                 ),
+              ]),
+            ),
+            const SizedBox(height: 16),
+
+            // Reviews
+            _buildSectionTitle('Reviews'),
+            const SizedBox(height: 10),
+            Consumer<SettingsProvider>(
+              builder: (context, settings, _) => _buildCard([
+                _buildMenuTile(
+                  Icons.star_rounded, 'Google Review Link',
+                  settings.reviewLink.isEmpty
+                      ? 'Set it to ask customers for a review after a visit'
+                      : settings.reviewLink,
+                  AppColors.warning, () => showReviewLinkDialog(context)),
               ]),
             ),
             const SizedBox(height: 16),

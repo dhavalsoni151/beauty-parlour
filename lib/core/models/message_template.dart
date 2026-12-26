@@ -41,6 +41,65 @@ Valid until {offer_expiry}
 With love,
 {parlour_name}''',
   ),
+  diwali(
+    title: 'Diwali message',
+    settingKey: 'diwali_message_template',
+    variables: ['customer_name', 'parlour_name'],
+    standardText: '''Happy Diwali, {customer_name}! 🪔
+
+May your year be full of light and joy.
+
+Let us help you shine this festive season. Book early to choose your time.
+
+With love,
+{parlour_name}''',
+  ),
+  karvaChauth(
+    title: 'Karva Chauth message',
+    settingKey: 'karva_chauth_message_template',
+    variables: ['customer_name', 'parlour_name'],
+    standardText: '''Happy Karva Chauth, {customer_name}! 🌙
+
+We would love to help you get ready, with mehndi, make-up and more. Book early to choose your time.
+
+With love,
+{parlour_name}''',
+  ),
+  newYear(
+    title: 'New Year message',
+    settingKey: 'new_year_message_template',
+    variables: ['customer_name', 'parlour_name'],
+    standardText: '''Happy New Year, {customer_name}! 🎉
+
+Thank you for being with us. We look forward to welcoming you again soon.
+
+With love,
+{parlour_name}''',
+  ),
+  wedding(
+    title: 'Wedding season message',
+    settingKey: 'wedding_message_template',
+    variables: ['customer_name', 'parlour_name'],
+    standardText: '''Hi {customer_name} 😊
+
+Wedding season is here! 💍 Whether it is your big day or you are a guest, we would love to help you look your best. Contact us to book your time.
+
+With love,
+{parlour_name}''',
+  ),
+  review(
+    title: 'Review request',
+    settingKey: 'review_message_template',
+    variables: ['customer_name', 'review_link', 'parlour_name'],
+    standardText: '''Hi {customer_name} 😊
+
+Thank you for visiting us. If you have a minute, we would be grateful for a Google review:
+
+{review_link}
+
+Thank you,
+{parlour_name}''',
+  ),
   appointment(
     title: 'Appointment message',
     settingKey: 'appointment_message_template',
@@ -78,6 +137,9 @@ Thank you,
 
   /// Used until the user writes their own.
   final String standardText;
+
+  /// Festival and season messages, sent to any customer.
+  static const campaigns = [diwali, karvaChauth, newYear, wedding];
 
   static final _variable = RegExp(r'\{(\w+)\}');
 

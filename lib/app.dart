@@ -25,6 +25,7 @@ import 'features/reports/reports_home_screen.dart';
 import 'features/appointments/appointments_screen.dart';
 import 'features/appointments/waiting_list_screen.dart';
 import 'features/appointments/appointment_form_screen.dart';
+import 'features/campaigns/campaigns_screen.dart';
 import 'features/coupons/coupons_screen.dart';
 import 'features/packages/packages_screen.dart';
 import 'features/packages/package_form_screen.dart';
@@ -151,6 +152,11 @@ final GoRouter _router = GoRouter(
       path: '/pending-payments',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PendingPaymentsScreen(),
+    ),
+    GoRoute(
+      path: '/campaigns',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const CampaignsScreen(),
     ),
     GoRoute(
       path: '/coupons',

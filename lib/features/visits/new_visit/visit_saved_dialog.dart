@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/utils/bill_share.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import 'review_button.dart';
 
 /// Confirms that [visit] was saved as [visitId] and offers what to do next.
 /// [context] is that of the New Visit screen, which each choice replaces.
@@ -69,6 +70,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
               ),
             ),
             const SizedBox(height: 8),
+            ReviewButton(customer: customer),
             Row(
               children: [
                 Expanded(
