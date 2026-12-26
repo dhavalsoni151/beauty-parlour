@@ -12,6 +12,7 @@ import '../../core/providers/category_provider.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/package_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -53,7 +54,6 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   Visit? _lastVisit;
   Appointment? _appointment;
   DateTime _visitDate = DateTime.now();
-  PaymentMethod _method = PaymentMethod.cash;
   bool _isSaving = false;
   bool _isSaved = false;
 
@@ -73,6 +73,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     final customers = context.read<CustomerProvider>();
     final visits = context.read<VisitProvider>();
     final appointments = context.read<AppointmentProvider>();
+    final method = context.read<SettingsProvider>().defaultPaymentMethod;
     await categories.loadCategories();
     await services.loadServices();
     await customers.loadCustomers();
@@ -106,6 +107,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         if (mounted && widget.repeatLastVisit) _repeatLastVisit();
       }
     }
+    if (!_isEditing) _bill.payments.first.method = method;
   }
 
   Future<void> _findLastVisit(Customer customer) async {
@@ -189,15 +191,12 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         visitId = visit.id!;
         await visits.updateVisit(visit, services);
       } else {
-        visitId = await visits.saveVisit(visit, services, [
-          if (visit.totalPaid > 0)
-            Payment(
-              visitId: 0,
-              paymentDate: visitDate,
-              amount: visit.totalPaid,
-              paymentMethod: _method,
-            ),
-        ], appointmentId: _appointment?.id);
+        visitId = await visits.saveVisit(
+          visit,
+          services,
+          _bill.toPayments(visitDate),
+          appointmentId: _appointment?.id,
+        );
       }
       // The visit is saved from here on. A failed refresh must not be reported
       // as a failed save, or the user would enter the visit again.
@@ -300,12 +299,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   bill: _bill,
                   customer: customer,
                   visitDate: _visitDate,
-                  method: _method,
                   isSaving: _isSaving,
                   isSaved: _isSaved,
                   onChanged: _rebuild,
                   onDateChanged: (date) => setState(() => _visitDate = date),
-                  onMethodChanged: (method) => setState(() => _method = method),
                   onSave: _save,
                 ),
               ],

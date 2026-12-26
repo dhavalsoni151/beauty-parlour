@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../security/pin_pad.dart';
@@ -80,6 +81,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 24),
+
+            // Payments
+            _buildSectionTitle('Payments'),
+            const SizedBox(height: 10),
+            Consumer<SettingsProvider>(
+              builder: (context, settings, _) => _buildCard([
+                InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Default Payment Method',
+                    helperText: 'Already chosen when you make a bill or receive money',
+                    helperMaxLines: 2,
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<PaymentMethod>(
+                      value: settings.defaultPaymentMethod,
+                      isExpanded: true,
+                      isDense: true,
+                      items: PaymentMethodX.all
+                          .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
+                          .toList(),
+                      onChanged: (m) => trySave(
+                          context, () => settings.setDefaultPaymentMethod(m!),
+                          failure: 'The payment method could not be saved. Please try again.'),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 16),
 
             // Payment Scanner
             _buildSectionTitle('Payment Scanner (QR Code)'),
@@ -189,14 +219,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildCard(List<Widget> children) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    // A Material, so the tap effect of a switch inside it can be seen.
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
+        side: const BorderSide(color: AppColors.divider),
       ),
-      child: Column(children: children),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: children),
+      ),
     );
   }
 

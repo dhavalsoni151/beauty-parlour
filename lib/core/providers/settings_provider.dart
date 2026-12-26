@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../models/brand.dart';
 import '../models/message_template.dart';
+import '../models/visit_models.dart';
 import '../utils/pin_hash.dart';
 
 class SettingsProvider extends ChangeNotifier {
@@ -17,7 +18,13 @@ class SettingsProvider extends ChangeNotifier {
   String get phone => _settings['phone'] ?? '';
   String get address => _settings['address'] ?? '';
   String get currency => _settings['currency'] ?? '₹';
-  String get defaultPaymentMethod => _settings['default_payment_method'] ?? 'CASH';
+
+  /// Chosen beforehand when billing or receiving a payment.
+  PaymentMethod get defaultPaymentMethod =>
+      PaymentMethodX.fromString(_settings['default_payment_method'] ?? '');
+
+  Future<void> setDefaultPaymentMethod(PaymentMethod method) =>
+      updateSetting('default_payment_method', method.dbValue);
 
   // ── Messages ─────────────────────────────────────────────────────────────
 
