@@ -31,7 +31,7 @@ Only `dev` and `main` exist today. Branch from `dev`, run `flutter analyze` and 
 
 ### Branch setup (approved, not finished)
 
-Do these in order. Someone with admin access to the GitHub repository must do steps 3 and 4.
+On hold until all planned tasks are done on `dev`. Then do these in order. Someone with admin access to the GitHub repository must do steps 3 and 4.
 
 1. Merge `feature/2.1-branches-and-ci` into `dev`, through a pull request so the new checks run once.
 2. Create `prod`, `uat` and `qa` from `main`. `main` is what has been built so far, so the new work then reaches `prod` only by passing through `qa` and `uat`.

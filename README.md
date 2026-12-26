@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 2 — Project Setup & Release Pipeline
-**Last Completed:** Task 1.4 (Save payments safely), merged into `dev`. Phase 1 code is complete but still to be tried on a real phone
-**Next Action:** Merge the pull request for `feature/2.1-branches-and-ci` into `dev`, then continue the branch setup in docs/DEVELOPMENT.md from step 2
+**Last Completed:** Task 2.1 checks and release workflow, merged into `dev`. Everything so far is still to be tried on a real phone
+**Next Action:** Task 2.2 (Signing & repository cleanup)
 
 ---
 
@@ -180,7 +180,7 @@ docs/                  # Detailed documentation
 * **Pattern:** Feature-first screens over a shared core. Data flows Screen → Provider → DAO → SQLite.
 
 #### 9. Git Branching Policy & Workflow
-> **Current state:** only `dev` and `main` exist. `qa`, `uat` and `prod` are created in Task 2.1. Until then, work stops at `dev`, and release builds must be started by hand.
+> **Current state:** only `dev` and `main` exist. All planned work is finished on `dev` first. Until the owner says so, don't create `qa`, `uat` or `prod`, and don't push to `main`. Release builds must be started by hand.
 
 ```text
 Normal Flow:   feature/*  ─┐
@@ -261,6 +261,7 @@ A task is only ✅ DONE when:
 * ⬜ TODO — Not started yet
 * 🔄 IN PROGRESS — Currently being worked on
 * 🧪 REVIEW — Code written, awaiting testing/verification
+* ⏸️ ON HOLD — Waiting for a decision or an earlier step
 * ✅ DONE — Completed and verified
 * ⛔ BLOCKED — Waiting on a decision, asset, or fix
 
@@ -361,11 +362,11 @@ Put the branch policy, automatic checks and release signing in place.
 
 * **Task 2.1: Branches & CI** — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 2.1 (subtasks 2.1.1–2.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] 🧪 REVIEW 2.1.1: Create and protect qa, uat and prod (setup approved; steps 2 to 5 start after this branch is merged)
+  * [ ] ⏸️ ON HOLD 2.1.1: Create and protect qa, uat and prod (setup approved; waits until all tasks are done on `dev`)
     * *Prompt:* "Propose the exact branch and protection steps, including what happens to main, and wait for approval before changing GitHub. Update 2.1.1 status."
-  * [ ] 🧪 REVIEW 2.1.2: Run checks on every pull request
+  * [x] ✅ DONE 2.1.2: Run checks on every pull request
     * *Prompt:* "Add a workflow that runs flutter analyze and flutter test on pull requests. Fail on errors, warnings and failed tests. Update 2.1.2 status."
-  * [ ] 🧪 REVIEW 2.1.3: Build release APKs from prod
+  * [x] ✅ DONE 2.1.3: Build release APKs from prod
     * *Prompt:* "Change the APK workflow to run from prod and stop it if analysis or tests fail. Update 2.1.3 status."
 
 * **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ⬜ TODO
@@ -516,6 +517,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | Bills can't be reduced below the amount paid (Q2) | Keeps bill totals and payments matching |
 | 2026-12-26 | Bills use whole rupees only (Q6) | Avoids small hidden balances |
 | 2026-12-26 | Backup reminders and write-off reversal moved into Phase 1 | Offline-only data needs regular backups, and Q1 needs reversal |
+| 2026-12-26 | All tasks are finished on `dev` before anything moves to `qa`, `uat`, `prod` or `main` | Owner decision |
 | 2026-12-26 | Branch policy set to `dev` → `qa` → `uat` → `prod` | Defined in the project template |
 
 ---
