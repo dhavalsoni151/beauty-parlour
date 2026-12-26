@@ -63,7 +63,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         title: const Text('Data Migration Complete'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
-              style: const TextStyle(fontSize: 13, height: 1.4)),
+              style: AppText.body.copyWith(color: AppColors.textPrimary)),
         ),
         actions: [
           TextButton(
@@ -140,14 +140,7 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
         return FlexibleSpaceBar(
           background: Container(
             decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary,
-                  AppColors.primaryDark,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.primary,
             ),
             child: SafeArea(
               child: Padding(
@@ -160,11 +153,7 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
                     if (!isCollapsed)
                       Text(
                         settings.parlourName,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
+                        style: AppText.title.copyWith(color: Colors.white),
                       ),
                   ],
                 ),
@@ -176,11 +165,7 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
           title: isCollapsed
               ? Text(
                   settings.parlourName,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppText.title,
                 )
               : null,
 
@@ -222,38 +207,38 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
 
           // Quick actions
           _QuickActions(),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Today section
           const SectionHeader(title: "Today's Summary"),
           const SizedBox(height: 12),
           _TodayStats(stats: today),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Appointments
           if (context.shows(AppFeature.appointments)) ...const [
             SectionHeader(title: "Today's / Upcoming Appointments"),
             SizedBox(height: 12),
             _UpcomingAppointmentsSection(),
-            SizedBox(height: 20),
+            SizedBox(height: 24),
           ],
 
           if (context.shows(AppFeature.reminders)) ...const [
             // The same query and rules as the Reminders screen
             _CustomerRemindersCard(),
-            SizedBox(height: 20),
+            SizedBox(height: 24),
 
             // Same-date-last-month ("monthly anniversary") reminders
             _MonthlyAnniversaryRemindersCard(),
-            SizedBox(height: 20),
+            SizedBox(height: 24),
 
             BirthdaysCard(),
-            SizedBox(height: 20),
+            SizedBox(height: 24),
           ],
 
           // Sales trend chart
           _SalesTrendChart(data: dash.salesTrend),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // This month summary
           const SectionHeader(title: 'This Month'),
@@ -261,18 +246,18 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
           SalesTargetCard(sales: (month['net_sales'] as num? ?? 0).toDouble()),
           const SizedBox(height: 12),
           _MonthStats(stats: month),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Top services
           _TopServicesChart(data: dash.topServices),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Package KPIs
           if (context.shows(AppFeature.packages)) ...[
             const SectionHeader(title: 'Packages (This Month)'),
             const SizedBox(height: 12),
             _PackageStats(stats: dash.monthPackageStats),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
           ],
 
           // Payment breakdown
@@ -296,7 +281,7 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = [
       ('New Visit', Icons.add_circle_rounded, AppColors.primary, () => _openAndRefresh(context, '/new-visit')),
-      ('Customer', Icons.person_add_rounded, AppColors.secondary, () => _openAndRefresh(context, '/customer/new')),
+      ('Customer', Icons.person_add_rounded, AppColors.textSecondary, () => _openAndRefresh(context, '/customer/new')),
       if (context.shows(AppFeature.expenses))
         ('Expense', Icons.receipt_rounded, AppColors.warning, () => _openAndRefresh(context, '/expenses')),
       ('Pending', Icons.pending_actions_rounded, AppColors.error, () => _openAndRefresh(context, '/pending-payments')),
@@ -313,7 +298,7 @@ class _QuickActions extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
                   color: a.$3.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                   border: Border.all(color: a.$3.withValues(alpha: 0.25)),
                 ),
                 child: Column(
@@ -321,7 +306,7 @@ class _QuickActions extends StatelessWidget {
                     Icon(a.$2, color: a.$3, size: 24),
                     const SizedBox(height: 4),
                     Text(a.$1,
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: a.$3),
+                      style: AppText.labelStrong.copyWith(color: a.$3),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -446,13 +431,13 @@ class _MonthStats extends StatelessWidget {
         title: 'New Customers',
         value: '${stats['new_customers'] ?? 0}',
         icon: Icons.person_add_rounded,
-        color: AppColors.secondary,
+        color: AppColors.textSecondary,
       ),
       StatCard(
         title: 'Returning',
         value: '${stats['returning_customers'] ?? 0}',
         icon: Icons.replay_rounded,
-        color: AppColors.info,
+        color: AppColors.textSecondary,
       ),
     ]);
   }
@@ -472,7 +457,7 @@ class _PackageStats extends StatelessWidget {
               title: 'Packages Sold',
               value: '${stats['packages_sold'] ?? 0}',
               icon: Icons.card_giftcard_rounded,
-              color: AppColors.accent,
+              color: AppColors.warning,
             )),
             const SizedBox(width: 12),
             Expanded(child: StatCard(
@@ -497,7 +482,7 @@ class _PackageStats extends StatelessWidget {
               title: 'Active Packages',
               value: '${stats['active_packages'] ?? 0}',
               icon: Icons.check_circle_rounded,
-              color: AppColors.info,
+              color: AppColors.textSecondary,
             )),
           ],
         ),
@@ -538,14 +523,14 @@ class _SalesTrendChart extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Sales This Month',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            style: AppText.row),
           const SizedBox(height: 16),
           SizedBox(
             height: 140,
@@ -563,7 +548,7 @@ class _SalesTrendChart extends StatelessWidget {
                       reservedSize: 48,
                       getTitlesWidget: (v, _) => Text(
                         v >= 1000 ? '${(v / 1000).toStringAsFixed(0)}k' : v.toInt().toString(),
-                        style: const TextStyle(fontSize: 10, color: AppColors.textHint),
+                        style: AppText.label,
                       ),
                     ),
                   ),
@@ -612,14 +597,14 @@ class _TopServicesChart extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Top Services This Month',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            style: AppText.row),
           const SizedBox(height: 12),
           ...data.asMap().entries.map((e) {
             final s = e.value;
@@ -628,7 +613,7 @@ class _TopServicesChart extends StatelessWidget {
             final maxRevenue = (data.first['revenue'] as num? ?? 1).toDouble();
             final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
             return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -636,20 +621,20 @@ class _TopServicesChart extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text('${s['name']}',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          style: AppText.row,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Text(AppFormatters.formatCurrency(revenue),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+                        style: AppText.labelStrong.copyWith(color: color)),
                       const SizedBox(width: 8),
                       Text('$visits visits',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                        style: AppText.label),
                     ],
                   ),
                   const SizedBox(height: 4),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
                     child: LinearProgressIndicator(
                       value: maxRevenue > 0 ? revenue / maxRevenue : 0,
                       backgroundColor: color.withValues(alpha: 0.15),
@@ -682,14 +667,14 @@ class _PaymentMethodChart extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Payment Methods',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            style: AppText.row),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -714,7 +699,7 @@ class _PaymentMethodChart extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 20),
+              const SizedBox(width: 24),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -724,16 +709,16 @@ class _PaymentMethodChart extends StatelessWidget {
                     final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
                     final label = _methodLabel(d['payment_method'] as String? ?? '');
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
                           Container(width: 10, height: 10,
                             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Expanded(child: Text(label,
-                            style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+                            style: AppText.label.copyWith(color: AppColors.textPrimary))),
                           Text(AppFormatters.formatCurrency(value),
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                            style: AppText.labelStrong),
                         ],
                       ),
                     );
@@ -803,18 +788,18 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Icon(Icons.notifications_active_rounded, color: AppColors.secondary),
+              const Icon(Icons.notifications_active_rounded, color: AppColors.textSecondary),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Customer Reminders',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
               ),
               TextButton(
                 onPressed: () => context.push('/reminders'),
@@ -827,7 +812,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
             RetryRow(onRetry: retryLoad)
           else Row(
             children: [
-              Expanded(child: _reminderBucket('Due Now', '$_dueNow', AppColors.secondary)),
+              Expanded(child: _reminderBucket('Due Now', '$_dueNow', AppColors.textSecondary)),
               const SizedBox(width: 8),
               Expanded(child: _reminderBucket('Last 25+ Days', '$c25', AppColors.primary)),
               const SizedBox(width: 8),
@@ -838,12 +823,12 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
           ),
           if (!loadFailed && _dueServices.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.only(top: 12),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Due for: ${_dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: AppText.label,
                 ),
               ),
             ),
@@ -854,18 +839,18 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
 
   Widget _reminderBucket(String label, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
       child: Column(
         children: [
-          Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
-          const SizedBox(height: 2),
+          Text(value, style: AppText.title.copyWith(color: color)),
+          const SizedBox(height: 4),
           Text(label,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+              style: AppText.label),
         ],
       ),
     );
@@ -918,7 +903,7 @@ class _MonthlyAnniversaryRemindersCardState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -930,7 +915,7 @@ class _MonthlyAnniversaryRemindersCardState
               SizedBox(width: 8),
               Expanded(
                 child: Text('Monthly Reminders (Same Date Last Month)',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
               ),
             ],
           ),
@@ -947,7 +932,7 @@ class _MonthlyAnniversaryRemindersCardState
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 'No customers visited on this date last month.',
-                style: TextStyle(fontSize: 13, color: AppColors.textHint),
+                style: AppText.body,
               ),
             )
           else
@@ -960,10 +945,10 @@ class _MonthlyAnniversaryRemindersCardState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(c.customer.name,
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                                style: AppText.row),
                             if (c.lastVisitDate != null)
                               Text('Last visit: ${AppFormatters.formatDate(c.lastVisitDate!)}',
-                                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                  style: AppText.label),
                           ],
                         ),
                       ),
@@ -993,7 +978,7 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.medium),
             border: Border.all(color: AppColors.divider),
           ),
           child: Column(
@@ -1005,11 +990,7 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
                   const Expanded(
                     child: Text(
                       'Next reminders',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: AppText.heading,
                     ),
                   ),
                   TextButton(
@@ -1026,7 +1007,7 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     'No upcoming appointments.',
-                    style: TextStyle(fontSize: 13, color: AppColors.textHint),
+                    style: AppText.body,
                   ),
                 )
               else
@@ -1038,32 +1019,25 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
                           Container(
                             width: 10,
                             height: 10,
-                            margin: const EdgeInsets.only(top: 5),
+                            margin: const EdgeInsets.only(top: 8),
                             decoration: const BoxDecoration(
                               color: AppColors.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   appointment.customerName ?? 'Customer #${appointment.customerId}',
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
+                                  style: AppText.row,
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 4),
                                 Text(
                                   '${appointment.services.length > 1 ? '${appointment.serviceNameSnapshot} +${appointment.services.length - 1} more' : appointment.serviceNameSnapshot} • ${AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate))} • ${appointment.startTime}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
+                                  style: AppText.label,
                                 ),
                               ],
                             ),

@@ -22,49 +22,9 @@ class SortChips extends StatelessWidget {
               label: Text(e.value),
               selected: selected,
               onSelected: (_) => onChanged(e.key),
-              backgroundColor: Colors.white,
-              selectedColor: AppColors.primary,
-              labelStyle: TextStyle(
-                color: selected ? Colors.white : AppColors.textSecondary,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                fontSize: 12,
-              ),
-              side: BorderSide(color: selected ? AppColors.primary : AppColors.divider),
             ),
           );
         }).toList(),
-      ),
-    );
-  }
-}
-
-class SummaryLine extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const SummaryLine(this.label, this.value, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
       ),
     );
   }

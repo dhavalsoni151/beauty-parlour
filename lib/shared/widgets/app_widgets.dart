@@ -3,6 +3,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/utils/formatters.dart';
+import 'design.dart';
 
 class StatCard extends StatelessWidget {
   final String title;
@@ -23,52 +24,20 @@ class StatCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.divider),
-          boxShadow: [
-            BoxShadow(color: color.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => AppCard(onTap: onTap, children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: color, size: 18),
-                ),
-                const Spacer(),
-                if (onTap != null)
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.textHint),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 2),
-            Text(title, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
-            if (subtitle != null) ...[
-              const SizedBox(height: 2),
-              Text(subtitle!, style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
-            ],
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: AppSpace.s),
+            Expanded(child: Text(title, style: AppText.label)),
+            if (onTap != null)
+              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textSecondary),
           ],
         ),
-      ),
-    );
-  }
+        const SizedBox(height: AppSpace.xs),
+        Text(value, style: AppText.title),
+        if (subtitle != null) Text(subtitle!, style: AppText.label),
+      ]);
 }
 
 class PaymentStatusBadge extends StatelessWidget {
@@ -76,31 +45,18 @@ class PaymentStatusBadge extends StatelessWidget {
 
   const PaymentStatusBadge({super.key, required this.status});
 
-  Color get _color {
-    switch (status) {
-      case PaymentStatus.paid: return AppColors.paid;
-      case PaymentStatus.partiallyPaid: return AppColors.partiallyPaid;
-      case PaymentStatus.pending: return AppColors.pending;
-      case PaymentStatus.writtenOff: return AppColors.writtenOff;
-      case PaymentStatus.cancelled: return AppColors.textSecondary;
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: _color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: _color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        status.label,
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _color, letterSpacing: 0.3),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => switch (status) {
+        PaymentStatus.paid =>
+          StatusLabel(status.label, Icons.check_circle_rounded, AppColors.success),
+        PaymentStatus.partiallyPaid =>
+          StatusLabel(status.label, Icons.timelapse_rounded, AppColors.warning),
+        PaymentStatus.pending => StatusLabel(status.label, Icons.schedule_rounded, AppColors.error),
+        PaymentStatus.writtenOff =>
+          StatusLabel(status.label, Icons.money_off_rounded, AppColors.textSecondary),
+        PaymentStatus.cancelled =>
+          StatusLabel(status.label, Icons.cancel_outlined, AppColors.textSecondary),
+      };
 }
 
 
@@ -109,39 +65,17 @@ class AppointmentStatusBadge extends StatelessWidget {
 
   const AppointmentStatusBadge({super.key, required this.status});
 
-  Color get _color {
-    switch (status) {
-      case AppointmentStatus.pending:
-        return AppColors.warning;
-      case AppointmentStatus.completed:
-        return AppColors.success;
-      case AppointmentStatus.notAttended:
-        return AppColors.error;
-      case AppointmentStatus.cancelled:
-        return AppColors.textSecondary;
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: _color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: _color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        status.label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: _color,
-          letterSpacing: 0.3,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => switch (status) {
+        AppointmentStatus.pending =>
+          StatusLabel(status.label, Icons.event_rounded, AppColors.textSecondary),
+        AppointmentStatus.completed =>
+          StatusLabel(status.label, Icons.check_circle_rounded, AppColors.success),
+        AppointmentStatus.notAttended =>
+          StatusLabel(status.label, Icons.event_busy_rounded, AppColors.error),
+        AppointmentStatus.cancelled =>
+          StatusLabel(status.label, Icons.cancel_outlined, AppColors.textSecondary),
+      };
 }
 
 class SectionHeader extends StatelessWidget {
@@ -156,12 +90,12 @@ class SectionHeader extends StatelessWidget {
     return Row(
       children: [
         Text(title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          style: AppText.heading),
         const Spacer(),
         if (action != null)
           TextButton(
             onPressed: onAction,
-            child: Text(action!, style: const TextStyle(fontSize: 13, color: AppColors.primary)),
+            child: Text(action!, style: AppText.body.copyWith(color: AppColors.primary)),
           ),
       ],
     );
@@ -196,7 +130,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
       onChanged: widget.onChanged,
       decoration: InputDecoration(
         hintText: widget.hint,
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textHint),
+        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
         suffixIcon: _hasText
             ? GestureDetector(
                 onTap: () {
@@ -204,7 +138,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
                   widget.onChanged('');
                   widget.onClear?.call();
                 },
-                child: const Icon(Icons.clear_rounded, color: AppColors.textHint, size: 18),
+                child: const Icon(Icons.clear_rounded, color: AppColors.textSecondary, size: 18),
               )
             : null,
       ),
@@ -238,22 +172,15 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 80, height: 80,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: AppColors.primary, size: 36),
-            ),
-            const SizedBox(height: 20),
-            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary), textAlign: TextAlign.center),
+            Icon(icon, color: AppColors.textSecondary, size: 48),
+            const SizedBox(height: 24),
+            Text(title, style: AppText.title, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(subtitle, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary), textAlign: TextAlign.center),
+            Text(subtitle, style: AppText.body, textAlign: TextAlign.center),
             if (actionLabel != null) ...[
               const SizedBox(height: 24),
               ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -304,7 +231,7 @@ class ConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(title),
-      content: Text(message, style: const TextStyle(color: AppColors.textSecondary)),
+      content: Text(message, style: AppText.body),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
@@ -336,7 +263,7 @@ class AmountText extends StatelessWidget {
     final color = isNegative ? AppColors.error : (showSign && amount > 0 ? AppColors.success : null);
     return Text(
       '$sign${AppFormatters.formatCurrency(amount)}',
-      style: (style ?? const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))
+      style: (style ?? AppText.row)
           .copyWith(color: style?.color ?? color),
     );
   }
@@ -431,16 +358,6 @@ class _DateRangeSelectorState extends State<DateRangeSelector> {
                   _selectRange(label);
                 }
               },
-              backgroundColor: Colors.white,
-              selectedColor: AppColors.primary,
-              labelStyle: TextStyle(
-                color: selected ? Colors.white : AppColors.textSecondary,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                fontSize: 12,
-              ),
-              checkmarkColor: Colors.white,
-              side: BorderSide(color: selected ? AppColors.primary : AppColors.divider),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
             ),
           );
         }).toList(),

@@ -59,11 +59,11 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
   Widget build(BuildContext context) {
     if (!loadFailed && _due.isEmpty) return const SizedBox.shrink();
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -74,8 +74,7 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
               Icon(Icons.event_repeat_rounded, color: AppColors.warning),
               SizedBox(width: 8),
               Text('Expenses Due',
-                  style: TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  style: AppText.heading),
             ],
           ),
           const SizedBox(height: 4),
@@ -90,14 +89,11 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(item.description,
-                            style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary)),
+                            style: AppText.row),
                         Text(
                             '${AppFormatters.formatCurrencyExact(item.amount)}, due '
                             '${AppFormatters.formatDate(item.nextDate)}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            style: AppText.label),
                       ],
                     ),
                   ),

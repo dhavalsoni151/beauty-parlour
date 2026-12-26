@@ -86,7 +86,7 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
                       const Text(
                         'They came regularly, but have been away for more than twice their usual '
                         'time. Those with an appointment booked are left out.',
-                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        style: AppText.body,
                       ),
                       const SizedBox(height: 12),
                       for (final c in _customers) _tile(c),

@@ -186,7 +186,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
           controller: _tabs,
           isScrollable: true,
           labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textHint,
+          unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
           tabs: [for (final kind in _kinds) Tab(text: kind.label)],
         ),

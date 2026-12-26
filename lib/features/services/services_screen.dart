@@ -187,15 +187,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => provider.filterByCategory(categoryId),
-        backgroundColor: Colors.white,
-        selectedColor: AppColors.primary,
-        labelStyle: TextStyle(
-          color: selected ? Colors.white : AppColors.textSecondary,
-          fontSize: 12,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-        ),
-        checkmarkColor: Colors.white,
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.divider),
       ),
     );
   }
@@ -253,15 +244,15 @@ class _ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.medium),
       onTap: selectionMode ? onSelectToggle : null,
       child: Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: selected
             ? AppColors.primaryContainer
-            : (service.isActive ? Colors.white : const Color(0xFFF5F5F5)),
-        borderRadius: BorderRadius.circular(14),
+            : (service.isActive ? Colors.white : AppColors.fill),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
       ),
       child: Row(
@@ -274,48 +265,37 @@ class _ServiceCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: AppColors.primaryContainer,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.small),
             ),
             child: Text(service.categoryName ?? '',
-                style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600)),
+                style: AppText.labelStrong.copyWith(color: AppColors.primary)),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(service.name,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: service.isActive
+                    style: AppText.row.copyWith(color: service.isActive
                           ? AppColors.textPrimary
-                          : AppColors.textHint,
-                    )),
+                          : AppColors.textSecondary)),
                 if (service.serviceTypeName != null &&
                     service.serviceTypeName!.isNotEmpty)
                   Text(service.serviceTypeName!,
-                      style: const TextStyle(
-                          fontSize: 11, color: AppColors.textSecondary)),
+                      style: AppText.label),
                 if (!service.isActive)
                   const Text('Inactive',
                       style:
-                          TextStyle(fontSize: 11, color: AppColors.textHint)),
+                          AppText.label),
               ],
             ),
           ),
           Text(AppFormatters.formatCurrency(service.defaultPrice),
-              style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary)),
+              style: AppText.heading.copyWith(color: AppColors.primary)),
           IconButton(
             icon: Icon(
               service.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-              color: service.isFavorite ? AppColors.warning : AppColors.textHint,
+              color: service.isFavorite ? AppColors.warning : AppColors.textSecondary,
               size: 22,
             ),
             tooltip: service.isFavorite ? 'Remove from favorites' : 'Mark as favorite',
@@ -323,7 +303,7 @@ class _ServiceCard extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded,
-                color: AppColors.textHint, size: 20),
+                color: AppColors.textSecondary, size: 20),
             onSelected: (v) {
               if (v == 'edit') {
                 onEdit();
@@ -362,11 +342,11 @@ class _ServiceCard extends StatelessWidget {
                     title: Text(service.isActive ? 'Deactivate' : 'Activate'),
                     dense: true,
                   )),
-              const PopupMenuItem(
+              PopupMenuItem(
                   value: 'delete',
                   child: ListTile(
-                      leading: Icon(Icons.delete_rounded, color: AppColors.error),
-                      title: Text('Delete', style: TextStyle(color: AppColors.error)),
+                      leading: const Icon(Icons.delete_rounded, color: AppColors.error),
+                      title: Text('Delete', style: AppText.row.copyWith(color: AppColors.error)),
                       dense: true)),
             ],
           ),

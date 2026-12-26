@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 13.3 (Starter service catalogue; its draft list needs the owner's review), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
-**Next Action:** Task 14.1.2 (the owner's approval of the mock-ups in [docs/DESIGN.md](docs/DESIGN.md)), then Task 14.2. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
+**Last Completed:** Task 14.2 (Design system), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
+**Next Action:** Task 12.2 (changeable theme), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 117 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (349 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 120 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (354 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -183,12 +183,9 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
   12. Cash Closing: today's cash check and past closings
   13. Settings, PIN Setup, PIN Lock, and Backup & Restore
 * **Design Guidelines:**
-  * **Theme:** Light only. A basic dark theme exists but is switched off.
-  * **Primary Colour:** `#E91E8C` | **Secondary:** `#9C27B0` | **Accent:** `#FFB300`
-  * **Background:** `#F8F0F5` | **Text:** `#1A1A2E`
+  * **Style:** clean and calm. The rules, colours and components are in [docs/DESIGN.md](docs/DESIGN.md), and `test/design_test.dart` enforces them. Light theme only.
   * **Typography:** Roboto, Material 3
-  * **Planned redesign:** Phase 14 in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) replaces these guidelines once the mock-ups in [docs/DESIGN.md](docs/DESIGN.md) are approved
-  * **UX Rules:** Use colours from `AppColors` and shared widgets from `lib/shared/widgets/`. Use full screens for add/edit forms, confirm destructive actions, and show amounts in ₹ with Indian number formatting.
+  * **UX Rules:** Use `AppColors`, `AppText`, `AppRadius` and `AppSpace`, and the shared widgets in `lib/shared/widgets/`. Use full screens for add/edit forms, confirm destructive actions, and show amounts in ₹ with Indian number formatting.
 
 #### 8. Folder Structure & Architecture
 ```text
@@ -311,7 +308,7 @@ A task is only ✅ DONE when:
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/6 tasks |
-| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 0/9 tasks |
+| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/9 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–14 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
@@ -550,6 +547,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | All tasks are finished on `dev` before anything moves to `qa`, `uat`, `prod` or `main` | Owner decision |
 | 2026-12-26 | Branch policy set to `dev` → `qa` → `uat` → `prod` | Defined in the project template |
 | 2026-12-27 | The app's style is clean and calm (Q20) | Owner decision |
+| 2026-12-27 | Mock-ups for the new look approved | Owner decision |
 
 ---
 

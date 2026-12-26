@@ -31,7 +31,7 @@ class SalesTargetCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -43,12 +43,11 @@ class SalesTargetCard extends StatelessWidget {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Sales Target',
-                    style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
               ),
               // Rounded down, so 100% is shown only once it is reached.
               Text('${(sales / target * 100).floor()}%',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+                  style: AppText.heading.copyWith(color: color)),
               IconButton(
                 icon: const Icon(Icons.edit_rounded, size: 20),
                 tooltip: 'Change sales target',
@@ -57,7 +56,7 @@ class SalesTargetCard extends StatelessWidget {
             ],
           ),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.small),
             child: LinearProgressIndicator(
               value: (sales / target).clamp(0.0, 1.0),
               minHeight: 8,
@@ -68,11 +67,10 @@ class SalesTargetCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${AppFormatters.formatCurrency(sales)} of ${AppFormatters.formatCurrency(target)}',
-            style: const TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+            style: AppText.row,
           ),
           Text(reached ? 'Target reached. Well done!' : _toGo(target - sales),
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: AppText.label),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -70,7 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             // Parlour Info
             _buildSectionTitle('Parlour Information'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             _buildCard([
               _buildField(_parlourNameCtrl, 'Parlour Name', Icons.store_rounded),
               const SizedBox(height: 12),
@@ -115,7 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Messages
             _buildSectionTitle('Messages'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) {
                 final brand = settings.brand;
@@ -128,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     shown.isEmpty
                         ? 'Add your contact details to everything you share'
                         : shown.join(', '),
-                    AppColors.secondary, () => showMessageFooterDialog(context)),
+                    AppColors.textSecondary, () => showMessageFooterDialog(context)),
                 ]);
               },
             ),
@@ -136,7 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Payments
             _buildSectionTitle('Payments'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) => _buildCard([
                 InputDecorator(
@@ -165,7 +166,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Payment Scanner
             _buildSectionTitle('Payment Scanner (QR Code)'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) => _buildCard([
                 _buildMenuTile(
@@ -180,13 +181,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? 'Or upload the image of your own QR code. Customers scan it and type '
                           'the amount themselves.'
                       : 'The uploaded image is used only when no UPI ID is set.',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: AppText.label,
                 ),
                 const SizedBox(height: 12),
                 if (settings.scannerImagePath != null &&
                     File(settings.scannerImagePath!).existsSync())
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
                     child: Image.file(
                       File(settings.scannerImagePath!),
                       height: 180,
@@ -223,7 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Reviews
             _buildSectionTitle('Reviews'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) => _buildCard([
                 _buildMenuTile(
@@ -238,13 +239,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Features
             _buildSectionTitle('Features'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) => _buildCard([
                 const Text(
                   'Hide what you don\'t use from the menus, home screen, billing and reports. '
                   'Nothing is deleted, and you can show it again at any time.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: AppText.label,
                 ),
                 for (final feature in AppFeature.values)
                   SwitchListTile(
@@ -252,9 +253,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: settings.shows(feature),
                     activeThumbColor: AppColors.primary,
                     title: Text(feature.label,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                        style: AppText.row),
                     subtitle: Text(feature.description,
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: AppText.label),
                     onChanged: (shown) =>
                         trySave(context, () => settings.setFeatureShown(feature, shown)),
                   ),
@@ -264,23 +265,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Data Management
             _buildSectionTitle('Data Management'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             _buildCard([
               _buildMenuTile(
                 Icons.cloud_upload_rounded, 'Backup & Restore',
                 'Backup or restore your data',
-                AppColors.info, () => context.push('/backup-restore')),
+                AppColors.textSecondary, () => context.push('/backup-restore')),
               const Divider(height: 20),
               _buildMenuTile(
                 Icons.upload_file_rounded, 'Import From a File',
                 'Add customers or services from Excel',
-                AppColors.info, () => context.push('/import')),
+                AppColors.textSecondary, () => context.push('/import')),
+              if (kDebugMode) ...[
+                const Divider(height: 20),
+                _buildMenuTile(
+                  Icons.palette_outlined, 'Design Preview',
+                  'Every component. Only in debug builds',
+                  AppColors.textSecondary, () => context.push('/design-preview')),
+              ],
             ]),
             const SizedBox(height: 16),
 
             // Security
             _buildSectionTitle('Security'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) => _buildCard([
                 SwitchListTile(
@@ -288,9 +296,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: settings.isPinEnabled,
                   activeThumbColor: AppColors.primary,
                   title: const Text('App PIN Lock',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      style: AppText.row),
                   subtitle: const Text('Require a PIN every time the app is opened',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: AppText.label),
                   onChanged: (enable) => _onPinToggle(context, settings, enable),
                 ),
                 if (settings.isPinEnabled) ...[
@@ -306,9 +314,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: settings.widgetShowsNames,
                   activeThumbColor: AppColors.primary,
                   title: const Text('Names on the Home Screen Widget',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      style: AppText.row),
                   subtitle: const Text("Show customers' names with today's appointments, where anyone can see them",
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: AppText.label),
                   onChanged: (show) => trySave(context, () => settings.setWidgetShowsNames(show)),
                 ),
               ]),
@@ -317,7 +325,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // About
             _buildSectionTitle('About'),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             _buildCard([
               _buildInfoTile('App Version', '1.0.0'),
               _buildInfoTile('Currency', '₹ Indian Rupee'),
@@ -332,8 +340,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildSectionTitle(String title) {
     return Text(title,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-        color: AppColors.textSecondary, letterSpacing: 0.5));
+      style: AppText.row.copyWith(color: AppColors.textSecondary));
   }
 
   Widget _buildCard(List<Widget> children) {
@@ -341,7 +348,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         side: const BorderSide(color: AppColors.divider),
       ),
       child: Padding(
@@ -375,18 +382,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           Container(
             width: 40, height: 40,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.medium)),
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-              Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(title, style: AppText.row),
+              Text(subtitle, style: AppText.label),
             ],
           )),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
         ],
       ),
     );
@@ -394,11 +401,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildInfoTile(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-          Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+          Expanded(child: Text(label, style: AppText.body)),
+          Text(value, style: AppText.row),
         ],
       ),
     );
@@ -498,7 +505,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(error!, style: const TextStyle(fontSize: 12, color: AppColors.error)),
+                  child: Text(error!, style: AppText.label.copyWith(color: AppColors.error)),
                 ),
               PinPad(
                 value: value,

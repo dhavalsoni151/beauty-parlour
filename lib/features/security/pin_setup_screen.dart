@@ -73,18 +73,17 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
               const SizedBox(height: 16),
               Text(
                 _isConfirming ? 'Confirm your PIN' : 'Create a $kPinLength-digit PIN',
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                style: AppText.heading,
               ),
               const SizedBox(height: 8),
               const Text(
                 'You will be asked for this PIN every time you open the app.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: AppText.label,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(_error!, style: const TextStyle(fontSize: 12, color: AppColors.error)),
+                Text(_error!, style: AppText.label.copyWith(color: AppColors.error)),
               ],
               const SizedBox(height: 24),
               PinPad(value: _value, onChanged: _onChanged),

@@ -128,7 +128,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ..._group('Bills', [
           for (final v in results.bills)
             ListTile(
-              leading: const Icon(Icons.receipt_long_rounded, color: AppColors.secondary),
+              leading: const Icon(Icons.receipt_long_rounded, color: AppColors.textSecondary),
               title: Text('${v.customerName}, ${AppFormatters.formatCurrencyExact(v.finalTotal)}'),
               subtitle: _details([
                 'Bill #${v.id}',
@@ -166,7 +166,7 @@ class _SearchScreenState extends State<SearchScreen> {
             Card(margin: const EdgeInsets.only(bottom: 8), child: tile),
           if (tiles.length > SearchDao.limit)
             const Text('There are more. Type more to narrow them down.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: AppText.label),
         ],
       ];
 }

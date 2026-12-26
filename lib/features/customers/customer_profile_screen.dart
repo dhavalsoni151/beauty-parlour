@@ -13,6 +13,7 @@ import '../../core/database/daos/reminder_dao.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class CustomerProfileScreen extends StatefulWidget {
   final int customerId;
@@ -66,7 +67,6 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       return const Scaffold(body: Center(child: Text('Customer not found')));
     }
 
-    final initials = _customer!.name.trim().split(' ').map((w) => w.isNotEmpty ? w[0] : '').take(2).join().toUpperCase();
     final totalVisits = (_stats?['total_visits'] as num? ?? 0).toInt();
     final totalBilled = (_stats?['total_billed'] as num? ?? 0).toDouble();
     final totalPaid = (_stats?['total_paid'] as num? ?? 0).toDouble();
@@ -80,39 +80,21 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           SliverAppBar(
             expandedHeight: 200,
             pinned: true,
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryDark],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
+              background: ColoredBox(
+                color: AppColors.background,
                 child: SafeArea(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 16),
-                      Container(
-                        width: 70,
-                        height: 70,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: Center(child: Text(initials,
-                          style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800))),
-                      ),
+                      InitialsAvatar(_customer!.name, radius: 32),
                       const SizedBox(height: 8),
                       Text(_customer!.name,
-                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+                        style: AppText.title),
                       if (_customer!.phone != null && _customer!.phone!.isNotEmpty)
                         Text(_customer!.phone!,
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14)),
+                          style: AppText.body),
                     ],
                   ),
                 ),
@@ -166,16 +148,16 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                     const SizedBox(height: 12),
                     Text(
                       'Missed $_missed ${_missed == 1 ? 'appointment' : 'appointments'}',
-                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.error),
+                      style: AppText.row.copyWith(color: AppColors.error),
                     ),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
 
                   if (_details.isNotEmpty) ...[
                     const SectionHeader(title: 'Details'),
                     const SizedBox(height: 12),
                     _buildDetails(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                   ],
 
                   // Reminder / marketing activity
@@ -183,7 +165,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                     SectionHeader(title: 'Reminder History (${_reminders.length})'),
                     const SizedBox(height: 12),
                     ..._reminders.map((r) => _ReminderHistoryTile(reminder: r)),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                   ],
 
                   if (_visits.any((v) => v.paymentStatus != PaymentStatus.cancelled)) ...[
@@ -197,7 +179,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                         label: const Text('Repeat Last Visit'),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                   ],
 
                   // Visit history
@@ -272,7 +254,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -286,14 +268,11 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                   SizedBox(
                     width: 130,
                     child: Text(label,
-                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        style: AppText.body),
                   ),
                   Expanded(
                     child: Text(value,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: label == 'Allergies' ? AppColors.error : AppColors.textPrimary)),
+                        style: AppText.row.copyWith(color: label == 'Allergies' ? AppColors.error : AppColors.textPrimary)),
                   ),
                 ],
               ),
@@ -308,14 +287,14 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
         children: [
           const Expanded(
             child: Text('This customer is inactive and hidden from lists.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                style: AppText.body),
           ),
           TextButton(onPressed: _reactivate, child: const Text('Reactivate')),
         ],
@@ -333,51 +312,23 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     if (mounted) await _loadData();
   }
 
-  Widget _buildStatsRow(int totalVisits, double totalBilled, double totalPaid, double totalPending, String? lastVisit) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            _StatTile('Total Visits', '$totalVisits', Icons.spa_rounded, AppColors.primary),
-            const SizedBox(width: 12),
-            _StatTile('Total Billed', AppFormatters.formatCurrency(totalBilled), Icons.receipt_rounded, AppColors.secondary),
-          ],
-        ),
+  Widget _buildStatsRow(int totalVisits, double totalBilled, double totalPaid,
+          double totalPending, String? lastVisit) =>
+      AppCard(children: [
+        Figures([
+          ('Total Visits', '$totalVisits'),
+          ('Total Billed', AppFormatters.formatCurrency(totalBilled)),
+        ]),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            _StatTile('Total Paid', AppFormatters.formatCurrency(totalPaid), Icons.payments_rounded, AppColors.success),
-            const SizedBox(width: 12),
-            _StatTile('Pending', AppFormatters.formatCurrency(totalPending),
-              Icons.pending_actions_rounded,
-              totalPending > 0 ? AppColors.error : AppColors.textHint,
-            ),
-          ],
-        ),
+        Figures([
+          ('Total Paid', AppFormatters.formatCurrency(totalPaid)),
+          ('Pending', AppFormatters.formatCurrency(totalPending)),
+        ], colors: {if (totalPending > 0) 1: AppColors.error}),
         if (lastVisit != null) ...[
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.divider),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.history_rounded, color: AppColors.textSecondary, size: 18),
-                const SizedBox(width: 8),
-                const Text('Last Visit', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                const Spacer(),
-                Text(AppFormatters.formatDate(DateTime.parse(lastVisit)),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-              ],
-            ),
-          ),
+          ValueRow('Last Visit', AppFormatters.formatDate(DateTime.parse(lastVisit))),
         ],
-      ],
-    );
-  }
+      ]);
 }
 
 class _ReminderHistoryTile extends StatelessWidget {
@@ -389,9 +340,9 @@ class _ReminderHistoryTile extends StatelessWidget {
       case ReminderStatus.opened:
         return AppColors.success;
       case ReminderStatus.previewed:
-        return AppColors.info;
+        return AppColors.textSecondary;
       case ReminderStatus.dismissed:
-        return AppColors.textHint;
+        return AppColors.textSecondary;
       case ReminderStatus.suggested:
         return AppColors.warning;
     }
@@ -404,7 +355,7 @@ class _ReminderHistoryTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -413,7 +364,7 @@ class _ReminderHistoryTile extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: _color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.small),
             ),
             child: Icon(Icons.notifications_active_rounded, size: 18, color: _color),
           ),
@@ -423,53 +374,16 @@ class _ReminderHistoryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(reminder.status.label,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                const SizedBox(height: 2),
+                    style: AppText.row),
+                const SizedBox(height: 4),
                 Text(reminder.reason ?? 'Reminder',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: AppText.label),
               ],
             ),
           ),
           Text(AppFormatters.formatDate(DateTime.parse(reminder.reminderDate)),
-              style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+              style: AppText.label),
         ],
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _StatTile(this.label, this.value, this.icon, this.color);
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: color),
-                const SizedBox(width: 4),
-                Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color)),
-          ],
-        ),
       ),
     );
   }
@@ -484,10 +398,10 @@ class _VisitHistoryCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => context.push('/visit/${visit.id}'),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.divider),
         ),
         child: Column(
@@ -495,24 +409,24 @@ class _VisitHistoryCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.textHint),
+                const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: 4),
                 Text(AppFormatters.formatDate(DateTime.parse(visit.visitDate)),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  style: AppText.row.copyWith(color: AppColors.textSecondary)),
                 const Spacer(),
                 PaymentStatusBadge(status: visit.paymentStatus),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             // Service list
             ...visit.services.map((s) => Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(
                 children: [
                   Expanded(child: Text(s.serviceNameSnapshot,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary))),
+                    style: AppText.body.copyWith(color: AppColors.textPrimary))),
                   Text(AppFormatters.formatCurrency(s.total),
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    style: AppText.body),
                 ],
               ),
             )),
@@ -520,10 +434,10 @@ class _VisitHistoryCard extends StatelessWidget {
               const Divider(height: 12),
               Row(
                 children: [
-                  const Expanded(child: Text('Discount',
-                    style: TextStyle(fontSize: 13, color: AppColors.success))),
+                  Expanded(child: Text('Discount',
+                    style: AppText.body.copyWith(color: AppColors.success))),
                   Text('- ${AppFormatters.formatCurrency(visit.discountAmount)}',
-                    style: const TextStyle(fontSize: 13, color: AppColors.success, fontWeight: FontWeight.w600)),
+                    style: AppText.row.copyWith(color: AppColors.success)),
                 ],
               ),
             ],
@@ -531,19 +445,19 @@ class _VisitHistoryCard extends StatelessWidget {
             Row(
               children: [
                 const Expanded(child: Text('Total',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                  style: AppText.row)),
                 Text(AppFormatters.formatCurrency(visit.finalTotal),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  style: AppText.row.copyWith(color: AppColors.primary)),
               ],
             ),
             if (visit.pendingAmount > 0) ...[
               const SizedBox(height: 4),
               Row(
                 children: [
-                  const Expanded(child: Text('Pending',
-                    style: TextStyle(fontSize: 12, color: AppColors.error))),
+                  Expanded(child: Text('Pending',
+                    style: AppText.label.copyWith(color: AppColors.error))),
                   Text(AppFormatters.formatCurrency(visit.pendingAmount),
-                    style: const TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.w600)),
+                    style: AppText.labelStrong.copyWith(color: AppColors.error)),
                 ],
               ),
             ],

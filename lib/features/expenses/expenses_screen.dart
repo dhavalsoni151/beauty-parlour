@@ -81,7 +81,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: AppColors.warningLight,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
                           border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
                         ),
                         child: Row(
@@ -89,10 +89,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             const Icon(Icons.receipt_rounded, color: AppColors.warning, size: 18),
                             const SizedBox(width: 8),
                             Text('Total: ${AppFormatters.formatCurrency(total)}',
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                              style: AppText.row.copyWith(color: AppColors.warning)),
                             const Spacer(),
                             Text('${expenses.length} expenses',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              style: AppText.label),
                           ],
                         ),
                       ),
@@ -170,15 +170,6 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           setState(() => _selectedCategoryId = id);
           _reload();
         },
-        backgroundColor: Colors.white,
-        selectedColor: AppColors.warning,
-        labelStyle: TextStyle(
-          color: selected ? Colors.white : AppColors.textSecondary,
-          fontSize: 12,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-        ),
-        checkmarkColor: Colors.white,
-        side: BorderSide(color: selected ? AppColors.warning : AppColors.divider),
       ),
     );
   }
@@ -218,10 +209,10 @@ class _ExpenseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -231,7 +222,7 @@ class _ExpenseCard extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: AppColors.warningLight,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
             child: const Icon(Icons.receipt_rounded, color: AppColors.warning, size: 22),
           ),
@@ -241,34 +232,23 @@ class _ExpenseCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(expense.description,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.warningLight,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(expense.categoryName ?? '',
-                        style: const TextStyle(fontSize: 10, color: AppColors.warning, fontWeight: FontWeight.w600)),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(AppFormatters.formatDate(DateTime.parse(expense.expenseDate)),
-                      style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
-                    const SizedBox(width: 6),
-                    Text(expense.paymentMethod.label,
-                      style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
-                  ],
+                  style: AppText.row),
+                Text(
+                  [
+                    if (expense.categoryName != null) expense.categoryName!,
+                    AppFormatters.formatDate(DateTime.parse(expense.expenseDate)),
+                    expense.paymentMethod.label,
+                  ].join(' • '),
+                  style: AppText.label,
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Text(AppFormatters.formatCurrency(expense.amount),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.warning)),
+            style: AppText.heading.copyWith(color: AppColors.warning)),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textHint, size: 18),
+            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary, size: 18),
             onSelected: (v) { if (v == 'edit') {
               onEdit();
             } else {
@@ -278,7 +258,7 @@ class _ExpenseCard extends StatelessWidget {
               const PopupMenuItem(value: 'edit', child: ListTile(
                 leading: Icon(Icons.edit_rounded), title: Text('Edit'), dense: true)),
               const PopupMenuItem(value: 'delete', child: ListTile(
-                leading: Icon(Icons.delete_rounded, color: Colors.red), title: Text('Delete'), dense: true)),
+                leading: Icon(Icons.delete_rounded, color: AppColors.error), title: Text('Delete'), dense: true)),
             ],
           ),
         ],

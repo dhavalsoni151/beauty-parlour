@@ -6,6 +6,7 @@ import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class CustomersListScreen extends StatefulWidget {
   const CustomersListScreen({super.key});
@@ -126,37 +127,19 @@ class _CustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = customer.name.trim().isNotEmpty
-        ? customer.name.trim().split(' ').map((w) => w.isNotEmpty ? w[0] : '').take(2).join().toUpperCase()
-        : '?';
 
     return GestureDetector(
       onTap: () => context.push('/customer/${customer.id}/profile'),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.divider),
         ),
         child: Row(
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.primaryLight, AppColors.primary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(initials,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-              ),
-            ),
+            InitialsAvatar(customer.name, radius: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -165,28 +148,28 @@ class _CustomerCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: Text(customer.name,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                        style: AppText.heading)),
                       if (!customer.isActive)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: AppColors.divider,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(AppRadius.small),
                           ),
                           child: const Text('Inactive',
-                            style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                            style: AppText.label),
                         ),
                     ],
                   ),
                   if (customer.phone != null && customer.phone!.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(customer.phone!,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                      style: AppText.body),
                   ],
                   if (customer.notes != null && customer.notes!.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(customer.notes!,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                      style: AppText.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -203,7 +186,7 @@ class _CustomerCard extends StatelessWidget {
                   tooltip: 'New Visit',
                   visualDensity: VisualDensity.compact,
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
               ],
             ),
           ],

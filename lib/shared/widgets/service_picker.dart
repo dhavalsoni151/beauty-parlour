@@ -52,8 +52,8 @@ class _ServicePickerState extends State<ServicePicker> {
               sectionKey: 'cat_${category.id}',
               label: category.name,
               icon: Icons.category_rounded,
-              color: AppColors.secondary,
-              background: AppColors.secondaryContainer,
+              color: AppColors.textSecondary,
+              background: AppColors.fill,
               rows: () => _byType(widget.services.where((s) => s.categoryId == category.id)),
             ),
       ],
@@ -84,11 +84,7 @@ class _ServicePickerState extends State<ServicePicker> {
         const SizedBox(width: 4),
         Text(
           name,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-          ),
+          style: AppText.labelStrong,
         ),
       ],
     ),
@@ -112,20 +108,20 @@ class _ServicePickerState extends State<ServicePicker> {
             onTap: () => setState(() {
               if (!_collapsed.add(sectionKey)) _collapsed.remove(sectionKey);
             }),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.small),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.small)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(icon, size: 14, color: color),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Text(
                     label,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                    style: AppText.row.copyWith(color: color),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Icon(
                     isCollapsed
                         ? Icons.keyboard_arrow_down_rounded
@@ -199,11 +195,11 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
       onTap: widget.onToggle,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryContainer : Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.divider,
             width: isSelected ? 1.5 : 1,
@@ -219,7 +215,7 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
                 color: isSelected ? AppColors.primary : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.textHint,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   width: 2,
                 ),
               ),
@@ -227,15 +223,11 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
                   ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
                   : null,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 widget.service.name,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal,
-                  color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-                ),
+                style: AppText.body.copyWith(fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal, color: isSelected ? AppColors.textPrimary : AppColors.textSecondary),
               ),
             ),
             if (isSelected && !widget.fixedAmount)
@@ -258,11 +250,7 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
             else
               Text(
                 AppFormatters.formatCurrency(amount ?? widget.service.defaultPrice),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isSelected ? AppColors.accent : AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppText.row.copyWith(color: isSelected ? AppColors.warning : AppColors.textSecondary),
               ),
           ],
         ),

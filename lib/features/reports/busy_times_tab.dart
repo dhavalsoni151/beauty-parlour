@@ -113,16 +113,12 @@ class _BarCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+              style: AppText.heading,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               bars.isEmpty ? empty : note,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: AppText.label,
             ),
             const SizedBox(height: 8),
             for (final (name, count, detail) in bars) _bar(name, count, detail, most),
@@ -136,18 +132,14 @@ class _BarCard extends StatelessWidget {
     // The busiest stand out; the others keep a quieter shade.
     final busiest = count == most;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           SizedBox(
             width: 82,
             child: Text(
               name,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: busiest ? FontWeight.w700 : FontWeight.normal,
-                color: AppColors.textPrimary,
-              ),
+              style: AppText.label.copyWith(fontWeight: busiest ? FontWeight.w700 : FontWeight.normal, color: AppColors.textPrimary),
             ),
           ),
           Expanded(
@@ -158,8 +150,8 @@ class _BarCard extends StatelessWidget {
                 child: Container(
                   height: 14,
                   decoration: BoxDecoration(
-                    color: busiest ? AppColors.primary : AppColors.primaryLight,
-                    borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                    color: busiest ? AppColors.primary : AppColors.primary,
+                    borderRadius: const BorderRadius.horizontal(right: Radius.circular(AppRadius.small)),
                   ),
                 ),
               ),
@@ -171,20 +163,12 @@ class _BarCard extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 text: '$count',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppText.labelStrong.copyWith(color: AppColors.textPrimary),
                 children: [
                   if (detail != null)
                     TextSpan(
                       text: '  $detail',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.normal,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: AppText.label,
                     ),
                 ],
               ),

@@ -137,10 +137,10 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
             ),
             const Divider(height: 24),
             const Text('Package Services',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: AppText.heading),
             const SizedBox(height: 4),
             const Text('Tap a service below to add it to this package.',
-              style: TextStyle(fontSize: 12, color: AppColors.textHint)),
+              style: AppText.label),
             const SizedBox(height: 12),
             _buildServicePicker(),
             const SizedBox(height: 16),
@@ -197,13 +197,13 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text('Please add a service category first from Settings.',
-              style: TextStyle(color: AppColors.textHint)),
+              style: AppText.body),
           );
         }
         if (!hasAnyService) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('No services available yet.', style: TextStyle(color: AppColors.textHint)),
+            child: Text('No services available yet.', style: AppText.body),
           );
         }
         return Column(
@@ -288,10 +288,10 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: color)),
+          Text(label, style: AppText.body.copyWith(color: color)),
           Text(
             AppFormatters.formatCurrency(amount),
-            style: TextStyle(fontWeight: FontWeight.bold, color: color),
+            style: AppText.row.copyWith(color: color),
           ),
         ],
       ),
@@ -309,7 +309,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.primaryContainer.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +322,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
             _summaryRow('Service Amounts Total', _servicesTotal,
                 color: _servicesTotal == _packagePrice ? null : AppColors.error),
             if (_servicesTotal != _packagePrice) ...[
-              Text(_mismatch, style: const TextStyle(fontSize: 12, color: AppColors.error)),
+              Text(_mismatch, style: AppText.label.copyWith(color: AppColors.error)),
               if (_packagePrice > 0 && _services.every((s) => s.quantity == 1 && s.serviceId != null))
                 TextButton.icon(
                   onPressed: _sharePrice,

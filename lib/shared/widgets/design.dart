@@ -1,0 +1,329 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+
+/// The building blocks every screen uses. See docs/DESIGN.md; debug builds show
+/// them all in Settings under Design Preview.
+
+/// A white card with a thin line around it. With [divided], a line also
+/// separates its children, which then supply their own padding.
+class AppCard extends StatelessWidget {
+  final List<Widget> children;
+  final EdgeInsets? padding;
+  final bool divided;
+  final VoidCallback? onTap;
+
+  const AppCard({
+    super.key,
+    required this.children,
+    this.padding,
+    this.divided = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: padding ?? (divided ? EdgeInsets.zero : const EdgeInsets.all(AppSpace.l)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (divided && i > 0) const Divider(),
+            child,
+          ],
+        ],
+      ),
+    );
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+        side: const BorderSide(color: AppColors.divider),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+    );
+  }
+}
+
+/// One line of a list: what it is, more about it, and a value or action.
+class AppRow extends StatelessWidget {
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  const AppRow({
+    super.key,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: AppSpace.m)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: AppText.row),
+                      if (subtitle != null) Text(subtitle!, style: AppText.label),
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[const SizedBox(width: AppSpace.s), trailing!],
+                if (onTap != null)
+                  const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textSecondary),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// A label on the left and its amount or value on the right.
+class ValueRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? color;
+
+  /// For the total under the other rows.
+  final bool isTotal;
+
+  const ValueRow(this.label, this.value, {super.key, this.color, this.isTotal = false});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Text(label, style: isTotal ? AppText.heading : AppText.body),
+            ),
+            const SizedBox(width: AppSpace.m),
+            Expanded(
+              flex: 2,
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: (isTotal ? AppText.heading : AppText.row).copyWith(color: color),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+/// A few small figures side by side.
+class Figures extends StatelessWidget {
+  final List<(String label, String value)> items;
+
+  /// Colours a figure by its position, such as a pending amount.
+  final Map<int, Color> colors;
+
+  const Figures(this.items, {super.key, this.colors = const {}});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, (label, value)) in items.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: AppText.label),
+                  Text(value, style: AppText.row.copyWith(color: colors[i])),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+}
+
+/// A status in words with an icon, so it can be read without colour.
+class StatusLabel extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  final Color color;
+
+  const StatusLabel(this.text, this.icon, this.color, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: AppSpace.xs),
+          Flexible(child: Text(text, style: AppText.labelStrong.copyWith(color: color))),
+        ],
+      );
+}
+
+enum NoticeTone {
+  info(AppColors.textSecondary, AppColors.fill, Icons.info_outline_rounded),
+  success(AppColors.success, AppColors.successLight, Icons.check_circle_rounded),
+  warning(AppColors.warning, AppColors.warningLight, Icons.schedule_rounded),
+  problem(AppColors.error, AppColors.errorLight, Icons.warning_amber_rounded);
+
+  const NoticeTone(this.color, this.background, this.icon);
+  final Color color;
+  final Color background;
+  final IconData icon;
+}
+
+/// Something to know or act on, such as an allergy or a balance.
+class Notice extends StatelessWidget {
+  final String text;
+  final NoticeTone tone;
+  final Widget? action;
+
+  /// False inside a card, where it fills the card from side to side.
+  final bool rounded;
+
+  const Notice(
+    this.text, {
+    super.key,
+    this.tone = NoticeTone.info,
+    this.action,
+    this.rounded = true,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
+        decoration: BoxDecoration(
+          color: tone.background,
+          borderRadius: rounded ? BorderRadius.circular(AppRadius.medium) : null,
+        ),
+        child: Row(
+          children: [
+            Icon(tone.icon, size: 20, color: tone.color),
+            const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: Text(
+                text,
+                style: tone == NoticeTone.info
+                    ? AppText.body
+                    : AppText.body.copyWith(color: tone.color, fontWeight: FontWeight.w600),
+              ),
+            ),
+            ?action,
+          ],
+        ),
+      );
+}
+
+/// Up to two initials of a name in a grey circle.
+class InitialsAvatar extends StatelessWidget {
+  final String name;
+  final double radius;
+
+  const InitialsAvatar(this.name, {super.key, this.radius = 20});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: CircleAvatar(
+          radius: radius,
+          backgroundColor: AppColors.fill,
+          child: Text(
+            name
+                .trim()
+                .split(RegExp(r'\s+'))
+                .take(2)
+                .map((w) => w.characters.firstOrNull ?? '')
+                .join()
+                .toUpperCase(),
+            textScaler: TextScaler.noScaling,
+            style: (radius > 24 ? AppText.title : AppText.row)
+                .copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+      );
+}
+
+/// Keeps the main action, and the figure it is about, at the bottom of the
+/// screen. Used as a [Scaffold.bottomNavigationBar].
+class BottomActionBar extends StatelessWidget {
+  final String? label;
+  final String? value;
+  final Widget button;
+
+  const BottomActionBar({super.key, this.label, this.value, required this.button});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.divider)),
+        ),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: AppSpace.xs),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
+            child: value == null
+                ? SizedBox(width: double.infinity, child: button)
+                : Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (label != null) Text(label!, style: AppText.label),
+                            Text(value!, style: AppText.title),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.m),
+                      Flexible(child: button),
+                    ],
+                  ),
+          ),
+        ),
+      );
+}
+
+/// A bottom sheet with a title, as tall as it needs, that scrolls when it does
+/// not fit and stays above the keyboard.
+Future<T?> showAppSheet<T>(BuildContext context, {required String title, required WidgetBuilder builder}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: AppText.title),
+              const SizedBox(height: AppSpace.l),
+              builder(sheet),
+            ],
+          ),
+        ),
+      ),
+    );

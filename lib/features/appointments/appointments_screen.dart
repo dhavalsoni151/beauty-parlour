@@ -259,8 +259,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
           children: [
             Text(
               AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate)),
-              style: const TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary),
+              style: AppText.row.copyWith(color: AppColors.primary),
             ),
             const SizedBox(height: 8),
             _AppointmentCard(appointment: appointment, onActionComplete: () async {}),
@@ -294,10 +293,10 @@ class _DateFilterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isToday = DateUtils.isSameDay(selectedDate, DateTime.now());
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -310,7 +309,7 @@ class _DateFilterCard extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onPickDate,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(
@@ -321,22 +320,14 @@ class _DateFilterCard extends StatelessWidget {
                           : isToday
                               ? 'Today'
                               : AppFormatters.formatDayMonth(selectedDate),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textHint,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppText.labelStrong,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       lastDate == null
                           ? AppFormatters.formatDate(selectedDate)
                           : '${AppFormatters.formatDayMonth(firstDate)} - ${AppFormatters.formatDate(lastDate!)}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: AppText.heading,
                     ),
                   ],
                 ),
@@ -382,16 +373,6 @@ class _StatusFilterChips extends StatelessWidget {
               label: Text(label),
               selected: selected,
               onSelected: (_) => onChanged(status),
-              labelStyle: TextStyle(
-                color: selected ? Colors.white : AppColors.textSecondary,
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
-              selectedColor: AppColors.primary,
-              backgroundColor: Colors.white,
-              side: BorderSide(
-                color: selected ? AppColors.primary : AppColors.divider,
-              ),
             ),
           );
         }).toList(),
@@ -422,11 +403,7 @@ class _TimeGroup extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               time,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
-              ),
+              style: AppText.row.copyWith(color: AppColors.primary),
             ),
           ),
           ...appointments.map((appointment) => Padding(
@@ -456,10 +433,10 @@ class _AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -470,7 +447,7 @@ class _AppointmentCard extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               color: AppColors.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
             child: const Icon(Icons.event_available_rounded, color: AppColors.primary),
           ),
@@ -484,11 +461,7 @@ class _AppointmentCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         appointment.customerName ?? 'Customer #${appointment.customerId}',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppText.heading,
                       ),
                     ),
                     AppointmentStatusBadge(status: appointment.status),
@@ -499,31 +472,27 @@ class _AppointmentCard extends StatelessWidget {
                   appointment.services.length > 1
                       ? '${appointment.serviceNameSnapshot} +${appointment.services.length - 1} more'
                       : appointment.serviceNameSnapshot,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
+                  style: AppText.row.copyWith(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   appointment.endTime == null
                       ? appointment.startTime
                       : '${appointment.startTime} - ${appointment.endTime}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                  style: AppText.label,
                 ),
                 if ((appointment.customerPhone ?? '').isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     appointment.customerPhone!,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                    style: AppText.label,
                   ),
                 ],
                 if ((appointment.notes ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
                     appointment.notes!.trim(),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: AppText.label,
                   ),
                 ],
               ],
@@ -531,7 +500,7 @@ class _AppointmentCard extends StatelessWidget {
           ),
           if (_canEdit)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textHint),
+              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
               onSelected: (value) => _handleAction(context, value),
               itemBuilder: (_) => const [
                 PopupMenuItem(

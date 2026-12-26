@@ -11,6 +11,7 @@ import '../../shared/utils/bill_share.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class VisitDetailScreen extends StatefulWidget {
   final int visitId;
@@ -137,70 +138,61 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
   }
 
   Widget _buildHeader(Visit v) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
+    return AppCard(children: [
+      Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(v.customerName ?? 'Unknown',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                  style: AppText.title),
                 if (v.customerPhone != null && v.customerPhone!.isNotEmpty)
-                  Text(v.customerPhone!, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13)),
+                  Text(v.customerPhone!, style: AppText.body),
                 const SizedBox(height: 4),
                 Text(AppFormatters.formatDateTime(DateTime.parse(v.visitDate)),
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                  style: AppText.label),
               ],
             ),
           ),
           PaymentStatusBadge(status: v.paymentStatus),
         ],
       ),
-    );
+    ]);
   }
 
-  Widget _buildCancelledCard(Visit v) => _RecordCard(
+  Widget _buildCancelledCard(Visit v) => _record(
         title: 'Cancelled',
         children: [
           if (v.cancelledDate != null)
-            _InfoRow('Date', AppFormatters.formatDateTime(DateTime.parse(v.cancelledDate!))),
-          const SizedBox(height: 6),
-          _InfoRow('Reason', v.cancelReason ?? ''),
-          const SizedBox(height: 6),
+            ValueRow('Date', AppFormatters.formatDateTime(DateTime.parse(v.cancelledDate!))),
+          const SizedBox(height: 8),
+          ValueRow('Reason', v.cancelReason ?? ''),
+          const SizedBox(height: 8),
           const Text('This bill is not counted in any total.',
-              style: TextStyle(fontSize: 12, color: AppColors.textHint)),
+              style: AppText.label),
         ],
       );
 
-  Widget _buildWriteOffs() => _RecordCard(
+  Widget _buildWriteOffs() => _record(
         title: 'Write-Off',
         children: [
           for (final w in _writeOffs) ...[
-            _InfoRow(
+            ValueRow(
               w.reversedDate == null ? 'Amount' : 'Amount (reversed)',
               AppFormatters.formatCurrencyExact(w.amount),
-              valueColor: w.reversedDate == null
-                  ? AppColors.writtenOff
+              color: w.reversedDate == null
+                  ? AppColors.textSecondary
                   : AppColors.textSecondary,
             ),
-            const SizedBox(height: 6),
-            _InfoRow('Date', AppFormatters.formatDateTime(DateTime.parse(w.writeOffDate))),
+            const SizedBox(height: 8),
+            ValueRow('Date', AppFormatters.formatDateTime(DateTime.parse(w.writeOffDate))),
             if (w.reversedDate != null) ...[
-              const SizedBox(height: 6),
-              _InfoRow('Reversed', AppFormatters.formatDateTime(DateTime.parse(w.reversedDate!))),
+              const SizedBox(height: 8),
+              ValueRow('Reversed', AppFormatters.formatDateTime(DateTime.parse(w.reversedDate!))),
             ],
-            const SizedBox(height: 6),
-            _InfoRow('Reason', w.reason),
+            const SizedBox(height: 8),
+            ValueRow('Reason', w.reason),
             if (w != _writeOffs.last) const Divider(height: 20),
           ],
         ],
@@ -211,26 +203,26 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Services', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          const SizedBox(height: 10),
+          const Text('Services', style: AppText.row),
+          const SizedBox(height: 12),
           ...v.services.map((s) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppColors.primaryContainer,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
                   child: Text(s.categoryNameSnapshot,
-                    style: const TextStyle(fontSize: 10, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                    style: AppText.labelStrong.copyWith(color: AppColors.primary)),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -240,41 +232,38 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                       if (s.serviceTypeNameSnapshot != null &&
                           s.serviceTypeNameSnapshot!.isNotEmpty)
                         Text(s.serviceTypeNameSnapshot!,
-                            style: const TextStyle(
-                                fontSize: 10, color: AppColors.textHint)),
+                            style: AppText.label),
                       Text(s.isPackageItem ? '${s.serviceNameSnapshot} (Package)' : s.serviceNameSnapshot,
-                          style: TextStyle(
-                              fontSize: 13,
-                              color: s.isPackageItem ? AppColors.accent : AppColors.textPrimary)),
+                          style: AppText.body.copyWith(color: s.isPackageItem ? AppColors.warning : AppColors.textPrimary)),
                     ],
                   ),
                 ),
-                if (s.quantity > 1) Text('×${s.quantity} ', style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+                if (s.quantity > 1) Text('×${s.quantity} ', style: AppText.label),
                 Text(AppFormatters.formatCurrency(s.total),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  style: AppText.row.copyWith(color: AppColors.textSecondary)),
               ],
             ),
           )),
           const Divider(height: 12),
           Row(children: [
-            const Expanded(child: Text('Subtotal', style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+            const Expanded(child: Text('Subtotal', style: AppText.body)),
             Text(AppFormatters.formatCurrency(v.subtotal),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              style: AppText.row),
           ]),
           if (v.discountAmount > 0) ...[
             const SizedBox(height: 4),
             Row(children: [
               Expanded(child: Text('${v.couponCode == null ? 'Discount' : 'Coupon ${v.couponCode}'} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
-                style: const TextStyle(color: AppColors.success, fontSize: 13))),
+                style: AppText.body.copyWith(color: AppColors.success))),
               Text('- ${AppFormatters.formatCurrency(v.discountAmount)}',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.success)),
+                style: AppText.row.copyWith(color: AppColors.success)),
             ]),
           ],
           const Divider(height: 12),
           Row(children: [
-            const Expanded(child: Text('TOTAL', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.textPrimary))),
+            const Expanded(child: Text('TOTAL', style: AppText.heading)),
             Text(AppFormatters.formatCurrency(v.finalTotal),
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
+              style: AppText.heading.copyWith(color: AppColors.primary)),
           ]),
         ],
       ),
@@ -286,32 +275,32 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+        color: AppColors.warningLight.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.card_giftcard_rounded, size: 18, color: AppColors.accent),
+              const Icon(Icons.card_giftcard_rounded, size: 18, color: AppColors.warning),
               const SizedBox(width: 8),
               Expanded(child: Text(v.packageNameSnapshot ?? 'Package',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary))),
+                style: AppText.heading)),
             ],
           ),
-          const SizedBox(height: 10),
-          _InfoRow('Actual Service Amount', AppFormatters.formatCurrency(v.packageNormalTotal ?? 0)),
-          const SizedBox(height: 6),
-          _InfoRow('Package Discount', '- ${AppFormatters.formatCurrency(v.packageDiscount ?? 0)}',
-            valueColor: AppColors.success),
-          const SizedBox(height: 6),
-          _InfoRow('Package Amount', AppFormatters.formatCurrency(v.packagePrice ?? 0),
-            valueColor: AppColors.primary),
+          const SizedBox(height: 12),
+          ValueRow('Actual Service Amount', AppFormatters.formatCurrency(v.packageNormalTotal ?? 0)),
+          const SizedBox(height: 8),
+          ValueRow('Package Discount', '- ${AppFormatters.formatCurrency(v.packageDiscount ?? 0)}',
+            color: AppColors.success),
+          const SizedBox(height: 8),
+          ValueRow('Package Amount', AppFormatters.formatCurrency(v.packagePrice ?? 0),
+            color: AppColors.primary),
           if (additionalTotal > 0) ...[
-            const SizedBox(height: 6),
-            _InfoRow('Additional Services', AppFormatters.formatCurrency(additionalTotal)),
+            const SizedBox(height: 8),
+            ValueRow('Additional Services', AppFormatters.formatCurrency(additionalTotal)),
           ],
         ],
       ),
@@ -323,18 +312,18 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
-          _InfoRow('Bill Total', AppFormatters.formatCurrency(v.finalTotal)),
-          const SizedBox(height: 6),
-          _InfoRow('Paid', AppFormatters.formatCurrency(v.totalPaid),
-            valueColor: v.totalPaid > 0 ? AppColors.success : AppColors.textSecondary),
-          const SizedBox(height: 6),
-          _InfoRow('Pending', AppFormatters.formatCurrency(v.pendingAmount),
-            valueColor: v.pendingAmount > 0 ? AppColors.error : AppColors.textSecondary),
+          ValueRow('Bill Total', AppFormatters.formatCurrency(v.finalTotal)),
+          const SizedBox(height: 8),
+          ValueRow('Paid', AppFormatters.formatCurrency(v.totalPaid),
+            color: v.totalPaid > 0 ? AppColors.success : AppColors.textSecondary),
+          const SizedBox(height: 8),
+          ValueRow('Pending', AppFormatters.formatCurrency(v.pendingAmount),
+            color: v.pendingAmount > 0 ? AppColors.error : AppColors.textSecondary),
         ],
       ),
     );
@@ -345,41 +334,39 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Payment History', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          const SizedBox(height: 10),
+          const Text('Payment History', style: AppText.row),
+          const SizedBox(height: 12),
           ...v.payments.map((p) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
                 Icon(Icons.payments_rounded, size: 16,
-                    color: p.isCancelled ? AppColors.textHint : AppColors.success),
+                    color: p.isCancelled ? AppColors.textSecondary : AppColors.success),
                 const SizedBox(width: 8),
                 Expanded(child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(p.paymentMethod.label,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      style: AppText.row),
                     Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
-                      style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                      style: AppText.label),
                     if (p.isCancelled)
                       Text('Cancelled: ${p.cancelReason ?? ''}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.error)),
+                        style: AppText.label.copyWith(color: AppColors.error)),
                   ],
                 )),
                 Text(AppFormatters.formatCurrency(p.amount),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-                    color: p.isCancelled ? AppColors.textHint : AppColors.success,
-                    decoration: p.isCancelled ? TextDecoration.lineThrough : null)),
+                  style: AppText.row.copyWith(color: p.isCancelled ? AppColors.textSecondary : AppColors.success, decoration: p.isCancelled ? TextDecoration.lineThrough : null)),
                 if (!p.isCancelled && !v.isCancelled)
                   PopupMenuButton<Future<bool> Function(BuildContext, Payment)>(
                     tooltip: 'Change payment',
-                    icon: const Icon(Icons.more_vert_rounded, size: 18, color: AppColors.textHint),
+                    icon: const Icon(Icons.more_vert_rounded, size: 18, color: AppColors.textSecondary),
                     onSelected: (show) => _changeBill(show(context, p)),
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: showCorrectPaymentDialog, child: Text('Correct payment')),
@@ -413,8 +400,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             icon: const Icon(Icons.money_off_rounded),
             label: const Text('Write Off'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.writtenOff,
-              side: const BorderSide(color: AppColors.writtenOff),
+              foregroundColor: AppColors.textSecondary,
+              side: const BorderSide(color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -461,47 +448,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
   }
 }
 
-class _RecordCard extends StatelessWidget {
-  final String title;
-  final List<Widget> children;
-  const _RecordCard({required this.title, required this.children});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-            const SizedBox(height: 10),
-            ...children,
-          ],
-        ),
-      );
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  const _InfoRow(this.label, this.value, {this.valueColor});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))),
-        const SizedBox(width: 12),
-        Flexible(child: Text(value, textAlign: TextAlign.end,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-            color: valueColor ?? AppColors.textPrimary))),
-      ],
-    );
-  }
-}
+Widget _record({required String title, required List<Widget> children}) => AppCard(children: [
+      Text(title, style: AppText.heading),
+      const SizedBox(height: 8),
+      ...children,
+    ]);

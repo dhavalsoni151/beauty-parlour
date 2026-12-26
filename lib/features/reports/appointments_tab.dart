@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_widgets.dart';
-import 'report_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 class AppointmentsTab extends StatelessWidget {
   final Map<String, dynamic> stats;
@@ -78,7 +78,7 @@ class AppointmentsTab extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.medium),
             border: Border.all(color: AppColors.divider),
           ),
           child: Column(
@@ -86,16 +86,12 @@ class AppointmentsTab extends StatelessWidget {
             children: [
               const Text(
                 'Appointment Summary',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppText.heading,
               ),
               const SizedBox(height: 12),
-              SummaryLine('Completion rate', '${completionRate.toStringAsFixed(1)}%'),
-              SummaryLine('Resolved completion rate', '${resolvedRate.toStringAsFixed(1)}%'),
-              SummaryLine('Cancellation rate', '${cancellationRate.toStringAsFixed(1)}%'),
+              ValueRow('Completion rate', '${completionRate.toStringAsFixed(1)}%'),
+              ValueRow('Resolved completion rate', '${resolvedRate.toStringAsFixed(1)}%'),
+              ValueRow('Cancellation rate', '${cancellationRate.toStringAsFixed(1)}%'),
             ],
           ),
         ),

@@ -6,6 +6,7 @@ import '../../core/models/cash_closing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 /// Checks the cash in the drawer against a day's records, and lists earlier days.
 class CashClosingScreen extends StatefulWidget {
@@ -149,10 +150,10 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          _AmountRow('Cash payments received', '+ ', _day.cashReceived),
-          _AmountRow('Cash expenses', '- ', _day.cashSpent),
+          ValueRow('Cash payments received', '+ ${AppFormatters.formatCurrency(_day.cashReceived)}'),
+          ValueRow('Cash expenses', '- ${AppFormatters.formatCurrency(_day.cashSpent)}'),
           const Divider(height: 20),
-          _AmountRow('Cash expected', '', typed.expectedCash, bold: true),
+          ValueRow('Cash expected', AppFormatters.formatCurrency(typed.expectedCash), isTotal: true),
           const SizedBox(height: 12),
           TextFormField(
             controller: _countedCtrl,
@@ -163,7 +164,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
             onChanged: (_) => setState(() {}),
           ),
           if (counted) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             _Difference(typed.difference),
           ],
           const SizedBox(height: 12),
@@ -184,40 +185,13 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
               child: Text(_day.closing == null ? 'Close Day' : 'Update Closing'),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const Text('Past Closings',
-              style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          const SizedBox(height: 10),
+              style: AppText.heading),
+          const SizedBox(height: 12),
           if (_history.isEmpty)
             const Text('No day has been closed yet.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        ],
-      ),
-    );
-  }
-}
-
-class _AmountRow extends StatelessWidget {
-  final String label;
-  final String sign;
-  final double amount;
-  final bool bold;
-  const _AmountRow(this.label, this.sign, this.amount, {this.bold = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: bold ? 16 : 14,
-      fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-      color: AppColors.textPrimary,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text('$sign${AppFormatters.formatCurrency(amount)}', style: style),
+                style: AppText.body),
         ],
       ),
     );
@@ -234,11 +208,7 @@ class _Difference extends StatelessWidget {
     final size = AppFormatters.formatCurrency(amount.abs());
     return Text(
       amount == 0 ? 'Matches' : (amount < 0 ? '$size short' : '$size extra'),
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        color: amount == 0 ? AppColors.success : AppColors.error,
-      ),
+      style: AppText.row.copyWith(color: amount == 0 ? AppColors.success : AppColors.error),
     );
   }
 }
@@ -257,18 +227,18 @@ class _ChangedWarning extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration:
-          BoxDecoration(color: AppColors.errorLight, borderRadius: BorderRadius.circular(12)),
+          BoxDecoration(color: AppColors.errorLight, borderRadius: BorderRadius.circular(AppRadius.medium)),
       child: Row(
         children: [
           const Icon(Icons.warning_amber_rounded, color: AppColors.error),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Cash records for this day changed after it was closed.'
               '${change('Payments', closed.cashReceived, day.cashReceived)}'
               '${change('Expenses', closed.cashSpent, day.cashSpent)}'
               '\nCheck the figures, then update the closing.',
-              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+              style: AppText.body.copyWith(color: AppColors.textPrimary),
             ),
           ),
         ],
@@ -286,18 +256,18 @@ class _PastClosing extends StatelessWidget {
   Widget build(BuildContext context) {
     final closing = day.closing!;
     final needsAttention = closing.difference != 0 || day.changedSinceClosing;
-    const small = TextStyle(fontSize: 12, color: AppColors.textSecondary);
+    const small = AppText.label;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           side: BorderSide(color: needsAttention ? AppColors.error : AppColors.divider),
         ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -307,8 +277,7 @@ class _PastClosing extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(AppFormatters.formatDate(DateTime.parse(day.date)),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                          style: AppText.row),
                     ),
                     _Difference(closing.difference),
                   ],
@@ -320,9 +289,8 @@ class _PastClosing extends StatelessWidget {
                     style: small),
                 if (closing.note.isNotEmpty) Text(closing.note, style: small),
                 if (day.changedSinceClosing)
-                  const Text('Records changed after closing',
-                      style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.error)),
+                  Text('Records changed after closing',
+                      style: AppText.labelStrong.copyWith(color: AppColors.error)),
               ],
             ),
           ),

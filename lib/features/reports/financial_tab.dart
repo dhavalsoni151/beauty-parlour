@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'report_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 class FinancialTab extends StatelessWidget {
   final Map<String, dynamic> summary;
@@ -44,7 +45,7 @@ class FinancialTab extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.medium),
             border: Border.all(color: AppColors.divider),
           ),
           child: Column(
@@ -52,35 +53,30 @@ class FinancialTab extends StatelessWidget {
             children: [
               Text(
                 showExpenses ? 'Profit & Loss' : 'Sales',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppText.heading,
               ),
               const SizedBox(height: 12),
-              _PLRow('Gross Billed', grossSales, AppColors.textPrimary, isBold: true),
+              _PLRow('Gross Billed', grossSales, AppColors.textPrimary),
               _PLRow('Discounts', 0 - discounts, AppColors.success),
-              _PLRow('Net Sales', netSales, AppColors.textPrimary, isDivider: true, isBold: true),
-              _PLRow('Collected (cash in)', collected, AppColors.success, isBold: true),
+              _PLRow('Net Sales', netSales, AppColors.textPrimary, isDivider: true),
+              _PLRow('Collected (cash in)', collected, AppColors.success),
               _PLRow('Pending Receivable', pending, AppColors.error),
-              _PLRow('Written Off', writtenOff, AppColors.writtenOff, isDivider: true),
+              _PLRow('Written Off', writtenOff, AppColors.textSecondary, isDivider: true),
               if (showExpenses) ...[
                 _PLRow('Expenses', 0 - expenses, AppColors.error, isDivider: true),
                 _PLRow(
                   'Profit (collected − expenses)',
                   profit,
                   profit >= 0 ? AppColors.success : AppColors.error,
-                  isBold: true,
-                  isLarge: true,
+                  isTotal: true,
                 ),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               const Text(
                 'Collected money counts on the day it was paid, so it can include '
                 'older bills. Pending and written-off amounts are NOT counted as '
                 'collected cash.',
-                style: TextStyle(fontSize: 11, color: AppColors.textHint),
+                style: AppText.label,
               ),
             ],
           ),
@@ -113,7 +109,7 @@ class FinancialTab extends StatelessWidget {
                       )
                     : '₹0',
                 icon: Icons.analytics_rounded,
-                color: AppColors.secondary,
+                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -122,18 +118,14 @@ class FinancialTab extends StatelessWidget {
         if (paymentBreakdown.isNotEmpty) ...[
           const Text(
             'Payment Methods',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
               border: Border.all(color: AppColors.divider),
             ),
             child: Column(
@@ -155,12 +147,12 @@ class FinancialTab extends StatelessWidget {
                           PaymentMethodX.fromString(
                             d['payment_method'] as String? ?? 'OTHER',
                           ).label,
-                          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                          style: AppText.body.copyWith(color: AppColors.textPrimary),
                         ),
                       ),
                       Text(
                         AppFormatters.formatCurrency((d['total'] as num? ?? 0).toDouble()),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                        style: AppText.row.copyWith(color: color),
                       ),
                     ],
                   ),
@@ -197,14 +189,10 @@ class _Comparison extends StatelessWidget {
         children: [
           const Text(
             'Compared With Previous Period',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.heading,
           ),
-          const SizedBox(height: 2),
-          Text(previousDates, style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+          const SizedBox(height: 4),
+          Text(previousDates, style: AppText.label),
           const SizedBox(height: 8),
           for (final (label, key, moreIsGood) in [
             ('Net Sales', 'net_sales', true),
@@ -229,17 +217,17 @@ class _Comparison extends StatelessWidget {
         ? AppColors.success
         : AppColors.error;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                Text(label, style: AppText.body.copyWith(color: AppColors.textPrimary)),
                 Text(
                   '${AppFormatters.formatCurrency(now)}, was ${AppFormatters.formatCurrency(before)}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: AppText.label,
                 ),
               ],
             ),
@@ -247,7 +235,7 @@ class _Comparison extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             changeLabel(now, before),
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+            style: AppText.row.copyWith(color: color),
           ),
         ],
       ),
@@ -265,56 +253,25 @@ String changeLabel(double now, double before) {
   return percent < 1 ? '${sign}under 1%' : '$sign${percent.round()}%';
 }
 
+/// One line of the profit and loss. A total stands out from the lines above it.
 class _PLRow extends StatelessWidget {
   final String label;
   final double value;
   final Color color;
   final bool isDivider;
-  final bool isBold;
-  final bool isLarge;
-
-  const _PLRow(
-    this.label,
-    this.value,
-    this.color, {
-    this.isDivider = false,
-    this.isBold = false,
-    this.isLarge = false,
-  });
+  final bool isTotal;
+  const _PLRow(this.label, this.value, this.color, {this.isDivider = false, this.isTotal = false});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (isDivider) const Divider(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: isLarge ? 15 : 13,
-                    fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Text(
-                value < 0
-                    ? '- ${AppFormatters.formatCurrency(-value)}'
-                    : AppFormatters.formatCurrency(value),
-                style: TextStyle(
-                  fontSize: isLarge ? 16 : 13,
-                  fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-                  color: color,
-                ),
-              ),
-            ],
+  Widget build(BuildContext context) => Column(
+        children: [
+          if (isDivider) const Divider(height: 12),
+          ValueRow(
+            label,
+            '${value < 0 ? '- ' : ''}${AppFormatters.formatCurrency(value.abs())}',
+            color: color,
+            isTotal: isTotal,
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
 }

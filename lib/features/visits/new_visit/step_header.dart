@@ -24,11 +24,7 @@ class StepHeader extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.heading,
           ),
           ?trailing,
           const Spacer(),
@@ -43,7 +39,7 @@ class StepHeader extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     color: i <= step ? AppColors.primary : AppColors.divider,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
                 ),
               ),

@@ -125,10 +125,9 @@ class _SetupScreenState extends State<SetupScreen> {
 
   List<Widget> _heading(String title, String text) => [
         Text(title,
-            style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            style: AppText.title),
         const SizedBox(height: 8),
-        Text(text, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+        Text(text, style: AppText.body),
         const SizedBox(height: 24),
       ];
 
@@ -276,7 +275,7 @@ class _Choice extends StatelessWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.all(16),
           leading: Icon(icon, size: 32, color: AppColors.primary),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(title, style: AppText.row),
           subtitle: Text(text),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: onTap,
@@ -301,10 +300,9 @@ class _Note extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
                 const SizedBox(height: 4),
-                Text(text, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                Text(text, style: AppText.body),
               ],
             ),
           ),

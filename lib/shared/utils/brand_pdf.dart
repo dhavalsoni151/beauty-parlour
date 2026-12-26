@@ -42,7 +42,7 @@ class BrandPdf {
       ..addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a5,
-          margin: const pw.EdgeInsets.all(28),
+          margin: const pw.EdgeInsets.all(24),
           theme: pw.ThemeData.withFont(base: _regular, bold: _bold).copyWith(
             defaultTextStyle: pw.TextStyle(font: _regular, fontBold: _bold, fontSize: 10),
           ),
@@ -66,7 +66,7 @@ class BrandPdf {
     children: [
       if (_logo != null) ...[
         pw.Image(pw.MemoryImage(_logo), width: 48, height: 48),
-        pw.SizedBox(width: 10),
+        pw.SizedBox(width: 12),
       ],
       pw.Expanded(
         child: pw.Column(
@@ -85,7 +85,7 @@ class BrandPdf {
           ],
         ),
       ),
-      pw.SizedBox(width: 10),
+      pw.SizedBox(width: 12),
       pw.Text(title, style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
     ],
   );

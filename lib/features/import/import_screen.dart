@@ -148,7 +148,7 @@ class _ImportScreenState extends State<ImportScreen> {
         const Text(
           'Get the template and fill it in on a computer or phone. Then choose the file here. '
           'You see what will be added before anything is saved.',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: AppText.body,
         ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
@@ -229,9 +229,9 @@ class _ImportScreenState extends State<ImportScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+                    style: AppText.heading.copyWith(color: color)),
                 if (text != null)
-                  Text(text, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  Text(text, style: AppText.body),
               ],
             ),
           ),

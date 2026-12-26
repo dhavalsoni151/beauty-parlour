@@ -73,19 +73,19 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         children: [
           // Info banner
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.infoLight,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
+              color: AppColors.fill,
+              borderRadius: BorderRadius.circular(AppRadius.medium),
+              border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
             ),
             child: const Row(
               children: [
-                Icon(Icons.info_rounded, color: AppColors.info, size: 20),
-                SizedBox(width: 10),
+                Icon(Icons.info_rounded, color: AppColors.textSecondary, size: 20),
+                SizedBox(width: 12),
                 Expanded(child: Text(
                   'Backup saves all your data as a JSON file. Store it safely in Google Drive or send it to yourself.',
-                  style: TextStyle(fontSize: 13, color: AppColors.info),
+                  style: AppText.body,
                 )),
               ],
             ),
@@ -93,14 +93,14 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           const SizedBox(height: 24),
 
           // Backup section
-          const Text('BACKUP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.5)),
-          const SizedBox(height: 10),
+          const Text('BACKUP', style: AppText.labelStrong),
+          const SizedBox(height: 12),
           _buildCard([
             _buildActionTile(
               Icons.cloud_upload_rounded,
               'Create Backup',
               'Export all data as a JSON file',
-              AppColors.info,
+              AppColors.textSecondary,
               _createBackup,
             ),
           ]),
@@ -112,34 +112,34 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 last == null
                     ? 'No backup made yet'
                     : 'Last backup: ${AppFormatters.formatDateTime(last)}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: AppText.label,
               );
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Restore section
-          const Text('RESTORE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.5)),
-          const SizedBox(height: 10),
+          const Text('RESTORE', style: AppText.labelStrong),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.errorLight,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
               border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.warning_rounded, color: AppColors.error, size: 20),
-                SizedBox(width: 10),
+                const Icon(Icons.warning_rounded, color: AppColors.error, size: 20),
+                const SizedBox(width: 12),
                 Expanded(child: Text(
                   'Restoring replaces ALL existing data. A copy of your current data is kept on this phone first, so you can undo it.',
-                  style: TextStyle(fontSize: 13, color: AppColors.error),
+                  style: AppText.body.copyWith(color: AppColors.error),
                 )),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _buildCard([
             _buildActionTile(
               Icons.cloud_download_rounded,
@@ -150,7 +150,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             ),
           ]),
           if (_safetyCopy != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             _buildCard([
               _buildActionTile(
                 Icons.undo_rounded,
@@ -178,7 +178,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: _isError ? AppColors.errorLight : AppColors.successLight,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                 ),
                 child: Row(
                   children: [
@@ -190,7 +190,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(_statusMessage,
-                          style: TextStyle(fontSize: 13, color: color)),
+                          style: AppText.body.copyWith(color: color)),
                     ),
                   ],
                 ),
@@ -204,7 +204,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(children: children),
@@ -218,7 +218,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         children: [
           Container(
             width: 44, height: 44,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.medium)),
             child: Icon(icon, color: color, size: 22),
           ),
           const SizedBox(width: 12),
@@ -226,12 +226,12 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Text(title, style: AppText.row),
+                Text(subtitle, style: AppText.label),
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: _isLoading ? AppColors.textHint : color),
+          Icon(Icons.chevron_right_rounded, color: _isLoading ? AppColors.textSecondary : color),
         ],
       ),
     );
@@ -407,7 +407,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         title: const Text('Restore Report'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
-              style: const TextStyle(fontSize: 12, height: 1.4)),
+              style: AppText.label.copyWith(color: AppColors.textPrimary)),
         ),
         actions: [
           TextButton(

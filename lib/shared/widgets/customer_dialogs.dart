@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/customer_models.dart';
@@ -160,7 +162,7 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              Text(_error!, style: AppText.body.copyWith(color: AppColors.error)),
             ],
           ],
         ),

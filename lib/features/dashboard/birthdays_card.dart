@@ -60,7 +60,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -72,8 +72,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Birthdays',
-                    style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_note_rounded),
@@ -89,7 +88,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
           else if (_birthdays.isEmpty)
             const Text(
               'No one to greet in the next ${Birthday.daysAhead} days.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: AppText.body,
             )
           else
             for (final birthday in _birthdays)
@@ -100,12 +99,9 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(birthday.customer.name,
-                            style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary)),
+                            style: AppText.row),
                         Text(birthday.when,
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            style: AppText.label),
                       ],
                     ),
                   ),

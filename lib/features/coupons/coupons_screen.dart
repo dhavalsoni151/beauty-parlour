@@ -82,7 +82,7 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
                     Card(
                       margin: const EdgeInsets.only(bottom: 12),
                       child: ListTile(
-                        title: Text(c.code, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        title: Text(c.code, style: AppText.row),
                         subtitle: Text(_describe(c)),
                         onTap: () => _edit(c),
                         trailing: IconButton(

@@ -60,18 +60,17 @@ class _PinLockScreenState extends State<PinLockScreen> {
                 const Icon(Icons.lock_rounded, size: 56, color: AppColors.primary),
                 const SizedBox(height: 16),
                 const Text('Enter PIN',
-                    style: TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                const SizedBox(height: 6),
+                    style: AppText.title),
+                const SizedBox(height: 8),
                 Consumer<SettingsProvider>(
                   builder: (context, s, _) => Text(
                     s.parlourName,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    style: AppText.body,
                   ),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(fontSize: 12, color: AppColors.error)),
+                  Text(_error!, style: AppText.label.copyWith(color: AppColors.error)),
                 ],
                 const SizedBox(height: 24),
                 PinPad(value: _value, onChanged: _onChanged),

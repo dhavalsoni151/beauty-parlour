@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'report_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 class PackagesTab extends StatelessWidget {
   final List<Map<String, dynamic>> sales;
@@ -66,7 +67,7 @@ class PackagesTab extends StatelessWidget {
         // Package Sales
         const Text(
           'Package Sales',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          style: AppText.heading,
         ),
         const SizedBox(height: 8),
         if (sales.isEmpty)
@@ -74,14 +75,14 @@ class PackagesTab extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'No package sales in this range.',
-              style: TextStyle(fontSize: 12, color: AppColors.textHint),
+              style: AppText.label,
             ),
           )
         else
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
               border: Border.all(color: AppColors.divider),
             ),
             padding: const EdgeInsets.all(12),
@@ -101,19 +102,19 @@ class PackagesTab extends StatelessWidget {
                           Expanded(
                             child: Text(
                               row['package_name'] as String? ?? 'Package',
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                              style: AppText.row,
                             ),
                           ),
                           Text(
                             '×$used',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                            style: AppText.label,
                           ),
                         ],
                       ),
                       const SizedBox(height: 4),
-                      SummaryLine('Normal Value', AppFormatters.formatCurrency(normal)),
-                      SummaryLine('Revenue', AppFormatters.formatCurrency(rev)),
-                      SummaryLine('Discount', AppFormatters.formatCurrency(disc)),
+                      ValueRow('Normal Value', AppFormatters.formatCurrency(normal)),
+                      ValueRow('Revenue', AppFormatters.formatCurrency(rev)),
+                      ValueRow('Discount', AppFormatters.formatCurrency(disc)),
                       const Divider(height: 16),
                     ],
                   ),
@@ -126,7 +127,7 @@ class PackagesTab extends StatelessWidget {
         // Package Expiry Report
         const Text(
           'Package Expiry',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          style: AppText.heading,
         ),
         const SizedBox(height: 8),
         if (expiringSoon.isEmpty && expired.isEmpty)
@@ -134,7 +135,7 @@ class PackagesTab extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'No packages expiring soon or expired.',
-              style: TextStyle(fontSize: 12, color: AppColors.textHint),
+              style: AppText.label,
             ),
           )
         else ...[
@@ -150,7 +151,7 @@ class PackagesTab extends StatelessWidget {
         // Package Usage Report
         const Text(
           'Package Usage',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          style: AppText.heading,
         ),
         const SizedBox(height: 8),
         if (usage.isEmpty)
@@ -158,7 +159,7 @@ class PackagesTab extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'No package usage yet.',
-              style: TextStyle(fontSize: 12, color: AppColors.textHint),
+              style: AppText.label,
             ),
           )
         else
@@ -171,19 +172,15 @@ class PackagesTab extends StatelessWidget {
                   dense: true,
                   title: Text(
                     row['customer_name'] as String? ?? '',
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: AppText.row,
                   ),
                   subtitle: Text(
                     '${row['package_name']} · ${date != null ? AppFormatters.formatDate(date) : ''}',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                    style: AppText.label,
                   ),
                   trailing: Text(
                     AppFormatters.formatCurrency((row['amount'] as num? ?? 0).toDouble()),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.row.copyWith(color: AppColors.primary),
                   ),
                   onTap: () => context.push('/visit/${row['visit_id']}'),
                 );
@@ -208,7 +205,7 @@ class _PackageExpiryTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
@@ -218,12 +215,12 @@ class _PackageExpiryTile extends StatelessWidget {
           Expanded(
             child: Text(
               package.name,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              style: AppText.row,
             ),
           ),
           Text(
             '$label · ${package.expiryDate}',
-            style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+            style: AppText.labelStrong.copyWith(color: color),
           ),
         ],
       ),
