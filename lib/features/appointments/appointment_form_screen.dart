@@ -14,6 +14,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../packages/package_picker_sheet.dart';
 import '../../shared/widgets/customer_dialogs.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class AppointmentFormScreen extends StatefulWidget {
   final int? appointmentId;
@@ -28,7 +29,8 @@ class AppointmentFormScreen extends StatefulWidget {
   State<AppointmentFormScreen> createState() => _AppointmentFormScreenState();
 }
 
-class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
+class _AppointmentFormScreenState extends State<AppointmentFormScreen>
+    with LoadsData {
   static const int _directServiceTypeValue = -1;
 
   final _formKey = GlobalKey<FormState>();
@@ -62,14 +64,15 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     DateTime.now().add(const Duration(minutes: 30)),
   );
   int? _reminderMinutesBefore = 30;
-  bool _isLoading = true;
   bool _isSaving = false;
   Appointment? _existingAppointment;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadInitialData());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) loadData(_loadInitialData);
+    });
   }
 
   @override
@@ -83,6 +86,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     final categoryProvider = context.read<CategoryProvider>();
     await customerProvider.loadCustomers();
     await categoryProvider.loadCategories();
+    customerProvider.throwIfLoadFailed();
+    categoryProvider.throwIfLoadFailed();
 
     _customers = List<Customer>.from(customerProvider.allCustomers);
     _categories = List<Category>.from(categoryProvider.categories);
@@ -101,7 +106,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     if (widget.appointmentId != null) {
       final appointment =
           await context.read<AppointmentProvider>().getAppointment(widget.appointmentId!);
-      if (appointment != null) {
+      // Without it, saving would add a second appointment.
+      if (appointment == null) throw StateError('Appointment not found');
+      if (mounted) {
         _existingAppointment = appointment;
         _selectedCustomer = await customerProvider.getCustomer(appointment.customerId);
         if (_selectedCustomer != null &&
@@ -132,6 +139,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       final services = _existingAppointment!.services.isNotEmpty
           ? _existingAppointment!.services
           : await _legacyServiceAsList(_existingAppointment!);
+      _selectedServices.clear();
       for (final s in services) {
         _selectedServices.add(_AppointmentServiceEntry(
           serviceId: s.serviceId,
@@ -173,7 +181,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       }
     }
 
-    if (mounted) setState(() => _isLoading = false);
   }
 
   /// Converts a pre-multi-service appointment's legacy single-service columns
@@ -335,7 +342,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
 
       if (mounted) context.pop(true);
     } catch (e) {
-      _showMessage('Unable to save appointment: $e');
+      debugPrint('Saving an appointment failed: $e');
+      _showMessage('The appointment could not be saved. Please try again.');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -539,9 +547,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       appBar: AppBar(
         title: Text(widget.appointmentId == null ? 'New Appointment' : 'Edit Appointment'),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
+      body: whenLoaded(() => Form(
               key: _formKey,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -826,11 +832,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                   ),
                 ],
               ),
-            ),
+            )),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: ElevatedButton(
-          onPressed: _isSaving ? null : _save,
+          onPressed: _isSaving || isLoading || loadFailed ? null : _save,
           child: Text(_isSaving ? 'Saving...' : 'Save Appointment'),
         ),
       ),

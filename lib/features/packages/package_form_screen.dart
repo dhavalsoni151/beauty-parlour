@@ -8,6 +8,7 @@ import '../../core/providers/package_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/utils/formatters.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class PackageFormScreen extends StatefulWidget {
   final int? packageId;
@@ -17,7 +18,7 @@ class PackageFormScreen extends StatefulWidget {
   State<PackageFormScreen> createState() => _PackageFormScreenState();
 }
 
-class _PackageFormScreenState extends State<PackageFormScreen> {
+class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
@@ -27,7 +28,6 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
   DateTime _expiryDate = DateTime.now().add(const Duration(days: 30));
   bool _isActive = true;
   bool _isSaving = false;
-  bool _isLoading = true;
   Package? _existing;
 
   final List<PackageService> _services = [];
@@ -41,15 +41,23 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) loadData(_load);
+    });
   }
 
   Future<void> _load() async {
-    await context.read<CategoryProvider>().loadCategories();
-    await context.read<ServiceProvider>().loadServices();
+    final categories = context.read<CategoryProvider>();
+    final services = context.read<ServiceProvider>();
+    final packages = context.read<PackageProvider>();
+    await categories.loadCategories();
+    await services.loadServices();
+    categories.throwIfLoadFailed();
+    services.throwIfLoadFailed();
     if (widget.packageId != null) {
-      final pkg = await context.read<PackageProvider>().getPackage(widget.packageId!);
-      if (pkg != null) {
+      final pkg = await packages.getPackage(widget.packageId!);
+      if (pkg == null) throw StateError('Package not found');
+      if (mounted) {
         _existing = pkg;
         _nameCtrl.text = pkg.name;
         _descCtrl.text = pkg.description ?? '';
@@ -57,10 +65,11 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
         _startDate = DateTime.tryParse(pkg.startDate) ?? DateTime.now();
         _expiryDate = DateTime.tryParse(pkg.expiryDate) ?? DateTime.now();
         _isActive = pkg.isActive;
-        _services.addAll(pkg.services);
+        _services
+          ..clear()
+          ..addAll(pkg.services);
       }
     }
-    if (mounted) setState(() => _isLoading = false);
   }
 
   @override
@@ -78,8 +87,8 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (isLoading || loadFailed) {
+      return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -475,8 +484,9 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
       if (mounted) context.pop(true);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to save package: $e')));
+        debugPrint('Saving a package failed: $e');
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('The package could not be saved. Please try again.')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

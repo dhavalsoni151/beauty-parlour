@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../utils/formatters.dart';
+import 'load_state.dart';
 
-class DashboardProvider extends ChangeNotifier {
+class DashboardProvider extends ChangeNotifier with LoadState {
   final _reportDao = ReportDao();
   final _packageDao = PackageDao();
 
@@ -23,7 +24,6 @@ class DashboardProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _topServices = [];
   List<Map<String, dynamic>> _paymentBreakdown = [];
   Map<String, dynamic> _monthPackageStats = {};
-  bool _isLoading = false;
 
   Map<String, dynamic> get todayStats => _todayStats;
   Map<String, dynamic> get monthStats => _monthStats;
@@ -34,12 +34,10 @@ class DashboardProvider extends ChangeNotifier {
   /// Packages sold, package revenue/discount for the current month, plus
   /// how many packages are currently active and expiring within 7 days.
   Map<String, dynamic> get monthPackageStats => _monthPackageStats;
-  bool get isLoading => _isLoading;
 
-  Future<void> loadDashboard() async {
-    _isLoading = true;
-    notifyListeners();
+  Future<void> loadDashboard() => load('dashboard', _fetch);
 
+  Future<void> _fetch() async {
     final today = DateRange.today();
     final month = DateRange.thisMonth();
 
@@ -70,8 +68,5 @@ class DashboardProvider extends ChangeNotifier {
       month.start.toIso8601String(),
       month.endExclusive.toIso8601String(),
     );
-
-    _isLoading = false;
-    notifyListeners();
   }
 }

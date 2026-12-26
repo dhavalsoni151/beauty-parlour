@@ -74,5 +74,7 @@ Routes use `go_router` and are all defined in `lib/app.dart`.
 - **Bills are snapshots.** Visit lines store their own names and prices. Never rebuild an old bill from the current catalogue.
 - **Date ranges exclude the end.** Report queries use `>= start AND < endExclusive`; get both from `DateRange`.
 - **Report totals are calculated in SQL,** not by looping over rows in Dart.
-- **DAOs throw friendly errors.** Catch `DuplicateException` and `InUseException` and show their message.
+- **DAOs throw friendly errors.** Those that implement `UserMessageException` carry a message meant for the user. Never show any other error's text.
+- **Loading can fail.** Providers use the `LoadState` mixin, and screens that load their own data use `LoadsData`. Show `LoadError`, with its Retry button, when `loadFailed` is true. An empty list and a failed load must look different.
+- **Saving can fail.** Save through `trySave` (`lib/shared/widgets/load_and_save.dart`), and use `DialogSaveButton` in dialogs. They show a message and keep what was typed.
 - **Multi-row writes belong in a transaction.** See `VisitDao.insertVisit`.

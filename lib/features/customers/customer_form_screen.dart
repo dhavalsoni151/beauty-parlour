@@ -6,6 +6,7 @@ import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/customer_dialogs.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class CustomerFormScreen extends StatefulWidget {
   final int? customerId;
@@ -15,7 +16,8 @@ class CustomerFormScreen extends StatefulWidget {
   State<CustomerFormScreen> createState() => _CustomerFormScreenState();
 }
 
-class _CustomerFormScreenState extends State<CustomerFormScreen> {
+class _CustomerFormScreenState extends State<CustomerFormScreen>
+    with LoadsData {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
@@ -29,19 +31,23 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
   @override
   void initState() {
     super.initState();
-    if (isEditing) _loadCustomer();
+    if (isEditing) {
+      loadData(_loadCustomer);
+    } else {
+      isLoading = false;
+    }
   }
 
   Future<void> _loadCustomer() async {
     _existing = await context.read<CustomerProvider>().getCustomer(widget.customerId!);
-    if (_existing != null) {
+    if (_existing == null) throw StateError('Customer not found');
+    if (mounted) {
       _nameCtrl.text = _existing!.name;
       _phoneCtrl.text = _existing!.phone ?? '';
       _notesCtrl.text = _existing!.notes ?? '';
       if (_existing!.birthDate != null) {
         _birthDate = DateTime.tryParse(_existing!.birthDate!);
       }
-      setState(() {});
     }
   }
 
@@ -57,7 +63,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
-      if (!await _phoneIsFine() || !mounted) return;
+      var goOn = false;
+      await trySave(context, () async => goOn = await _phoneIsFine());
+      if (!goOn || !mounted) return;
       final now = DateTime.now().toIso8601String();
       final customer = Customer(
         id: _existing?.id,
@@ -70,12 +78,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       );
 
       final provider = context.read<CustomerProvider>();
-      if (isEditing) {
-        await provider.updateCustomer(customer);
-      } else {
-        await provider.addCustomer(customer);
-      }
-      if (mounted) context.pop();
+      final saved = await trySave(
+          context,
+          () => isEditing
+              ? provider.updateCustomer(customer)
+              : provider.addCustomer(customer),
+          failure: 'The customer could not be saved. Please try again.');
+      if (saved && mounted) context.pop();
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -115,7 +124,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             ),
         ],
       ),
-      body: Form(
+      body: whenLoaded(() => Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -156,7 +165,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -259,8 +268,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       confirmColor: AppColors.error,
     );
     if (confirmed && mounted) {
-      await context.read<CustomerProvider>().setActive(widget.customerId!, false);
-      if (mounted) context.pop();
+      final provider = context.read<CustomerProvider>();
+      final saved = await trySave(context, () => provider.setActive(widget.customerId!, false),
+          failure: 'The customer could not be deactivated. Please try again.');
+      if (saved && mounted) context.pop();
     }
   }
 }

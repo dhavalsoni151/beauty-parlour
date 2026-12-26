@@ -19,7 +19,6 @@ Task 1.2 stops bills being edited while written off or reduced below the amount 
 | Issue | Effect | Where |
 | --- | --- | --- |
 | A package's service amounts don't have to add up to its price | The bill charges the sum of the service amounts, not the package price | `package_form_screen.dart`, `_save`; `new_visit_screen.dart`, `_addPackage` |
-| Most providers don't handle load errors | A screen can stay on its loading spinner | `lib/core/providers/` |
 
 ## Missing actions
 

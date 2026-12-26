@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 4 — Everyday Workflow Gaps
-**Last Completed:** Task 4.2 (Customer management), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 4.3 (Clear error handling). Subtasks 2.1.1 and 2.2.2 wait for the owner
+**Last Completed:** Task 4.3 (Clear error handling), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 4.4 (Appointment notifications). Subtasks 2.1.1 and 2.2.2 wait for the owner
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 163 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (132 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 154 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (169 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -272,7 +272,7 @@ A task is only ✅ DONE when:
 | Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ✅ DONE | 3/3 tasks |
-| Phase 4 | Everyday Workflow Gaps | 🔄 IN PROGRESS | 2/4 tasks |
+| Phase 4 | Everyday Workflow Gaps | 🔄 IN PROGRESS | 3/4 tasks |
 | Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/7 tasks |
@@ -428,11 +428,11 @@ Fill the gaps staff are likely to meet in daily use.
   * [x] ✅ DONE 4.2.2: Warn about duplicate phone numbers
     * *Prompt:* "When a phone number already belongs to a customer, warn and offer to open that customer. Let the user continue. Update 4.2.2 status."
 
-* **Task 4.3: Clear error handling** — ⬜ TODO
+* **Task 4.3: Clear error handling** — ✅ DONE
   **Task Prompt:** "Complete Task 4.3 (subtasks 4.3.1–4.3.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 4.3.1: Stop screens loading forever after an error
+  * [x] ✅ DONE 4.3.1: Stop screens loading forever after an error
     * *Prompt:* "Make every provider clear its loading state on failure and expose the error. Show a message with Retry. Update 4.3.1 status."
-  * [ ] ⬜ TODO 4.3.2: Show an error when saving fails
+  * [x] ✅ DONE 4.3.2: Show an error when saving fails
     * *Prompt:* "Check every form's save action and show a clear message on failure without losing what was typed. Update 4.3.2 status."
 
 * **Task 4.4: Appointment notifications** — ⬜ TODO

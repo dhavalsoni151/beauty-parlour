@@ -1,42 +1,38 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../models/visit_models.dart';
+import 'load_state.dart';
 
-class ExpenseProvider extends ChangeNotifier {
+class ExpenseProvider extends ChangeNotifier with LoadState {
   final _expenseDao = ExpenseDao();
   final _reportDao = ReportDao();
 
   List<Expense> _expenses = [];
   List<ExpenseCategory> _categories = [];
-  bool _isLoading = false;
   int? _selectedCategoryId;
   String? _startDate;
   String? _endDate;
 
   List<Expense> get expenses => _expenses;
   List<ExpenseCategory> get categories => _categories;
-  bool get isLoading => _isLoading;
 
   Future<void> loadExpenses(
-      {String? startDate, String? endDate, int? categoryId}) async {
-    _isLoading = true;
-    notifyListeners();
+      {String? startDate, String? endDate, int? categoryId}) {
     _selectedCategoryId = categoryId;
     _startDate = startDate;
     _endDate = endDate;
-    _expenses = await _expenseDao.getExpenses(
-      startDate: startDate,
-      endDate: endDate,
-      categoryId: categoryId,
-    );
-    _isLoading = false;
-    notifyListeners();
+    return load('expenses', () async {
+      _expenses = await _expenseDao.getExpenses(
+        startDate: startDate,
+        endDate: endDate,
+        categoryId: categoryId,
+      );
+    });
   }
 
-  Future<void> loadCategories() async {
-    _categories = await _expenseDao.getCategories();
-    notifyListeners();
-  }
+  Future<void> loadCategories() => load('expense categories', () async {
+        _categories = await _expenseDao.getCategories();
+      });
 
   double get totalExpenses => _expenses.fold(0, (sum, e) => sum + e.amount);
 

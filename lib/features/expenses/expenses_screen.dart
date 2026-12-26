@@ -7,6 +7,7 @@ import '../../core/providers/dashboard_provider.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -59,6 +60,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             child: Consumer<ExpenseProvider>(
               builder: (context, provider, _) {
                 if (provider.isLoading) return const Center(child: CircularProgressIndicator());
+                if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final expenses = provider.expenses;
                 final total = provider.totalExpenses;
 
@@ -189,8 +191,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       confirmColor: AppColors.error,
     );
     if (confirmed && mounted) {
-      await context.read<ExpenseProvider>().deleteExpense(id);
-      if (mounted) await context.read<DashboardProvider>().loadDashboard();
+      final provider = context.read<ExpenseProvider>();
+      final deleted = await trySave(context, () => provider.deleteExpense(id),
+          failure: 'The expense could not be deleted. Please try again.');
+      if (deleted && mounted) await context.read<DashboardProvider>().loadDashboard();
     }
   }
 }

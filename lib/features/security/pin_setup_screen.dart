@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import 'pin_pad.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 /// Two-step "enter PIN" → "confirm PIN" flow, used both to set a new PIN and
 /// to change an existing one. Pops `true` on success.
@@ -36,8 +37,13 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
     }
 
     if (v == _firstPin) {
-      await context.read<SettingsProvider>().setPin(v);
-      if (mounted) Navigator.pop(context, true);
+      final settings = context.read<SettingsProvider>();
+      if (await trySave(context, () => settings.setPin(v),
+          failure: 'The PIN could not be saved. Please try again.')) {
+        if (mounted) Navigator.pop(context, true);
+      } else if (mounted) {
+        setState(() => _value = '');
+      }
     } else {
       setState(() {
         _error = 'PINs did not match. Try again.';

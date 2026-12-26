@@ -11,9 +11,15 @@ Future<bool> isLinked(
   return false;
 }
 
+/// An error whose [message] is written for the user.
+abstract interface class UserMessageException implements Exception {
+  String get message;
+}
+
 /// Thrown by DAOs when a uniqueness constraint would be violated, so the UI can
 /// show a friendly validation message instead of a raw SQLite error.
-class DuplicateException implements Exception {
+class DuplicateException implements UserMessageException {
+  @override
   final String message;
   const DuplicateException(this.message);
   @override
@@ -24,7 +30,8 @@ class DuplicateException implements Exception {
 /// category that still has service types/services, or a customer that still
 /// has visits), so the UI can show a friendly validation message instead of a
 /// raw SQLite foreign-key error.
-class InUseException implements Exception {
+class InUseException implements UserMessageException {
+  @override
   final String message;
   const InUseException(this.message);
   @override
@@ -33,7 +40,8 @@ class InUseException implements Exception {
 
 /// Thrown when a change to a bill would break its totals. [message] is safe to
 /// show to the user.
-class BillException implements Exception {
+class BillException implements UserMessageException {
+  @override
   final String message;
   const BillException(this.message);
   @override
@@ -42,7 +50,8 @@ class BillException implements Exception {
 
 /// Thrown when a backup file cannot be restored. [message] is safe to show to
 /// the user.
-class BackupException implements Exception {
+class BackupException implements UserMessageException {
+  @override
   final String message;
   const BackupException(this.message);
   @override

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/models/visit_models.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class ExpenseFormScreen extends StatefulWidget {
   final int? expenseId;
@@ -14,7 +15,7 @@ class ExpenseFormScreen extends StatefulWidget {
   State<ExpenseFormScreen> createState() => _ExpenseFormScreenState();
 }
 
-class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
+class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
   final _formKey = GlobalKey<FormState>();
   final _descCtrl = TextEditingController();
   final _amountCtrl = TextEditingController();
@@ -28,13 +29,19 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await context.read<ExpenseProvider>().loadCategories();
-      if (widget.expenseId != null) _loadExpense();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) loadData(_fetch);
     });
   }
 
-  Future<void> _loadExpense() async {
+  Future<void> _fetch() async {
+    final provider = context.read<ExpenseProvider>();
+    await provider.loadCategories();
+    provider.throwIfLoadFailed();
+    if (widget.expenseId != null) _loadExpense();
+  }
+
+  void _loadExpense() {
     // Load from list
     final list = context.read<ExpenseProvider>().expenses;
     _existing = list.firstWhere((e) => e.id == widget.expenseId, orElse: () => throw Exception('not found'));
@@ -45,7 +52,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       _categoryId = _existing!.expenseCategoryId;
       _date = DateTime.parse(_existing!.expenseDate);
       _paymentMethod = _existing!.paymentMethod;
-      setState(() {});
     }
   }
 
@@ -62,7 +68,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F0F5),
       appBar: AppBar(title: Text(widget.expenseId != null ? 'Edit Expense' : 'Add Expense')),
-      body: Consumer<ExpenseProvider>(
+      body: whenLoaded(() => Consumer<ExpenseProvider>(
         builder: (context, provider, _) {
           final cats = provider.categories;
           if (_categoryId == null && cats.isNotEmpty) {
@@ -168,7 +174,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
             ),
           );
         },
-      ),
+      )),
     );
   }
 
@@ -211,11 +217,13 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       );
       final provider = context.read<ExpenseProvider>();
       final dashboard = context.read<DashboardProvider>();
-      if (_existing != null) {
-        await provider.updateExpense(expense);
-      } else {
-        await provider.addExpense(expense);
-      }
+      final saved = await trySave(
+          context,
+          () => _existing != null
+              ? provider.updateExpense(expense)
+              : provider.addExpense(expense),
+          failure: 'The expense could not be saved. Please try again.');
+      if (!saved) return;
       await dashboard.loadDashboard();
       if (mounted) context.pop();
     } finally {

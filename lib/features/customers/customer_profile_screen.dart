@@ -10,6 +10,7 @@ import '../../core/models/visit_models.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class CustomerProfileScreen extends StatefulWidget {
   final int customerId;
@@ -19,12 +20,12 @@ class CustomerProfileScreen extends StatefulWidget {
   State<CustomerProfileScreen> createState() => _CustomerProfileScreenState();
 }
 
-class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
+class _CustomerProfileScreenState extends State<CustomerProfileScreen>
+    with LoadsData {
   Customer? _customer;
   Map<String, dynamic>? _stats;
   List<Visit> _visits = [];
   List<Reminder> _reminders = [];
-  bool _isLoading = true;
 
   @override
   void initState() {
@@ -32,8 +33,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
     _loadData();
   }
 
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadData() => loadData(_fetch);
+
+  Future<void> _fetch() async {
     _customer = await context.read<CustomerProvider>().getCustomer(widget.customerId);
     _stats = await context.read<CustomerProvider>().getCustomerStats(widget.customerId);
     _visits = await context.read<VisitProvider>().getVisitsForCustomer(widget.customerId);
@@ -42,13 +44,12 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
       v.services = await context.read<VisitProvider>().getVisit(v.id!).then((full) => full?.services ?? []);
     }
     _reminders = await ReminderDao().getForCustomer(widget.customerId);
-    if (mounted) setState(() => _isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (isLoading || loadFailed) {
+      return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
     if (_customer == null) {
       return const Scaffold(body: Center(child: Text('Customer not found')));
@@ -187,16 +188,12 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
   }
 
   Future<void> _reactivate() async {
+    final provider = context.read<CustomerProvider>();
     final messenger = ScaffoldMessenger.of(context);
-    String message;
-    try {
-      await context.read<CustomerProvider>().setActive(widget.customerId, true);
-      message = '${_customer!.name} is active again';
-    } catch (e) {
-      debugPrint('Reactivating a customer failed: $e');
-      message = 'The customer could not be reactivated. Please try again.';
-    }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    final saved = await trySave(context, () => provider.setActive(widget.customerId, true),
+        failure: 'The customer could not be reactivated. Please try again.');
+    if (!saved) return;
+    messenger.showSnackBar(SnackBar(content: Text('${_customer!.name} is active again')));
     if (mounted) await _loadData();
   }
 

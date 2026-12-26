@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../models/customer_models.dart';
+import 'load_state.dart';
 
-class CustomerProvider extends ChangeNotifier {
+class CustomerProvider extends ChangeNotifier with LoadState {
   final _customerDao = CustomerDao();
   final _reportDao = ReportDao();
 
   List<Customer> _customers = []; // active and inactive
   bool _showInactive = false;
   List<Customer> _filteredCustomers = [];
-  bool _isLoading = false;
   String _searchQuery = '';
 
   /// What the customer list shows: active or inactive customers that match the
@@ -19,16 +19,11 @@ class CustomerProvider extends ChangeNotifier {
 
   /// Every active customer, for choosing one on another screen.
   List<Customer> get allCustomers => _customers.where((c) => c.isActive).toList();
-  bool get isLoading => _isLoading;
 
-  Future<void> loadCustomers() async {
-    _isLoading = true;
-    notifyListeners();
-    _customers = await _customerDao.getAll(activeOnly: false);
-    _applyFilter();
-    _isLoading = false;
-    notifyListeners();
-  }
+  Future<void> loadCustomers() => load('customers', () async {
+        _customers = await _customerDao.getAll(activeOnly: false);
+        _applyFilter();
+      });
 
   void setShowInactive(bool value) {
     _showInactive = value;

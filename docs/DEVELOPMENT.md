@@ -70,6 +70,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/collected_by_payment_date_test.dart` | Money counted in the period it was paid |
 | `test/cancel_and_correct_test.dart` | Cancelling visits, correcting payments, and leaving both out of every report |
 | `test/customer_management_test.dart` | Inactive customers and duplicate phone numbers |
+| `test/load_and_save_errors_test.dart` | Every screen's Retry, and messages when a save fails |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

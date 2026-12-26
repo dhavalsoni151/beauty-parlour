@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/package_provider.dart';
 import '../../core/providers/settings_provider.dart';
-import '../../core/database/daos/db_exceptions.dart';
 import '../../core/models/package_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class PackagesScreen extends StatefulWidget {
   const PackagesScreen({super.key});
@@ -36,6 +36,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
           if (provider.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final packages = provider.packages;
           if (packages.isEmpty) {
             return EmptyState(
@@ -126,7 +127,10 @@ class _PackageCard extends StatelessWidget {
                   label: const Text('Edit'),
                 ),
                 TextButton.icon(
-                  onPressed: () => context.read<PackageProvider>().toggleActive(package),
+                  onPressed: () {
+                    final provider = context.read<PackageProvider>();
+                    trySave(context, () => provider.toggleActive(package));
+                  },
                   icon: Icon(package.isActive ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 16),
                   label: Text(package.isActive ? 'Deactivate' : 'Activate'),
                 ),
@@ -199,13 +203,9 @@ class _PackageCard extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    try {
-      await context.read<PackageProvider>().deletePackage(package);
-    } on InUseException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    }
+    final provider = context.read<PackageProvider>();
+    await trySave(context, () => provider.deletePackage(package),
+        failure: 'The package could not be deleted. Please try again.');
   }
 }
 

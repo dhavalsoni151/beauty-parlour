@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/models/customer_models.dart';
-import '../../core/database/daos/db_exceptions.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 /// Lists the service types within a single category. Each type can be
 /// expanded to show its services. Services with no type are handled on the
@@ -18,29 +18,31 @@ class ServiceTypesScreen extends StatefulWidget {
   State<ServiceTypesScreen> createState() => _ServiceTypesScreenState();
 }
 
-class _ServiceTypesScreenState extends State<ServiceTypesScreen> {
+class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData {
   Category? _category;
   List<ServiceType> _types = [];
-  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
-  Future<void> _load() async {
-    setState(() => _isLoading = true);
+  Future<void> _load() => loadData(_fetch);
+
+  Future<void> _fetch() async {
     final catProvider = context.read<CategoryProvider>();
     if (catProvider.categories.isEmpty) {
       await catProvider.loadCategories();
+      catProvider.throwIfLoadFailed();
     }
     _category = catProvider.categories
         .where((c) => c.id == widget.categoryId)
         .cast<Category?>()
         .firstWhere((c) => c != null, orElse: () => null);
     _types = await catProvider.loadServiceTypes(widget.categoryId);
-    if (mounted) setState(() => _isLoading = false);
   }
 
   @override
@@ -50,9 +52,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> {
       appBar: AppBar(
         title: Text(_category?.name ?? 'Service Types'),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _types.isEmpty
+      body: whenLoaded(() => _types.isEmpty
               ? EmptyState(
                   title: 'No Service Types',
                   subtitle:
@@ -69,14 +69,14 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> {
                     type: _types[i],
                     onEdit: () => _showTypeDialog(_types[i]),
                     onToggle: () async {
-                      await context
-                          .read<CategoryProvider>()
-                          .toggleServiceTypeActive(_types[i]);
-                      _load();
+                      final provider = context.read<CategoryProvider>();
+                      final saved = await trySave(
+                          context, () => provider.toggleServiceTypeActive(_types[i]));
+                      if (saved && mounted) _load();
                     },
                     onDelete: () => _deleteType(_types[i]),
                   ),
-                ),
+                )),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showTypeDialog(),
         icon: const Icon(Icons.add_rounded),
@@ -131,9 +131,10 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> {
           TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
+          DialogSaveButton(
+            label: existing != null ? 'Save' : 'Add',
+            onSave: () async {
+              if (!formKey.currentState!.validate()) return false;
               final type = ServiceType(
                 id: existing?.id,
                 categoryId: widget.categoryId,
@@ -147,22 +148,14 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> {
                     existing?.displayOrder ??
                     0,
               );
-              try {
-                if (existing != null) {
-                  await provider.updateServiceType(type);
-                } else {
-                  await provider.addServiceType(type);
-                }
-                if (ctx.mounted) Navigator.pop(ctx);
-                _load();
-              } on DuplicateException catch (e) {
-                if (ctx.mounted) {
-                  ScaffoldMessenger.of(ctx)
-                      .showSnackBar(SnackBar(content: Text(e.message)));
-                }
+              if (existing != null) {
+                await provider.updateServiceType(type);
+              } else {
+                await provider.addServiceType(type);
               }
+              if (mounted) _load();
+              return true;
             },
-            child: Text(existing != null ? 'Save' : 'Add'),
           ),
         ],
       ),
@@ -188,19 +181,14 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> {
       ),
     );
     if (confirmed != true) return;
-    try {
-      await context.read<CategoryProvider>().deleteServiceType(type);
-      _load();
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('"${type.name}" deleted')));
-      }
-    } on InUseException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    }
+    if (!mounted) return;
+    final provider = context.read<CategoryProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await trySave(context, () => provider.deleteServiceType(type),
+        failure: 'The service type could not be deleted. Please try again.');
+    if (!deleted) return;
+    messenger.showSnackBar(SnackBar(content: Text('"${type.name}" deleted')));
+    if (mounted) _load();
   }
 }
 
@@ -217,16 +205,15 @@ class _TypeCard extends StatefulWidget {
   State<_TypeCard> createState() => _TypeCardState();
 }
 
-class _TypeCardState extends State<_TypeCard> {
+class _TypeCardState extends State<_TypeCard> with LoadsData {
   List<Service>? _services;
   bool _expanded = false;
 
   Future<void> _loadServices() async {
-    final services = await context
+    _services = await context
         .read<ServiceProvider>()
         .getServicesForCategory(widget.type.categoryId,
             serviceTypeId: widget.type.id);
-    if (mounted) setState(() => _services = services);
   }
 
   @override
@@ -300,13 +287,17 @@ class _TypeCardState extends State<_TypeCard> {
             ),
             onTap: () {
               setState(() => _expanded = !_expanded);
-              if (_expanded && _services == null) _loadServices();
+              if (_expanded && _services == null) loadData(_loadServices);
             },
           ),
           if (_expanded)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: _services == null
+              child: loadFailed
+                  ? TextButton(
+                      onPressed: retryLoad,
+                      child: const Text('Could not load. Tap to retry.'))
+                  : _services == null
                   ? const Padding(
                       padding: EdgeInsets.all(8),
                       child: LinearProgressIndicator(),

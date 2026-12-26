@@ -5,10 +5,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/models/customer_models.dart';
-import '../../core/database/daos/db_exceptions.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -34,6 +34,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       body: Consumer<CategoryProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading) return const Center(child: CircularProgressIndicator());
+          if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           if (cats.isEmpty) {
             return EmptyState(
@@ -51,7 +52,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             itemBuilder: (context, i) => _CategoryCard(
               category: cats[i],
               onEdit: () => _showCategoryDialog(context, provider, cats[i]),
-              onToggle: () => provider.toggleActive(cats[i]),
+              onToggle: () => trySave(context, () => provider.toggleActive(cats[i])),
               onDelete: () => _deleteCategory(context, provider, cats[i]),
               onViewTypes: () =>
                   context.push('/service-types?categoryId=${cats[i].id}'),
@@ -111,9 +112,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
+          DialogSaveButton(
+            label: existing != null ? 'Save' : 'Add',
+            onSave: () async {
+              if (!formKey.currentState!.validate()) return false;
               final cat = Category(
                 id: existing?.id,
                 name: nameCtrl.text.trim(),
@@ -124,21 +126,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     existing?.displayOrder ??
                     0,
               );
-              try {
-                if (existing != null) {
-                  await provider.updateCategory(cat);
-                } else {
-                  await provider.addCategory(cat);
-                }
-                if (ctx.mounted) Navigator.pop(ctx);
-              } on DuplicateException catch (e) {
-                if (ctx.mounted) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(content: Text(e.message)));
-                }
+              if (existing != null) {
+                await provider.updateCategory(cat);
+              } else {
+                await provider.addCategory(cat);
               }
+              return true;
             },
-            child: Text(existing != null ? 'Save' : 'Add'),
           ),
         ],
       ),
@@ -148,10 +142,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   /// Builds a WhatsApp-ready list of all active services in [category] and
   /// shows the preview/send dialog.
   Future<void> _shareCategory(BuildContext context, Category category) async {
-    final services = await context
-        .read<ServiceProvider>()
-        .getServicesForCategory(category.id!);
-    if (!context.mounted) return;
+    final provider = context.read<ServiceProvider>();
+    var services = <Service>[];
+    final loaded = await trySave(context,
+        () async => services = await provider.getServicesForCategory(category.id!),
+        failure: 'The services could not be loaded. Please try again.');
+    if (!loaded || !context.mounted) return;
     if (services.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('"${category.name}" has no active services to share')));
@@ -199,17 +195,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       ),
     );
     if (confirmed != true) return;
-    try {
-      await provider.deleteCategory(category);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('"${category.name}" deleted')));
-      }
-    } on InUseException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await trySave(context, () => provider.deleteCategory(category),
+        failure: 'The category could not be deleted. Please try again.');
+    if (deleted) {
+      messenger.showSnackBar(SnackBar(content: Text('"${category.name}" deleted')));
     }
   }
 }

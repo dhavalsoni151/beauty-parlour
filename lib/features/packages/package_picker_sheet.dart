@@ -4,15 +4,20 @@ import '../../core/models/package_models.dart';
 import '../../core/providers/package_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 /// Shows every package valid (active + within its start/expiry date range)
 /// for [date] and lets the user pick one. Re-validates the pick before
 /// returning it, per the "validate again when selecting" business rule.
-/// Returns `null` if the user cancels or no valid packages exist.
+/// Returns `null` if the user cancels, no valid packages exist, or they could
+/// not be loaded.
 Future<Package?> showPackagePickerSheet(BuildContext context, String date) async {
   final provider = context.read<PackageProvider>();
-  final packages = await provider.getValidPackagesForDate(date);
-  if (!context.mounted) return null;
+  var packages = <Package>[];
+  final loaded = await trySave(
+      context, () async => packages = await provider.getValidPackagesForDate(date),
+      failure: 'The packages could not be loaded. Please try again.');
+  if (!loaded || !context.mounted) return null;
 
   if (packages.isEmpty) {
     await showDialog(
