@@ -45,6 +45,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         title: const Text('Expenses'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.event_repeat_rounded),
+            onPressed: () => context.push('/recurring-expenses'),
+            tooltip: 'Recurring Expenses',
+          ),
+          IconButton(
             icon: const Icon(Icons.category_rounded),
             onPressed: () async {
               final expenses = context.read<ExpenseProvider>();

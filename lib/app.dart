@@ -19,6 +19,7 @@ import 'features/visits/visit_detail_screen.dart';
 import 'features/payments/pending_payments_screen.dart';
 import 'features/cash_closing/cash_closing_screen.dart';
 import 'features/expenses/expenses_screen.dart';
+import 'features/expenses/recurring_expenses_screen.dart';
 import 'features/expenses/expense_form_screen.dart';
 import 'features/expenses/expense_categories_screen.dart';
 import 'features/reports/reports_home_screen.dart';
@@ -193,6 +194,11 @@ final GoRouter _router = GoRouter(
       path: '/expense/:id/edit',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => ExpenseFormScreen(expenseId: int.parse(s.pathParameters['id']!)),
+    ),
+    GoRoute(
+      path: '/recurring-expenses',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const RecurringExpensesScreen(),
     ),
     GoRoute(
       path: '/expense-categories',

@@ -21,6 +21,7 @@ erDiagram
     visits |o--o{ appointments : completes
     appointments ||--o{ appointment_services : lists
     expense_categories ||--o{ expenses : groups
+    expense_categories ||--o{ recurring_expenses : groups
 ```
 
 Foreign keys are enforced: SQLite refuses a row that points to a missing record. They are turned on each time the database opens, after any upgrade. `package_id` columns and `visits.coupon_id` are the exception, because they were added without a foreign key. The DAOs still check before deleting, so the user gets a clear message.
@@ -41,6 +42,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
 | `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals. So must a payment with a `cancelled_date` |
 | `expense_categories`, `expenses` | Spending |
+| `recurring_expenses` | Expenses that come back. `next_date` is the first date not yet added or skipped, and `start_date` keeps the day of the month |
 | `reminders` | Log of reminder actions |
 | `waiting_list`, `waiting_list_services` | Customers waiting for a free time, and what they want. `service_id` has no foreign key, so a service can still be deleted |
 | `cash_closings` | One row for each closed day: opening, received, spent, expected and counted cash, the difference and a note. The figures are kept as they were at closing |
@@ -80,6 +82,7 @@ Things to know:
 | 17 | Repeat bookings (`appointments.series_id`, the id of the first one) |
 | 18 | Waiting list (`waiting_list`, `waiting_list_services`) |
 | 19 | Discount coupons (`coupons`), and the coupon used on a bill |
+| 20 | Recurring expenses (`recurring_expenses`) |
 
 ### Changing the schema
 

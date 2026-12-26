@@ -106,7 +106,20 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 - A day has one closing, so closing it again replaces the earlier one.
 - Past closings are listed latest first, with differences in red.
 
+## Recurring expenses
+
+Expenses such as rent can repeat every week, month or year. The home screen lists each one from the day it is due.
+
+- Nothing is recorded until the user taps **Add** and confirms. The amount, payment method and date can be changed first, up to today.
+- **Skip** moves to the next date without recording anything.
+- Each due date can be dealt with only once. Several missed dates are asked about one after another.
+- A warning appears when a similar expense was already entered by hand: the same category, with the same description or amount, from a week before the date (2 days for weekly ones) until the next date.
+- One due on the 31st falls on the last day of shorter months.
+- Deleting a recurring expense keeps the expenses already added.
+
 ## Reports and dashboard
+
+**Sales target.** One target applies to every month until it is changed. The home screen compares it with this month's net sales and shows how much a day is still needed, counting today.
 
 | Figure | Meaning |
 | --- | --- |

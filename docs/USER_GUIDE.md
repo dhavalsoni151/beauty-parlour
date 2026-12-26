@@ -100,6 +100,15 @@ The **Birthdays** card on the home screen shows birthdays today and in the next 
 
 The file can contain customers' names and phone numbers, so send it only to someone you trust.
 
+## Set a sales target
+
+On the home screen, under **This Month**, tap **Set a Monthly Sales Target**. The card then shows how far you are and how much you need each day.
+
+## Record rent and other repeating expenses
+
+1. Open **Expenses** and tap the repeat icon at the top, then **Add**. Enter the amount, how often it repeats and the next date.
+2. When it is due, the home screen asks you. Tap **Add** once you have paid, or **Skip** if it doesn't apply this time.
+
 ## See your busiest times
 
 Open **Reports**, then **Busy Times**. It shows which days have the most visits and which hours have the most appointments.

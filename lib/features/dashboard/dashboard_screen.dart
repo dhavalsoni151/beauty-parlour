@@ -18,6 +18,8 @@ import '../../shared/utils/whatsapp_share.dart';
 import '../settings/backup_reminder_card.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'birthdays_card.dart';
+import 'due_expenses_card.dart';
+import 'sales_target_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -201,6 +203,7 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const BackupReminderCard(),
+          const DueExpensesCard(),
 
           // Quick actions
           _QuickActions(),
@@ -235,6 +238,8 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
 
           // This month summary
           const SectionHeader(title: 'This Month'),
+          const SizedBox(height: 12),
+          SalesTargetCard(sales: (month['net_sales'] as num? ?? 0).toDouble()),
           const SizedBox(height: 12),
           _MonthStats(stats: month),
           const SizedBox(height: 20),
