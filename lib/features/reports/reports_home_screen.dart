@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/database/database.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/package_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -29,10 +31,13 @@ class ReportsHomeScreen extends StatefulWidget {
 }
 
 class _ReportsHomeScreenState extends State<ReportsHomeScreen>
-    with SingleTickerProviderStateMixin, LoadsData {
+    with TickerProviderStateMixin, LoadsData {
   final _reportDao = ReportDao();
   final _packageDao = PackageDao();
-  late TabController _tabController;
+  TabController? _tabs;
+
+  /// The reports of features that aren't hidden.
+  List<ReportKind> _kinds = [];
 
   DateRange _currentRange = DateRange.thisMonth();
   String _startDate = DateRange.thisMonth().start.toIso8601String();
@@ -63,15 +68,31 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: ReportKind.values.length, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadReports();
     });
   }
 
+  /// Makes the tabs again when a feature was hidden or shown meanwhile, and
+  /// stays on the same report if it is still there.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final hidden = context.watch<SettingsProvider>().hiddenFeatures;
+    final kinds = [
+      for (final k in ReportKind.values)
+        if (!hidden.contains(k.feature)) k,
+    ];
+    if (listEquals(kinds, _kinds)) return;
+    final open = _tabs == null ? -1 : kinds.indexOf(_kinds[_tabs!.index]);
+    _kinds = kinds;
+    _tabs?.dispose();
+    _tabs = TabController(length: kinds.length, vsync: this, initialIndex: open < 0 ? 0 : open);
+  }
+
   @override
   void dispose() {
-    _tabController.dispose();
+    _tabs?.dispose();
     super.dispose();
   }
 
@@ -99,9 +120,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
 
     final (from, to) = monthDays(DateTime.now());
     _birthdays = await _reportDao.getBirthdaysInRange(from, to);
-    _appointmentStats = await appointments.getAppointmentStats(
-      _currentRange,
-    );
+    _appointmentStats = await appointments.getAppointmentStats(_currentRange);
     _visitsByWeekday = await _reportDao.getVisitsByWeekday(_startDate, _endDate);
     _bookingsByHour = await _reportDao.getAppointmentsByHour(_startDate, _endDate);
     _packageSales = await _packageDao.getPackageSalesReport(
@@ -122,7 +141,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   Future<void> _export() async {
     if (_isExporting) return;
     setState(() => _isExporting = true);
-    final kind = ReportKind.values[_tabController.index];
+    final kind = _kinds[_tabs!.index];
     final range = _currentRange;
     final parlour = context.read<SettingsProvider>().brand.name;
     await trySave(context, () async {
@@ -164,12 +183,12 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
           ),
         ],
         bottom: TabBar(
-          controller: _tabController,
+          controller: _tabs,
           isScrollable: true,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textHint,
           indicatorColor: AppColors.primary,
-          tabs: [for (final kind in ReportKind.values) Tab(text: kind.label)],
+          tabs: [for (final kind in _kinds) Tab(text: kind.label)],
         ),
       ),
       body: Column(
@@ -192,54 +211,58 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
             child: loadFailed
                 ? LoadError(onRetry: retryLoad)
                 : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      FinancialTab(
-                        summary: _summary,
-                        previous: _previous,
-                        previousDates: _currentRange.previous.datesLabel,
-                        paymentBreakdown: _paymentBreakdown,
-                      ),
-                      ServicesTab(
-                        topServices: _topServices,
-                        topCategories: _topCategories,
-                        sort: _serviceSort,
-                        onSortChanged: (s) {
-                          setState(() => _serviceSort = s);
-                          _loadReports();
-                        },
-                        startDate: _startDate,
-                        endDate: _endDate,
-                      ),
-                      CustomersTab(
-                        topCustomers: _topCustomers,
-                        topReferrers: _topReferrers,
-                        summary: _summary,
-                        sort: _customerSort,
-                        onSortChanged: (s) {
-                          setState(() => _customerSort = s);
-                          _loadReports();
-                        },
-                      ),
-                      ExpensesTab(expenseByCategory: _expenseByCategory, summary: _summary),
-                      BirthdaysTab(birthdays: _birthdays),
-                      AppointmentsTab(stats: _appointmentStats),
-                      BusyTimesTab(
-                        visitsByWeekday: _visitsByWeekday,
-                        bookingsByHour: _bookingsByHour,
-                        range: _currentRange,
-                      ),
-                      PackagesTab(
-                        sales: _packageSales,
-                        usage: _packageUsage,
-                        discountSummary: _packageDiscountSummary,
-                        expiry: _packageExpiry,
-                      ),
-                    ],
+                    controller: _tabs,
+                    children: [for (final kind in _kinds) _report(kind)],
                   ),
           ),
         ],
       ),
     );
   }
+
+  Widget _report(ReportKind kind) => switch (kind) {
+    ReportKind.financial => FinancialTab(
+      summary: _summary,
+      previous: _previous,
+      previousDates: _currentRange.previous.datesLabel,
+      paymentBreakdown: _paymentBreakdown,
+      showExpenses: context.shows(AppFeature.expenses),
+    ),
+    ReportKind.services => ServicesTab(
+      topServices: _topServices,
+      topCategories: _topCategories,
+      sort: _serviceSort,
+      onSortChanged: (s) {
+        setState(() => _serviceSort = s);
+        _loadReports();
+      },
+      startDate: _startDate,
+      endDate: _endDate,
+    ),
+    ReportKind.customers => CustomersTab(
+      topCustomers: _topCustomers,
+      topReferrers: _topReferrers,
+      summary: _summary,
+      sort: _customerSort,
+      onSortChanged: (s) {
+        setState(() => _customerSort = s);
+        _loadReports();
+      },
+    ),
+    ReportKind.expenses => ExpensesTab(expenseByCategory: _expenseByCategory, summary: _summary),
+    ReportKind.birthdays => BirthdaysTab(birthdays: _birthdays),
+    ReportKind.appointments => AppointmentsTab(stats: _appointmentStats),
+    ReportKind.busyTimes => BusyTimesTab(
+      visitsByWeekday: _visitsByWeekday,
+      bookingsByHour: _bookingsByHour,
+      showHours: context.shows(AppFeature.appointments),
+      range: _currentRange,
+    ),
+    ReportKind.packages => PackagesTab(
+      sales: _packageSales,
+      usage: _packageUsage,
+      discountSummary: _packageDiscountSummary,
+      expiry: _packageExpiry,
+    ),
+  };
 }

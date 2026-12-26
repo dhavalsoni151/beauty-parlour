@@ -131,6 +131,10 @@ Open **Reports**, then **Busy Times**. It shows which days have the most visits 
 1. Open **Reports**, then **Customers**, and tap **Lost Regular Customers**. These people came regularly and have stopped.
 2. Tap **Send** next to a name, check the message and share it.
 
+## Hide what you don't use
+
+Open **Settings** and scroll to **Features**. Turn off anything you don't use, such as **Packages**. Your records are kept, and you can turn it on again at any time.
+
 ## Correct a mistake
 
 | What is wrong | What to do |

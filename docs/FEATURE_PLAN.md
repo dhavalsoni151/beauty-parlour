@@ -437,9 +437,9 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.5.2: Handle currencies with decimals
     * *Prompt:* "Follow the whole-unit rule for rupees, and agree a rule before supporting currencies that need decimals. UPI and GST features stay India only. Update 12.5.2 status."
 
-* **Task 12.6: Turn features on or off** *(Depends on: 5.1)* — ⬜ TODO
+* **Task 12.6: Turn features on or off** *(Depends on: 5.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 12.6 (subtask 12.6.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.6.1: Add feature switches
+  * [x] ✅ DONE 12.6.1: Add feature switches
     * *Prompt:* "Let a parlour hide parts it doesn't use, such as packages, reminders or expenses, from menus, the home screen and reports. Hiding must never delete data. Update 12.6.1 status."
 
 * **Task 12.7: Neutral app name & icon** *(Depends on: 12.1, Q17)* — ⬜ TODO

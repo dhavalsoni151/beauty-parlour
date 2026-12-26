@@ -25,11 +25,15 @@ class BusyTimesTab extends StatelessWidget {
   final Map<int, int> bookingsByHour;
   final DateRange range;
 
+  /// Whether the parlour uses appointments.
+  final bool showHours;
+
   const BusyTimesTab({
     super.key,
     required this.visitsByWeekday,
     required this.bookingsByHour,
     required this.range,
+    this.showHours = true,
   });
 
   @override
@@ -65,16 +69,17 @@ class BusyTimesTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        _BarCard(
-          title: 'Appointments by Hour',
-          note: 'By start time. Cancelled appointments and visits without one are not counted.',
-          empty: 'No appointments in this period.',
-          bars: [
-            if (hours.isNotEmpty)
-              for (var hour = hours.reduce(min); hour <= hours.reduce(max); hour++)
-                (AppFormatters.formatHour(hour), bookingsByHour[hour] ?? 0, null),
-          ],
-        ),
+        if (showHours)
+          _BarCard(
+            title: 'Appointments by Hour',
+            note: 'By start time. Cancelled appointments and visits without one are not counted.',
+            empty: 'No appointments in this period.',
+            bars: [
+              if (hours.isNotEmpty)
+                for (var hour = hours.reduce(min); hour <= hours.reduce(max); hour++)
+                  (AppFormatters.formatHour(hour), bookingsByHour[hour] ?? 0, null),
+            ],
+          ),
       ],
     );
   }

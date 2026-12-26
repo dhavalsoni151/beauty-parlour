@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/models/app_feature.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 
 class MainScaffold extends StatelessWidget {
@@ -164,7 +166,7 @@ class _MoreNavItem extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => SingleChildScrollView(
+      builder: (sheet) => SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -182,7 +184,7 @@ class _MoreNavItem extends StatelessWidget {
             const SizedBox(height: 20),
             const Text('More', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const SizedBox(height: 16),
-            _buildMenuGrid(context),
+            _buildMenuGrid(sheet),
           ],
         ),
       ),
@@ -192,13 +194,19 @@ class _MoreNavItem extends StatelessWidget {
   Widget _buildMenuGrid(BuildContext context) {
     final items = [
       ('Services', Icons.spa_rounded, '/categories', AppColors.secondary),
-      ('Packages', Icons.card_giftcard_rounded, '/packages', AppColors.accent),
-      ('Coupons', Icons.local_offer_rounded, '/coupons', AppColors.success),
-      ('Appointments', Icons.event_rounded, '/appointments', AppColors.primary),
-      ('Reminders', Icons.notifications_active_rounded, '/reminders', AppColors.secondary),
-      ('Expenses', Icons.receipt_long_rounded, '/expenses', AppColors.warning),
+      if (context.shows(AppFeature.packages))
+        ('Packages', Icons.card_giftcard_rounded, '/packages', AppColors.accent),
+      if (context.shows(AppFeature.coupons))
+        ('Coupons', Icons.local_offer_rounded, '/coupons', AppColors.success),
+      if (context.shows(AppFeature.appointments))
+        ('Appointments', Icons.event_rounded, '/appointments', AppColors.primary),
+      if (context.shows(AppFeature.reminders))
+        ('Reminders', Icons.notifications_active_rounded, '/reminders', AppColors.secondary),
+      if (context.shows(AppFeature.expenses))
+        ('Expenses', Icons.receipt_long_rounded, '/expenses', AppColors.warning),
       ('Pending', Icons.pending_actions_rounded, '/pending-payments', AppColors.error),
-      ('Cash Closing', Icons.point_of_sale_rounded, '/cash-closing', AppColors.success),
+      if (context.shows(AppFeature.cashClosing))
+        ('Cash Closing', Icons.point_of_sale_rounded, '/cash-closing', AppColors.success),
       ('Settings', Icons.settings_rounded, '/settings', AppColors.textSecondary),
       ('Backup', Icons.cloud_upload_rounded, '/backup-restore', AppColors.info),
     ];

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:excel/excel.dart';
 
 import '../../core/database/database.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import 'busy_times_tab.dart' show weekdayNames;
@@ -20,6 +21,15 @@ enum ReportKind {
 
   final String label;
   const ReportKind(this.label);
+
+  /// The feature whose records it is about, if it can be hidden.
+  AppFeature? get feature => switch (this) {
+    expenses => AppFeature.expenses,
+    birthdays => AppFeature.reminders,
+    appointments => AppFeature.appointments,
+    packages => AppFeature.packages,
+    financial || services || customers || busyTimes => null,
+  };
 }
 
 /// One sheet of an exported report. A cell is text, a whole number, an amount
@@ -60,29 +70,41 @@ Future<List<ReportSheet>> loadReportSheets(
       final before = range.previous;
       final current = await reports.getDashboardStats(start, end);
       final previous = await reports.getDashboardStats(
-          before.start.toIso8601String(), before.endExclusive.toIso8601String());
+        before.start.toIso8601String(),
+        before.endExclusive.toIso8601String(),
+      );
       return [
-        ReportSheet('Summary', period, ['Figure', period, before.datesLabel], [
-          for (final (label, key) in const [
-            ('Gross billed', 'gross_sales'),
-            ('Discounts', 'total_discounts'),
-            ('Net sales', 'net_sales'),
-            ('Collected', 'collected'),
-            ('Pending', 'pending'),
-            ('Written off', 'written_off'),
-            ('Expenses', 'total_expenses'),
-            ('Profit (collected − expenses)', 'profit'),
-          ])
-            [label, _money(current[key]), _money(previous[key])],
-          ['Bills', _count(current['visit_count']), _count(previous['visit_count'])],
-        ]),
-        ReportSheet('Payment methods', period, ['Method', 'Collected'], [
-          for (final row in await reports.getPaymentMethodBreakdown(start, end))
-            [
-              PaymentMethodX.fromString(row['payment_method'] as String? ?? 'OTHER').label,
-              _money(row['total']),
-            ],
-        ]),
+        ReportSheet(
+          'Summary',
+          period,
+          ['Figure', period, before.datesLabel],
+          [
+            for (final (label, key) in const [
+              ('Gross billed', 'gross_sales'),
+              ('Discounts', 'total_discounts'),
+              ('Net sales', 'net_sales'),
+              ('Collected', 'collected'),
+              ('Pending', 'pending'),
+              ('Written off', 'written_off'),
+              ('Expenses', 'total_expenses'),
+              ('Profit (collected − expenses)', 'profit'),
+            ])
+              [label, _money(current[key]), _money(previous[key])],
+            ['Bills', _count(current['visit_count']), _count(previous['visit_count'])],
+          ],
+        ),
+        ReportSheet(
+          'Payment methods',
+          period,
+          ['Method', 'Collected'],
+          [
+            for (final row in await reports.getPaymentMethodBreakdown(start, end))
+              [
+                PaymentMethodX.fromString(row['payment_method'] as String? ?? 'OTHER').label,
+                _money(row['total']),
+              ],
+          ],
+        ),
       ];
     case ReportKind.services:
       List<Object?> figures(Map<String, dynamic> row) => [
@@ -93,147 +115,203 @@ Future<List<ReportSheet>> loadReportSheets(
       ];
       const columns = ['Visits', 'Quantity', 'Revenue', 'Average price'];
       return [
-        ReportSheet('Categories', period, ['Category', ...columns], [
-          for (final row
-              in await reports.getTopCategories(start, end, sort: serviceSort, limit: all))
-            [row['name'], ...figures(row)],
-        ]),
-        ReportSheet('Services', period, ['Category', 'Service type', 'Service', ...columns], [
-          for (final row in await reports.getTopServices(start, end, sort: serviceSort, limit: all))
-            [row['category'], row['service_type'], row['name'], ...figures(row)],
-        ]),
+        ReportSheet(
+          'Categories',
+          period,
+          ['Category', ...columns],
+          [
+            for (final row in await reports.getTopCategories(
+              start,
+              end,
+              sort: serviceSort,
+              limit: all,
+            ))
+              [row['name'], ...figures(row)],
+          ],
+        ),
+        ReportSheet(
+          'Services',
+          period,
+          ['Category', 'Service type', 'Service', ...columns],
+          [
+            for (final row in await reports.getTopServices(
+              start,
+              end,
+              sort: serviceSort,
+              limit: all,
+            ))
+              [row['category'], row['service_type'], row['name'], ...figures(row)],
+          ],
+        ),
       ];
     case ReportKind.customers:
       final summary = await reports.getDashboardStats(start, end);
       return [
-        ReportSheet('Customers', period, [
-          'Customer',
-          'Visits',
-          'Billed',
-          'Collected',
-          'Pending',
-          'Written off',
-          'Last visit',
-        ], [
-          for (final row
-              in await reports.getTopCustomers(start, end, orderBy: customerSort, limit: all))
-            [
-              row['name'],
-              _count(row['visit_count']),
-              _money(row['billed']),
-              _money(row['collected']),
-              _money(row['pending']),
-              _money(row['written_off']),
-              _date(row['last_visit']),
-            ],
-        ]),
-        ReportSheet('New and returning', period, ['Figure', 'Customers'], [
-          ['New customers', _count(summary['new_customers'])],
-          ['Returning customers', _count(summary['returning_customers'])],
-        ]),
-        ReportSheet('Referrers', period, ['Referred by', 'New customers'], [
-          for (final row in await reports.getTopReferrers(start, end, limit: all))
-            [row['name'], _count(row['referred'])],
-        ]),
-        ReportSheet('Lost regular customers', 'On ${AppFormatters.formatDate(today)}', [
-          'Customer',
-          'Phone',
-          'Last visit',
-          'Usual days between visits',
-        ], [
-          for (final c in await ReminderDao().findLostRegulars())
-            [c.name, c.phone, c.lastVisit, c.usualGap],
-        ]),
+        ReportSheet(
+          'Customers',
+          period,
+          ['Customer', 'Visits', 'Billed', 'Collected', 'Pending', 'Written off', 'Last visit'],
+          [
+            for (final row in await reports.getTopCustomers(
+              start,
+              end,
+              orderBy: customerSort,
+              limit: all,
+            ))
+              [
+                row['name'],
+                _count(row['visit_count']),
+                _money(row['billed']),
+                _money(row['collected']),
+                _money(row['pending']),
+                _money(row['written_off']),
+                _date(row['last_visit']),
+              ],
+          ],
+        ),
+        ReportSheet(
+          'New and returning',
+          period,
+          ['Figure', 'Customers'],
+          [
+            ['New customers', _count(summary['new_customers'])],
+            ['Returning customers', _count(summary['returning_customers'])],
+          ],
+        ),
+        ReportSheet(
+          'Referrers',
+          period,
+          ['Referred by', 'New customers'],
+          [
+            for (final row in await reports.getTopReferrers(start, end, limit: all))
+              [row['name'], _count(row['referred'])],
+          ],
+        ),
+        ReportSheet(
+          'Lost regular customers',
+          'On ${AppFormatters.formatDate(today)}',
+          ['Customer', 'Phone', 'Last visit', 'Usual days between visits'],
+          [
+            for (final c in await ReminderDao().findLostRegulars())
+              [c.name, c.phone, c.lastVisit, c.usualGap],
+          ],
+        ),
       ];
     case ReportKind.expenses:
       return [
-        ReportSheet('Expenses', period, ['Category', 'Amount'], [
-          for (final row in await reports.getExpenseByCategory(start, end))
-            [row['name'], _money(row['total'])],
-        ]),
+        ReportSheet(
+          'Expenses',
+          period,
+          ['Category', 'Amount'],
+          [
+            for (final row in await reports.getExpenseByCategory(start, end))
+              [row['name'], _money(row['total'])],
+          ],
+        ),
       ];
     case ReportKind.birthdays:
       final (from, to) = monthDays(today);
       return [
-        ReportSheet('Birthdays', AppFormatters.formatMonthYear(today), [
-          'Customer',
-          'Phone',
-          'Birthday',
-        ], [
-          for (final row in await reports.getBirthdaysInRange(from, to))
-            [
-              row['name'],
-              row['phone'],
-              AppFormatters.formatBirthDate(row['birth_date'] as String?),
-            ],
-        ]),
+        ReportSheet(
+          'Birthdays',
+          AppFormatters.formatMonthYear(today),
+          ['Customer', 'Phone', 'Birthday'],
+          [
+            for (final row in await reports.getBirthdaysInRange(from, to))
+              [
+                row['name'],
+                row['phone'],
+                AppFormatters.formatBirthDate(row['birth_date'] as String?),
+              ],
+          ],
+        ),
       ];
     case ReportKind.appointments:
       final stats = await reports.getAppointmentStats(start, end);
       return [
-        ReportSheet('Appointments', period, ['Status', 'Appointments'], [
-          for (final (label, key) in const [
-            ('Pending', 'pending_count'),
-            ('Completed', 'completed_count'),
-            ('Not attended', 'not_attended_count'),
-            ('Cancelled', 'cancelled_count'),
-            ('Total', 'total_appointments'),
-          ])
-            [label, _count(stats[key])],
-        ]),
+        ReportSheet(
+          'Appointments',
+          period,
+          ['Status', 'Appointments'],
+          [
+            for (final (label, key) in const [
+              ('Pending', 'pending_count'),
+              ('Completed', 'completed_count'),
+              ('Not attended', 'not_attended_count'),
+              ('Cancelled', 'cancelled_count'),
+              ('Total', 'total_appointments'),
+            ])
+              [label, _count(stats[key])],
+          ],
+        ),
       ];
     case ReportKind.busyTimes:
       final visits = await reports.getVisitsByWeekday(start, end);
       final bookings = await reports.getAppointmentsByHour(start, end);
       return [
-        ReportSheet('Visits by day', period, ['Day', 'Visits', 'Days in period'], [
-          for (final MapEntry(key: day, value: name) in weekdayNames.entries)
-            [name, visits[day] ?? 0, range.countWeekday(day)],
-        ]),
-        ReportSheet('Appointments by hour', period, ['Start hour', 'Appointments'], [
-          for (final hour in bookings.keys.toList()..sort())
-            [AppFormatters.formatHour(hour), bookings[hour]],
-        ]),
+        ReportSheet(
+          'Visits by day',
+          period,
+          ['Day', 'Visits', 'Days in period'],
+          [
+            for (final MapEntry(key: day, value: name) in weekdayNames.entries)
+              [name, visits[day] ?? 0, range.countWeekday(day)],
+          ],
+        ),
+        ReportSheet(
+          'Appointments by hour',
+          period,
+          ['Start hour', 'Appointments'],
+          [
+            for (final hour in bookings.keys.toList()..sort())
+              [AppFormatters.formatHour(hour), bookings[hour]],
+          ],
+        ),
       ];
     case ReportKind.packages:
       final expiry = await packages.getExpiryReport(isoDate(today));
       return [
-        ReportSheet('Package sales', period, [
-          'Package',
-          'Times used',
-          'Normal value',
-          'Revenue',
-          'Discount',
-        ], [
-          for (final row in await packages.getPackageSalesReport(startDate: start, endDate: end))
-            [
-              row['package_name'],
-              _count(row['times_used']),
-              _money(row['normal_value']),
-              _money(row['revenue']),
-              _money(row['discount']),
-            ],
-        ]),
-        ReportSheet('Package expiry', 'On ${AppFormatters.formatDate(today)}', [
-          'Package',
-          'Status',
-          'Expires',
-        ], [
-          for (final (key, label) in const [
-            ('expiringSoon', 'Expiring soon'),
-            ('expired', 'Expired'),
-          ])
-            for (final package in expiry[key]!) [package.name, label, _date(package.expiryDate)],
-        ]),
-        ReportSheet('Package usage', 'All dates', ['Customer', 'Package', 'Date', 'Amount'], [
-          for (final row in await packages.getPackageUsageReport())
-            [
-              row['customer_name'],
-              row['package_name'],
-              _date(row['visit_date']),
-              _money(row['amount']),
-            ],
-        ]),
+        ReportSheet(
+          'Package sales',
+          period,
+          ['Package', 'Times used', 'Normal value', 'Revenue', 'Discount'],
+          [
+            for (final row in await packages.getPackageSalesReport(startDate: start, endDate: end))
+              [
+                row['package_name'],
+                _count(row['times_used']),
+                _money(row['normal_value']),
+                _money(row['revenue']),
+                _money(row['discount']),
+              ],
+          ],
+        ),
+        ReportSheet(
+          'Package expiry',
+          'On ${AppFormatters.formatDate(today)}',
+          ['Package', 'Status', 'Expires'],
+          [
+            for (final (key, label) in const [
+              ('expiringSoon', 'Expiring soon'),
+              ('expired', 'Expired'),
+            ])
+              for (final package in expiry[key]!) [package.name, label, _date(package.expiryDate)],
+          ],
+        ),
+        ReportSheet(
+          'Package usage',
+          'All dates',
+          ['Customer', 'Package', 'Date', 'Amount'],
+          [
+            for (final row in await packages.getPackageUsageReport())
+              [
+                row['customer_name'],
+                row['package_name'],
+                _date(row['visit_date']),
+                _money(row['amount']),
+              ],
+          ],
+        ),
       ];
   }
 }

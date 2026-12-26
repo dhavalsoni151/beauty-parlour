@@ -207,6 +207,14 @@ Once a Google review link is saved in Settings, **Ask for a Review** appears aft
 
 Nothing is sent automatically. The app opens the phone's share sheet, so it can't tell whether a message was delivered.
 
+## Turning features off
+
+**Settings → Features** hides what a parlour doesn't use: appointments, packages, coupons, reminders, expenses or cash closing. Everything is shown at first.
+
+- A hidden feature leaves the More menu, the home screen, billing and the reports. Hiding expenses also hides profit, and hiding reminders also hides birthdays.
+- Nothing is deleted. Records still count, old bills still show their package or coupon, and appointment notifications already set still arrive.
+- An Excel export of a report still contains every figure, including expenses.
+
 ## Settings and PIN lock
 
 - Settings hold the parlour name, owner, phone, address, the default payment method (cash until changed) and a payment QR image shown while billing.

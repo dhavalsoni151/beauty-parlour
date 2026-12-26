@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/models/app_feature.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/package_models.dart';
 import '../../../core/providers/category_provider.dart';
 import '../../../core/providers/package_provider.dart';
+import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../../shared/widgets/load_and_save.dart';
@@ -102,11 +104,12 @@ class ServicesStep extends StatelessWidget {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.accent),
-                    tooltip: 'Add Package',
-                    onPressed: () => _addPackage(context),
-                  ),
+                  if (context.shows(AppFeature.packages))
+                    IconButton(
+                      icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.accent),
+                      tooltip: 'Add Package',
+                      onPressed: () => _addPackage(context),
+                    ),
                   IconButton(
                     icon: const Icon(Icons.add_circle_rounded, color: AppColors.primary),
                     tooltip: 'Add New Service',

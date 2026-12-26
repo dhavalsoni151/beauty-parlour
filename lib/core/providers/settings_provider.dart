@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 import '../database/database.dart';
+import '../models/app_feature.dart';
 import '../models/brand.dart';
 import '../models/message_template.dart';
 import '../models/visit_models.dart';
@@ -38,6 +40,22 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> setWidgetShowsNames(bool show) =>
       updateSetting('widget_show_names', '$show');
+
+  // ── Features ─────────────────────────────────────────────────────────────
+
+  /// Everything is shown until the user hides it.
+  Set<AppFeature> get hiddenFeatures {
+    final names = (_settings['hidden_features'] ?? '').split(',');
+    return {for (final f in AppFeature.values) if (names.contains(f.name)) f};
+  }
+
+  bool shows(AppFeature feature) => !hiddenFeatures.contains(feature);
+
+  Future<void> setFeatureShown(AppFeature feature, bool shown) {
+    final hidden = hiddenFeatures;
+    shown ? hidden.remove(feature) : hidden.add(feature);
+    return updateSetting('hidden_features', [for (final f in hidden) f.name].join(','));
+  }
 
   // ── Messages ─────────────────────────────────────────────────────────────
 
@@ -230,4 +248,11 @@ class SettingsProvider extends ChangeNotifier {
     await _save('map_link', mapLink);
     notifyListeners();
   }
+}
+
+extension ShownFeatures on BuildContext {
+  /// Whether [feature] is shown. For build methods: they run again when the
+  /// user changes it.
+  bool shows(AppFeature feature) =>
+      select<SettingsProvider, bool>((settings) => settings.shows(feature));
 }
