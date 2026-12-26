@@ -8,7 +8,7 @@ Reviewed against `dev` at commit `4f0b0bb` on 26 December 2026. Remove an entry 
 
 | Issue | Effect | Where | Evidence |
 | --- | --- | --- | --- |
-| Release builds use the debug key | CI builds may not install over each other, forcing an uninstall that deletes data | `android/app/build.gradle.kts` | Code review |
+| Release builds use the debug key until the owner creates the permanent one | Builds from different computers may not install over each other, forcing an uninstall that deletes data | See Release signing in `DEVELOPMENT.md` | Tested with a throwaway key |
 | The PIN is easy to recover | It is an unsalted hash of 4 digits, included in backups, with no limit on attempts | `settings_provider.dart` | Code review |
 
 The restore bug is fixed by Task 1.1. Phones still running an older version can lose all data if the wrong file is restored, so back up first and check the file.

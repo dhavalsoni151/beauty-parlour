@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 2 — Project Setup & Release Pipeline
-**Last Completed:** Task 2.1 checks and release workflow, merged into `dev`. Everything so far is still to be tried on a real phone
-**Next Action:** Task 2.2 (Signing & repository cleanup)
+**Last Completed:** Subtask 2.2.1 (release signing). The owner still has to create the key. Nothing has been tried on a real phone yet
+**Next Action:** Task 3.1 (Stronger PIN lock). Subtasks 2.1.1 and 2.2.2 wait for the owner
 
 ---
 
@@ -360,7 +360,7 @@ Put the branch policy, automatic checks and release signing in place.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 2 task by task in order (2.1 → 2.2) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 2 statuses and the top handoff block."
 
-* **Task 2.1: Branches & CI** — 🔄 IN PROGRESS
+* **Task 2.1: Branches & CI** — ⏸️ ON HOLD
   **Task Prompt:** "Complete Task 2.1 (subtasks 2.1.1–2.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
   * [ ] ⏸️ ON HOLD 2.1.1: Create and protect qa, uat and prod (setup approved; waits until all tasks are done on `dev`)
     * *Prompt:* "Propose the exact branch and protection steps, including what happens to main, and wait for approval before changing GitHub. Update 2.1.1 status."
@@ -369,11 +369,11 @@ Put the branch policy, automatic checks and release signing in place.
   * [x] ✅ DONE 2.1.3: Build release APKs from prod
     * *Prompt:* "Change the APK workflow to run from prod and stop it if analysis or tests fail. Update 2.1.3 status."
 
-* **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ⬜ TODO
+* **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ⏸️ ON HOLD
   **Task Prompt:** "Complete Task 2.2 (subtasks 2.2.1–2.2.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 2.2.1: Set up a permanent release key
+  * [x] ✅ DONE 2.2.1: Set up a permanent release key
     * *Prompt:* "Configure signing from secrets, never committing the key. Use the same app signing key for direct installs and Google Play (Play App Signing lets you provide your own), or existing phones would need reinstalling twice. Write the steps for moving existing phones: back up, uninstall, install, restore. Requires Task 1.1 to be done. Update 2.2.1 status."
-  * [ ] ⬜ TODO 2.2.2: Remove leftover files and packages
+  * [ ] ⏸️ ON HOLD 2.2.2: Remove leftover files and packages
     * *Prompt:* "List the project zip, Notes.txt, the unused uuid package and Firebase leftovers for approval, then remove them and refresh pubspec.lock. Keep excel; Task 10.1 uses it. Update 2.2.2 status."
 
 ---
@@ -498,7 +498,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 * [x] **Known Issue:** A percentage discount above 100% is accepted (fixed in Task 1.3)
 * [ ] **Known Issue:** A package is billed at the sum of its service amounts, which can differ from its package price (not planned yet, see Q21)
 * [ ] **Known Issue:** Visits and payments can't be cancelled or corrected, and deactivated customers can't be restored (Tasks 4.1, 4.2)
-* [ ] **Known Issue:** Release APKs use the debug key, so updates may not install over each other (Task 2.2)
+* [ ] **Known Issue:** Release APKs use the debug key until the owner creates the permanent key (steps in docs/DEVELOPMENT.md)
 * [ ] **Known Issue:** The PIN is easy to recover from a backup file (Task 3.1)
 
 #### 13. Decision Log & Changelog
