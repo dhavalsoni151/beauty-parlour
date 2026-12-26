@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 154 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (173 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 156 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (177 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -52,7 +52,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 3: Packages — built
 * Sell a bundle of services at a special price for a limited period.
-* A package must be active, contain services and be valid on the visit date. One package per visit.
+* A package must be active, contain services and be valid on the visit date. Its service amounts must add up to its price. One package per visit.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 3 (Packages) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
 ##### Feature 4: Appointments — built
@@ -489,7 +489,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
 * [ ] **Q20:** What style should the app have? *Suggested: clean and calm, with white space, clear numbers and the brand colour used only for main actions.* Links to apps you like would help.
-* [ ] **Q21:** When a package's service amounts don't add up to its package price, what should happen? *Suggested: don't allow the package to be saved until they match.*
+* [x] **Q21:** When a package's service amounts don't add up to its package price, what should happen? **Provisional answer: the package can't be saved until they match, and one button shares the price between the services. The owner can change this.**
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
@@ -497,7 +497,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 * [x] **Known Issue:** Editing a written-off visit counts the amount as pending again (fixed in Task 1.2)
 * [x] **Known Issue:** Reducing a bill below the amount paid makes totals and payments disagree (fixed in Task 1.2)
 * [x] **Known Issue:** A percentage discount above 100% is accepted (fixed in Task 1.3)
-* [ ] **Known Issue:** A package is billed at the sum of its service amounts, which can differ from its package price (not planned yet, see Q21)
+* [x] **Known Issue:** A package is billed at the sum of its service amounts, which can differ from its package price (fixed; packages saved earlier are marked in the list until they are edited)
 * [x] **Known Issue:** Visits and payments can't be cancelled or corrected, and deactivated customers can't be restored (fixed in Tasks 4.1, 4.2)
 * [ ] **Known Issue:** Release APKs use the debug key until the owner creates the permanent key (steps in docs/DEVELOPMENT.md)
 * [x] **Known Issue:** The PIN is easy to recover from a backup file (fixed in Task 3.1)

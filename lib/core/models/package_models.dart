@@ -84,13 +84,32 @@ class PackageService {
   }
 }
 
+double packageServicesTotal(List<PackageService> services) =>
+    services.fold(0.0, (sum, s) => sum + s.packageServiceAmount * s.quantity);
+
+/// Shares [price] between [services] in proportion to their normal prices, in
+/// whole rupees that add up to exactly [price].
+List<double> sharePackagePrice(double price, List<PackageService> services) {
+  final normalTotal = services.fold(0.0, (sum, s) => sum + s.normalPrice);
+  final amounts = <double>[];
+  var normal = 0.0, shared = 0.0;
+  for (final (i, s) in services.indexed) {
+    normal += s.normalPrice;
+    final part = normalTotal > 0 ? normal / normalTotal : (i + 1) / services.length;
+    final upToHere = (price * part).roundToDouble();
+    amounts.add(upToHere - shared);
+    shared = upToHere;
+  }
+  return amounts;
+}
+
 class Package {
   final int? id;
   final String name;
   final String? description;
 
-  /// The bundled selling price. Independent of the sum of the individual
-  /// service/package-service amounts.
+  /// The bundled selling price. A bill charges [servicesTotal], so a package
+  /// can only be saved when the two match. Ones saved before that rule may not.
   final double packagePrice;
   final String startDate; // yyyy-MM-dd
   final String expiryDate; // yyyy-MM-dd
@@ -150,6 +169,11 @@ class Package {
       services.fold(0.0, (sum, s) => sum + s.normalPrice * s.quantity);
 
   double get discount => normalTotal - packagePrice;
+
+  /// What a bill charges for this package.
+  double get servicesTotal => packageServicesTotal(services);
+
+  bool get priceMatchesServices => servicesTotal == packagePrice;
 
   /// True if [date] (yyyy-MM-dd) falls within [startDate]..[expiryDate]
   /// inclusive and the package is active.

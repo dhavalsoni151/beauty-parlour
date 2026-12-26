@@ -113,6 +113,14 @@ class _PackageCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
               ],
             ),
+            if (!package.priceMatchesServices) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Bills charge ${AppFormatters.formatCurrency(package.servicesTotal)}, the total of its '
+                'service amounts. Edit the package to correct this.',
+                style: const TextStyle(fontSize: 12, color: AppColors.error),
+              ),
+            ],
             if (start != null && expiry != null) ...[
               const SizedBox(height: 6),
               Text('Valid: ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
