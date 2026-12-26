@@ -8,6 +8,7 @@ import '../../core/providers/visit_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
+import '../../core/database/daos/appointment_dao.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -29,6 +30,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   List<Reminder> _reminders = [];
   Customer? _referrer;
   int _referred = 0;
+  int _missed = 0;
 
   @override
   void initState() {
@@ -45,6 +47,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final referredBy = _customer?.referredBy;
     _referrer = referredBy == null ? null : await customers.getCustomer(referredBy);
     _referred = await customers.countReferred(widget.customerId);
+    _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
     // Load services for each visit
@@ -159,6 +162,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                   const SizedBox(height: 16),
                   // Stats row
                   _buildStatsRow(totalVisits, totalBilled, totalPaid, totalPending, lastVisit),
+                  if (_missed > 0) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Missed $_missed ${_missed == 1 ? 'appointment' : 'appointments'}',
+                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.error),
+                    ),
+                  ],
                   const SizedBox(height: 20),
 
                   if (_details.isNotEmpty) ...[

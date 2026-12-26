@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 8.5 (Repeat bookings & confirmations), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 8.6 (Waiting list & no-shows), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 8.6 (Waiting list & no-shows), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 9.1 (Discount coupons), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 17
+* **Database / Storage:** SQLite through `sqflite`, schema version 18
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 80 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (270 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 82 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (277 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -60,6 +60,7 @@ All of these are already built. The prompts are for checking and improving them,
 ##### Feature 4: Appointments — built
 * Book services for a date and time, with a reminder 15, 30 or 60 minutes before.
 * See bookings as a list or on a day or week calendar, and tap a free time to book it.
+* Keep a waiting list, and see who is waiting when an appointment is cancelled.
 * Repeat a booking every few weeks, and send the customer a confirmation.
 * The end time comes from how long the services take. An overlap asks before saving. Completing an appointment opens a pre-filled visit.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 4 (Appointments) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
@@ -102,7 +103,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Several branches, or staff accounts with different permissions
 
 #### 6. Data Models / Schema
-The database has 17 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
+The database has 19 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
 
 Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money is `REAL`, and flags are `0` or `1`.
 
@@ -125,6 +126,11 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * appointments: id, customer_id, appointment_date, start_time (all required), end_time, status (default `PENDING`), reminder_minutes_before, notes, visit_id, series_id (shared by repeats), package snapshot fields, created_date, updated_date
 * appointment_services: appointment_id, service_id, name snapshots, price, quantity, total
 * **Relationships:** Belongs to a customer, has many services, and links to one visit when completed
+
+##### Waiting list (`waiting_list`, `waiting_list_services`)
+* waiting_list: id, customer_id, from_date, to_date (all required), notes, created_date
+* waiting_list_services: waiting_id, service_id, service_name_snapshot
+* **Relationships:** Belongs to a customer and has many services
 
 ##### Visit (`visits`, `visit_services`)
 * visits: id, customer_id, visit_date, subtotal, final_total (all required), discount_type (default `FIXED`), discount_value, discount_amount, total_paid, pending_amount, payment_status (default `PENDING`), notes, package snapshot fields, cancelled_date, cancel_reason, created_date, updated_date
@@ -287,7 +293,7 @@ A task is only ✅ DONE when:
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/7 tasks |
-| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
+| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |

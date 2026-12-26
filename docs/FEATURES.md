@@ -41,6 +41,8 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 - A new appointment can **Repeat** every 1, 2, 3, 4, 6, 8 or 12 weeks, 2 to 12 times. All of them are saved together, after one warning listing any clashes. A package must be valid up to the last date.
 - Editing, cancelling or deleting a repeat booking asks whether to include the later ones. Only later ones that are still pending are changed. They move by the same number of days and take the same time, services, notes and reminder. Completed and missed ones never change.
 - After booking or moving a coming appointment, the app offers an editable confirmation with the date, time and services. The user sends it; nothing is sent by itself. **Send Confirmation** in an appointment's menu offers it again, and the wording can be changed from the Appointments screen.
+- The **waiting list** holds a customer, the services they want and the first and last date that suit them. When a coming appointment is cancelled or deleted, the app lists everyone waiting for that date, whatever their services. Booking one of them fills in the form, and they leave the list once it is saved. Dates that have passed stay on the list, marked, until removed.
+- Appointments marked not attended are counted on the customer's profile and shown when booking for them. The count never blocks a booking.
 - Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
 - "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.

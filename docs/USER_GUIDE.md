@@ -55,6 +55,8 @@ To book the same thing every few weeks, choose **Repeat** when adding the appoin
 
 After you save, the app offers a message confirming the date and time. Check it and share it, or tap **Not Now**.
 
+When a day is full, tap the hourglass at the top of **Appointments** to add the customer to the waiting list. If someone cancels, the app shows who is waiting for that date; tap a name to book them.
+
 To get end times, open each service under **Services**, tap edit and fill in **Time Taken**.
 
 ## Keep beauty details

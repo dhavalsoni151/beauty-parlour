@@ -167,6 +167,15 @@ class AppointmentDao {
         .toList();
   }
 
+  /// How many appointments each customer missed, for those who missed any.
+  Future<Map<int, int>> getMissedCounts() async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery(
+        'SELECT customer_id, COUNT(*) AS missed FROM appointments WHERE status = ? GROUP BY customer_id',
+        [AppointmentStatus.notAttended.dbValue]);
+    return {for (final r in rows) r['customer_id'] as int: r['missed'] as int};
+  }
+
   Future<void> cancelAll(List<int> ids) async {
     final db = await AppDatabase.instance.database;
     await db.update(

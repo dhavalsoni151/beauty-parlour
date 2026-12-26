@@ -24,6 +24,9 @@ class AppointmentFormScreen extends StatefulWidget {
   /// the form opens with this customer already selected.
   final int? preselectedCustomerId;
 
+  /// When set, the customer and services come from this waiting list entry.
+  final int? waitingId;
+
   /// The day and time a new appointment starts with, when booked from the
   /// calendar.
   final DateTime? initialDate;
@@ -33,6 +36,7 @@ class AppointmentFormScreen extends StatefulWidget {
     super.key,
     this.appointmentId,
     this.preselectedCustomerId,
+    this.waitingId,
     this.initialDate,
     this.initialTime,
   });
@@ -83,6 +87,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   /// Minutes taken by each service that has a duration, by service id.
   Map<int, int> _durations = {};
+
+  /// Appointments missed, by customer id.
+  Map<int, int> _missed = {};
   bool _isSaving = false;
   Appointment? _existingAppointment;
 
@@ -112,12 +119,35 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     categoryProvider.throwIfLoadFailed();
 
     _durations = await _serviceDao.getDurations();
+    _missed = await appointments.getMissedCounts();
     _customers = List<Customer>.from(customerProvider.allCustomers);
     _categories = List<Category>.from(categoryProvider.categories);
 
-    // Preselect a customer when the form was opened for booking a reminder.
-    if (widget.appointmentId == null && widget.preselectedCustomerId != null) {
-      final pre = await customerProvider.getCustomer(widget.preselectedCustomerId!);
+    final waiting =
+        widget.waitingId == null ? null : await WaitingListDao().get(widget.waitingId!);
+    if (waiting != null) {
+      _selectedServices.clear();
+      for (final id in waiting.services.keys) {
+        final service = await _serviceDao.get(id);
+        if (service == null || !service.isActive) continue;
+        _selectedCategory ??= _categories.where((c) => c.id == service.categoryId).firstOrNull;
+        _selectedServices.add(_AppointmentServiceEntry(
+          serviceId: id,
+          categoryId: service.categoryId,
+          serviceTypeId: service.serviceTypeId,
+          categoryName: service.categoryName ?? '',
+          serviceTypeName: service.serviceTypeName,
+          serviceName: service.name,
+          price: service.defaultPrice,
+        ));
+      }
+      _notesController.text = waiting.notes;
+    }
+
+    // Preselect a customer when opened from a reminder or the waiting list.
+    final preselected = waiting?.customerId ?? widget.preselectedCustomerId;
+    if (widget.appointmentId == null && preselected != null) {
+      final pre = await customerProvider.getCustomer(preselected);
       if (pre != null) {
         if (!_customers.any((c) => c.id == pre.id)) {
           _customers = [..._customers, pre];
@@ -742,6 +772,14 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                             );
                           },
                         ),
+                        if (_missed[_selectedCustomer?.id] case final int missed) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '${_selectedCustomer!.name} has missed $missed '
+                            '${missed == 1 ? 'appointment' : 'appointments'}.',
+                            style: const TextStyle(fontSize: 13, color: AppColors.error),
+                          ),
+                        ],
                         const SizedBox(height: 8),
                         Align(
                           alignment: Alignment.centerLeft,
