@@ -4,7 +4,7 @@ New features planned for after the bug fixes, using the same format and rules as
 
 **When to start:** after the first release (Task 5.2). Phase 6 can start sooner, once Phase 1 and each task's dependencies are done.
 
-**Suggested order:** Phases 12 and 13 come right after the first release, because they make the app sellable. Then Phase 6, followed by Phases 7–11 based on what parlours ask for. Phase numbers show when a phase was added, not its priority.
+**Suggested order:** Phases 12, 13 and 14 come right after the first release, because they make the app sellable. Do Tasks 14.1 and 14.2 before Task 12.2, so each screen is restyled only once. Finish Phase 14 before publishing on Google Play. Then Phase 6, followed by Phases 7–11 based on what parlours ask for. Phase numbers show when a phase was added, not its priority.
 
 **Rules for every task**
 * Follow README Section 9 (Git Policy) and Section 10 (Rules & DoD). Status symbols are explained in README Section 11.
@@ -56,20 +56,29 @@ Size is relative effort: S = small, M = medium, L = large.
 | 11.4 | Dark theme | Low | M | 12.2 |
 | 11.5 | Another language | Low | L | 5.1 |
 | 12.1 | Brand settings foundation | High | M | 1.1 |
-| 12.2 | Changeable theme | High | L | 5.1, 12.1 |
+| 12.2 | Changeable theme | High | L | 12.1, 14.2 |
 | 12.3 | Branding screen | High | M | 12.2 |
 | 12.4 | Branded messages & documents | Medium | S | 12.1 |
 | 12.5 | Currency & regional settings | Medium | M | 1.3, Q18 |
 | 12.6 | Turn features on or off | Medium | M | 5.1 |
 | 12.7 | Neutral app name & icon | High | S | 12.1, Q17 |
 | 12.8 | Admin-issued licences | High | L | 12.1, Q15 |
-| 12.9 | Ready to sell | High | L | 2.2, 12.3, 12.7, 12.8, Q19 |
+| 12.9 | Ready to sell | High | L | 2.2, 12.3, 12.7, 12.8, 14.9, Q19 |
 | 13.1 | First-run flow | High | M | 12.1 |
 | 13.2 | Setup steps | High | L | 13.1, 12.3 |
 | 13.3 | Starter service catalogue | High | M | 13.1 |
 | 13.4 | Import existing records | Medium | M | 4.2, 13.1 |
 | 13.5 | Guided first use | Medium | M | 13.2 |
 | 13.6 | Seller setup file | Low | M | 12.3, 13.3 |
+| 14.1 | Design direction | High | M | Q20 |
+| 14.2 | Design system | High | L | 5.1, 14.1 |
+| 14.3 | Navigation & home | High | M | 14.2 |
+| 14.4 | Faster billing | High | L | 1.2, 1.3, 14.2 |
+| 14.5 | Redesign the other screens | High | L | 14.2 |
+| 14.6 | Feedback & motion | Medium | M | 4.3, 14.2 |
+| 14.7 | Readability & screen sizes | High | M | 12.2, 14.2 |
+| 14.8 | Wording & icons | Medium | S | 14.2 |
+| 14.9 | Test with real users | High | M | 14.4, 14.5, 14.7 |
 
 ---
 
@@ -396,7 +405,7 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.1.3: Remove hardcoded names
     * *Prompt:* "Replace the fixed name in app.dart, splash_screen.dart, settings_provider.dart and settings_screen.dart, and the fixed 'Beauty Parlour' share subjects in whatsapp_share.dart and backup_restore_screen.dart. Task 12.7 covers the Android app name. Update 12.1.3 status."
 
-* **Task 12.2: Changeable theme** *(Depends on: 5.1, 12.1)* — ⬜ TODO
+* **Task 12.2: Changeable theme** *(Depends on: 12.1, 14.2)* — ⬜ TODO
   **Task Prompt:** "Complete Task 12.2 (subtasks 12.2.1–12.2.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.2.1: Build the theme from brand colours
     * *Prompt:* "Generate the theme from the brand's primary, secondary and accent colours. Keep paid, pending, error and other status colours the same for every brand. Update 12.2.1 status."
@@ -453,7 +462,7 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.8.5: Give existing users a licence
     * *Prompt:* "Make sure Priyanka Beauty Parlour's installs keep working without interruption. Update 12.8.5 status."
 
-* **Task 12.9: Ready to sell** *(Depends on: 2.2, 12.3, 12.7, 12.8, Q19)* — ⬜ TODO
+* **Task 12.9: Ready to sell** *(Depends on: 2.2, 12.3, 12.7, 12.8, 14.9, Q19)* — ⬜ TODO
   **Task Prompt:** "Complete Task 12.9 (subtasks 12.9.1–12.9.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.9.1: Add About, Help and Support
     * *Prompt:* "Show version, licence, support contact and the user guide inside the app. Let the user share a problem report that contains no customer data. Update 12.9.1 status."
@@ -522,6 +531,92 @@ Take a new parlour from first open to first bill in about ten minutes.
   **Task Prompt:** "Complete Task 13.6 (subtask 13.6.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 13.6.1: Create and load setup files
     * *Prompt:* "Let the seller prepare branding, services and settings in one file, which the parlour loads during onboarding. Validate it fully, and never include customer data, PINs or licence keys. Update 13.6.1 status."
+
+---
+
+## Phase 14: Professional UI & UX — ⬜ TODO
+Make every screen look consistent, read easily and need fewer taps.
+
+**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 14 task by task (14.1 → 14.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
+
+* **Task 14.1: Design direction** *(Depends on: Q20)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.1 (subtasks 14.1.1–14.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.1.1: Review the current screens
+    * *Prompt:* "Capture every main screen and list problems with layout, wording, readability and number of taps. Rank them by effect on daily work. Update 14.1.1 status."
+  * [ ] ⬜ TODO 14.1.2: Agree the new look
+    * *Prompt:* "Prepare mock-ups of Home, New Visit and Customer Profile in one or two styles, shown with at least two brand themes. Get approval before changing any screen. Update 14.1.2 status."
+
+* **Task 14.2: Design system** *(Depends on: 5.1, 14.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.2 (subtasks 14.2.1–14.2.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.2.1: Define text, spacing and shape rules
+    * *Prompt:* "Set about 6 text styles, one spacing scale and up to 3 corner sizes in the theme. The app now has 14 font sizes, 11 corner sizes and about 340 text styles written directly in screens. Update 14.2.1 status."
+  * [ ] ⬜ TODO 14.2.2: Build one set of shared components
+    * *Prompt:* "Create shared buttons, fields, cards, list rows, chips, money rows, sheets and dialogs. Replace duplicates such as _MiniStat, _StatTile, _InfoRow, _SummaryRow and _SummaryLine. Update 14.2.2 status."
+  * [ ] ⬜ TODO 14.2.3: Add a component preview screen
+    * *Prompt:* "Show every component in its different states and themes, in debug builds only. Add widget tests for the main ones. Update 14.2.3 status."
+
+* **Task 14.3: Navigation & home** *(Depends on: 14.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.3 (subtasks 14.3.1–14.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.3.1: Improve navigation
+    * *Prompt:* "Review the bottom bar and More menu using the results of Task 14.1, so common actions take one or two taps. Keep Back behaving predictably. Update 14.3.1 status."
+  * [ ] ⬜ TODO 14.3.2: Redesign the home screen
+    * *Prompt:* "Put what needs attention first: today's appointments, money collected, pending payments and customers to contact. Move detailed charts to Reports. Update 14.3.2 status."
+
+* **Task 14.4: Faster billing** *(Depends on: 1.2, 1.3, 14.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.4 (subtasks 14.4.1–14.4.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.4.1: Simplify the New Visit steps
+    * *Prompt:* "Keep the running total and main button always visible, show recent customers and favourite services first, and let the user add a customer without leaving the bill. Use the billing rules from Task 5.1 without changing them. Update 14.4.1 status."
+  * [ ] ⬜ TODO 14.4.2: Make amounts easy to enter
+    * *Prompt:* "Use a clear number entry, quick buttons such as full payment, and messages beside the field that has a problem. Update 14.4.2 status."
+  * [ ] ⬜ TODO 14.4.3: Protect unfinished bills
+    * *Prompt:* "Ask before discarding a bill, and restore a draft if the app closes. Add tests. Update 14.4.3 status."
+  * [ ] ⬜ TODO 14.4.4: Improve the bill screen
+    * *Prompt:* "Make the total, status and next action clear at a glance, with receive payment and share easy to reach. Update 14.4.4 status."
+
+* **Task 14.5: Redesign the other screens** *(Depends on: 14.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.5 (subtasks 14.5.1–14.5.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.5.1: Customers
+    * *Prompt:* "Redesign the list, profile and form, with balance, last visit and quick actions at the top of the profile. Update 14.5.1 status."
+  * [ ] ⬜ TODO 14.5.2: Appointments and reminders
+    * *Prompt:* "Redesign the lists, forms and message preview, with status readable without relying on colour alone. Update 14.5.2 status."
+  * [ ] ⬜ TODO 14.5.3: Services and packages
+    * *Prompt:* "Make the category, type and service levels easy to browse and edit. Update 14.5.3 status."
+  * [ ] ⬜ TODO 14.5.4: Reports
+    * *Prompt:* "Show a plain summary first, then details. Use readable charts with labels and exact values. Update 14.5.4 status."
+  * [ ] ⬜ TODO 14.5.5: Expenses, pending payments, settings and backup
+    * *Prompt:* "Apply the design system and group settings clearly. Make the restore warning impossible to miss. Update 14.5.5 status."
+
+* **Task 14.6: Feedback & motion** *(Depends on: 4.3, 14.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.6 (subtasks 14.6.1–14.6.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.6.1: Improve loading, empty and error states
+    * *Prompt:* "Use placeholder layouts instead of full-screen spinners where loading is noticeable, and keep old content visible during refresh. Update 14.6.1 status."
+  * [ ] ⬜ TODO 14.6.2: Confirm actions clearly
+    * *Prompt:* "Use one style of short message, offer Undo where it is safe, and keep confirmation for actions that can't be undone, especially with money. Update 14.6.2 status."
+  * [ ] ⬜ TODO 14.6.3: Add light motion
+    * *Prompt:* "Add short, consistent transitions and gentle vibration for key actions. Respect the phone's reduced motion setting and stay smooth on low-cost phones. Update 14.6.3 status."
+
+* **Task 14.7: Readability & screen sizes** *(Depends on: 12.2, 14.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.7 (subtasks 14.7.1–14.7.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.7.1: Fix contrast and small text
+    * *Prompt:* "Reach at least 4.5:1 contrast for normal text in every theme and use 12 or larger for body text. Hint text is now 2.6:1 and white on the main pink is 4.18:1. Update 14.7.1 status."
+  * [ ] ⬜ TODO 14.7.2: Support large text and screen readers
+    * *Prompt:* "Check every screen at 200% text size, label icon buttons, and make touch targets at least 48 by 48. Update 14.7.2 status."
+  * [ ] ⬜ TODO 14.7.3: Support small phones and tablets
+    * *Prompt:* "Test narrow phones, landscape and tablets. Use wider layouts, such as list beside details, where they help. Update 14.7.3 status."
+
+* **Task 14.8: Wording & icons** *(Depends on: 14.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.8 (subtasks 14.8.1–14.8.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.8.1: Use clear, consistent wording
+    * *Prompt:* "Review labels, messages and buttons for simple English and one name per thing. For example, choose either Bill or Visit for each meaning. Update 14.8.1 status."
+  * [ ] ⬜ TODO 14.8.2: Use one icon style
+    * *Prompt:* "Use a single icon family and simple pictures for empty screens. Get approval before adding a package. Update 14.8.2 status."
+
+* **Task 14.9: Test with real users** *(Depends on: 14.4, 14.5, 14.7)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 14.9 (subtasks 14.9.1–14.9.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 14.9.1: Watch parlour staff use the app
+    * *Prompt:* "Ask 3 to 5 staff to add a customer, bill a visit, receive a payment and book an appointment. Record time, mistakes and questions, without using real customer data. Update 14.9.1 status."
+  * [ ] ⬜ TODO 14.9.2: Fix what they struggled with
+    * *Prompt:* "Rank the problems, fix the important ones and test those tasks again. Update 14.9.2 status."
 
 ---
 

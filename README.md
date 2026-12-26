@@ -156,6 +156,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
   * **Primary Colour:** `#E91E8C` | **Secondary:** `#9C27B0` | **Accent:** `#FFB300`
   * **Background:** `#F8F0F5` | **Text:** `#1A1A2E`
   * **Typography:** Roboto, Material 3
+  * **Planned redesign:** Phase 14 in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) replaces these guidelines once approved
   * **UX Rules:** Use colours from `AppColors` and shared widgets from `lib/shared/widgets/`. Use full screens for add/edit forms, confirm destructive actions, and show amounts in ₹ with Indian number formatting.
 
 #### 8. Folder Structure & Architecture
@@ -248,12 +249,12 @@ A task is only ✅ DONE when:
 * Tests pass, and each bug fix has a test that would have caught the bug.
 * Empty, loading, and error states are handled.
 * Data persists correctly across restarts (if applicable).
-* `README.md` status, checkboxes, and top handoff block are updated, along with any affected file in `docs/`. For Phases 6–13, statuses are kept in `docs/FEATURE_PLAN.md`.
+* `README.md` status, checkboxes, and top handoff block are updated, along with any affected file in `docs/`. For Phases 6–14, statuses are kept in `docs/FEATURE_PLAN.md`.
 
 ---
 
 #### 11. Development Roadmap & Progress Tracker
-> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–13 add new features.
+> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–14 add new features.
 
 ##### Status Legend
 * ⬜ TODO — Not started yet
@@ -278,8 +279,9 @@ A task is only ✅ DONE when:
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
+| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
 
-Phases 1–5 are below. Tasks for Phases 6–13 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
+Phases 1–5 are below. Tasks for Phases 6–14 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
 ##### Task Plan at a Glance
 Size is relative effort: S = small, M = medium, L = large.
@@ -483,6 +485,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
+* [ ] **Q20:** What style should the app have? *Suggested: clean and calm, with white space, clear numbers and the brand colour used only for main actions.* Links to apps you like would help.
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
@@ -501,6 +504,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | README rewritten as the project specification and tracker; detailed docs added in `docs/` | Baseline for planning |
 | 2026-12-26 | Roadmap expanded after a second code review | Plan all known work before starting |
 | 2026-12-26 | New features planned as Phases 6–11 in `docs/FEATURE_PLAN.md` | Keep the README focused on the first release |
+| 2026-12-26 | Professional UI and UX planned as Phase 14, starting with approved mock-ups | A polished, consistent app is needed for selling |
 | 2026-12-26 | Distributed through Google Play; the admin sells and issues licences outside the app (Q16) | No Google Play payments |
 | 2026-12-26 | One app is sold to every parlour; no separate builds (Q14) | Simpler to build, update and support |
 | 2026-12-26 | White labelling (Phase 12) and parlour onboarding (Phase 13) planned | The app will be sold to other beauty parlours |
