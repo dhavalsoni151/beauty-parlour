@@ -65,6 +65,15 @@ class BillException implements UserMessageException {
   String toString() => message;
 }
 
+/// Thrown when a file of customers or services can't be imported.
+class ImportException implements UserMessageException {
+  @override
+  final String message;
+  const ImportException(this.message);
+  @override
+  String toString() => message;
+}
+
 /// Thrown when a backup file cannot be restored. [message] is safe to show to
 /// the user.
 class BackupException implements UserMessageException {

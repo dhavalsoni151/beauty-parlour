@@ -73,6 +73,16 @@ To get end times, open each service under **Services**, tap edit and fill in **T
 
 Hold a finger on an empty part of the phone's home screen, tap **Widgets**, and look for the app. Place **Today's appointments** where you like. Names are hidden; to show them, open **Settings** in the app and turn on **Names on the Home Screen Widget**.
 
+## Bring in a list of customers or services
+
+1. Tap **More**, then **Settings**, then **Import From a File**.
+2. Choose **Customers** or **Services** and tap **Get the Template**. Send it to a computer, or open it on the phone.
+3. Fill in one row for each customer or service. The second sheet explains the columns.
+4. Tap **Choose a File**. If some rows need correcting, change them in the file and choose it again.
+5. Check the list, then tap **Add**.
+
+You can choose the same file twice: whatever you already have is left out.
+
 ## Keep beauty details
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.

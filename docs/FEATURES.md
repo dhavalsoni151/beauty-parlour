@@ -11,6 +11,17 @@ After the splash screen, a new, empty install opens a short set-up: **Set Up a N
 - Each step is saved. If the app is closed, the set-up goes on from the same step, after the PIN if one was set.
 - **I Have a Backup** opens the usual restore screen. If the restored backup holds records, the set-up is over.
 
+## Importing customers and services
+
+**Settings → Import From a File** adds customers or services from an Excel (.xlsx) or CSV file, using a template the app makes.
+
+- A preview shows what is new, what is left out and what must be corrected. Nothing can be added while a row has an error, and then all new rows are saved or none.
+- A customer is left out when the phone number is already used, in the app or earlier in the file. Without a phone number, the name is compared instead. Inactive customers count too.
+- A service is left out when the same name exists in the same category and service type. Its price is never changed. Missing categories and service types are added.
+- Dates are read as day, month, year. Two-digit years, impossible dates and formulas are errors.
+- Imported customers count as added today, so the Customers report shows them as new.
+- A file can have up to 5,000 rows and 5 MB. The copy that the file picker makes is deleted after reading.
+
 ## Service catalogue
 
 Services sit under Category → Service Type → Service. The service type is optional. For example: Wax → Rica Wax → Full Arms.

@@ -511,11 +511,11 @@ Take a new parlour from first open to first bill in about ten minutes.
   * [ ] ⬜ TODO 13.3.2: Choose services and set prices
     * *Prompt:* "Let the user pick services and enter their own prices before anything is saved. Save in one transaction and avoid duplicates. Add tests. Update 13.3.2 status."
 
-* **Task 13.4: Import existing records** *(Depends on: 4.2, 13.1)* — ⬜ TODO
+* **Task 13.4: Import existing records** *(Depends on: 4.2, 13.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 13.4 (subtasks 13.4.1–13.4.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 13.4.1: Import customers from a file
+  * [x] ✅ DONE 13.4.1: Import customers from a file
     * *Prompt:* "Read Excel or CSV files using a downloadable template. Show a preview with errors and duplicates before saving, and save all or nothing. Add tests. Update 13.4.1 status."
-  * [ ] ⬜ TODO 13.4.2: Import services from a file
+  * [x] ✅ DONE 13.4.2: Import services from a file
     * *Prompt:* "Use the same process for categories, services and prices. Update 13.4.2 status."
 
 * **Task 13.5: Guided first use** *(Depends on: 13.2)* — ⬜ TODO

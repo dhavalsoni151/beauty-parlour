@@ -39,6 +39,7 @@ import 'features/reminders/reminders_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/backup_restore_screen.dart';
 import 'shared/widgets/main_scaffold.dart';
+import 'features/import/import_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/splash/splash_screen.dart';
 
@@ -224,6 +225,11 @@ final GoRouter _router = GoRouter(
       path: '/settings',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/import',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const ImportScreen(),
     ),
     GoRoute(
       path: '/backup-restore',
