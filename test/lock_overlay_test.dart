@@ -38,7 +38,9 @@ void main() {
     await settleApp(tester);
     expect(settings.isPinEnabled, isTrue);
     expect(find.byType(PinLockScreen), findsNothing);
-    await tester.tap(find.text('Start Using the App'));
+    await tester.tap(find.text('Next'));
+    await settleApp(tester);
+    await tester.tap(find.text('Skip and Start'));
     await settleApp(tester);
 
     const searchBox = 'Search customers, bills and services';

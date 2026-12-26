@@ -406,21 +406,41 @@ Future<ImportPreview> _previewCustomers(List<_Row> rows) async {
       customers: customers, duplicates: duplicates, errors: errors);
 }
 
-Future<ImportPreview> _previewServices(List<_Row> rows) async {
-  // An inactive category doesn't count: a new one may have the same name.
-  final activeCategories = {
-    for (final c in await CategoryDao().getAll(activeOnly: true)) c.id: _key(c.name),
-  };
-  final hiddenTypes = {
-    for (final t in await ServiceTypeDao().getAll())
-      if (!t.isActive && activeCategories.containsKey(t.categoryId))
-        (activeCategories[t.categoryId]!, _key(t.name)),
-  };
-  final saved = {
+/// What makes a service the same as another one, ignoring case.
+(String, String, String) serviceKey(String category, String? type, String name) =>
+    (_key(category), _key(type ?? ''), _key(name));
+
+(String, String) serviceTypeKey(String category, String? type) =>
+    (_key(category), _key(type ?? ''));
+
+/// Names by id. An inactive category doesn't count: a new one may have the
+/// same name.
+Future<Map<int, String>> _activeCategories() async =>
+    {for (final c in await CategoryDao().getAll(activeOnly: true)) c.id!: c.name};
+
+/// The services of active categories, by [serviceKey], and whether each is active.
+Future<Map<(String, String, String), bool>> savedServices() async {
+  final categories = await _activeCategories();
+  return {
     for (final s in await ServiceDao().getServices(activeOnly: false))
-      if (activeCategories.containsKey(s.categoryId))
-        (activeCategories[s.categoryId]!, _key(s.serviceTypeName ?? ''), _key(s.name)): s.isActive,
+      if (categories[s.categoryId] case final category?)
+        serviceKey(category, s.serviceTypeName, s.name): s.isActive,
   };
+}
+
+/// The inactive service types of active categories, by [serviceTypeKey].
+Future<Set<(String, String)>> inactiveServiceTypes() async {
+  final categories = await _activeCategories();
+  return {
+    for (final t in await ServiceTypeDao().getAll())
+      if (categories[t.categoryId] case final category? when !t.isActive)
+        serviceTypeKey(category, t.name),
+  };
+}
+
+Future<ImportPreview> _previewServices(List<_Row> rows) async {
+  final hiddenTypes = await inactiveServiceTypes();
+  final saved = await savedServices();
   final inFile = <(String, String, String), int>{};
   final services = <ServiceRow>[];
   final duplicates = <SkippedRow>[];
@@ -434,8 +454,8 @@ Future<ImportPreview> _previewServices(List<_Row> rows) async {
       row.wholeNumber('Time Taken', 24 * 60),
       row.wholeNumber('Return After', 3650),
     );
-    final key = (_key(service.category), _key(service.type ?? ''), _key(service.name));
-    if (hiddenTypes.contains((key.$1, key.$2))) {
+    final key = serviceKey(service.category, service.type, service.name);
+    if (hiddenTypes.contains(serviceTypeKey(service.category, service.type))) {
       row.problems.add('The service type "${service.type}" is inactive. Activate it first.');
     }
     if (row.problems.isNotEmpty) {

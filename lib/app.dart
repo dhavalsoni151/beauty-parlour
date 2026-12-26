@@ -40,6 +40,7 @@ import 'features/settings/settings_screen.dart';
 import 'features/settings/backup_restore_screen.dart';
 import 'shared/widgets/main_scaffold.dart';
 import 'features/import/import_screen.dart';
+import 'features/services/starter_services_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/splash/splash_screen.dart';
 
@@ -149,6 +150,11 @@ final GoRouter _router = GoRouter(
       path: '/categories',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const CategoriesScreen(),
+    ),
+    GoRoute(
+      path: '/starter-services',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const StarterServicesScreen(),
     ),
     GoRoute(
       path: '/services',

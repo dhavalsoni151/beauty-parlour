@@ -115,6 +115,7 @@ class _SetupScreenState extends State<SetupScreen> {
               SetupStep.welcome => _welcome(),
               SetupStep.details => _details(),
               SetupStep.safety => _safety(),
+              SetupStep.services => _services(),
             },
           ),
         ),
@@ -237,10 +238,29 @@ class _SetupScreenState extends State<SetupScreen> {
       const SizedBox(height: 12),
       ElevatedButton(
         onPressed: _isSaving ? null : () => _goTo(_step.next),
-        child: Text(hasPin ? 'Start Using the App' : 'Skip and Start'),
+        child: Text(hasPin ? 'Next' : 'Skip'),
       ),
     ];
   }
+
+  Future<void> _chooseServices() async {
+    // The list returns true once services were added.
+    if (await context.push('/starter-services') == true && mounted) await _goTo(_step.next);
+  }
+
+  List<Widget> _services() => [
+        ..._heading('Your Services', 'Choose from a list of common services and enter your own '
+            'prices. You can change them or add others at any time, from More and then Services.'),
+        OutlinedButton(
+          onPressed: _isSaving ? null : _chooseServices,
+          child: const Text('Choose Services'),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: _isSaving ? null : () => _goTo(_step.next),
+          child: const Text('Skip and Start'),
+        ),
+      ];
 }
 
 class _Choice extends StatelessWidget {

@@ -35,6 +35,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         title: const Text('Service Categories'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.playlist_add_rounded),
+            tooltip: 'Add common services',
+            onPressed: () => context.push('/starter-services'),
+          ),
+          IconButton(
             icon: const Icon(Icons.picture_as_pdf_rounded),
             tooltip: 'Share price list',
             onPressed: () =>

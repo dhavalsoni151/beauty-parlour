@@ -504,11 +504,11 @@ Take a new parlour from first open to first bill in about ten minutes.
   * [ ] ⬜ TODO 13.2.5: Licence step
     * *Prompt:* "Start a trial or enter the licence key given by the admin, if Task 12.8 is done. Show no prices or purchase links. Update 13.2.5 status."
 
-* **Task 13.3: Starter service catalogue** *(Depends on: 13.1)* — ⬜ TODO
+* **Task 13.3: Starter service catalogue** *(Depends on: 13.1)* — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 13.3 (subtasks 13.3.1–13.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 13.3.1: Create service templates
+  * [ ] 🔄 IN PROGRESS 13.3.1: Create service templates — draft in `lib/core/services/starter_services.dart`, waiting for the owner's review
     * *Prompt:* "Prepare common categories, service types and services such as threading, waxing, facial, hair, make-up and mehndi. Have the owner review the list. Update 13.3.1 status."
-  * [ ] ⬜ TODO 13.3.2: Choose services and set prices
+  * [x] ✅ DONE 13.3.2: Choose services and set prices
     * *Prompt:* "Let the user pick services and enter their own prices before anything is saved. Save in one transaction and avoid duplicates. Add tests. Update 13.3.2 status."
 
 * **Task 13.4: Import existing records** *(Depends on: 4.2, 13.1)* — ✅ DONE
