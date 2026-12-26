@@ -2,9 +2,9 @@
 **Last Updated:** 2026-12-26
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
-**Active Phase:** Phase 2 — Project Setup & Release Pipeline
-**Last Completed:** Subtask 2.2.1 (release signing). The owner still has to create the key. Nothing has been tried on a real phone yet
-**Next Action:** Task 3.1 (Stronger PIN lock). Subtasks 2.1.1 and 2.2.2 wait for the owner
+**Active Phase:** Phase 3 — Security & Data Integrity
+**Last Completed:** Task 3.1 (Stronger PIN lock), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 3.2 (Database integrity). Subtasks 2.1.1 and 2.2.2 wait for the owner
 
 ---
 
@@ -34,7 +34,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 162 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (84 passing)
+* **Test:** `flutter test` (95 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -270,7 +270,7 @@ A task is only ✅ DONE when:
 | ------ | ------ | ------ | ------ |
 | Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
-| Phase 3 | Security & Data Integrity | ⬜ TODO | 0/3 tasks |
+| Phase 3 | Security & Data Integrity | 🔄 IN PROGRESS | 1/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
 | Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
@@ -378,18 +378,18 @@ Put the branch policy, automatic checks and release signing in place.
 
 ---
 
-##### Phase 3: Security & Data Integrity — ⬜ TODO
+##### Phase 3: Security & Data Integrity — 🔄 IN PROGRESS
 Protect customer data and make figures dependable.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 3 task by task in order (3.1 → 3.3) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 3 statuses and the top handoff block."
 
-* **Task 3.1: Stronger PIN lock** *(Depends on: 1.1)* — ⬜ TODO
+* **Task 3.1: Stronger PIN lock** *(Depends on: 1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 3.1 (subtasks 3.1.1–3.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 3.1.1: Improve PIN storage and limit attempts
+  * [x] ✅ DONE 3.1.1: Improve PIN storage and limit attempts
     * *Prompt:* "Use a salted, slow hash and add a delay after repeated wrong PINs. Keep existing PINs working. Ask before adding a package. Update 3.1.1 status."
-  * [ ] ⬜ TODO 3.1.2: Keep the PIN out of backups
+  * [x] ✅ DONE 3.1.2: Keep the PIN out of backups
     * *Prompt:* "Exclude pin_hash and pin_enabled from exports, and keep the device's current PIN when restoring. Update 3.1.2 status."
-  * [ ] ⬜ TODO 3.1.3: Reduce other data exposure
+  * [x] ✅ DONE 3.1.3: Reduce other data exposure
     * *Prompt:* "Apply the decision from Q8 on Android's automatic backup, hide app content in the recent apps view, and remove old backup files from app storage. Update 3.1.3 status."
 
 * **Task 3.2: Database integrity** *(Depends on: 1.1.1)* — ⬜ TODO
@@ -475,7 +475,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q5:** Once `prod` exists, should `main` be kept, renamed or removed? *Suggested: remove it after releases build from `prod`.*
 * [x] **Q6:** Should bills use whole rupees or allow paise? **Answer: whole rupees only, rounding the final total.**
 * [ ] **Q7:** How should a wrong visit or payment be corrected? *Suggested: cancel it with a reason instead of deleting it, so there is a record.* Neither is possible today.
-* [ ] **Q8:** May Android's automatic backup copy the app's data to the user's Google account? It isn't switched off today. *Suggested: switch it off for privacy once backup reminders (1.1.5) are in place.*
+* [x] **Q8:** May Android's automatic backup copy the app's data to the user's Google account? **Provisional answer (the suggestion): no, it is switched off.**
 * [x] **Q9:** May the app use the cloud for Google Drive backup or several phones? **Answer: no. The app stays offline only for now.**
 * [ ] **Q10:** Does the parlour sell products or have staff? *This decides whether Tasks 10.5–10.8 are worth building.*
 * [ ] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? *Suggested: as collected when received, and as sales when the service is given.*
@@ -499,7 +499,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 * [ ] **Known Issue:** A package is billed at the sum of its service amounts, which can differ from its package price (not planned yet, see Q21)
 * [ ] **Known Issue:** Visits and payments can't be cancelled or corrected, and deactivated customers can't be restored (Tasks 4.1, 4.2)
 * [ ] **Known Issue:** Release APKs use the debug key until the owner creates the permanent key (steps in docs/DEVELOPMENT.md)
-* [ ] **Known Issue:** The PIN is easy to recover from a backup file (Task 3.1)
+* [x] **Known Issue:** The PIN is easy to recover from a backup file (fixed in Task 3.1)
 
 #### 13. Decision Log & Changelog
 | Date | Update / Decision | Reason |

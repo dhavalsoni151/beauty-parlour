@@ -87,4 +87,6 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 - Settings hold the parlour name, owner, phone, address and a payment QR image shown while billing.
 - The optional PIN has 4 digits. It is requested when the app starts and whenever it returns from the background.
-- There is no PIN recovery.
+- After 5 wrong PINs, each further attempt has to wait: 30 seconds at first, doubling up to 15 minutes. Closing the app doesn't reset this.
+- There is no PIN recovery. The PIN belongs to the phone: it isn't in backups, and a restore never changes it.
+- App content is hidden in the recent apps view. Screenshots still work while the app is open.
