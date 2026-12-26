@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'price_list.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -30,7 +31,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Service Categories')),
+      appBar: AppBar(
+        title: const Text('Service Categories'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.picture_as_pdf_rounded),
+            tooltip: 'Share price list',
+            onPressed: () =>
+                showSharePriceList(context, context.read<CategoryProvider>().categories),
+          ),
+        ],
+      ),
       body: Consumer<CategoryProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading) return const Center(child: CircularProgressIndicator());

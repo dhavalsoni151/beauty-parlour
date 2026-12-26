@@ -5,6 +5,7 @@ import 'package:beauty_parlour/core/models/brand.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/features/visits/visit_detail_screen.dart';
 import 'package:beauty_parlour/shared/utils/bill_receipt.dart';
+import 'package:beauty_parlour/shared/utils/brand_pdf.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,13 +52,13 @@ void main() {
     visit.services = [for (var i = 0; i < 60; i++) billLine(100)];
     Future<ByteData> font(String name) async =>
         ByteData.sublistView(await File('assets/fonts/$name.ttf').readAsBytes());
-    final pdf = await buildReceiptPdf(
-      visit: visit,
-      brand: Brand.fromSettings({'parlour_name': 'Glow आशा', 'phone': '98765', 'address': 'Pune'}),
+    final brand = BrandPdf(
+      Brand.fromSettings({'parlour_name': 'Glow आशा', 'phone': '98765', 'address': 'Pune'}),
       regular: await font('Roboto-Regular'),
       bold: await font('Roboto-Bold'),
       logo: await File('assets/images/logo.png').readAsBytes(),
     );
+    final pdf = await buildReceiptPdf(brand, visit);
     expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
   });
 

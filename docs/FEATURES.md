@@ -9,6 +9,7 @@ Services sit under Category → Service Type → Service. The service type is op
 - Active category names must be unique. Service names must be unique within their category and type. Both checks ignore case.
 - A category, service or package that is in use can't be deleted; deactivate it instead. "In use" includes past visits, appointments and packages.
 - Favourite services appear first when billing.
+- **Share price list**, on the Service Categories screen, makes a PDF of the active services in the chosen categories, with the parlour's details and the date. Like the receipt, it can't show Hindi or other Indian scripts, or emoji; they appear as boxes.
 - A service can have a **Time Taken** in minutes, used for appointment end times.
 - A service can have a **Return After** number of days, for when a customer usually needs it again. It is used for reminders.
 

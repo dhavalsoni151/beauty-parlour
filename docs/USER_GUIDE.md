@@ -63,6 +63,10 @@ To get end times, open each service under **Services**, tap edit and fill in **T
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.
 
+## Share your price list
+
+Open **Services** from **More** and tap the PDF icon at the top. Choose the categories, then tap **Share PDF**.
+
 ## Give a discount with a coupon
 
 1. Tap **More**, then **Coupons**, then **Add Coupon**. Enter a code, the discount and the dates.
