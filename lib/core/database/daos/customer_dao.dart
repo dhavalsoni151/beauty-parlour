@@ -29,6 +29,29 @@ class CustomerDao {
     return rows.isEmpty ? null : Customer.fromMap(rows.first);
   }
 
+  /// The customer who already has [phone], or null. Spaces, dashes and a country
+  /// code are ignored. Active customers come first when several match.
+  Future<Customer?> findByPhone(String phone, {int? exceptId}) async {
+    final wanted = _comparablePhone(phone);
+    if (wanted.isEmpty) return null;
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('customers',
+        where: 'phone IS NOT NULL AND id != ?',
+        whereArgs: [exceptId ?? -1],
+        orderBy: 'is_active DESC, id ASC');
+    for (final row in rows) {
+      if (_comparablePhone(row['phone'] as String) == wanted) {
+        return Customer.fromMap(row);
+      }
+    }
+    return null;
+  }
+
+  static String _comparablePhone(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    return digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+  }
+
   Future<List<Customer>> search(String query) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.query(

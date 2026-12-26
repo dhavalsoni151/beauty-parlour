@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/customer_dialogs.dart';
 
 class CustomerFormScreen extends StatefulWidget {
   final int? customerId;
@@ -56,6 +57,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
+      if (!await _phoneIsFine() || !mounted) return;
       final now = DateTime.now().toIso8601String();
       final customer = Customer(
         id: _existing?.id,
@@ -79,6 +81,25 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     }
   }
 
+  /// Warns when another customer has this phone number. Returns whether to go on
+  /// saving. A number that hasn't changed is not checked again.
+  Future<bool> _phoneIsFine() async {
+    final phone = _phoneCtrl.text.trim();
+    if (phone == (_existing?.phone ?? '')) return true;
+    final duplicate = await context
+        .read<CustomerProvider>()
+        .findByPhone(phone, exceptId: widget.customerId);
+    if (duplicate == null) return true;
+    if (!mounted) return false;
+    final open = await showDuplicatePhoneDialog(context, duplicate,
+        useLabel: 'Open Customer');
+    if (open == true && mounted) {
+      // Opened on top of this form, so what was typed is still here.
+      context.push('/customer/${duplicate.id}/profile');
+    }
+    return open == false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,9 +107,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Customer' : 'New Customer'),
         actions: [
-          if (isEditing)
+          if (_existing?.isActive ?? false)
             IconButton(
-              icon: const Icon(Icons.delete_rounded),
+              icon: const Icon(Icons.person_off_rounded),
               onPressed: _confirmDelete,
               tooltip: 'Deactivate',
             ),
@@ -238,8 +259,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       confirmColor: AppColors.error,
     );
     if (confirmed && mounted) {
-      await context.read<CustomerProvider>().deactivateCustomer(widget.customerId!);
-      context.pop();
+      await context.read<CustomerProvider>().setActive(widget.customerId!, false);
+      if (mounted) context.pop();
     }
   }
 }

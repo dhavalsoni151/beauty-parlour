@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/models/customer_models.dart';
+import '../../core/providers/customer_provider.dart';
+
+/// Warns that [existing] already has the phone number being saved. Returns true
+/// to use that customer, false to save anyway, or null to go back.
+Future<bool?> showDuplicatePhoneDialog(BuildContext context, Customer existing,
+    {required String useLabel}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Phone Number Already Used'),
+      content: Text('${existing.phone} belongs to ${existing.name}'
+          '${existing.isActive ? '' : ', who is inactive'}.'),
+      actionsOverflowButtonSpacing: 4,
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false), child: const Text('Save Anyway')),
+        ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(useLabel)),
+      ],
+    ),
+  );
+}
+
+/// Adds a customer without leaving the current screen. Returns the customer to
+/// use, which can be an existing one with the same phone number, or null if the
+/// user cancelled. An inactive customer chosen this way is made active again.
+Future<Customer?> showNewCustomerDialog(BuildContext context) =>
+    showDialog<Customer>(context: context, builder: (_) => const _NewCustomerDialog());
+
+class _NewCustomerDialog extends StatefulWidget {
+  const _NewCustomerDialog();
+
+  @override
+  State<_NewCustomerDialog> createState() => _NewCustomerDialogState();
+}
+
+class _NewCustomerDialogState extends State<_NewCustomerDialog> {
+  final _formKey = GlobalKey<FormState>();
+  var _name = '';
+  var _phone = '';
+  bool _isSaving = false;
+  String? _error;
+
+  Future<void> _create() async {
+    if (_isSaving || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
+    try {
+      final customer = await _save();
+      if (customer != null && mounted) Navigator.pop(context, customer);
+    } catch (e) {
+      debugPrint('Saving a customer failed: $e');
+      _error = 'The customer could not be saved. Please try again.';
+    }
+    if (mounted) setState(() => _isSaving = false);
+  }
+
+  Future<Customer?> _save() async {
+    final provider = context.read<CustomerProvider>();
+    final phone = _phone.trim();
+    final existing = await provider.findByPhone(phone);
+    if (existing != null) {
+      if (!mounted) return null;
+      final useExisting = await showDuplicatePhoneDialog(context, existing,
+          useLabel: existing.isActive ? 'Use This Customer' : 'Reactivate and Use');
+      if (useExisting == null) return null;
+      if (useExisting) {
+        if (existing.isActive) return existing;
+        await provider.setActive(existing.id!, true);
+        return existing.copyWith(isActive: true);
+      }
+    }
+    final customer = Customer(
+      name: _name.trim(),
+      phone: phone.isEmpty ? null : phone,
+      createdDate: DateTime.now().toIso8601String(),
+    );
+    return customer.copyWith(id: await provider.addCustomer(customer));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New Customer'),
+      scrollable: true,
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              decoration: const InputDecoration(labelText: 'Name *'),
+              autofocus: true,
+              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              onChanged: (v) => _name = v,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              decoration: const InputDecoration(labelText: 'Phone (Optional)'),
+              keyboardType: TextInputType.phone,
+              onChanged: (v) => _phone = v,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        ElevatedButton(onPressed: _isSaving ? null : _create, child: const Text('Create')),
+      ],
+    );
+  }
+}

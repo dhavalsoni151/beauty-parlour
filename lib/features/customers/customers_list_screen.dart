@@ -14,18 +14,17 @@ class CustomersListScreen extends StatefulWidget {
 }
 
 class _CustomersListScreenState extends State<CustomersListScreen> {
-  bool _showInactive = false;
-
-  Future<void> _loadCustomers() {
-    return context.read<CustomerProvider>().loadCustomers(
-          activeOnly: !_showInactive,
-        );
-  }
+  Future<void> _loadCustomers() => context.read<CustomerProvider>().loadCustomers();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The provider outlives this screen, so clear the last visit's filters.
+      context.read<CustomerProvider>()
+        ..setShowInactive(false)
+        ..search('');
       _loadCustomers();
     });
   }
@@ -36,20 +35,6 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Customers'),
-        actions: [
-          IconButton(
-            icon: Icon(
-              _showInactive ? Icons.people_alt : Icons.people_outline,
-            ),
-            onPressed: () {
-              setState(() => _showInactive = !_showInactive);
-              _loadCustomers();
-            },
-            tooltip: _showInactive
-                ? 'Hide inactive customers'
-                : 'Show inactive customers',
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -60,6 +45,23 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
               onChanged: (q) => context.read<CustomerProvider>().search(q),
             ),
           ),
+          Consumer<CustomerProvider>(
+            builder: (context, provider, _) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Row(
+                children: [
+                  for (final (label, inactive) in const [('Active', false), ('Inactive', true)]) ...[
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: provider.showInactive == inactive,
+                      onSelected: (_) => provider.setShowInactive(inactive),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+            ),
+          ),
           Expanded(
             child: Consumer<CustomerProvider>(
               builder: (context, provider, _) {
@@ -67,6 +69,20 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final customers = provider.customers;
+                if (customers.isEmpty && provider.showInactive) {
+                  return const EmptyState(
+                    title: 'No Inactive Customers',
+                    subtitle: 'Customers you deactivate appear here',
+                    icon: Icons.people_outline,
+                  );
+                }
+                if (customers.isEmpty && provider.allCustomers.isNotEmpty) {
+                  return const EmptyState(
+                    title: 'No Matches',
+                    subtitle: 'Try another name or phone number',
+                    icon: Icons.search_off_rounded,
+                  );
+                }
                 if (customers.isEmpty) {
                   return EmptyState(
                     title: 'No Customers Yet',

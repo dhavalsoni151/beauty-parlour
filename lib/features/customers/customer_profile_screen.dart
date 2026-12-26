@@ -124,6 +124,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (!_customer!.isActive) ...[
+                    _buildInactiveNotice(),
+                    const SizedBox(height: 16),
+                  ],
                   // Stats row
                   _buildStatsRow(totalVisits, totalBilled, totalPaid, totalPending, lastVisit),
                   const SizedBox(height: 20),
@@ -160,6 +164,40 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildInactiveNotice() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Text('This customer is inactive and hidden from lists.',
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          ),
+          TextButton(onPressed: _reactivate, child: const Text('Reactivate')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _reactivate() async {
+    final messenger = ScaffoldMessenger.of(context);
+    String message;
+    try {
+      await context.read<CustomerProvider>().setActive(widget.customerId, true);
+      message = '${_customer!.name} is active again';
+    } catch (e) {
+      debugPrint('Reactivating a customer failed: $e');
+      message = 'The customer could not be reactivated. Please try again.';
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) await _loadData();
   }
 
   Widget _buildStatsRow(int totalVisits, double totalBilled, double totalPaid, double totalPending, String? lastVisit) {
