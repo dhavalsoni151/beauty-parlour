@@ -9,7 +9,7 @@
 | Java | 17 |
 | Android | compile and target SDK 36 |
 
-Gradle 9.1.0 is downloaded by the wrapper. Run `flutter doctor` to check your setup.
+Gradle 9.5.0 is downloaded by the wrapper. Run `flutter doctor` to check your setup.
 
 ## Everyday commands
 
@@ -42,8 +42,11 @@ It does not run on `dev` or on pull requests, it does not run the tests, and ana
 | `test/migration_mapping_test.dart` | Old category mapping, bill arithmetic and report grouping |
 | `test/appointment_models_test.dart` | Appointment model conversion |
 | `test/widget_test.dart` | The app starts |
+| `test/backup_restore_test.dart` | File checks, restore, old backups, safety copies and rescheduling |
+| `test/backup_restore_screen_test.dart` | Undoing a restore from the screen |
+| `test/backup_reminder_test.dart` | When the backup reminder appears |
 
-There are no tests for the DAOs, backup and restore, migrations or billing screens. To test database code on a computer, add `sqflite_common_ffi` as a dev dependency and set `databaseFactory = databaseFactoryFfi`.
+For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. There are no tests yet for schema upgrades or the billing screens.
 
 ## Release signing
 

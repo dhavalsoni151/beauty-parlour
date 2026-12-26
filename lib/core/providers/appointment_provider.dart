@@ -7,12 +7,15 @@ import '../services/notification_service.dart';
 import '../utils/formatters.dart';
 
 class AppointmentProvider extends ChangeNotifier {
+  AppointmentProvider({NotificationService? notifications})
+      : _notifications = notifications ?? NotificationService.instance;
+
   final _appointmentDao = AppointmentDao();
   final _serviceDao = ServiceDao();
   final _categoryDao = CategoryDao();
   final _serviceTypeDao = ServiceTypeDao();
   final _reportDao = ReportDao();
-  final _notifications = NotificationService.instance;
+  final NotificationService _notifications;
 
   List<Appointment> _appointments = [];
   List<Appointment> _upcomingAppointments = [];
@@ -83,6 +86,23 @@ class AppointmentProvider extends ChangeNotifier {
       }
     }
     await _reloadCurrentLists();
+  }
+
+  /// Replaces every scheduled notification with one for each pending
+  /// appointment from today on. Needed after a restore, because notifications
+  /// are held by the phone and still belong to the replaced data.
+  Future<void> rescheduleAllReminders() async {
+    await _notifications.cancelAll();
+    final now = DateTime.now();
+    final pending = await _appointmentDao.getAll(
+      startDate: DateTime(now.year, now.month, now.day)
+          .toIso8601String()
+          .substring(0, 10),
+      status: AppointmentStatus.pending,
+    );
+    for (final appointment in pending) {
+      await _notifications.scheduleAppointmentReminder(appointment);
+    }
   }
 
   Future<void> cancelAppointment(int id) async {

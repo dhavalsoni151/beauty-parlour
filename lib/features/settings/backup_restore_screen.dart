@@ -14,10 +14,18 @@ import '../../core/providers/visit_provider.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
+import '../../core/providers/package_provider.dart';
+import '../../core/providers/reminder_provider.dart';
+import '../../core/providers/settings_provider.dart';
+import '../../core/services/safety_backup_service.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
-  const BackupRestoreScreen({super.key});
+  /// Replaceable in tests; the app uses the default.
+  final SafetyBackupService? safetyBackups;
+
+  const BackupRestoreScreen({super.key, this.safetyBackups});
 
   @override
   State<BackupRestoreScreen> createState() => _BackupRestoreScreenState();
@@ -26,12 +34,41 @@ class BackupRestoreScreen extends StatefulWidget {
 class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   bool _isLoading = false;
   String _statusMessage = '';
+  bool _isError = false;
+
+  late final _safetyBackups = widget.safetyBackups ?? SafetyBackupService();
+  File? _safetyCopy;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSafetyCopy();
+  }
+
+  Future<void> _loadSafetyCopy() async {
+    try {
+      final file = await _safetyBackups.latest();
+      if (mounted) setState(() => _safetyCopy = file);
+    } catch (e) {
+      debugPrint('Could not look for a safety copy: $e');
+    }
+  }
+
+  void _setStatus(String message, {bool isError = false}) {
+    if (!mounted) return;
+    setState(() {
+      _statusMessage = message;
+      _isError = isError;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Backup & Restore')),
+      // Kept outside the list so the result is visible however far it scrolls.
+      bottomNavigationBar: _buildStatus(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -68,6 +105,18 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               _createBackup,
             ),
           ]),
+          const SizedBox(height: 8),
+          Consumer<SettingsProvider>(
+            builder: (context, settings, _) {
+              final last = settings.lastBackupAt;
+              return Text(
+                last == null
+                    ? 'No backup made yet'
+                    : 'Last backup: ${AppFormatters.formatDateTime(last)}',
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              );
+            },
+          ),
           const SizedBox(height: 20),
 
           // Restore section
@@ -85,7 +134,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 Icon(Icons.warning_rounded, color: AppColors.error, size: 20),
                 SizedBox(width: 10),
                 Expanded(child: Text(
-                  'Restoring from backup will replace ALL existing data. This cannot be undone!',
+                  'Restoring replaces ALL existing data. A copy of your current data is kept on this phone first, so you can undo it.',
                   style: TextStyle(fontSize: 13, color: AppColors.error),
                 )),
               ],
@@ -101,38 +150,52 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               _restoreBackup,
             ),
           ]),
-
-          if (_isLoading) ...[
-            const SizedBox(height: 20),
-            const Center(child: CircularProgressIndicator()),
-          ],
-
-          if (_statusMessage.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _statusMessage.contains('Error') ? AppColors.errorLight : AppColors.successLight,
-                borderRadius: BorderRadius.circular(10),
+          if (_safetyCopy != null) ...[
+            const SizedBox(height: 10),
+            _buildCard([
+              _buildActionTile(
+                Icons.undo_rounded,
+                'Undo Last Restore',
+                'Bring back the data you had before it',
+                AppColors.warning,
+                _undoRestore,
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    _statusMessage.contains('Error') ? Icons.error_rounded : Icons.check_circle_rounded,
-                    color: _statusMessage.contains('Error') ? AppColors.error : AppColors.success,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(_statusMessage,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: _statusMessage.contains('Error') ? AppColors.error : AppColors.success,
-                    ))),
-                ],
-              ),
-            ),
+            ]),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget? _buildStatus() {
+    if (!_isLoading && _statusMessage.isEmpty) return null;
+    final color = _isError ? AppColors.error : AppColors.success;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: _isLoading
+            ? const Center(heightFactor: 1, child: CircularProgressIndicator())
+            : Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: _isError ? AppColors.errorLight : AppColors.successLight,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _isError ? Icons.error_rounded : Icons.check_circle_rounded,
+                      color: color,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(_statusMessage,
+                          style: TextStyle(fontSize: 13, color: color)),
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -176,6 +239,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   }
 
   Future<void> _createBackup() async {
+    final settings = context.read<SettingsProvider>();
     setState(() { _isLoading = true; _statusMessage = ''; });
     try {
       final data = await BackupService().exportAllData();
@@ -188,27 +252,22 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       await file.writeAsString(json);
 
       // Share file
-      await Share.shareXFiles([XFile(file.path)], subject: 'Beauty Parlour Backup', text: 'Backup created on ${now.day}/${now.month}/${now.year}');
+      final result = await Share.shareXFiles([XFile(file.path)], subject: 'Beauty Parlour Backup', text: 'Backup created on ${now.day}/${now.month}/${now.year}');
+      if (result.status == ShareResultStatus.dismissed) {
+        _setStatus('Backup not saved. Choose where to send it, such as Google Drive or WhatsApp.', isError: true);
+        return;
+      }
 
-      setState(() { _statusMessage = 'Backup created: $fileName'; });
+      await settings.recordBackup(now);
+      _setStatus('Backup created: $fileName');
     } catch (e) {
-      setState(() { _statusMessage = 'Error creating backup: $e'; });
+      _setStatus('Could not create the backup: $e', isError: true);
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _restoreBackup() async {
-    // Confirm
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Restore Backup',
-      message: 'This will REPLACE all existing data with the backup. Are you sure?',
-      confirmLabel: 'Restore',
-      confirmColor: AppColors.error,
-    );
-    if (!confirmed) return;
-
     setState(() { _isLoading = true; _statusMessage = ''; });
     try {
       final result = await FilePicker.pickFile(
@@ -216,60 +275,127 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         allowedExtensions: ['json'],
       );
       if (result == null || result.path == null) {
-        setState(() {
-          _isLoading = false;
-          _statusMessage = 'Restore cancelled — no file was selected.';
-        });
+        _setStatus('Restore cancelled. No file was selected.');
         return;
       }
-
-      final file = File(result.path!);
-      final jsonStr = await file.readAsString();
-      Map<String, dynamic> data;
-      try {
-        data = jsonDecode(jsonStr) as Map<String, dynamic>;
-      } on FormatException catch (e) {
-        setState(() {
-          _statusMessage = 'Error restoring backup: the selected file is not valid JSON ($e).';
-        });
-        return;
-      }
-
-      // importData auto-detects the schema: new schema is restored directly,
-      // while legacy flat JSON is routed through the Category→ServiceType
-      // migration mapping, producing a MigrationReport.
-      final report = await BackupService().importData(data);
-      if (!mounted) return;
-      await _reloadAppState();
-      if (!mounted) return;
-      await _showReport(report);
-      setState(() {
-        _statusMessage = report.financialMatches
-            ? 'Backup restored successfully!'
-            : 'Restored, but financial totals did not reconcile — review the report.';
-      });
+      await _restoreFile(File(result.path!));
     } catch (e) {
-      setState(() {
-        _statusMessage = 'Error restoring backup: $e';
-      });
+      _setStatus('Could not open the file: $e', isError: true);
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  /// Re-fetches every provider's cached data after a restore so the rest of
-  /// the app (dashboard, lists, reports) immediately reflects the restored
-  /// database instead of showing stale in-memory state.
-  Future<void> _reloadAppState() async {
-    await Future.wait([
-      context.read<CustomerProvider>().loadCustomers(),
-      context.read<CategoryProvider>().loadCategories(),
-      context.read<ServiceProvider>().loadServices(),
-      context.read<VisitProvider>().loadVisits(),
-      context.read<AppointmentProvider>().loadAppointments(),
-      context.read<ExpenseProvider>().loadExpenses(),
-      context.read<DashboardProvider>().loadDashboard(),
-    ]);
+  Future<void> _undoRestore() async {
+    final copy = _safetyCopy;
+    if (copy == null) return;
+    setState(() { _isLoading = true; _statusMessage = ''; });
+    try {
+      await _restoreFile(copy, isUndo: true);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  /// Checks the file, asks for confirmation, keeps a copy of the current data
+  /// and only then replaces it.
+  Future<void> _restoreFile(File file, {bool isUndo = false}) async {
+    final MigrationReport report;
+    final Future<void> Function() refresh = _refreshAppState();
+    try {
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(await file.readAsString());
+      } on FormatException {
+        throw const BackupException('This file is not a Beauty Parlour backup.');
+      }
+      final summary = BackupService.validate(decoded);
+      if (!mounted || !await _confirmRestore(summary, isUndo: isUndo)) return;
+
+      try {
+        await _safetyBackups.save();
+      } catch (e) {
+        debugPrint('Safety copy failed: $e');
+        throw const BackupException(
+            'Could not save a copy of your current data. Check that the phone '
+            'has free storage, then try again.');
+      }
+      report = await BackupService().importData(
+        decoded as Map<String, dynamic>,
+        fromSafetyCopy: isUndo,
+      );
+    } on BackupException catch (e) {
+      _setStatus('${e.message} Your data has not been changed.', isError: true);
+      return;
+    } catch (e) {
+      debugPrint('Restore failed: $e');
+      _setStatus(
+          'This backup could not be restored. Your data has not been changed.',
+          isError: true);
+      return;
+    }
+
+    // The data is restored from here on, so later problems must not be
+    // reported as a failed restore.
+    try {
+      await refresh();
+    } catch (e) {
+      debugPrint('Refresh after restore failed: $e');
+      _setStatus('Data restored. Please close and reopen the app to see it.');
+      return;
+    }
+    await _loadSafetyCopy();
+    if (!mounted) return;
+    await _showReport(report);
+    _setStatus(report.financialMatches
+        ? (isUndo ? 'Your previous data is back.' : 'Backup restored successfully!')
+        : 'Restored, but financial totals did not reconcile. Please review the report.');
+  }
+
+  Future<bool> _confirmRestore(BackupSummary summary, {required bool isUndo}) {
+    final date = summary.exportedAt == null
+        ? 'an unknown date'
+        : AppFormatters.formatDateTime(summary.exportedAt!);
+    return ConfirmDialog.show(
+      context,
+      title: isUndo ? 'Undo Last Restore' : 'Restore Backup',
+      message: 'This data is from $date and has ${summary.customers} customers '
+          'and ${summary.visits} visits.\n\nIt will REPLACE everything in the '
+          'app now. Are you sure?',
+      confirmLabel: isUndo ? 'Undo Restore' : 'Restore',
+      confirmColor: AppColors.error,
+    );
+  }
+
+  /// Returns a function that re-fetches every provider's cached data after a
+  /// restore. The providers are looked up now so that the refresh still runs if
+  /// the user leaves this screen while the restore is in progress.
+  Future<void> Function() _refreshAppState() {
+    final settings = context.read<SettingsProvider>();
+    final customers = context.read<CustomerProvider>();
+    final categories = context.read<CategoryProvider>();
+    final services = context.read<ServiceProvider>();
+    final visits = context.read<VisitProvider>();
+    final appointments = context.read<AppointmentProvider>();
+    final expenses = context.read<ExpenseProvider>();
+    final packages = context.read<PackageProvider>();
+    final reminders = context.read<ReminderProvider>();
+    final dashboard = context.read<DashboardProvider>();
+    return () => Future.wait([
+          settings.loadSettings(),
+          customers.loadCustomers(),
+          categories.loadCategories(),
+          services.loadServices(),
+          visits.loadVisits(),
+          visits.loadPendingVisits(),
+          appointments.loadAppointments(),
+          appointments.loadUpcomingAppointments(),
+          appointments.rescheduleAllReminders(),
+          expenses.loadExpenses(),
+          packages.loadPackages(),
+          reminders.loadSettings(),
+          dashboard.loadDashboard(),
+        ]);
   }
 
   Future<void> _showReport(MigrationReport report) async {

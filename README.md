@@ -2,9 +2,9 @@
 **Last Updated:** 2026-12-26
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
-**Active Phase:** Phase 1 — Data Safety & Billing Fixes (not started)
-**Last Completed:** Project analysis and documentation
-**Next Action:** Start Subtask 1.1.1 (set up database tests). All decisions for Phase 1 are made.
+**Active Phase:** Phase 1 — Data Safety & Billing Fixes
+**Last Completed:** Task 1.1 (Safe backup & restore), merged into `dev`; still to be tried on a real phone
+**Next Action:** Task 1.2 (Correct bill editing)
 
 ---
 
@@ -25,6 +25,7 @@
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`
   * Notifications: `flutter_local_notifications`, `timezone`
   * Other: `intl`, `path`, `crypto`, `cupertino_icons`
+  * Tests only: `sqflite_common_ffi`
   * Installed but unused: `excel` (kept for Task 10.1), `uuid` (removed in Task 2.2)
 * **Architecture Mode:** Offline and local only (confirmed decision). There is no server, login or cloud sync.
 
@@ -32,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 6 warnings and 165 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
-* **Test:** `flutter test` (baseline: 17 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 6 warnings and 168 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
+* **Test:** `flutter test` (40 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -81,7 +82,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 9: Settings, PIN & Backup — built
 * Set parlour details and a payment QR image, lock the app with a 4-digit PIN, and back up or restore all data as JSON.
-* Restoring replaces all data. **Create a new backup first; see the restore bug in Section 12.**
+* Restoring checks the file first, keeps a safety copy and can be undone. The home screen asks for a backup when the last one is over 7 days old.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 9 (Settings, PIN & Backup) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
 #### 5. Out of Scope (Do Not Build in v1)
@@ -266,7 +267,7 @@ A task is only ✅ DONE when:
 ##### Quick Status Overview
 | Phase | Name | Status | Progress |
 | ------ | ------ | ------ | ------ |
-| Phase 1 | Data Safety & Billing Fixes | ⬜ TODO | 0/4 tasks |
+| Phase 1 | Data Safety & Billing Fixes | 🔄 IN PROGRESS | 1/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | ⬜ TODO | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ⬜ TODO | 0/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
@@ -306,22 +307,22 @@ Size is relative effort: S = small, M = medium, L = large.
 
 ---
 
-##### Phase 1: Data Safety & Billing Fixes — ⬜ TODO
+##### Phase 1: Data Safety & Billing Fixes — 🔄 IN PROGRESS
 Fix the bugs that can lose data or show wrong balances first.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 1 task by task in order (1.1 → 1.4) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 1 statuses and the top handoff block."
 
-* **Task 1.1: Safe backup & restore** — ⬜ TODO
+* **Task 1.1: Safe backup & restore** — ✅ DONE
   **Task Prompt:** "Complete Task 1.1 (subtasks 1.1.1–1.1.5) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 1.1.1: Set up database tests
+  * [x] ✅ DONE 1.1.1: Set up database tests
     * *Prompt:* "Propose a way to run DAO tests on a computer (sqflite_common_ffi as a dev dependency) and get approval before installing it. Add one passing DAO test. Update 1.1.1 status."
-  * [ ] ⬜ TODO 1.1.2: Reject invalid backup files before clearing data
+  * [x] ✅ DONE 1.1.2: Reject invalid backup files before clearing data
     * *Prompt:* "In BackupService.importData, check that the file is a real backup and not from a newer schema version before deleting anything. Show a clear error. Test wrong JSON, an empty object, an old backup and a current backup. Update 1.1.2 status."
-  * [ ] ⬜ TODO 1.1.3: Save a safety backup before every restore
+  * [x] ✅ DONE 1.1.3: Save a safety backup before every restore
     * *Prompt:* "Export current data to a local file before restoring, stop if that fails, and tell the user where it is. Update 1.1.3 status."
-  * [ ] ⬜ TODO 1.1.4: Refresh everything after a restore
+  * [x] ✅ DONE 1.1.4: Refresh everything after a restore
     * *Prompt:* "Reload settings and packages, cancel old appointment notifications and schedule restored ones. Update 1.1.4 status."
-  * [ ] ⬜ TODO 1.1.5: Remind the user to back up
+  * [x] ✅ DONE 1.1.5: Remind the user to back up
     * *Prompt:* "Store the last backup date, show it on the backup screen, and prompt when it is more than 7 days old. Advise keeping a copy somewhere other than the phone. Update 1.1.5 status."
 
 * **Task 1.2: Correct bill editing** *(Depends on: 1.1.1)* — ⬜ TODO
@@ -489,7 +490,7 @@ Make the code easier to maintain, then release.
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
-* [ ] **Known Issue:** Restoring an unrelated JSON file erases all data and reports success (Task 1.1)
+* [x] **Known Issue:** Restoring an unrelated JSON file erases all data and reports success (fixed in Task 1.1)
 * [ ] **Known Issue:** Editing a written-off visit counts the amount as pending again (Task 1.2)
 * [ ] **Known Issue:** Reducing a bill below the amount paid makes totals and payments disagree (Task 1.2)
 * [ ] **Known Issue:** A percentage discount above 100% is accepted (Task 1.3)

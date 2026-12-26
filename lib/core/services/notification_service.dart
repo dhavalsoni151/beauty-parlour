@@ -117,6 +117,15 @@ class NotificationService {
     }
   }
 
+  Future<void> cancelAll() async {
+    try {
+      await initialize();
+      await _plugin.cancelAll();
+    } catch (e) {
+      debugPrint('cancelAll failed: $e');
+    }
+  }
+
   DateTime _appointmentDateTime(Appointment appointment) {
     final parts = appointment.startTime.split(':');
     final date = DateTime.parse(appointment.appointmentDate);
