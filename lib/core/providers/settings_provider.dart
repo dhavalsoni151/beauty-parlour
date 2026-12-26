@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../models/brand.dart';
+import '../models/message_template.dart';
 import '../utils/pin_hash.dart';
 
 class SettingsProvider extends ChangeNotifier {
@@ -17,6 +18,22 @@ class SettingsProvider extends ChangeNotifier {
   String get address => _settings['address'] ?? '';
   String get currency => _settings['currency'] ?? '₹';
   String get defaultPaymentMethod => _settings['default_payment_method'] ?? 'CASH';
+
+  // ── Messages ─────────────────────────────────────────────────────────────
+
+  String messageTemplate(MessageTemplate template) =>
+      _settings[template.settingKey] ?? template.standardText;
+
+  /// An empty [text], or the standard one, goes back to the standard message.
+  Future<void> setMessageTemplate(MessageTemplate template, String text) async {
+    final value = text.trim();
+    if (value.isEmpty || value == template.standardText) {
+      await _remove(template.settingKey);
+    } else {
+      await _save(template.settingKey, value);
+    }
+    notifyListeners();
+  }
 
   // ── Payment scanner (QR code) image ──────────────────────────────────────
 

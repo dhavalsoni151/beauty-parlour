@@ -48,6 +48,18 @@ extension ReminderStatusX on ReminderStatus {
   }
 }
 
+/// What a customer was contacted about.
+enum ReminderType {
+  comeBack('COME_BACK'),
+  payment('PAYMENT');
+
+  const ReminderType(this.dbValue);
+  final String dbValue;
+
+  static ReminderType fromString(String? s) =>
+      values.firstWhere((t) => t.dbValue == s, orElse: () => comeBack);
+}
+
 /// One recorded reminder action. Purely marketing metadata — it never touches
 /// sales/visit/payment/package figures, so reports are unaffected.
 class Reminder {
@@ -55,6 +67,7 @@ class Reminder {
   final int customerId;
   final String reminderDate;
   final ReminderStatus status;
+  final ReminderType type;
   final String? reason;
   final int? lastVisitId;
   final int? daysSinceVisit;
@@ -68,6 +81,7 @@ class Reminder {
     required this.customerId,
     required this.reminderDate,
     this.status = ReminderStatus.suggested,
+    this.type = ReminderType.comeBack,
     this.reason,
     this.lastVisitId,
     this.daysSinceVisit,
@@ -81,6 +95,7 @@ class Reminder {
       customerId: map['customer_id'] as int,
       reminderDate: map['reminder_date'] as String,
       status: ReminderStatusX.fromString(map['status'] as String? ?? 'SUGGESTED'),
+      type: ReminderType.fromString(map['reminder_type'] as String?),
       reason: map['reason'] as String?,
       lastVisitId: map['last_visit_id'] as int?,
       daysSinceVisit: map['days_since_visit'] as int?,
@@ -95,6 +110,7 @@ class Reminder {
       'customer_id': customerId,
       'reminder_date': reminderDate,
       'status': status.dbValue,
+      'reminder_type': type.dbValue,
       'reason': reason,
       'last_visit_id': lastVisitId,
       'days_since_visit': daysSinceVisit,

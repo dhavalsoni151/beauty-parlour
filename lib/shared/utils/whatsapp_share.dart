@@ -14,7 +14,7 @@ class WhatsAppShare {
 
   /// Shows a preview dialog with the given [message] (editable) and shares
   /// it through the device share sheet when the user taps "Share on
-  /// WhatsApp". Returns true if the user went ahead and shared.
+  /// WhatsApp". Returns false if they cancelled here or in the share sheet.
   static Future<bool> previewAndSend(
     BuildContext context, {
     required String title,
@@ -23,7 +23,7 @@ class WhatsAppShare {
   }) async {
     subject ??= context.read<SettingsProvider>().parlourName;
     final controller = TextEditingController(text: message);
-    final result = await showDialog<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
@@ -65,7 +65,7 @@ class WhatsAppShare {
       ),
     );
 
-    if (result != true) {
+    if (confirmed != true) {
       controller.dispose();
       return false;
     }
@@ -73,7 +73,8 @@ class WhatsAppShare {
     final finalMessage = controller.text.trim();
     controller.dispose();
     if (finalMessage.isEmpty) return false;
-    await SharePlus.instance.share(ShareParams(text: finalMessage, subject: subject));
-    return true;
+    final result =
+        await SharePlus.instance.share(ShareParams(text: finalMessage, subject: subject));
+    return result.status != ShareResultStatus.dismissed;
   }
 }

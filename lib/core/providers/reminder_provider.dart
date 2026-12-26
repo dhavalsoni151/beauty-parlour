@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../database/database.dart';
+import '../models/message_template.dart';
 import '../models/reminder_models.dart';
 import 'load_state.dart';
 
@@ -196,22 +197,17 @@ Thank you,
     final services = c.services
         .map((s) => '• ${s.pathLabel}')
         .join('\n');
-    final vars = <String, String>{
-      '{customer_name}': c.customer.name,
-      '{days_since_visit}': '${c.daysSinceVisit ?? 0}',
-      '{last_visit_date}':
+    return MessageTemplate.fill(_messageTemplate, {
+      'customer_name': c.customer.name,
+      'days_since_visit': '${c.daysSinceVisit ?? 0}',
+      'last_visit_date':
           c.lastVisitDate != null ? _fmtDate(c.lastVisitDate!) : '',
-      '{visit_amount}': c.lastVisitAmount != null
+      'visit_amount': c.lastVisitAmount != null
           ? '₹${c.lastVisitAmount!.toStringAsFixed(0)}'
           : '',
-      '{services}': services.isEmpty ? '• (your recent services)' : services,
-      '{parlour_name}': parlourName,
-    };
-    var message = _messageTemplate;
-    vars.forEach((key, value) {
-      message = message.replaceAll(key, value);
+      'services': services.isEmpty ? '• (your recent services)' : services,
+      'parlour_name': parlourName,
     });
-    return message;
   }
 
   /// Records a reminder action for the customer (suggested/previewed/opened/

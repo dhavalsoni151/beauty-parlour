@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
+import '../models/customer_dues.dart';
+import '../models/reminder_models.dart';
 import '../models/visit_models.dart';
 import '../utils/formatters.dart';
 import 'load_state.dart';
@@ -9,12 +11,19 @@ class VisitProvider extends ChangeNotifier with LoadState {
   final _paymentDao = PaymentDao();
   final _writeOffDao = WriteOffDao();
   final _reportDao = ReportDao();
+  final _reminderDao = ReminderDao();
 
   List<Visit> _visits = [];
   List<Visit> _pendingVisits = [];
+  Map<int, DateTime> _lastPaymentReminders = {};
 
   List<Visit> get visits => _visits;
   List<Visit> get pendingVisits => _pendingVisits;
+
+  CustomerDues duesOf(int customerId) => CustomerDues.of(customerId, _pendingVisits);
+
+  /// When the customer was last reminded to pay, or null if never.
+  DateTime? lastPaymentReminder(int customerId) => _lastPaymentReminders[customerId];
 
   Future<void> loadVisits(
           {int? customerId, String? startDate, String? endDate}) =>
@@ -28,7 +37,19 @@ class VisitProvider extends ChangeNotifier with LoadState {
 
   Future<void> loadPendingVisits() => load('pending payments', () async {
         _pendingVisits = await _visitDao.getPendingVisits();
+        _lastPaymentReminders = await _reminderDao.lastSent(ReminderType.payment);
       });
+
+  Future<void> recordPaymentReminder(CustomerDues dues) async {
+    await _reminderDao.insertReminder(Reminder(
+      customerId: dues.customerId,
+      reminderDate: DateTime.now().toIso8601String(),
+      status: ReminderStatus.opened,
+      type: ReminderType.payment,
+      reason: 'Payment due: ${AppFormatters.formatCurrencyExact(dues.total)}',
+    ));
+    await loadPendingVisits();
+  }
 
   Future<Visit?> getLastVisit(int customerId) => _visitDao.getLastVisit(customerId);
 

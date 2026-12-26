@@ -23,6 +23,8 @@ You can then share the bill, open it, or start the next one. If the customer pai
 2. Find the bill and tap **Receive**.
 3. Enter the amount and how it was paid, then save.
 
+To remind a customer, tap **Remind** under one of their bills. The message covers everything they owe, and you can change it before you send it.
+
 **The app does not check that money has arrived.** For UPI, look at your payment app before you save.
 
 If a customer will never pay, open the bill and tap **Write Off**. You can undo this with **Reverse Write-Off**.

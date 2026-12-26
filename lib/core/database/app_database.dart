@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 11;
+  static const int schemaVersion = 12;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,8 +75,17 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV10(db);
+    await _createTablesV12(db);
     await _createIndexesV7(db);
+  }
+
+  /// A reminder can be about something other than coming back, such as money
+  /// owed. Older ones were all about coming back.
+  static const _reminderType = "reminder_type TEXT NOT NULL DEFAULT 'COME_BACK'";
+
+  Future<void> _createTablesV12(DatabaseExecutor db) async {
+    await _createTablesV10(db);
+    await _addColumn(db, 'reminders', _reminderType);
   }
 
   /// Visits and payments can be cancelled. They are kept, with the date and
@@ -580,6 +589,9 @@ class AppDatabase {
         await db.insert('settings', {'key': key, 'value': value},
             conflictAlgorithm: ConflictAlgorithm.ignore);
       }
+    }
+    if (oldVersion < 12) {
+      await _addColumn(db, 'reminders', _reminderType);
     }
   }
 

@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **11**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **12**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -52,7 +52,7 @@ Things to know:
 
 ### Settings keys
 
-`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`
+`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`
 
 ## Schema history
 
@@ -68,17 +68,18 @@ Things to know:
 | 9 | Broken links repaired so foreign keys can be enforced |
 | 10 | Cancelling visits and payments |
 | 11 | The first parlour's branding stored in settings, because it was fixed in the app before |
+| 12 | What a reminder was about (`reminders.reminder_type`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV12`, calling `_createTablesV10` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 12`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV13`, calling `_createTablesV12` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 13`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 11. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from version 12. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 
