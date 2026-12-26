@@ -1506,12 +1506,24 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
             paymentMethod: _paymentMethod,
           )
         ] : <Payment>[];
-        visitId = await context.read<VisitProvider>().saveVisit(visit, visitServices, payments);
-        if (_sourceAppointment?.id != null) {
-          await context.read<AppointmentProvider>().completeWithVisit(_sourceAppointment!.id!, visitId);
-        }
+        visitId = await context.read<VisitProvider>().saveVisit(
+              visit, visitServices, payments,
+              appointmentId: _sourceAppointment?.id);
       }
-      await context.read<DashboardProvider>().loadDashboard();
+      // The visit is saved from here on. A failed refresh must not be reported
+      // as a failed save, or the user would enter the visit again.
+      _savedVisitId = visitId;
+      if (!mounted) return;
+      final appointments = context.read<AppointmentProvider>();
+      final dashboard = context.read<DashboardProvider>();
+      try {
+        if (_sourceAppointment?.id != null) {
+          await appointments.onCompletedWithVisit(_sourceAppointment!.id!);
+        }
+        await dashboard.loadDashboard();
+      } catch (e) {
+        debugPrint('Refreshing after saving a visit failed: $e');
+      }
 
       if (!mounted) return;
       if (_isEditing) {
@@ -1526,11 +1538,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isSaving = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving visit: $e')));
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error saving visit: $e')));
     }
   }
 

@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 1 — Data Safety & Billing Fixes
-**Last Completed:** Task 1.3 (Correct amounts and discounts), merged into `dev`; Tasks 1.1 to 1.3 still to be tried on a real phone
-**Next Action:** Task 1.4 (Save payments safely)
+**Last Completed:** Task 1.4 (Save payments safely), merged into `dev`. Phase 1 code is complete but still to be tried on a real phone
+**Next Action:** Task 2.1 (see Phase 2)
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 5 warnings and 168 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
-* **Test:** `flutter test` (70 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 5 warnings and 162 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
+* **Test:** `flutter test` (84 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -267,7 +267,7 @@ A task is only ✅ DONE when:
 ##### Quick Status Overview
 | Phase | Name | Status | Progress |
 | ------ | ------ | ------ | ------ |
-| Phase 1 | Data Safety & Billing Fixes | 🔄 IN PROGRESS | 3/4 tasks |
+| Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | ⬜ TODO | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ⬜ TODO | 0/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
@@ -307,7 +307,7 @@ Size is relative effort: S = small, M = medium, L = large.
 
 ---
 
-##### Phase 1: Data Safety & Billing Fixes — 🔄 IN PROGRESS
+##### Phase 1: Data Safety & Billing Fixes — ✅ DONE (phone check outstanding)
 Fix the bugs that can lose data or show wrong balances first.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 1 task by task in order (1.1 → 1.4) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 1 statuses and the top handoff block."
@@ -343,13 +343,13 @@ Fix the bugs that can lose data or show wrong balances first.
   * [x] ✅ DONE 1.3.2: Use whole rupees
     * *Prompt:* "Accept whole rupees only for prices, fixed discounts and payments, and round the final total to the nearest rupee, so a fully paid bill never keeps a small hidden balance. Don't change saved bills; make sure old balances with paise can still be cleared. Add tests. Update 1.3.2 status."
 
-* **Task 1.4: Save payments safely** *(Depends on: 1.1.1)* — ⬜ TODO
+* **Task 1.4: Save payments safely** *(Depends on: 1.1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 1.4 (subtasks 1.4.1–1.4.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 1.4.1: Record a payment in one transaction
+  * [x] ✅ DONE 1.4.1: Record a payment in one transaction
     * *Prompt:* "Insert the payment and update the visit balance in one transaction, working out the balance from stored data. Test that a failure changes nothing. Update 1.4.1 status."
-  * [ ] ⬜ TODO 1.4.2: Record a write-off in one transaction
+  * [x] ✅ DONE 1.4.2: Record a write-off in one transaction
     * *Prompt:* "Insert the write-off and update the visit in one transaction. Test that a failure changes nothing. Update 1.4.2 status."
-  * [ ] ⬜ TODO 1.4.3: Save a visit and complete its appointment together
+  * [x] ✅ DONE 1.4.3: Save a visit and complete its appointment together
     * *Prompt:* "Save the visit and mark its appointment completed in one transaction, so a failure can't leave a saved visit that gets entered twice. Add a test. Update 1.4.3 status."
 
 ---

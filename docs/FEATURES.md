@@ -25,7 +25,7 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 - An appointment needs a customer and at least one service.
 - Booking a start time that is already taken shows a warning but still saves.
 - Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
-- "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved.
+- "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.
 
 ## Visits and billing
@@ -49,6 +49,8 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 - Payment methods are cash, UPI, card, bank transfer and other.
 - A write-off clears the pending balance and is never counted as money collected.
 - A write-off can be reversed from the bill. The balance becomes pending again, and the write-off is kept as a record but left out of reports.
+- A payment or write-off and the bill's new balance are saved together. The balance is worked out from the stored bill and its payments, not from the screen.
+- A payment can't be received on a written-off bill until the write-off is reversed.
 - A written-off bill can't be edited until the write-off is reversed.
 - A bill's total can't be reduced below the amount already paid.
 - Editing a visit replaces its services and discount, and keeps its notes. Payments are added with **Receive** on the bill, not by editing.
