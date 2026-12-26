@@ -113,8 +113,7 @@ void main() {
   testWidgets('a written-off bill must be reversed before it can be edited', (tester) async {
     final id = (await tester.runAsync(() async {
       final id = await addBill(paid: 400);
-      await VisitProvider().writeOffVisit(
-          id, WriteOff(visitId: id, amount: 600, writeOffDate: billDate, reason: 'x'), 0);
+      await VisitProvider().writeOffVisit(id, 'x');
       return id;
     }))!;
     await openBill(tester, id);

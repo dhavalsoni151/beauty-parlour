@@ -46,6 +46,7 @@ It does not run on `dev` or on pull requests, it does not run the tests, and ana
 | `test/backup_restore_screen_test.dart` | Undoing a restore from the screen |
 | `test/backup_reminder_test.dart` | When the backup reminder appears |
 | `test/bill_math_test.dart` | Discounts, rounding, clearing balances and amount fields |
+| `test/save_payments_test.dart` | Payments, write-offs and appointment visits saving completely or not at all |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

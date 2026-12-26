@@ -1,13 +1,34 @@
 import '../app_database.dart';
 import '../../models/visit_models.dart';
+import 'bill_state.dart';
 import 'db_exceptions.dart';
 
 class WriteOffDao {
-  Future<int> insert(WriteOff writeOff) async {
+  /// Writes off everything still owed on a bill. The write-off and the bill's
+  /// new balance are saved together or not at all. The paid amount is not
+  /// changed, because a write-off is never money collected.
+  Future<void> writeOff(int visitId, String reason) async {
     final db = await AppDatabase.instance.database;
-    return db.insert('write_offs', {
-      ...writeOff.toMap(),
-      'created_date': DateTime.now().toIso8601String(),
+    await db.transaction((txn) async {
+      final bill = await BillState.read(txn, visitId);
+      if (bill.isWrittenOff) {
+        throw const BillException('This balance has already been written off.');
+      }
+      if (bill.pending == 0) {
+        throw const BillException('Nothing is owed on this bill.');
+      }
+      final now = DateTime.now().toIso8601String();
+      await txn.insert('write_offs', {
+        ...WriteOff(
+          visitId: visitId,
+          amount: bill.pending,
+          writeOffDate: now,
+          reason: reason,
+        ).toMap(),
+        'created_date': now,
+      });
+      await BillState.save(txn, visitId,
+          paid: bill.paid, pending: 0, status: PaymentStatus.writtenOff);
     });
   }
 
@@ -19,33 +40,14 @@ class WriteOffDao {
   Future<void> reverseForVisit(int visitId) async {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
-      final rows = await txn.query('visits',
-          columns: ['final_total', 'total_paid', 'payment_status'],
-          where: 'id = ?',
-          whereArgs: [visitId]);
-      if (rows.isEmpty) throw const BillException('This bill no longer exists.');
-      final now = DateTime.now().toIso8601String();
-      final reversed = await txn.update('write_offs', {'reversed_date': now},
-          where: 'visit_id = ? AND reversed_date IS NULL', whereArgs: [visitId]);
-      if (reversed == 0 &&
-          rows.first['payment_status'] != PaymentStatus.writtenOff.dbValue) {
+      final bill = await BillState.read(txn, visitId);
+      if (!bill.isWrittenOff) {
         throw const BillException('This bill has no write-off to reverse.');
       }
-
-      final totalPaid = (rows.first['total_paid'] as num? ?? 0).toDouble();
-      final finalTotal = (rows.first['final_total'] as num).toDouble();
-      final pending = (finalTotal - totalPaid).clamp(0.0, double.infinity);
       await txn.update(
-        'visits',
-        {
-          'pending_amount': pending,
-          'payment_status':
-              PaymentStatusX.fromAmounts(totalPaid, pending).dbValue,
-          'updated_date': now,
-        },
-        where: 'id = ?',
-        whereArgs: [visitId],
-      );
+          'write_offs', {'reversed_date': DateTime.now().toIso8601String()},
+          where: 'visit_id = ? AND reversed_date IS NULL', whereArgs: [visitId]);
+      await BillState.save(txn, visitId, paid: bill.paid, pending: bill.pending);
     });
   }
 

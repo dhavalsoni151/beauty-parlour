@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/database/database.dart';
@@ -7,9 +6,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/visit_models.dart';
-import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/bill_dialogs.dart';
 
 class VisitDetailScreen extends StatefulWidget {
   final int visitId;
@@ -345,65 +344,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   }
 
   Future<void> _showPaymentDialog(Visit v) async {
-    final amtCtrl = TextEditingController(text: amountToClear(v.pendingAmount).toStringAsFixed(0));
-    PaymentMethod method = PaymentMethod.cash;
-    final formKey = GlobalKey<FormState>();
-
-    await showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: const Text('Receive Payment'),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Pending: ${AppFormatters.formatCurrencyExact(v.pendingAmount)}',
-                  style: const TextStyle(fontSize: 14, color: AppColors.error, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: amtCtrl,
-                  decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: validatePayment,
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<PaymentMethod>(
-                  value: method,
-                  decoration: const InputDecoration(labelText: 'Payment Method'),
-                  items: PaymentMethodX.all.map((m) =>
-                    DropdownMenuItem(value: m, child: Text(m.label))).toList(),
-                  onChanged: (m) => setState(() => method = m!),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-            ElevatedButton(
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
-                final (:amount, pending: newPending) =
-                    applyPayment(double.parse(amtCtrl.text), v.pendingAmount);
-                final newTotalPaid = v.totalPaid + amount;
-                final payment = Payment(
-                  visitId: v.id!,
-                  paymentDate: DateTime.now().toIso8601String(),
-                  amount: amount,
-                  paymentMethod: method,
-                );
-                await context.read<VisitProvider>().recordPayment(v.id!, payment, newTotalPaid, newPending);
-                Navigator.pop(ctx);
-                _loadVisit();
-              },
-              child: const Text('Confirm'),
-            ),
-          ],
-        ),
-      ),
-    );
+    if (await showReceivePaymentDialog(context, v) && mounted) await _loadVisit();
   }
 
   Future<void> _confirmReverseWriteOff(Visit v) async {
@@ -440,50 +381,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   }
 
   Future<void> _showWriteOffDialog(Visit v) async {
-    final reasonCtrl = TextEditingController();
-    await showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Write Off'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Pending amount of ${AppFormatters.formatCurrency(v.pendingAmount)} will be written off.',
-              style: const TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: reasonCtrl,
-              decoration: const InputDecoration(labelText: 'Reason *'),
-              maxLines: 2,
-              autofocus: true,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (reasonCtrl.text.trim().isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Please enter a reason')));
-                return;
-              }
-              final wo = WriteOff(
-                visitId: v.id!,
-                amount: v.pendingAmount,
-                writeOffDate: DateTime.now().toIso8601String(),
-                reason: reasonCtrl.text.trim(),
-              );
-              await context.read<VisitProvider>().writeOffVisit(v.id!, wo, 0);
-              Navigator.pop(ctx);
-              _loadVisit();
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.writtenOff),
-            child: const Text('Write Off'),
-          ),
-        ],
-      ),
-    );
+    if (await showWriteOffDialog(context, v) && mounted) await _loadVisit();
   }
 }
 

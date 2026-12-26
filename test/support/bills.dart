@@ -43,3 +43,19 @@ VisitService billLine(double price) => VisitService(
       price: price,
       total: price,
     );
+
+/// Overwrites the figures stored on a bill, to imitate damage done by an older
+/// version of the app.
+Future<void> setStoredBalance(int id, double paid, double pending, String status) async {
+  final db = await AppDatabase.instance.database;
+  await db.update(
+      'visits', {'total_paid': paid, 'pending_amount': pending, 'payment_status': status},
+      where: 'id = ?', whereArgs: [id]);
+}
+
+/// Makes a database change fail, e.g. `failOn('UPDATE ON visits')`.
+Future<void> failOn(String change) async {
+  final db = await AppDatabase.instance.database;
+  await db.execute("CREATE TRIGGER fail BEFORE $change "
+      "BEGIN SELECT RAISE(ABORT, 'disk error'); END");
+}

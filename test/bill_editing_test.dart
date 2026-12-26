@@ -11,10 +11,7 @@ import 'support/test_database.dart';
 const _from = '2026-01-01T00:00:00.000';
 const _to = '2026-02-01T00:00:00.000';
 
-Future<void> _writeOff(int id, double amount) => VisitProvider().writeOffVisit(
-    id,
-    WriteOff(visitId: id, amount: amount, writeOffDate: billDate, reason: 'Moved away'),
-    0);
+Future<void> _writeOff(int id) => VisitProvider().writeOffVisit(id, 'Moved away');
 
 /// Edits the bill to a new total, as the billing screen would.
 Future<void> _editTotal(int id, double total) async {
@@ -55,7 +52,7 @@ void main() {
   group('reversing a write-off', () {
     test('restores the balance, keeps the record and updates reports', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
+      await _writeOff(id);
       await _expectReports(pending: 0, writtenOff: 600);
 
       await VisitProvider().reverseWriteOff(id);
@@ -71,7 +68,7 @@ void main() {
 
     test('an unpaid bill becomes pending again', () async {
       final id = await addBill();
-      await _writeOff(id, 1000);
+      await _writeOff(id);
       await VisitProvider().reverseWriteOff(id);
       await _expectBill(id,
           total: 1000, paid: 0, pending: 1000, status: PaymentStatus.pending);
@@ -79,9 +76,9 @@ void main() {
 
     test('writing off again counts only the new write-off', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
+      await _writeOff(id);
       await VisitProvider().reverseWriteOff(id);
-      await _writeOff(id, 600);
+      await _writeOff(id);
       await _expectReports(pending: 0, writtenOff: 600);
     });
 
@@ -94,8 +91,8 @@ void main() {
 
     test('repairs a bill left both pending and written off by an older version', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
-      await VisitDao().updateVisitPayment(id, 400, 600, 'PARTIALLY_PAID');
+      await _writeOff(id);
+      await setStoredBalance(id, 400, 600, 'PARTIALLY_PAID');
       await _expectReports(pending: 600, writtenOff: 600);
 
       await expectLater(_editTotal(id, 1200), _refused('written off'));
@@ -105,10 +102,8 @@ void main() {
 
     test('changes nothing if the second step fails', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
-      final db = await AppDatabase.instance.database;
-      await db.execute('CREATE TRIGGER fail BEFORE UPDATE ON visits '
-          "BEGIN SELECT RAISE(ABORT, 'disk error'); END");
+      await _writeOff(id);
+      await failOn('UPDATE ON visits');
 
       await expectLater(VisitProvider().reverseWriteOff(id), throwsA(anything));
 
@@ -117,7 +112,7 @@ void main() {
 
     test('survives a backup and restore', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
+      await _writeOff(id);
       await VisitProvider().reverseWriteOff(id);
       final file = jsonDecode(jsonEncode(await BackupService().exportAllData()))
           as Map<String, dynamic>;
@@ -128,7 +123,7 @@ void main() {
 
     test('a version 7 backup restores with its write-offs still applying', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
+      await _writeOff(id);
       final file = jsonDecode(jsonEncode(await BackupService().exportAllData()))
           as Map<String, dynamic>;
       file['schemaVersion'] = file['version'] = 7;
@@ -141,7 +136,7 @@ void main() {
   group('editing a bill', () {
     test('is refused while the balance is written off, then allowed', () async {
       final id = await addBill(paid: 400);
-      await _writeOff(id, 600);
+      await _writeOff(id);
       await expectLater(_editTotal(id, 1200), _refused('Reverse the write-off'));
       await _expectBill(id,
           total: 1000, paid: 400, pending: 0, status: PaymentStatus.writtenOff);
@@ -168,7 +163,7 @@ void main() {
 
     test('uses the recorded payments if an older version lowered the paid total', () async {
       final id = await addBill(paid: 400);
-      await VisitDao().updateVisitPayment(id, 300, 0, 'PAID');
+      await setStoredBalance(id, 300, 0, 'PAID');
       await expectLater(_editTotal(id, 300), _refused('₹400'));
       await _editTotal(id, 500);
       await _expectBill(id,
@@ -183,7 +178,7 @@ void main() {
         .toSet();
 
     final id = await addBill(paid: 400);
-    await _writeOff(id, 600);
+    await _writeOff(id);
     final newInstall = await columns();
     final db = await AppDatabase.instance.database;
     await db.execute('ALTER TABLE write_offs DROP COLUMN reversed_date');

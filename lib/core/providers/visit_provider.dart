@@ -43,10 +43,14 @@ class VisitProvider extends ChangeNotifier {
     return _visitDao.getVisits(customerId: customerId);
   }
 
+  /// Saves a new visit. With [appointmentId], also completes that appointment
+  /// (see [VisitDao.insertVisit]).
   Future<int> saveVisit(
-      Visit visit, List<VisitService> services, List<Payment> payments) async {
-    final id = await _visitDao.insertVisit(visit, services, payments);
-    await loadVisits();
+      Visit visit, List<VisitService> services, List<Payment> payments,
+      {int? appointmentId}) async {
+    final id = await _visitDao.insertVisit(visit, services, payments,
+        appointmentId: appointmentId);
+    await _refreshLists();
     return id;
   }
 
@@ -55,34 +59,34 @@ class VisitProvider extends ChangeNotifier {
   /// allowed (see [VisitDao.updateVisit]).
   Future<void> updateVisit(Visit visit, List<VisitService> services) async {
     await _visitDao.updateVisit(visit, services);
-    await loadVisits();
-    await loadPendingVisits();
-    notifyListeners();
+    await _refreshLists();
   }
 
-  Future<void> recordPayment(
-      int visitId, Payment payment, double newTotalPaid, double newPending) async {
-    await _paymentDao.insert(payment);
-    final status = PaymentStatusX.fromAmounts(newTotalPaid, newPending);
-    await _visitDao.updateVisitPayment(
-        visitId, newTotalPaid, newPending, status.dbValue);
-    await loadVisits();
-    await loadPendingVisits();
-    notifyListeners();
+  /// Records a payment and returns the amount saved (see [PaymentDao.receive]).
+  Future<double> receivePayment(
+      int visitId, double amount, PaymentMethod method) async {
+    final recorded = await _paymentDao.receive(visitId, amount, method);
+    await _refreshLists();
+    return recorded;
   }
 
-  Future<void> writeOffVisit(
-      int visitId, WriteOff writeOff, double newPending) async {
-    await _writeOffDao.insert(writeOff);
-    // The visit's own paid total is unchanged; the pending balance is cleared
-    // and the status becomes WRITTEN_OFF. Written-off amounts are tracked in
-    // the write_offs table and never counted as collected cash.
-    final visit = await _visitDao.get(visitId);
-    final totalPaid = visit?.totalPaid ?? 0;
-    await _visitDao.updateVisitPayment(
-        visitId, totalPaid, 0, PaymentStatus.writtenOff.dbValue);
-    await loadPendingVisits();
-    notifyListeners();
+  /// Writes off everything still owed on a visit.
+  Future<void> writeOffVisit(int visitId, String reason) async {
+    await _writeOffDao.writeOff(visitId, reason);
+    await _refreshLists();
+  }
+
+  /// Reloads the lists after a change that is already saved. A failure here
+  /// must not look like a failed save, or the user would enter it again.
+  Future<void> _refreshLists() async {
+    try {
+      await loadVisits();
+      await loadPendingVisits();
+    } catch (e) {
+      debugPrint('Refreshing visits failed: $e');
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   /// Write-offs that still apply to a visit (reversed ones are left out).
@@ -94,8 +98,7 @@ class VisitProvider extends ChangeNotifier {
   /// Puts a written-off balance back on the bill.
   Future<void> reverseWriteOff(int visitId) async {
     await _writeOffDao.reverseForVisit(visitId);
-    await loadVisits();
-    await loadPendingVisits();
+    await _refreshLists();
   }
 
   // ── Report passthroughs (used by dashboards/report screens) ────────────────

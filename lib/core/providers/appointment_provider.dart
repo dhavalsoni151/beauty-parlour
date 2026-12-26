@@ -200,21 +200,9 @@ class AppointmentProvider extends ChangeNotifier {
     ];
   }
 
-  /// Links an already-saved visit (created from the prefilled New Visit
-  /// screen) back to its source appointment and marks it completed.
-  Future<void> completeWithVisit(int appointmentId, int visitId) async {
-    final latest = await _appointmentDao.get(appointmentId);
-    if (latest == null) {
-      throw Exception('Appointment not found.');
-    }
-    if (latest.status != AppointmentStatus.pending) {
-      throw Exception('Only pending appointments can be completed.');
-    }
-    await _appointmentDao.updateStatus(
-      appointmentId,
-      AppointmentStatus.completed,
-      visitId: visitId,
-    );
+  /// Call after an appointment was completed by saving its visit (see
+  /// `VisitDao.insertVisit`): cancels its reminder and reloads the lists.
+  Future<void> onCompletedWithVisit(int appointmentId) async {
     await _notifications.cancelReminder(appointmentId);
     await _reloadCurrentLists();
   }

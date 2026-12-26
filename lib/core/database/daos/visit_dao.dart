@@ -1,20 +1,23 @@
-import 'dart:math' as math;
-
-import 'package:sqflite/sqflite.dart';
-
 import '../app_database.dart';
+import '../../models/appointment_models.dart';
 import '../../models/visit_models.dart';
 import '../../utils/formatters.dart';
+import 'bill_state.dart';
 import 'db_exceptions.dart';
 
 class VisitDao {
   /// Saves a full visit (visit + visit_services + payments) atomically.
   /// The whole thing rolls back if any insert fails.
+  ///
+  /// With [appointmentId], that appointment is completed and linked to the visit
+  /// in the same step. Throws [BillException] and saves nothing if it is no
+  /// longer pending, so one appointment can't produce two visits.
   Future<int> insertVisit(
     Visit visit,
     List<VisitService> services,
-    List<Payment> payments,
-  ) async {
+    List<Payment> payments, {
+    int? appointmentId,
+  }) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
       final createdAt = DateTime.now().toIso8601String();
@@ -31,6 +34,22 @@ class VisitDao {
           ..['created_date'] = createdAt;
         await txn.insert('payments', map);
       }
+      if (appointmentId != null) {
+        final completed = await txn.update(
+          'appointments',
+          {
+            'status': AppointmentStatus.completed.dbValue,
+            'visit_id': visitId,
+            'updated_date': createdAt,
+          },
+          where: 'id = ? AND status = ?',
+          whereArgs: [appointmentId, AppointmentStatus.pending.dbValue],
+        );
+        if (completed == 0) {
+          throw const BillException('This appointment is no longer pending, '
+              'so the visit was not saved.');
+        }
+      }
       return visitId;
     });
   }
@@ -46,16 +65,15 @@ class VisitDao {
   Future<void> updateVisit(Visit visit, List<VisitService> services) async {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
-      final paid = await _paidOnEditableBill(txn, visit.id!);
-      // Totals can carry tiny rounding errors from percentage discounts.
-      const tolerance = 0.005;
-      if (visit.finalTotal < paid - tolerance) {
+      final bill = await BillState.read(txn, visit.id!);
+      if (bill.isWrittenOff) throw const BillException(writtenOffMessage);
+      final paid = bill.paid;
+      if (visit.finalTotal < paid - BillState.tolerance) {
         throw BillException(
             '${AppFormatters.formatCurrency(paid)} has already been paid on this '
             'bill, so its total cannot be less than that.');
       }
-      final balance = visit.finalTotal - paid;
-      final pending = balance > tolerance ? balance : 0.0;
+      final pending = bill.pendingFor(visit.finalTotal);
       await txn.update(
         'visits',
         {
@@ -77,31 +95,6 @@ class VisitDao {
         await txn.insert('visit_services', map);
       }
     });
-  }
-
-  /// The amount already paid on a bill, or a [BillException] if the bill can't
-  /// be edited.
-  Future<double> _paidOnEditableBill(DatabaseExecutor db, int visitId) async {
-    final rows = await db.rawQuery('''
-      SELECT v.total_paid, v.payment_status,
-        (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
-          WHERE p.visit_id = v.id) AS payments_total,
-        EXISTS (SELECT 1 FROM write_offs w
-          WHERE w.visit_id = v.id AND w.reversed_date IS NULL) AS written_off
-      FROM visits v
-      WHERE v.id = ?
-    ''', [visitId]);
-    if (rows.isEmpty) throw const BillException('This bill no longer exists.');
-    final row = rows.first;
-    if (row['written_off'] == 1 ||
-        row['payment_status'] == PaymentStatus.writtenOff.dbValue) {
-      throw const BillException(writtenOffMessage);
-    }
-    // An older version could lower total_paid below the recorded payments, and
-    // imported bills may have a paid total without payment rows. The larger
-    // figure is the correct one in both cases.
-    return math.max((row['total_paid'] as num? ?? 0).toDouble(),
-        (row['payments_total'] as num).toDouble());
   }
 
   static const writtenOffMessage =
@@ -182,25 +175,5 @@ class VisitDao {
     final rows = await db.query('payments',
         where: 'visit_id = ?', whereArgs: [visitId], orderBy: 'payment_date ASC');
     return rows.map((r) => Payment.fromMap(r)).toList();
-  }
-
-  Future<void> updateVisitPayment(
-    int visitId,
-    double totalPaid,
-    double pendingAmount,
-    String paymentStatus,
-  ) async {
-    final db = await AppDatabase.instance.database;
-    await db.update(
-      'visits',
-      {
-        'total_paid': totalPaid,
-        'pending_amount': pendingAmount,
-        'payment_status': paymentStatus,
-        'updated_date': DateTime.now().toIso8601String(),
-      },
-      where: 'id = ?',
-      whereArgs: [visitId],
-    );
   }
 }
