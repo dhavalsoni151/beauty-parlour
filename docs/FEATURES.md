@@ -1,0 +1,83 @@
+# Features and business rules
+
+This describes what the code does today. Bugs are listed separately in [Known issues](KNOWN_ISSUES.md).
+
+## Service catalogue
+
+Services sit under Category → Service Type → Service. The service type is optional. For example: Wax → Rica Wax → Full Arms.
+
+- Active category names must be unique. Service names must be unique within their category and type. Both checks ignore case.
+- A category, service or package that is in use can't be deleted; deactivate it instead. For services, "in use" means it appears in a past visit.
+- Favourite services appear first when billing.
+
+## Packages
+
+A package bundles services at a special price between a start date and an expiry date, both inclusive.
+
+- To be used, it must be active, contain services and be valid on the visit date.
+- Validity is checked again when a new visit is saved. Editing an old visit skips this check and keeps the original package details.
+- A visit can have one package, plus any number of individual services.
+
+## Appointments
+
+Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
+
+- An appointment needs a customer and at least one service.
+- Booking a start time that is already taken shows a warning but still saves.
+- Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
+- "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved.
+- An appointment linked to a visit can't be deleted.
+
+## Visits and billing
+
+Creating a visit has three steps: customer, services, payment. New visits can't be dated in the future.
+
+| Figure | Calculation |
+| --- | --- |
+| Subtotal | Sum of price × quantity |
+| Discount | A fixed amount (up to the subtotal) or a percentage |
+| Final total | Subtotal − discount, never below 0 |
+| Pending | Final total − paid, never below 0 |
+
+| Status | Meaning |
+| --- | --- |
+| `PAID` | Nothing is owed |
+| `PARTIALLY_PAID` | Something is paid and something is owed |
+| `PENDING` | Nothing is paid yet |
+| `WRITTEN_OFF` | The remaining balance was cancelled, with a reason |
+
+- Payment methods are cash, UPI, card, bank transfer and other.
+- A write-off clears the pending balance and is never counted as money collected.
+- Editing a visit replaces its services and discount. Payments are added with **Receive** on the bill, not by editing.
+- Displayed amounts are rounded to whole rupees.
+
+## Reports and dashboard
+
+| Figure | Meaning |
+| --- | --- |
+| Gross sales | Subtotals before discount |
+| Net sales | Final totals after discount |
+| Collected | Amount paid on visits in the period |
+| Profit | Collected − expenses |
+| Returning customers | Visited in the period and also before it |
+
+**Collected is grouped by visit date, not payment date.** If a customer pays today for last month's visit, the money counts towards last month.
+
+## Customer reminders
+
+Finds active customers whose latest visit is older than a chosen number of days.
+
+- Defaults: more than 25 days ago, with a latest bill of at least ₹300.
+- Results can be filtered by category and package use. Customers who have never visited have a separate list.
+- Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
+- The home screen also highlights customers whose latest visit was exactly one month ago.
+
+The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`.
+
+Nothing is sent automatically. The app opens the phone's share sheet, so it can't tell whether a message was delivered.
+
+## Settings and PIN lock
+
+- Settings hold the parlour name, owner, phone, address and a payment QR image shown while billing.
+- The optional PIN has 4 digits. It is requested when the app starts and whenever it returns from the background.
+- There is no PIN recovery.

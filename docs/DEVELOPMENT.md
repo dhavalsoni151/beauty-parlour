@@ -1,0 +1,61 @@
+# Development
+
+## Requirements
+
+| Tool | Version |
+| --- | --- |
+| Flutter | 3.44.2 in CI |
+| Dart | 3.12 or later |
+| Java | 17 |
+| Android | compile and target SDK 36 |
+
+Gradle 9.1.0 is downloaded by the wrapper. Run `flutter doctor` to check your setup.
+
+## Everyday commands
+
+```bash
+flutter pub get          # install dependencies
+flutter run              # run on a connected device or emulator
+flutter analyze          # static checks
+flutter test             # all tests
+flutter build apk --release
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+
+## Branches
+
+The branch policy, naming and commit rules are in [README Section 9](../README.md#9-git-branching-policy--workflow).
+
+Only `dev` and `main` exist today. Branch from `dev`, run `flutter analyze` and `flutter test`, then open a pull request into `dev`.
+
+## CI
+
+`.github/workflows/build_apk.yml` runs on pushes to `main` or `master`, or when started manually. It builds a release APK and keeps it as a download for 30 days.
+
+It does not run on `dev` or on pull requests, it does not run the tests, and analyzer failures don't stop the build. Run both checks yourself before merging.
+
+## Tests
+
+| File | Covers |
+| --- | --- |
+| `test/migration_mapping_test.dart` | Old category mapping, bill arithmetic and report grouping |
+| `test/appointment_models_test.dart` | Appointment model conversion |
+| `test/widget_test.dart` | The app starts |
+
+There are no tests for the DAOs, backup and restore, migrations or billing screens. To test database code on a computer, add `sqflite_common_ffi` as a dev dependency and set `databaseFactory = databaseFactoryFfi`.
+
+## Release signing
+
+Release builds currently use the debug key. Before distributing the app widely, create a permanent key, keep it out of Git and configure it in `android/app/build.gradle.kts`.
+
+Android won't install an update signed with a different key. Changing the key means uninstalling the app, **which deletes its data**, so export a backup from every device first.
+
+## Adding a feature
+
+1. Add the model in `lib/core/models/`.
+2. Add the table and migration; see [Changing the schema](DATABASE.md#changing-the-schema).
+3. Add a DAO and export it from `database.dart`.
+4. Add a provider and register it in `main.dart`.
+5. Add the screen in `lib/features/<name>/` and its route in `app.dart`.
+6. Add tests and update these documents.
