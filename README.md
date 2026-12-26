@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 7.6 (Bill sharing & PDF receipts), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 8.1 (Beauty notes & referrals), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, Task 7.7 needs Q13, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 8.1 (Beauty notes & referrals), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 8.3 (Contacts & quick actions), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, Task 7.7 needs Q13, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 14
+* **Database / Storage:** SQLite through `sqflite`, schema version 15
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 74 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (245 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 75 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (251 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -42,6 +42,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 1: Customers — built
 * Add, edit and search customers, and see their visits, balances and reminder history.
+* Keep allergies, skin type, hair colour formula and preferences, and who referred each customer.
 * Birthdays appear in reports. Inactive customers are hidden from searches and reminders, and can be reactivated. Duplicate phone numbers show a warning.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 1 (Customers) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
@@ -98,12 +99,12 @@ All of these are already built. The prompts are for checking and improving them,
 * Several branches, or staff accounts with different permissions
 
 #### 6. Data Models / Schema
-The database has 16 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
+The database has 17 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
 
 Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money is `REAL`, and flags are `0` or `1`.
 
 ##### Customer (`customers`)
-* id, name (required), phone, birth_date, notes, is_active (default 1), created_date
+* id, name (required), phone, birth_date, notes, is_active (default 1), created_date, allergies, skin_type, hair_formula, preferences, referred_by (another customer)
 * **Relationships:** Has many visits, appointments and reminders
 
 ##### Service catalogue (`categories`, `service_types`, `services`)
@@ -283,7 +284,7 @@ A task is only ✅ DONE when:
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/7 tasks |
-| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
+| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |

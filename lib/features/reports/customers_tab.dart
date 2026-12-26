@@ -7,6 +7,7 @@ import 'report_widgets.dart';
 
 class CustomersTab extends StatelessWidget {
   final List<Map<String, dynamic>> topCustomers;
+  final List<Map<String, dynamic>> topReferrers;
   final Map<String, dynamic> summary;
   final String sort;
   final ValueChanged<String> onSortChanged;
@@ -14,6 +15,7 @@ class CustomersTab extends StatelessWidget {
   const CustomersTab({
     super.key,
     required this.topCustomers,
+    required this.topReferrers,
     required this.summary,
     required this.sort,
     required this.onSortChanged,
@@ -140,6 +142,17 @@ class CustomersTab extends StatelessWidget {
               ),
             );
           }),
+        if (topReferrers.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const SectionHeader(title: 'Top Referrers'),
+          const SizedBox(height: 4),
+          const Text(
+            'Who referred the customers added in this period',
+            style: TextStyle(fontSize: 12, color: AppColors.textHint),
+          ),
+          const SizedBox(height: 8),
+          for (final r in topReferrers) SummaryLine('${r['name']}', '${r['referred']}'),
+        ],
       ],
     );
   }

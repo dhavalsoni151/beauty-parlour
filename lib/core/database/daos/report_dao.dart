@@ -330,6 +330,21 @@ class ReportDao {
     ''', [startDate, endDate, startDate, endDate]);
   }
 
+  /// Who referred the customers added in the period, and how many each.
+  Future<List<Map<String, dynamic>>> getTopReferrers(
+      String startDate, String endDate, {int limit = 10}) async {
+    final db = await AppDatabase.instance.database;
+    return db.rawQuery('''
+      SELECT r.id, r.name, COUNT(*) AS referred
+      FROM customers c
+      JOIN customers r ON r.id = c.referred_by
+      WHERE c.created_date >= ? AND c.created_date < ?
+      GROUP BY r.id
+      ORDER BY referred DESC, r.name ASC
+      LIMIT ?
+    ''', [startDate, endDate, limit]);
+  }
+
   Future<Map<String, dynamic>> getCustomerStats(int customerId) async {
     final db = await AppDatabase.instance.database;
     final result = (await db.rawQuery('''

@@ -7,6 +7,17 @@ class Customer {
   final String createdDate;
   final bool isActive;
 
+  // Beauty details, all optional.
+  final String? allergies;
+  final String? skinType;
+  final String? hairFormula;
+  final String? preferences;
+
+  /// The customer who recommended the parlour to this one.
+  final int? referredBy;
+
+  static const skinTypes = ['Normal', 'Dry', 'Oily', 'Combination', 'Sensitive'];
+
   const Customer({
     this.id,
     required this.name,
@@ -15,6 +26,11 @@ class Customer {
     this.notes,
     required this.createdDate,
     this.isActive = true,
+    this.allergies,
+    this.skinType,
+    this.hairFormula,
+    this.preferences,
+    this.referredBy,
   });
 
   factory Customer.fromMap(Map<String, dynamic> map) {
@@ -26,6 +42,11 @@ class Customer {
       notes: map['notes'] as String?,
       createdDate: map['created_date'] as String,
       isActive: (map['is_active'] as int? ?? 1) == 1,
+      allergies: map['allergies'] as String?,
+      skinType: map['skin_type'] as String?,
+      hairFormula: map['hair_formula'] as String?,
+      preferences: map['preferences'] as String?,
+      referredBy: map['referred_by'] as int?,
     );
   }
 
@@ -38,6 +59,11 @@ class Customer {
       'notes': notes,
       'created_date': createdDate,
       'is_active': isActive ? 1 : 0,
+      'allergies': allergies,
+      'skin_type': skinType,
+      'hair_formula': hairFormula,
+      'preferences': preferences,
+      'referred_by': referredBy,
     };
   }
 
@@ -49,6 +75,11 @@ class Customer {
     String? notes,
     String? createdDate,
     bool? isActive,
+    String? allergies,
+    String? skinType,
+    String? hairFormula,
+    String? preferences,
+    int? referredBy,
   }) {
     return Customer(
       id: id ?? this.id,
@@ -58,6 +89,11 @@ class Customer {
       notes: notes ?? this.notes,
       createdDate: createdDate ?? this.createdDate,
       isActive: isActive ?? this.isActive,
+      allergies: allergies ?? this.allergies,
+      skinType: skinType ?? this.skinType,
+      hairFormula: hairFormula ?? this.hairFormula,
+      preferences: preferences ?? this.preferences,
+      referredBy: referredBy ?? this.referredBy,
     );
   }
 }

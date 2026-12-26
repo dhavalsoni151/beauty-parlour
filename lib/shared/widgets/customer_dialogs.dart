@@ -25,6 +25,58 @@ Future<bool?> showDuplicatePhoneDialog(BuildContext context, Customer existing,
   );
 }
 
+/// Lets the user choose one of [customers], or returns null.
+Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> customers,
+    {required String title}) {
+  var query = '';
+  return showDialog<Customer>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) {
+        final found = customers
+            .where((c) =>
+                c.name.toLowerCase().contains(query.toLowerCase()) ||
+                (c.phone?.contains(query) ?? false))
+            .toList();
+        return AlertDialog(
+          title: Text(title),
+          content: SizedBox(
+            width: 400,
+            height: 360,
+            child: Column(
+              children: [
+                TextField(
+                  decoration: const InputDecoration(
+                      hintText: 'Search by name or phone...',
+                      prefixIcon: Icon(Icons.search_rounded)),
+                  onChanged: (v) => setState(() => query = v),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: found.isEmpty
+                      ? const Center(child: Text('No customers found'))
+                      : ListView.builder(
+                          itemCount: found.length,
+                          itemBuilder: (_, i) => ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(found[i].name),
+                            subtitle: (found[i].phone ?? '').isEmpty ? null : Text(found[i].phone!),
+                            onTap: () => Navigator.pop(ctx, found[i]),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ],
+        );
+      },
+    ),
+  );
+}
+
 /// Adds a customer without leaving the current screen. Returns the customer to
 /// use, which can be an existing one with the same phone number, or null if the
 /// user cancelled. An inactive customer chosen this way is made active again.

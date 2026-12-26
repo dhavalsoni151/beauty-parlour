@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **14**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **15**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -9,6 +9,7 @@ erDiagram
     customers ||--o{ visits : has
     customers ||--o{ appointments : books
     customers ||--o{ reminders : receives
+    customers |o--o{ customers : refers
     categories ||--o{ service_types : groups
     categories ||--o{ services : contains
     service_types |o--o{ services : groups
@@ -31,7 +32,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | Table | Holds |
 | --- | --- |
 | `settings` | Key/value pairs (see below) |
-| `customers` | Name, phone, birth date, notes, active flag |
+| `customers` | Name, phone, birth date, notes, active flag, beauty details, and `referred_by`, which points to another customer |
 | `categories`, `service_types`, `services` | Service catalogue |
 | `packages`, `package_services` | Package definitions |
 | `appointments`, `appointment_services` | Bookings and their services |
@@ -72,17 +73,18 @@ Things to know:
 | 12 | What a reminder was about (`reminders.reminder_type`) |
 | 13 | When a customer usually needs a service again (`services.return_after_days`) |
 | 14 | Daily cash closings (`cash_closings`) |
+| 15 | Beauty details and referrals on customers |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV15`, calling `_createTablesV14` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 15`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV16`, calling `_createTablesV15` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 16`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 14. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from version 15. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 

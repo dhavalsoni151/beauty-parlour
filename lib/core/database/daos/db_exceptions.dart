@@ -38,6 +38,14 @@ class InUseException implements UserMessageException {
   String toString() => message;
 }
 
+/// Thrown when a customer would be recorded as referred by themselves.
+class SelfReferralException implements UserMessageException {
+  @override
+  String get message => 'A customer cannot be referred by themselves.';
+  @override
+  String toString() => message;
+}
+
 /// Thrown when a change to a bill would break its totals. [message] is safe to
 /// show to the user.
 class BillException implements UserMessageException {

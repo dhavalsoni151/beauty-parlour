@@ -26,6 +26,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   Map<String, dynamic>? _stats;
   List<Visit> _visits = [];
   List<Reminder> _reminders = [];
+  Customer? _referrer;
+  int _referred = 0;
 
   @override
   void initState() {
@@ -39,6 +41,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final customers = context.read<CustomerProvider>();
     final visits = context.read<VisitProvider>();
     _customer = await customers.getCustomer(widget.customerId);
+    final referredBy = _customer?.referredBy;
+    _referrer = referredBy == null ? null : await customers.getCustomer(referredBy);
+    _referred = await customers.countReferred(widget.customerId);
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
     // Load services for each visit
@@ -135,6 +140,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                   _buildStatsRow(totalVisits, totalBilled, totalPaid, totalPending, lastVisit),
                   const SizedBox(height: 20),
 
+                  if (_details.isNotEmpty) ...[
+                    const SectionHeader(title: 'Details'),
+                    const SizedBox(height: 12),
+                    _buildDetails(),
+                    const SizedBox(height: 20),
+                  ],
+
                   // Reminder / marketing activity
                   if (_reminders.isNotEmpty) ...[
                     SectionHeader(title: 'Reminder History (${_reminders.length})'),
@@ -178,6 +190,51 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  List<(String, String)> get _details => [
+        if (_customer!.allergies != null) ('Allergies', _customer!.allergies!),
+        if (_customer!.skinType != null) ('Skin type', _customer!.skinType!),
+        if (_customer!.hairFormula != null) ('Hair colour formula', _customer!.hairFormula!),
+        if (_customer!.preferences != null) ('Preferences', _customer!.preferences!),
+        if (_referrer != null) ('Referred by', _referrer!.name),
+        if (_referred > 0) ('Referred', _referred == 1 ? '1 customer' : '$_referred customers'),
+      ];
+
+  Widget _buildDetails() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        children: [
+          for (final (label, value) in _details)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 130,
+                    child: Text(label,
+                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  ),
+                  Expanded(
+                    child: Text(value,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: label == 'Allergies' ? AppColors.error : AppColors.textPrimary)),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
