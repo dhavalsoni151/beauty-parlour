@@ -34,7 +34,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 117 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (348 passing)
+* **Test:** `flutter test` (349 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)

@@ -172,4 +172,31 @@ void main() {
     expect(find.byKey(ValueKey(isoDate(DateUtils.addDaysToDate(today, 7)))), findsOneWidget);
     expect(find.textContaining('Asha'), findsNothing);
   });
+
+  testWidgets('the week view starts at the chosen day, also after the day view', (tester) async {
+    tester.view.physicalSize = const Size(360, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final week = [for (var d = 12; d <= 18; d++) DateTime(2026, 1, d)];
+    Future<void> show(List<DateTime> days) async {
+      await tester.pumpWidget(MaterialApp(
+          home: SingleChildScrollView(
+              child: AppointmentCalendar(
+                  days: days,
+                  focusDay: week.last,
+                  appointments: const [],
+                  onOpen: (_) {},
+                  onBook: (_, _) {}))));
+      await tester.pumpAndSettle();
+    }
+
+    void expectSundayShown() => expect(
+        tester.getRect(find.byKey(const ValueKey('2026-01-18'))).right, lessThanOrEqualTo(360));
+
+    await show(week);
+    expectSundayShown();
+    await show([week.last]);
+    await show(week);
+    expectSundayShown();
+  });
 }

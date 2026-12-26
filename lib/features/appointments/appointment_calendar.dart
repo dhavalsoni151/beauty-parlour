@@ -69,8 +69,27 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
   static const double _minDayWidth = 92;
   static const double _headerHeight = 32;
 
-  late final _scroll = ScrollController(
-      initialScrollOffset: max(0, widget.days.indexOf(widget.focusDay)) * _minDayWidth);
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _showFocusDay();
+  }
+
+  @override
+  void didUpdateWidget(AppointmentCalendar old) {
+    super.didUpdateWidget(old);
+    // Switching between the day and week views keeps this state.
+    if (old.days.length != widget.days.length) _showFocusDay();
+  }
+
+  /// Scrolls to the focus day once the days are laid out.
+  void _showFocusDay() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        final offset = max(0, widget.days.indexOf(widget.focusDay)) * _minDayWidth;
+        _scroll.jumpTo(min(offset, _scroll.position.maxScrollExtent));
+      });
 
   @override
   void dispose() {
