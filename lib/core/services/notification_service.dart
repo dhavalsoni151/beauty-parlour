@@ -7,11 +7,21 @@ import '../models/appointment_models.dart';
 
 class NotificationService {
   NotificationService._();
+
+  @visibleForTesting
+  NotificationService.forTest();
+
   static final NotificationService instance = NotificationService._();
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  bool _launchChecked = false;
+
+  /// The appointment whose notification was tapped, until the app opens it.
+  final tappedAppointment = ValueNotifier<int?>(null);
+
+  static const _payloadPrefix = 'appointment:';
 
   static const AndroidNotificationChannel _appointmentChannel =
       AndroidNotificationChannel(
@@ -30,7 +40,11 @@ class NotificationService {
       const settings = InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       );
-      await _plugin.initialize(settings);
+      await _plugin.initialize(
+        settings,
+        onDidReceiveNotificationResponse: (response) => _onTap(response.payload),
+      );
+      await _checkLaunch();
 
       final android = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -41,6 +55,26 @@ class NotificationService {
     } catch (e) {
       debugPrint('NotificationService.initialize failed: $e');
     }
+  }
+
+  /// Finds out whether a tap on a notification started the app. Android keeps
+  /// giving the same answer, so it is asked only once.
+  Future<void> _checkLaunch() async {
+    if (_launchChecked) return;
+    _launchChecked = true;
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        _onTap(launch!.notificationResponse?.payload);
+      }
+    } catch (e) {
+      debugPrint('Checking for a tapped notification failed: $e');
+    }
+  }
+
+  void _onTap(String? payload) {
+    if (payload == null || !payload.startsWith(_payloadPrefix)) return;
+    tappedAppointment.value = int.tryParse(payload.substring(_payloadPrefix.length));
   }
 
   Future<void> scheduleAppointmentReminder(Appointment appointment) async {
@@ -85,7 +119,7 @@ class NotificationService {
           tz.TZDateTime.from(remindAt, tz.local),
           details,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          payload: 'appointment:$id',
+          payload: '$_payloadPrefix$id',
           uiLocalNotificationDateInterpretation:
               UILocalNotificationDateInterpretation.absoluteTime,
         );
@@ -98,7 +132,7 @@ class NotificationService {
           tz.TZDateTime.from(remindAt, tz.local),
           details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          payload: 'appointment:$id',
+          payload: '$_payloadPrefix$id',
           uiLocalNotificationDateInterpretation:
               UILocalNotificationDateInterpretation.absoluteTime,
         );
