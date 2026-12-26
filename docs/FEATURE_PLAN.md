@@ -302,11 +302,11 @@ Understand and grow the business.
   * [x] ✅ DONE 10.2.2: List lost regular customers
     * *Prompt:* "Find customers with a regular visiting pattern who have stopped coming, and link to reminders. Add tests. Update 10.2.2 status."
 
-* **Task 10.3: Targets & recurring expenses** *(Depends on: 3.3)* — ⬜ TODO
+* **Task 10.3: Targets & recurring expenses** *(Depends on: 3.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.3 (subtasks 10.3.1–10.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.3.1: Add monthly targets
+  * [x] ✅ DONE 10.3.1: Add monthly targets
     * *Prompt:* "Set a monthly sales target and show progress on the home screen. Update 10.3.1 status."
-  * [ ] ⬜ TODO 10.3.2: Add recurring expenses
+  * [x] ✅ DONE 10.3.2: Add recurring expenses
     * *Prompt:* "Store repeating expenses such as rent, and ask before adding each one so nothing is entered twice. Include a migration and backup support. Update 10.3.2 status."
 
 * **Task 10.4: Expense bill photos** *(Depends on: 8.2)* — ⬜ TODO

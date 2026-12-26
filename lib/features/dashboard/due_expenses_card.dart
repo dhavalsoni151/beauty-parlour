@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/database/database.dart';
+import '../../core/models/recurring_expense.dart';
+import '../../core/providers/dashboard_provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
+import '../expenses/recurring_expense_dialogs.dart';
+
+/// Home screen card that asks about recurring expenses as they fall due. It
+/// takes no space when there are none.
+class DueExpensesCard extends StatefulWidget {
+  const DueExpensesCard({super.key});
+
+  @override
+  State<DueExpensesCard> createState() => _DueExpensesCardState();
+}
+
+class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
+  List<RecurringExpense> _due = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() =>
+      loadData(() async => _due = await RecurringExpenseDao().getAll(dueBy: DateTime.now()));
+
+  Future<void> _add(RecurringExpense item) async {
+    final dashboard = context.read<DashboardProvider>();
+    var added = false;
+    await trySave(context, () async {
+      final similar = await RecurringExpenseDao().findSimilar(item);
+      if (mounted) added = await showAddDueExpenseDialog(context, item, similar: similar);
+    }, failure: 'Something went wrong. Please try again.');
+    if (added) await dashboard.loadDashboard(); // also rebuilds this card
+  }
+
+  Future<void> _skip(RecurringExpense item) async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Skip This Expense',
+      message: '"${item.description}" due on ${AppFormatters.formatDate(item.nextDate)} will not '
+          'be recorded. You will be asked again on ${AppFormatters.formatDate(item.followingDate)}.',
+      confirmLabel: 'Skip',
+    );
+    if (!confirmed || !mounted) return;
+    await trySave(context, () => RecurringExpenseDao().skip(item),
+        failure: 'It could not be skipped. Please try again.');
+    if (mounted) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!loadFailed && _due.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.event_repeat_rounded, color: AppColors.warning),
+              SizedBox(width: 8),
+              Text('Expenses Due',
+                  style: TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (loadFailed)
+            RetryRow(onRetry: retryLoad)
+          else
+            for (final item in _due)
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.description,
+                            style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary)),
+                        Text(
+                            '${AppFormatters.formatCurrencyExact(item.amount)}, due '
+                            '${AppFormatters.formatDate(item.nextDate)}',
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      ],
+                    ),
+                  ),
+                  TextButton(onPressed: () => _skip(item), child: const Text('Skip')),
+                  TextButton(onPressed: () => _add(item), child: const Text('Add')),
+                ],
+              ),
+        ],
+      ),
+    );
+  }
+}

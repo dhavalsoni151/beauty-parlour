@@ -111,7 +111,10 @@ class DialogSaveButton extends StatefulWidget {
 
   /// Returns false when the form isn't valid, so nothing was saved.
   final Future<bool> Function() onSave;
-  const DialogSaveButton({super.key, required this.label, required this.onSave});
+
+  /// What the dialog returns once saved.
+  final Object? result;
+  const DialogSaveButton({super.key, required this.label, required this.onSave, this.result});
 
   @override
   State<DialogSaveButton> createState() => _DialogSaveButtonState();
@@ -127,7 +130,7 @@ class _DialogSaveButtonState extends State<DialogSaveButton> {
     await trySave(context, () async => saved = await widget.onSave());
     if (!mounted) return;
     if (saved) {
-      Navigator.pop(context);
+      Navigator.pop(context, widget.result);
     } else {
       setState(() => _isSaving = false);
     }

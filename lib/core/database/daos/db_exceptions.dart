@@ -46,6 +46,15 @@ class SelfReferralException implements UserMessageException {
   String toString() => message;
 }
 
+/// Thrown when the due date of a recurring expense was already dealt with.
+class RecurringExpenseException implements UserMessageException {
+  const RecurringExpenseException();
+  @override
+  String get message => 'This expense was already added, skipped or changed.';
+  @override
+  String toString() => message;
+}
+
 /// Thrown when a change to a bill would break its totals. [message] is safe to
 /// show to the user.
 class BillException implements UserMessageException {

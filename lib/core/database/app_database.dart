@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 19;
+  static const int schemaVersion = 20;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,7 +75,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV19(db);
+    await _createTablesV20(db);
     await _createIndexesV7(db);
   }
 
@@ -99,6 +99,29 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV20(DatabaseExecutor db) async {
+    await _createTablesV19(db);
+    await _createRecurringExpenses(db);
+  }
+
+  /// Expenses that come back, and the next date to ask about each.
+  Future<void> _createRecurringExpenses(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS recurring_expenses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        expense_category_id INTEGER NOT NULL,
+        description TEXT NOT NULL,
+        amount REAL NOT NULL,
+        payment_method TEXT NOT NULL DEFAULT 'CASH',
+        repeat_every TEXT NOT NULL,
+        start_date TEXT NOT NULL,
+        next_date TEXT NOT NULL,
+        created_date TEXT NOT NULL,
+        FOREIGN KEY (expense_category_id) REFERENCES expense_categories(id)
+      )
+    ''');
+  }
 
   Future<void> _createTablesV19(DatabaseExecutor db) async {
     await _createTablesV18(db);
@@ -737,6 +760,9 @@ class AppDatabase {
     }
     if (oldVersion < 19) {
       await _addCoupons(db);
+    }
+    if (oldVersion < 20) {
+      await _createRecurringExpenses(db);
     }
   }
 

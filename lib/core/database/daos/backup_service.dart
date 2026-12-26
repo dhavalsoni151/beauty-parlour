@@ -37,6 +37,7 @@ class BackupService {
     'write_offs',
     'expense_categories',
     'expenses',
+    'recurring_expenses',
     'reminders',
     'cash_closings',
     'waiting_list',

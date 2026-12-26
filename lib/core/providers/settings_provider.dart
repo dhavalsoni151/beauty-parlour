@@ -26,6 +26,12 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> setDefaultPaymentMethod(PaymentMethod method) =>
       updateSetting('default_payment_method', method.dbValue);
 
+  /// Net sales to reach each month, or null when not set.
+  double? get monthlyTarget {
+    final target = double.tryParse(_settings['monthly_sales_target'] ?? '') ?? 0;
+    return target > 0 ? target : null;
+  }
+
   // ── Messages ─────────────────────────────────────────────────────────────
 
   String messageTemplate(MessageTemplate template) =>
