@@ -1,6 +1,19 @@
 /// A message the user can reword in the app. `{…}` parts are filled in for each
 /// customer.
 enum MessageTemplate {
+  serviceDue(
+    title: 'Service due message',
+    settingKey: 'service_due_message_template',
+    variables: ['customer_name', 'due_services', 'last_visit_date', 'parlour_name'],
+    standardText: '''Hi {customer_name} 😊
+
+It's time for your next {due_services}.
+
+We'd love to welcome you again. ❤️ Please contact us to book your visit.
+
+Thank you,
+{parlour_name}''',
+  ),
   paymentDue(
     title: 'Payment reminder message',
     settingKey: 'payment_message_template',

@@ -9,6 +9,7 @@ Services sit under Category → Service Type → Service. The service type is op
 - Active category names must be unique. Service names must be unique within their category and type. Both checks ignore case.
 - A category, service or package that is in use can't be deleted; deactivate it instead. "In use" includes past visits, appointments and packages.
 - Favourite services appear first when billing.
+- A service can have a **Return After** number of days, for when a customer usually needs it again. It is used for reminders.
 
 ## Packages
 
@@ -83,15 +84,20 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 
 ## Customer reminders
 
-Finds active customers whose latest visit is older than a chosen number of days.
+Finds active customers who are due for another visit. There are two rules:
 
-- Defaults: more than 25 days ago, with a latest bill of at least ₹300.
-- Results can be filtered by category and package use. Customers who have never visited have a separate list.
+- **A service with a return time**: the customer is due once that many days have passed since they last had that service, even if they visited for something else since. The service is named on the list, on the home screen and in the message.
+- **The general rule**, for customers who have never had such a service: their latest visit is older than a chosen number of days.
+
+Details:
+
+- General rule defaults: more than 25 days ago, with a latest bill of at least ₹300.
+- Results can be filtered by category and package use. The days and amount don't apply to services with a return time. Customers who have never visited have a separate list.
 - Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
 - Payment reminders and birthday messages count as contact too.
 - The home screen also highlights customers whose latest visit was exactly one month ago.
 
-The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`.
+The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`. The message for a due service has its own wording, with `{customer_name}`, `{due_services}`, `{last_visit_date}` and `{parlour_name}`.
 
 ### Payment reminders
 

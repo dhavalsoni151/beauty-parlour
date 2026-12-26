@@ -29,6 +29,7 @@ Future<void> showServiceDialog(
   final orderCtrl = TextEditingController(
     text: existing != null ? existing.displayOrder.toString() : '',
   );
+  final returnCtrl = TextEditingController(text: existing?.returnAfterDays?.toString() ?? '');
   int? selectedCategoryId = existing?.categoryId ?? cats.first.id;
   int? selectedTypeId = existing?.serviceTypeId;
   var types = <ServiceType>[];
@@ -141,6 +142,23 @@ Future<void> showServiceDialog(
                       decoration: const InputDecoration(labelText: 'Display Order (Optional)'),
                       keyboardType: TextInputType.number,
                     ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: returnCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Return After (Optional)',
+                        helperText: 'When a customer usually needs it again. '
+                            'Used to suggest who to remind.',
+                        helperMaxLines: 3,
+                        suffixText: 'days',
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(3),
+                      ],
+                      validator: (v) => int.tryParse(v ?? '') == 0 ? 'Must be 1 or more' : null,
+                    ),
                   ],
                 ],
               ),
@@ -162,6 +180,8 @@ Future<void> showServiceDialog(
                   createdDate: existing?.createdDate ?? now,
                   isActive: existing?.isActive ?? true,
                   displayOrder: int.tryParse(orderCtrl.text.trim()) ?? existing?.displayOrder ?? 0,
+                  isFavorite: existing?.isFavorite ?? false,
+                  returnAfterDays: int.tryParse(returnCtrl.text),
                 );
                 final provider = ctx.read<ServiceProvider>();
                 if (existing != null) {

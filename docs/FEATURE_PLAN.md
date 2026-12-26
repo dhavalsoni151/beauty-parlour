@@ -113,13 +113,13 @@ Small features that save time on every bill or bring in money.
   * [x] ✅ DONE 6.4.2: Prompt on the home screen
     * *Prompt:* "Show today's and upcoming birthdays with a share action, and hide customers already greeted this year. Handle 29 February and birthdays around New Year. Update 6.4.2 status."
 
-* **Task 6.5: Service-based reminders** *(Depends on: 3.2)* — ⬜ TODO
+* **Task 6.5: Service-based reminders** *(Depends on: 3.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 6.5 (subtasks 6.5.1–6.5.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 6.5.1: Add a return time to services
+  * [x] ✅ DONE 6.5.1: Add a return time to services
     * *Prompt:* "Add an optional 'return after' number of days to services, with a migration, backup support and a field in the service form. Update 6.5.1 status."
-  * [ ] ⬜ TODO 6.5.2: Find customers who are due
+  * [x] ✅ DONE 6.5.2: Find customers who are due
     * *Prompt:* "Find customers by the last date they had each service, falling back to the current general rule when none is set. Keep the recently contacted rule. Add tests. Update 6.5.2 status."
-  * [ ] ⬜ TODO 6.5.3: Show who is due and for what
+  * [x] ✅ DONE 6.5.3: Show who is due and for what
     * *Prompt:* "Update the Reminders screen and home screen to show the due service, and mention it in the message. Update 6.5.3 status."
 
 ---

@@ -734,9 +734,9 @@ class _PaymentMethodChart extends StatelessWidget {
 }
 
 
-/// Dashboard card for Customer Reminders. Uses the same ReminderDao query /
-/// business rules as the Reminders screen (no separate logic) to count due /
-/// eligible customers in a few "days since last visit" buckets.
+/// Dashboard card for Customer Reminders: how many customers the Reminders
+/// screen will list and for which services, and how many last visited 25, 60
+/// and 90 days ago or more.
 class _CustomerRemindersCard extends StatefulWidget {
   const _CustomerRemindersCard();
 
@@ -746,12 +746,27 @@ class _CustomerRemindersCard extends StatefulWidget {
 
 class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with LoadsData {
   Map<int, int> _counts = {};
+  int _dueNow = 0;
+
+  /// How many customers are due for each service, most first.
+  List<MapEntry<String, int>> _dueServices = [];
 
   @override
   void initState() {
     super.initState();
-    loadData(() async =>
-        _counts = await ReminderDao().getDueCounts(const [25, 60, 90]));
+    loadData(_fetch);
+  }
+
+  Future<void> _fetch() async {
+    final provider = context.read<ReminderProvider>();
+    _counts = await ReminderDao().getDueCounts(const [25, 60, 90]);
+    final due = await provider.findDueNow();
+    _dueNow = due.length;
+    final services = <String, int>{};
+    for (final name in due.expand((c) => c.dueServices.map((s) => s.name).toSet())) {
+      services[name] = (services[name] ?? 0) + 1;
+    }
+    _dueServices = services.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
   }
 
   @override
@@ -787,7 +802,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
             RetryRow(onRetry: retryLoad)
           else Row(
             children: [
-              Expanded(child: _reminderBucket('Due / Eligible', '$c25', AppColors.secondary)),
+              Expanded(child: _reminderBucket('Due Now', '$_dueNow', AppColors.secondary)),
               const SizedBox(width: 8),
               Expanded(child: _reminderBucket('Last 25+ Days', '$c25', AppColors.primary)),
               const SizedBox(width: 8),
@@ -796,6 +811,17 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
               Expanded(child: _reminderBucket('Last 90+ Days', '$c90', AppColors.error)),
             ],
           ),
+          if (!loadFailed && _dueServices.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Due for: ${_dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -849,10 +875,10 @@ class _MonthlyAnniversaryRemindersCardState
 
   Future<void> _sendReminder(ReminderCandidate c) async {
     final provider = context.read<ReminderProvider>();
-    final parlourName = context.read<SettingsProvider>().parlourName;
+    final settings = context.read<SettingsProvider>();
     if (!await trySave(context, () => provider.recordActivity(c, ReminderStatus.previewed))) return;
     if (!mounted) return;
-    final message = provider.renderMessage(c, parlourName: parlourName);
+    final message = provider.renderMessage(c, settings: settings);
     await WhatsAppShare.previewAndSend(
       context,
       title: 'Monthly Reminder — ${c.customer.name}',

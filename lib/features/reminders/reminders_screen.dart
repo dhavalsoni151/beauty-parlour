@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/database/daos/reminder_dao.dart';
+import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/category_provider.dart';
@@ -13,6 +14,7 @@ import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/message_template_dialog.dart';
 
 class RemindersScreen extends StatefulWidget {
   const RemindersScreen({super.key});
@@ -120,6 +122,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
         children: [
           const Text('Find customers to remind',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          const SizedBox(height: 4),
+          const Text('Services with their own return time are listed when they are due, '
+              'whatever the days and amount below.',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,13 +438,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   Future<void> _openPreview(ReminderCandidate c) async {
     final provider = context.read<ReminderProvider>();
-    final parlourName = context.read<SettingsProvider>().parlourName;
+    final settings = context.read<SettingsProvider>();
     await trySave(context, () => provider.recordActivity(c, ReminderStatus.previewed),
         failure: _notRecorded);
     if (!mounted) return;
     await _showMessageSheet(
       candidate: c,
-      initialMessage: provider.renderMessage(c, parlourName: parlourName),
+      initialMessage: provider.renderMessage(c, settings: settings),
       stepLabel: null,
     );
   }
@@ -448,7 +454,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
   Future<void> _startBulkReminders(ReminderProvider provider) async {
     final selected = provider.selectedCandidates;
     if (selected.isEmpty) return;
-    final parlourName = context.read<SettingsProvider>().parlourName;
+    final settings = context.read<SettingsProvider>();
 
     for (var i = 0; i < selected.length; i++) {
       if (!mounted) return;
@@ -458,7 +464,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       if (!mounted) return;
       final proceed = await _showMessageSheet(
         candidate: c,
-        initialMessage: provider.renderMessage(c, parlourName: parlourName),
+        initialMessage: provider.renderMessage(c, settings: settings),
         stepLabel: 'Customer ${i + 1} of ${selected.length}',
         isLast: i == selected.length - 1,
       );
@@ -554,6 +560,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   alignLabelWithHint: true,
                 ),
               ),
+              TextButton(
+                onPressed: () => showMessageTemplateDialog(ctx, MessageTemplate.serviceDue),
+                child: const Text('Edit Message for a Due Service'),
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -646,6 +656,13 @@ class _CustomerCardState extends State<_CustomerCard> {
                 ),
             ],
           ),
+          for (final s in c.dueServices)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+            ),
           if (c.hasVisit) ...[
             _infoRow('Last Visit', AppFormatters.formatDate(c.lastVisitDate!)),
             _infoRow('Amount', AppFormatters.formatCurrency(c.lastVisitAmount ?? 0)),

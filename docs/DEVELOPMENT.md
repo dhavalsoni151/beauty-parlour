@@ -76,6 +76,9 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/bill_draft_test.dart` | The rules for a bill being made or edited |
 | `test/new_visit_flow_test.dart` | Making a bill from start to finish: prices, discounts, packages and part payment |
 | `test/brand_test.dart` | Neutral branding for new installs, and keeping the first parlour's in updates and old backups |
+| `test/payment_reminder_test.dart` | Reminding customers about money they owe |
+| `test/birthday_test.dart` | Upcoming birthdays, greetings and offers |
+| `test/service_reminder_test.dart` | Who is due for a service again, the return time and the message |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

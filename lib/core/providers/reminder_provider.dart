@@ -4,6 +4,7 @@ import '../database/database.dart';
 import '../models/message_template.dart';
 import '../models/reminder_models.dart';
 import 'load_state.dart';
+import 'settings_provider.dart';
 
 /// State for the Customer Reminders screen: search filters, the resulting
 /// candidates, the current selection, and the message template / suppression
@@ -13,8 +14,10 @@ class ReminderProvider extends ChangeNotifier with LoadState {
   final _settingsDao = SettingsDao();
 
   // ── Search inputs ────────────────────────────────────────────────────────
-  int _daysSinceVisit = 25;
-  double _minAmount = 300;
+  static const _defaultDays = 25;
+  static const _defaultAmount = 300.0;
+  int _daysSinceVisit = _defaultDays;
+  double _minAmount = _defaultAmount;
   bool _showNeverVisited = false;
   int? _categoryId;
   bool? _packageUsed;
@@ -169,6 +172,16 @@ Thank you,
     });
   }
 
+  /// The customers the Reminders screen lists before any filter is changed.
+  Future<List<ReminderCandidate>> findDueNow() async {
+    await _fetchSettings();
+    return _reminderDao.findCandidates(
+      minDaysSinceVisit: _defaultDays,
+      minAmount: _defaultAmount,
+      suppressContactedWithinDays: _suppressWithinDays,
+    );
+  }
+
   void toggleSelect(int customerId) {
     if (!_selectedIds.add(customerId)) {
       _selectedIds.remove(customerId);
@@ -192,8 +205,18 @@ Thank you,
       _candidates.isNotEmpty && _selectedIds.length == _candidates.length;
 
   /// Renders the message template for a candidate, replacing the supported
-  /// variables. Never exposes internal database IDs.
-  String renderMessage(ReminderCandidate c, {required String parlourName}) {
+  /// variables. Never exposes internal database IDs. A customer who is due for
+  /// a service gets the message about that instead.
+  String renderMessage(ReminderCandidate c, {required SettingsProvider settings}) {
+    final parlourName = settings.parlourName;
+    if (c.dueServices.isNotEmpty) {
+      return MessageTemplate.fill(settings.messageTemplate(MessageTemplate.serviceDue), {
+        'customer_name': c.customer.name,
+        'due_services': c.dueServiceNames,
+        'last_visit_date': _fmtDate(c.lastVisitDate!),
+        'parlour_name': parlourName,
+      });
+    }
     final services = c.services
         .map((s) => '• ${s.pathLabel}')
         .join('\n');
@@ -220,9 +243,11 @@ Thank you,
       customerId: c.customer.id,
       reminderDate: DateTime.now().toIso8601String(),
       status: status,
-      reason: _showNeverVisited
-          ? 'No visit yet'
-          : '$_daysSinceVisit+ days since last visit',
+      reason: c.dueServices.isNotEmpty
+          ? 'Due for ${c.dueServiceNames}'
+          : _showNeverVisited
+              ? 'No visit yet'
+              : '$_daysSinceVisit+ days since last visit',
       lastVisitId: c.lastVisitId,
       daysSinceVisit: c.daysSinceVisit,
     ));
