@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/brand.dart';
 import 'package:beauty_parlour/core/models/setup_step.dart';
+import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/features/dashboard/dashboard_screen.dart';
 import 'package:flutter/material.dart';
@@ -60,12 +61,13 @@ void main() {
     final settings = (await tester.runAsync(_load))!;
     await openWholeApp(tester, settings);
     Future<void> tap(String text) async {
+      await tester.scrollUntilVisible(find.text(text), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text(text));
       await settleApp(tester);
     }
 
     await tap('Set Up a New Parlour');
-    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.text('Step 1 of 5'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextFormField, 'Phone Number'), '12');
     await tap('Next');
     expect(find.text('Enter the name of your parlour'), findsOneWidget);
@@ -73,20 +75,61 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Parlour Name *'), ' Glow ');
     await tester.enterText(find.widgetWithText(TextFormField, 'Phone Number'), '+91 98765-43210');
     await tap('Next');
-    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(find.text('Step 2 of 5'), findsOneWidget);
     expect(settings.parlourName, 'Glow');
 
     // The phone's Back button returns to what was typed.
     await tester.binding.handlePopRoute();
     await settleApp(tester);
-    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.text('Step 1 of 5'), findsOneWidget);
     expect(find.text(' Glow '), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Parlour Name *'), 'Glow Studio');
     await tap('Next');
+
+    // The logo and colour are saved with the name as it is now.
+    final teal = find.text('Teal');
+    await tester.scrollUntilVisible(teal, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(teal);
+    await settleApp(tester);
+    expect(settings.brand.primary, Brand.defaultPrimary);
+    await tap('Next');
+    expect(find.text('Step 3 of 5'), findsOneWidget);
+    expect(settings.brand.primary, isNot(Brand.defaultPrimary));
+    expect(settings.parlourName, 'Glow Studio');
+
+    await tester.tap(find.text('Cash'));
+    await settleApp(tester);
+    await tester.tap(find.text('UPI').last);
+    await settleApp(tester);
+    expect(settings.defaultPaymentMethod, PaymentMethod.upi);
+    await tap('Next');
+    expect(find.text('Step 4 of 5'), findsOneWidget);
     await tap('Skip');
-    expect(find.text('Step 3 of 3'), findsOneWidget);
+    expect(find.text('Step 5 of 5'), findsOneWidget);
     await tap('Skip and Start');
     expect(find.byType(DashboardScreen), findsOneWidget);
     expect(await tester.runAsync(settings.pendingSetup), isNull);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('every step fits a small phone with text at 200%', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final step in SetupStep.values) {
+      final settings = (await tester.runAsync(() async {
+        await (await _load()).saveSetupStep(step);
+        return _load();
+      }))!;
+      await openWholeApp(tester, settings);
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      await settleApp(tester);
+      for (var i = 0; i < 6; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull, reason: step.name);
+    }
   });
 }

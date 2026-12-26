@@ -49,13 +49,6 @@ class _BrandingScreenState extends State<BrandingScreen> {
   void _retype(String _) =>
       setState(() => _brand = _brand.copyWith(name: _name.text.trim(), tagline: _tagline.text.trim()));
 
-  Future<void> _chooseLogo() => trySave(context, () async {
-        final bytes = await widget.pickImage();
-        if (bytes == null) return;
-        final logo = await fitImage(bytes, maxSide: 512);
-        if (mounted) setState(() => _brand = _brand.copyWith(logo: () => logo));
-      }, failure: 'The logo could not be opened. Please try again.');
-
   Future<void> _reset() async {
     final confirmed = await ConfirmDialog.show(context,
         title: 'Reset the Look?',
@@ -124,20 +117,10 @@ class _BrandingScreenState extends State<BrandingScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _chooseLogo,
-                  icon: const Icon(Icons.image_rounded, size: 18),
-                  label: Text(_brand.hasLogo ? 'Replace Logo' : 'Add Logo'),
-                ),
-                if (_brand.hasLogo)
-                  TextButton(
-                    onPressed: () => setState(() => _brand = _brand.copyWith(logo: () => null)),
-                    child: const Text('Remove Logo'),
-                  ),
-              ],
+            LogoButtons(
+              brand: _brand,
+              pickImage: widget.pickImage,
+              onChanged: (logo) => setState(() => _brand = _brand.copyWith(logo: () => logo)),
             ),
             const SizedBox(height: 24),
             const Text('Colour', style: AppText.heading),
@@ -152,6 +135,36 @@ class _BrandingScreenState extends State<BrandingScreen> {
       ),
     );
   }
+}
+
+/// Adds, replaces or removes the logo of [brand].
+class LogoButtons extends StatelessWidget {
+  final Brand brand;
+  final Future<Uint8List?> Function() pickImage;
+  final ValueChanged<Uint8List?> onChanged;
+  const LogoButtons(
+      {super.key, required this.brand, required this.onChanged, this.pickImage = pickImageFile});
+
+  Future<void> _choose(BuildContext context) => trySave(context, () async {
+        final bytes = await pickImage();
+        if (bytes == null) return;
+        final logo = await fitImage(bytes, maxSide: 512);
+        if (context.mounted) onChanged(logo);
+      }, failure: 'The logo could not be opened. Please try again.');
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: AppSpace.s,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => _choose(context),
+            icon: const Icon(Icons.image_rounded, size: 18),
+            label: Text(brand.hasLogo ? 'Replace Logo' : 'Add Logo'),
+          ),
+          if (brand.hasLogo)
+            TextButton(onPressed: () => onChanged(null), child: const Text('Remove Logo')),
+        ],
+      );
 }
 
 /// How the app looks with [brand], before it is saved.

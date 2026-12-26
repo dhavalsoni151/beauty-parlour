@@ -8,8 +8,10 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 
 1. Tap **Set Up a New Parlour**. If you used the app on another phone, tap **I Have a Backup** instead and choose your backup file.
 2. Enter your parlour's name. The owner, phone and address can be added later in **Settings**, under **Parlour Details**.
-3. Tap **Set a PIN** to keep others out, or **Skip**.
-4. Tap **Choose Services** and enter your price beside each service you offer, then tap **Add**. Or tap **Skip and Start** and do it later: open the service categories and tap the list icon at the top.
+3. Add your logo and pick your colour, or tap **Skip**.
+4. Choose how customers usually pay, and enter your UPI ID if you have one. Then tap **Next**.
+5. Tap **Set a PIN** to keep others out, or **Skip**.
+6. Tap **Choose Services** and enter your price beside each service you offer, then tap **Add**. Or tap **Skip and Start** and do it later: open the service categories and tap the list icon at the top.
 
 ## Make a bill
 

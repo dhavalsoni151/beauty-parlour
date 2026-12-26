@@ -7,7 +7,7 @@ This describes what the code does today. Bugs are listed separately in [Known is
 After the splash screen, a new, empty install opens a short set-up: **Set Up a New Parlour** or **I Have a Backup**.
 
 - It shows only when no parlour name is saved and there are no records. Phones already in use and restored backups go straight to the home screen.
-- There are three steps: the parlour's details, where only the name is required; safety, which offers a PIN and explains that the records are only on this phone; and services, to choose from a list of common ones. The last two can be skipped.
+- There are five steps: the parlour's details, where only the name is required; the logo and colour, with a preview; how customers pay; safety, which offers a PIN and explains that the records are only on this phone; and services, to choose from a list of common ones. All but the first can be skipped.
 - Each step is saved. If the app is closed, the set-up goes on from the same step, after the PIN if one was set.
 - **I Have a Backup** opens the usual restore screen. If the restored backup holds records, the set-up is over.
 
