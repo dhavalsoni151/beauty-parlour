@@ -56,6 +56,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
         title: const Text('Customer Reminders'),
         actions: [
           IconButton(
+            tooltip: 'Festival messages',
+            icon: const Icon(Icons.celebration_rounded),
+            onPressed: () => context.push('/campaigns'),
+          ),
+          IconButton(
             tooltip: 'Reminder settings',
             icon: const Icon(Icons.tune_rounded),
             onPressed: _openSettingsSheet,

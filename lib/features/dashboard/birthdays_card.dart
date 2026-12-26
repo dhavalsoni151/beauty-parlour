@@ -7,7 +7,7 @@ import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
-import '../../shared/utils/whatsapp_share.dart';
+import '../../shared/utils/customer_message.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
 
@@ -38,32 +38,20 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
 
   Future<void> _greet(Birthday birthday) async {
     final settings = context.read<SettingsProvider>();
-    var shared = false;
-    await trySave(context, () async {
-      shared = await WhatsAppShare.previewAndSend(
-        context,
-        title: 'Birthday — ${birthday.customer.name}',
-        message: birthday.message(
-          settings.messageTemplate(MessageTemplate.birthday),
-          parlourName: settings.parlourName,
-          offer: settings.birthdayOffer,
-          offerDays: settings.birthdayOfferDays,
-        ),
-      );
-    }, failure: 'The message could not be shared. Please try again.');
-    if (!shared || !mounted) return;
-    final recorded = await trySave(
+    final done = await shareAndRecord(
       context,
-      () => ReminderDao().insertReminder(Reminder(
-        customerId: birthday.customer.id!,
-        reminderDate: DateTime.now().toIso8601String(),
-        status: ReminderStatus.opened,
-        type: ReminderType.birthday,
-        reason: 'Birthday message',
-      )),
-      failure: 'The message was shared, but this could not be recorded.',
+      customer: birthday.customer,
+      title: 'Birthday — ${birthday.customer.name}',
+      message: birthday.message(
+        settings.messageTemplate(MessageTemplate.birthday),
+        parlourName: settings.parlourName,
+        offer: settings.birthdayOffer,
+        offerDays: settings.birthdayOfferDays,
+      ),
+      type: ReminderType.birthday,
+      reason: 'Birthday message',
     );
-    if (recorded && mounted) loadData(_fetch);
+    if (done && mounted) loadData(_fetch);
   }
 
   @override

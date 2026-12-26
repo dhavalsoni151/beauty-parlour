@@ -269,11 +269,11 @@ Bring customers back and win new ones.
   * [ ] ⬜ TODO 9.3.2: Earn and use rewards
     * *Prompt:* "Calculate rewards from entries, use them on bills, and reverse them when a visit is cancelled. Include a migration, backup support and tests. Update 9.3.2 status."
 
-* **Task 9.4: Campaigns & review requests** — ⬜ TODO
+* **Task 9.4: Campaigns & review requests** — ✅ DONE
   **Task Prompt:** "Complete Task 9.4 (subtasks 9.4.1–9.4.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 9.4.1: Add festival messages
+  * [x] ✅ DONE 9.4.1: Add festival messages
     * *Prompt:* "Add editable templates, such as Diwali, Karva Chauth and wedding season, sent one customer at a time through the existing preview. Update 9.4.1 status."
-  * [ ] ⬜ TODO 9.4.2: Ask for a Google review
+  * [x] ✅ DONE 9.4.2: Ask for a Google review
     * *Prompt:* "Add a review link setting and a share action after a visit. Ask each customer only once. Update 9.4.2 status."
 
 * **Task 9.5: Shareable price list** — ⬜ TODO

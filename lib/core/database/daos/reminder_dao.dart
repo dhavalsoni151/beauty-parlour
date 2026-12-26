@@ -332,14 +332,15 @@ class ReminderDao {
   }
 
   /// When each customer was last sent a message of this [type], by customer id.
-  Future<Map<int, DateTime>> lastSent(ReminderType type) async {
+  /// With [reason], only messages recorded with it count.
+  Future<Map<int, DateTime>> lastSent(ReminderType type, {String? reason}) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
       SELECT customer_id, MAX(reminder_date) AS sent
       FROM reminders
-      WHERE reminder_type = ? AND status = ?
+      WHERE reminder_type = ? AND status = ? ${reason == null ? '' : 'AND reason = ?'}
       GROUP BY customer_id
-    ''', [type.dbValue, ReminderStatus.opened.dbValue]);
+    ''', [type.dbValue, ReminderStatus.opened.dbValue, ?reason]);
     return {
       for (final r in rows) r['customer_id'] as int: DateTime.parse(r['sent'] as String),
     };
