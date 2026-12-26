@@ -9,6 +9,7 @@ import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class VisitDetailScreen extends StatefulWidget {
   final int visitId;
@@ -18,10 +19,9 @@ class VisitDetailScreen extends StatefulWidget {
   State<VisitDetailScreen> createState() => _VisitDetailScreenState();
 }
 
-class _VisitDetailScreenState extends State<VisitDetailScreen> {
+class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
   Visit? _visit;
   List<WriteOff> _writeOffs = [];
-  bool _isLoading = true;
 
   bool get _isWrittenOff =>
       _writeOffs.any((w) => w.reversedDate == null) ||
@@ -33,17 +33,19 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     _loadVisit();
   }
 
-  Future<void> _loadVisit() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadVisit() => loadData(_fetch);
+
+  Future<void> _fetch() async {
     final provider = context.read<VisitProvider>();
     _visit = await provider.getVisit(widget.visitId);
     _writeOffs = await provider.getWriteOffs(widget.visitId);
-    if (mounted) setState(() => _isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (isLoading || loadFailed) {
+      return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
+    }
     if (_visit == null) return const Scaffold(body: Center(child: Text('Visit not found')));
     final v = _visit!;
 

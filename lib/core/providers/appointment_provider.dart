@@ -5,8 +5,9 @@ import '../models/appointment_models.dart';
 import '../models/visit_models.dart';
 import '../services/notification_service.dart';
 import '../utils/formatters.dart';
+import 'load_state.dart';
 
-class AppointmentProvider extends ChangeNotifier {
+class AppointmentProvider extends ChangeNotifier with LoadState {
   AppointmentProvider({NotificationService? notifications})
       : _notifications = notifications ?? NotificationService.instance;
 
@@ -19,7 +20,6 @@ class AppointmentProvider extends ChangeNotifier {
 
   List<Appointment> _appointments = [];
   List<Appointment> _upcomingAppointments = [];
-  bool _isLoading = false;
 
   DateTime? _lastDateFilter;
   String? _lastStartDate;
@@ -29,7 +29,6 @@ class AppointmentProvider extends ChangeNotifier {
 
   List<Appointment> get appointments => _appointments;
   List<Appointment> get upcomingAppointments => _upcomingAppointments;
-  bool get isLoading => _isLoading;
 
   Future<void> loadAppointments({
     DateTime? date,
@@ -37,16 +36,13 @@ class AppointmentProvider extends ChangeNotifier {
     String? endDate,
     int? customerId,
     AppointmentStatus? status,
-  }) async {
-    _isLoading = true;
+  }) {
     _lastDateFilter = date;
     _lastStartDate = startDate;
     _lastEndDate = endDate;
     _lastCustomerId = customerId;
     _lastStatusFilter = status;
-    notifyListeners();
-
-    try {
+    return load('appointments', () async {
       _appointments = await _appointmentDao.getAll(
         date: date,
         startDate: startDate,
@@ -54,10 +50,7 @@ class AppointmentProvider extends ChangeNotifier {
         customerId: customerId,
         status: status,
       );
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    });
   }
 
   Future<Appointment?> getAppointment(int id) => _appointmentDao.get(id);
@@ -222,10 +215,10 @@ class AppointmentProvider extends ChangeNotifier {
     await _reloadCurrentLists();
   }
 
-  Future<void> loadUpcomingAppointments({int limit = 5}) async {
-    _upcomingAppointments = await _appointmentDao.getUpcoming(limit: limit);
-    notifyListeners();
-  }
+  Future<void> loadUpcomingAppointments({int limit = 5}) =>
+      load('upcoming appointments', () async {
+        _upcomingAppointments = await _appointmentDao.getUpcoming(limit: limit);
+      });
 
   Future<List<Appointment>> getUpcomingAppointments({int limit = 5}) async {
     final items = await _appointmentDao.getUpcoming(limit: limit);

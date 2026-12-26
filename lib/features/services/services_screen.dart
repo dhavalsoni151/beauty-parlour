@@ -5,10 +5,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/models/customer_models.dart';
-import '../../core/database/daos/db_exceptions.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class ServicesScreen extends StatefulWidget {
   final int? initialCategoryId;
@@ -106,6 +106,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 if (provider.isLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final services = provider.services;
                 if (services.isEmpty) {
                   return EmptyState(
@@ -127,9 +128,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     onSelectToggle: () => _toggleSelected(services[i].id!),
                     onEdit: () => _showServiceDialog(context, services[i]),
                     onToggle: () =>
-                        context.read<ServiceProvider>().toggleActive(services[i]),
+                        trySave(context, () => provider.toggleActive(services[i])),
                     onToggleFavorite: () =>
-                        context.read<ServiceProvider>().toggleFavorite(services[i]),
+                        trySave(context, () => provider.toggleFavorite(services[i])),
                     onDelete: () => _deleteService(context, services[i]),
                   ),
                 );
@@ -198,6 +199,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
+  static const _typesNotLoaded =
+      'The service types could not be loaded. Please try again.';
+
   Future<void> _showServiceDialog(BuildContext context, [Service? existing]) async {
     final catProvider = context.read<CategoryProvider>();
     final cats = catProvider.activeCategories;
@@ -216,9 +220,15 @@ class _ServicesScreenState extends State<ServicesScreen> {
         text: existing != null ? existing.displayOrder.toString() : '');
     int? selectedCategoryId = existing?.categoryId ?? cats.first.id;
     int? selectedTypeId = existing?.serviceTypeId;
-    List<ServiceType> types = selectedCategoryId != null
-        ? await catProvider.getServiceTypesForCategory(selectedCategoryId)
-        : [];
+    var types = <ServiceType>[];
+    if (selectedCategoryId != null) {
+      final loaded = await trySave(
+          context,
+          () async => types =
+              await catProvider.getServiceTypesForCategory(selectedCategoryId!),
+          failure: _typesNotLoaded);
+      if (!loaded) return;
+    }
     final formKey = GlobalKey<FormState>();
     final now = DateTime.now().toIso8601String();
 
@@ -229,8 +239,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
         builder: (ctx, setDialogState) {
           // Load service types for the currently selected category.
           Future<void> reloadTypes(int categoryId) async {
-            final loaded =
-                await catProvider.getServiceTypesForCategory(categoryId);
+            var loaded = <ServiceType>[];
+            await trySave(
+                ctx,
+                () async => loaded =
+                    await catProvider.getServiceTypesForCategory(categoryId),
+                failure: _typesNotLoaded);
+            // The dialog may be closed, or another category chosen since.
+            if (!ctx.mounted || selectedCategoryId != categoryId) return;
             setDialogState(() {
               types = loaded;
               if (selectedTypeId != null &&
@@ -325,9 +341,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
               TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: const Text('Cancel')),
-              ElevatedButton(
-                onPressed: () async {
-                  if (!formKey.currentState!.validate()) return;
+              DialogSaveButton(
+                label: existing != null ? 'Save' : 'Add',
+                onSave: () async {
+                  if (!formKey.currentState!.validate()) return false;
                   final svc = Service(
                     id: existing?.id,
                     categoryId: selectedCategoryId!,
@@ -344,21 +361,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
                         0,
                   );
                   final provider = ctx.read<ServiceProvider>();
-                  try {
-                    if (existing != null) {
-                      await provider.updateService(svc);
-                    } else {
-                      await provider.addService(svc);
-                    }
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  } on DuplicateException catch (e) {
-                    if (ctx.mounted) {
-                      ScaffoldMessenger.of(ctx)
-                          .showSnackBar(SnackBar(content: Text(e.message)));
-                    }
+                  if (existing != null) {
+                    await provider.updateService(svc);
+                  } else {
+                    await provider.addService(svc);
                   }
+                  return true;
                 },
-                child: Text(existing != null ? 'Save' : 'Add'),
               ),
             ],
           );
@@ -386,17 +395,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
       ),
     );
     if (confirmed != true) return;
-    try {
-      await context.read<ServiceProvider>().deleteService(service);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('"${service.name}" deleted')));
-      }
-    } on InUseException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+    if (!context.mounted) return;
+    final provider = context.read<ServiceProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await trySave(context, () => provider.deleteService(service),
+        failure: 'The service could not be deleted. Please try again.');
+    if (deleted) {
+      messenger.showSnackBar(SnackBar(content: Text('"${service.name}" deleted')));
     }
   }
 }

@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../models/visit_models.dart';
 import '../utils/formatters.dart';
+import 'load_state.dart';
 
-class VisitProvider extends ChangeNotifier {
+class VisitProvider extends ChangeNotifier with LoadState {
   final _visitDao = VisitDao();
   final _paymentDao = PaymentDao();
   final _writeOffDao = WriteOffDao();
@@ -11,29 +12,23 @@ class VisitProvider extends ChangeNotifier {
 
   List<Visit> _visits = [];
   List<Visit> _pendingVisits = [];
-  bool _isLoading = false;
 
   List<Visit> get visits => _visits;
   List<Visit> get pendingVisits => _pendingVisits;
-  bool get isLoading => _isLoading;
 
   Future<void> loadVisits(
-      {int? customerId, String? startDate, String? endDate}) async {
-    _isLoading = true;
-    notifyListeners();
-    _visits = await _visitDao.getVisits(
-      customerId: customerId,
-      startDate: startDate,
-      endDate: endDate,
-    );
-    _isLoading = false;
-    notifyListeners();
-  }
+          {int? customerId, String? startDate, String? endDate}) =>
+      load('visits', () async {
+        _visits = await _visitDao.getVisits(
+          customerId: customerId,
+          startDate: startDate,
+          endDate: endDate,
+        );
+      });
 
-  Future<void> loadPendingVisits() async {
-    _pendingVisits = await _visitDao.getPendingVisits();
-    notifyListeners();
-  }
+  Future<void> loadPendingVisits() => load('pending payments', () async {
+        _pendingVisits = await _visitDao.getPendingVisits();
+      });
 
   Future<Visit?> getVisit(int id) async {
     return _visitDao.get(id);
@@ -95,17 +90,9 @@ class VisitProvider extends ChangeNotifier {
     await _refreshLists();
   }
 
-  /// Reloads the lists after a change that is already saved. A failure here
-  /// must not look like a failed save, or the user would enter it again.
   Future<void> _refreshLists() async {
-    try {
-      await loadVisits();
-      await loadPendingVisits();
-    } catch (e) {
-      debugPrint('Refreshing visits failed: $e');
-      _isLoading = false;
-      notifyListeners();
-    }
+    await loadVisits();
+    await loadPendingVisits();
   }
 
   /// All write-offs on a visit, including reversed ones.

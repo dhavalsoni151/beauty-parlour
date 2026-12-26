@@ -22,6 +22,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../packages/package_picker_sheet.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class _BillItem {
   final Service service;
@@ -62,7 +63,7 @@ class NewVisitScreen extends StatefulWidget {
   State<NewVisitScreen> createState() => _NewVisitScreenState();
 }
 
-class _NewVisitScreenState extends State<NewVisitScreen> {
+class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   // Step 0=customer, 1=services, 2=payment
   int _step = 0;
 
@@ -109,29 +110,40 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await context.read<CategoryProvider>().loadCategories();
-      await context.read<ServiceProvider>().loadServices();
-      await context.read<CustomerProvider>().loadCustomers();
-      if (widget.editVisitId != null) {
-        await _prefillForEdit(widget.editVisitId!);
-      } else if (widget.fromAppointmentId != null) {
-        await _prefillFromAppointment(widget.fromAppointmentId!);
-      } else if (widget.preselectedCustomerId != null) {
-        final c = await context.read<CustomerProvider>().getCustomer(widget.preselectedCustomerId!);
-        if (c != null) {
-          setState(() {
-            _selectedCustomer = c;
-            _step = 1;
-          });
-        }
-      }
-      // Show all customers by default so one can be picked without typing a search
-      if (!mounted) return;
-      final all = List<Customer>.from(context.read<CustomerProvider>().allCustomers)
-        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      setState(() => _customerSearchResults = all);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) loadData(_loadInitialData);
     });
+  }
+
+  Future<void> _loadInitialData() async {
+    final categories = context.read<CategoryProvider>();
+    final services = context.read<ServiceProvider>();
+    final customers = context.read<CustomerProvider>();
+    await categories.loadCategories();
+    await services.loadServices();
+    await customers.loadCustomers();
+    categories.throwIfLoadFailed();
+    services.throwIfLoadFailed();
+    customers.throwIfLoadFailed();
+    if (!mounted) return;
+    if (widget.editVisitId != null) {
+      await _prefillForEdit(widget.editVisitId!);
+    } else if (widget.fromAppointmentId != null) {
+      await _prefillFromAppointment(widget.fromAppointmentId!);
+    } else if (widget.preselectedCustomerId != null) {
+      final c = await context.read<CustomerProvider>().getCustomer(widget.preselectedCustomerId!);
+      if (c != null) {
+        setState(() {
+          _selectedCustomer = c;
+          _step = 1;
+        });
+      }
+    }
+    // Show all customers by default so one can be picked without typing a search
+    if (!mounted) return;
+    final all = List<Customer>.from(context.read<CustomerProvider>().allCustomers)
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    setState(() => _customerSearchResults = all);
   }
 
   /// Loads an existing visit for editing, pre-filling the customer, services,
@@ -140,7 +152,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
   /// they leave behind can be changed.
   Future<void> _prefillForEdit(int visitId) async {
     final visit = await context.read<VisitProvider>().getVisit(visitId);
-    if (visit == null || !mounted) return;
+    if (visit == null) throw StateError('Visit not found');
+    if (!mounted) return;
     final customer = await context.read<CustomerProvider>().getCustomer(visit.customerId);
     if (!mounted) return;
 
@@ -220,7 +233,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
   Future<void> _prefillFromAppointment(int appointmentId) async {
     final appointmentProvider = context.read<AppointmentProvider>();
     final appointment = await appointmentProvider.getAppointment(appointmentId);
-    if (appointment == null || !mounted) return;
+    if (appointment == null) throw StateError('Appointment not found');
+    if (!mounted) return;
 
     final customer = await context.read<CustomerProvider>().getCustomer(appointment.customerId);
     final visitServices = await appointmentProvider.buildPrefillServices(appointment);
@@ -865,21 +879,27 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
     final picked = await showPackagePickerSheet(context, dateStr);
     if (picked == null || !mounted) return;
 
-    final validation =
-        await context.read<PackageProvider>().validate(picked.id!, dateStr);
-    if (!validation.isValid || validation.package == null) {
-      if (!mounted) return;
+    final provider = context.read<PackageProvider>();
+    Package? validated;
+    String? problem;
+    final checked = await trySave(context, () async {
+      final validation = await provider.validate(picked.id!, dateStr);
+      if (validation.isValid) validated = validation.package;
+      problem = validation.message;
+    }, failure: 'The package could not be loaded. Please try again.');
+    if (!checked || !mounted) return;
+    final package = validated;
+    if (package == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(validation.message ?? 'This package is not valid for the selected date.')),
+        SnackBar(content: Text(problem ?? 'This package is not valid for the selected date.')),
       );
       return;
     }
-    final validated = validation.package!;
 
     setState(() {
       _removePackage();
-      _selectedPackage = validated;
-      for (final ps in validated.services) {
+      _selectedPackage = package;
+      for (final ps in package.services) {
         _billItems.add(_BillItem(
           service: Service(
             id: ps.serviceId,
@@ -893,7 +913,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
           ),
           price: ps.packageServiceAmount,
           quantity: ps.quantity,
-          packageId: validated.id,
+          packageId: package.id,
           normalPrice: ps.normalPrice,
         ));
       }
@@ -1492,10 +1512,11 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
+      debugPrint('Saving a visit failed: $e');
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving visit: $e')));
+        const SnackBar(content: Text('The visit could not be saved. Please try again.')));
     }
   }
 
@@ -1623,9 +1644,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
         subject: 'Visit Summary',
       );
     } catch (e) {
+      debugPrint('Sharing a bill failed: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to share visit summary: $e')),
+        const SnackBar(content: Text('The bill could not be shared. Please try again.')),
       );
     }
   }
@@ -1701,14 +1723,14 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
               ),
           ],
         ),
-        body: IndexedStack(
+        body: whenLoaded(() => IndexedStack(
           index: _step,
           children: [
             _buildCustomerStep(),
             _selectedCustomer == null ? const SizedBox.shrink() : _buildServicesStep(),
             _selectedCustomer == null ? const SizedBox.shrink() : _buildPaymentStep(),
           ],
-        ),
+        )),
       ),
     );
   }

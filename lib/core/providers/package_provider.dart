@@ -1,25 +1,20 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
 import '../models/package_models.dart';
+import 'load_state.dart';
 
-class PackageProvider extends ChangeNotifier {
+class PackageProvider extends ChangeNotifier with LoadState {
   final _packageDao = PackageDao();
 
   List<Package> _packages = [];
-  bool _isLoading = false;
 
   List<Package> get packages => _packages;
   List<Package> get activePackages =>
       _packages.where((p) => p.isActive).toList();
-  bool get isLoading => _isLoading;
 
-  Future<void> loadPackages() async {
-    _isLoading = true;
-    notifyListeners();
-    _packages = await _packageDao.getAll();
-    _isLoading = false;
-    notifyListeners();
-  }
+  Future<void> loadPackages() => load('packages', () async {
+        _packages = await _packageDao.getAll();
+      });
 
   Future<Package?> getPackage(int id) => _packageDao.get(id);
 

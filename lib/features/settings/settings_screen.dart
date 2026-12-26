@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../security/pin_pad.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -258,27 +259,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final ext = result.name.contains('.') ? result.name.split('.').last : 'png';
       final destPath = '${dir.path}/payment_scanner.$ext';
 
-      // Remove any previous scanner image (possibly with a different
-      // extension) before copying the new one in.
       final previousPath = settings.scannerImagePath;
-      if (previousPath != null && previousPath != destPath) {
-        final previousFile = File(previousPath);
-        if (await previousFile.exists()) {
-          await previousFile.delete();
-        }
-      }
-
       await sourceFile.copy(destPath);
       await settings.setScannerImage(destPath);
+
+      // Remove the old image, which may have a different extension, only now
+      // that the new one is in place.
+      if (previousPath != null && previousPath != destPath) {
+        final previousFile = File(previousPath);
+        if (await previousFile.exists()) await previousFile.delete();
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Scanner image uploaded')));
       }
     } catch (e) {
+      debugPrint('Uploading the scanner image failed: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Failed to upload image: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('The image could not be uploaded. Please try again.')));
       }
     }
   }
@@ -286,13 +286,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _save() async {
     setState(() => _isSaving = true);
     try {
-      await context.read<SettingsProvider>().updateAll(
+      final settings = context.read<SettingsProvider>();
+      final saved = await trySave(context, () => settings.updateAll(
         parlourName: _parlourNameCtrl.text.trim().isEmpty ? 'Priyanka Beauty Parlour' : _parlourNameCtrl.text.trim(),
         ownerName: _ownerNameCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         address: _addressCtrl.text.trim(),
-      );
-      if (mounted) {
+      ), failure: 'The settings could not be saved. Please try again.');
+      if (saved && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Settings saved successfully!')));
       }
@@ -313,9 +314,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     // Require the current PIN before disabling the lock.
     final confirmedPin = await _promptCurrentPin(context, settings);
-    if (confirmedPin != true) return;
-    await settings.disablePin();
-    if (mounted) {
+    if (confirmedPin != true || !context.mounted) return;
+    final saved = await trySave(context, settings.disablePin,
+        failure: 'The PIN lock could not be turned off. Please try again.');
+    if (saved && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('App PIN lock disabled')));
     }

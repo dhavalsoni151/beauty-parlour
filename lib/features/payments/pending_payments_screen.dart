@@ -7,6 +7,7 @@ import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class PendingPaymentsScreen extends StatefulWidget {
   const PendingPaymentsScreen({super.key});
@@ -31,7 +32,11 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
       appBar: AppBar(title: const Text('Pending Payments')),
       body: Consumer<VisitProvider>(
         builder: (context, provider, _) {
+          if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final visits = provider.pendingVisits;
+          if (visits.isEmpty && provider.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final totalPending = visits.fold(0.0, (s, v) => s + v.pendingAmount);
 
           return Column(

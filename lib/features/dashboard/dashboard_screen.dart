@@ -16,6 +16,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../settings/backup_reminder_card.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -103,7 +104,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 SliverToBoxAdapter(
                   child: dash.isLoading
                       ? const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()))
-                      : _buildContent(context, dash),
+                      : dash.loadFailed
+                          ? LoadError(onRetry: dash.retry)
+                          : _buildContent(context, dash),
                 ),
               ],
             ),
@@ -737,18 +740,14 @@ class _CustomerRemindersCard extends StatefulWidget {
   State<_CustomerRemindersCard> createState() => _CustomerRemindersCardState();
 }
 
-class _CustomerRemindersCardState extends State<_CustomerRemindersCard> {
+class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with LoadsData {
   Map<int, int> _counts = {};
 
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final counts = await ReminderDao().getDueCounts(const [25, 60, 90]);
-    if (mounted) setState(() => _counts = counts);
+    loadData(() async =>
+        _counts = await ReminderDao().getDueCounts(const [25, 60, 90]));
   }
 
   @override
@@ -780,7 +779,9 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
+          if (loadFailed)
+            _RetryRow(onRetry: retryLoad)
+          else Row(
             children: [
               Expanded(child: _reminderBucket('Due / Eligible', '$c25', AppColors.secondary)),
               const SizedBox(width: 8),
@@ -828,26 +829,24 @@ class _MonthlyAnniversaryRemindersCard extends StatefulWidget {
 }
 
 class _MonthlyAnniversaryRemindersCardState
-    extends State<_MonthlyAnniversaryRemindersCard> {
+    extends State<_MonthlyAnniversaryRemindersCard> with LoadsData {
   List<ReminderCandidate> _candidates = const [];
-  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    loadData(_fetch);
   }
 
-  Future<void> _load() async {
-    var candidates = await ReminderDao().findMonthlyAnniversaryCandidates();
-    candidates = await ReminderDao().attachServices(candidates);
-    if (mounted) setState(() { _candidates = candidates; _loading = false; });
+  Future<void> _fetch() async {
+    final candidates = await ReminderDao().findMonthlyAnniversaryCandidates();
+    _candidates = await ReminderDao().attachServices(candidates);
   }
 
   Future<void> _sendReminder(ReminderCandidate c) async {
     final provider = context.read<ReminderProvider>();
     final parlourName = context.read<SettingsProvider>().parlourName;
-    await provider.recordActivity(c, ReminderStatus.previewed);
+    if (!await trySave(context, () => provider.recordActivity(c, ReminderStatus.previewed))) return;
     if (!mounted) return;
     final message = provider.renderMessage(c, parlourName: parlourName);
     await WhatsAppShare.previewAndSend(
@@ -881,7 +880,9 @@ class _MonthlyAnniversaryRemindersCardState
             ],
           ),
           const SizedBox(height: 8),
-          if (_loading)
+          if (loadFailed)
+            _RetryRow(onRetry: retryLoad)
+          else if (isLoading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Center(child: CircularProgressIndicator()),
@@ -963,7 +964,9 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              if (items.isEmpty)
+              if (provider.loadFailed)
+                _RetryRow(onRetry: provider.retry)
+              else if (items.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
@@ -1020,4 +1023,19 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
       },
     );
   }
+}
+
+/// A failed load inside a home screen card.
+class _RetryRow extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _RetryRow({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          const Expanded(
+              child: Text('Could not load.', style: TextStyle(color: AppColors.textSecondary))),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
+      );
 }

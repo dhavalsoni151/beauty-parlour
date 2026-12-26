@@ -7,6 +7,7 @@ import '../../core/models/package_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 /// All figures on this screen come from SQL aggregation in [ReportDao]
 /// (COUNT/SUM/GROUP BY) — rows are never loaded into Dart and summed by hand.
@@ -18,7 +19,7 @@ class ReportsHomeScreen extends StatefulWidget {
 }
 
 class _ReportsHomeScreenState extends State<ReportsHomeScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, LoadsData {
   final _reportDao = ReportDao();
   final _packageDao = PackageDao();
   late TabController _tabController;
@@ -43,13 +44,14 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   List<Map<String, dynamic>> _packageUsage = [];
   Map<String, dynamic> _packageDiscountSummary = {};
   Map<String, List<Package>> _packageExpiry = {};
-  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 7, vsync: this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadReports());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadReports();
+    });
   }
 
   @override
@@ -58,8 +60,9 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     super.dispose();
   }
 
-  Future<void> _loadReports() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadReports() => loadData(_fetch);
+
+  Future<void> _fetch() async {
     _summary = await _reportDao.getDashboardStats(_startDate, _endDate);
     _topServices = await _reportDao.getTopServices(_startDate, _endDate,
         sort: _serviceSort, limit: 15);
@@ -87,8 +90,6 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
         startDate: _startDate, endDate: _endDate);
     _packageExpiry = await _packageDao.getExpiryReport(
         DateTime.now().toIso8601String().substring(0, 10));
-
-    if (mounted) setState(() => _isLoading = false);
   }
 
   @override
@@ -129,10 +130,10 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
             },
           ),
           const SizedBox(height: 8),
-          if (_isLoading)
+          if (isLoading)
             const LinearProgressIndicator(color: AppColors.primary),
           Expanded(
-            child: TabBarView(
+            child: loadFailed ? LoadError(onRetry: retryLoad) : TabBarView(
               controller: _tabController,
               children: [
                 _FinancialTab(
@@ -631,11 +632,11 @@ class _ServiceTypeDrillScreen extends StatefulWidget {
       _ServiceTypeDrillScreenState();
 }
 
-class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> {
+class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen>
+    with LoadsData {
   final _reportDao = ReportDao();
   String _sort = 'revenue';
   List<Map<String, dynamic>> _types = [];
-  bool _loading = true;
 
   @override
   void initState() {
@@ -643,15 +644,15 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> {
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  Future<void> _load() => loadData(_fetch);
+
+  Future<void> _fetch() async {
     _types = await _reportDao.getTopServiceTypes(
       widget.startDate,
       widget.endDate,
       categoryName: widget.categoryName,
       sort: _sort,
     );
-    if (mounted) setState(() => _loading = false);
   }
 
   double _metric(Map<String, dynamic> m) {
@@ -670,9 +671,7 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(widget.categoryName)),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
+      body: whenLoaded(() => ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 _SortChips(
@@ -751,7 +750,7 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> {
                     );
                   }),
               ],
-            ),
+            )),
     );
   }
 }
@@ -777,11 +776,11 @@ class _ServiceListDrillScreen extends StatefulWidget {
       _ServiceListDrillScreenState();
 }
 
-class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> {
+class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen>
+    with LoadsData {
   final _reportDao = ReportDao();
   String _sort = 'revenue';
   List<Map<String, dynamic>> _services = [];
-  bool _loading = true;
 
   @override
   void initState() {
@@ -789,8 +788,9 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> {
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  Future<void> _load() => loadData(_fetch);
+
+  Future<void> _fetch() async {
     _services = await _reportDao.getTopServices(
       widget.startDate,
       widget.endDate,
@@ -800,7 +800,6 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> {
       sort: _sort,
       limit: 100,
     );
-    if (mounted) setState(() => _loading = false);
   }
 
   @override
@@ -811,9 +810,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(title)),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
+      body: whenLoaded(() => ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 _SortChips(
@@ -833,7 +830,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> {
                   ..._services.asMap().entries.map((e) =>
                       _ServiceRow(rank: e.key, data: e.value, metricSort: _sort)),
               ],
-            ),
+            )),
     );
   }
 }

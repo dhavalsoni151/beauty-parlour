@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../database/database.dart';
 import '../models/reminder_models.dart';
+import 'load_state.dart';
 
 /// State for the Customer Reminders screen: search filters, the resulting
 /// candidates, the current selection, and the message template / suppression
 /// settings. All heavy filtering runs in SQL via [ReminderDao].
-class ReminderProvider extends ChangeNotifier {
+class ReminderProvider extends ChangeNotifier with LoadState {
   final _reminderDao = ReminderDao();
   final _settingsDao = SettingsDao();
 
@@ -25,7 +26,6 @@ class ReminderProvider extends ChangeNotifier {
   // ── Results ──────────────────────────────────────────────────────────────
   List<ReminderCandidate> _candidates = [];
   final Set<int> _selectedIds = {};
-  bool _isLoading = false;
   bool _hasSearched = false;
 
   static const String defaultTemplate = '''Hi {customer_name} 😊
@@ -53,21 +53,21 @@ Thank you,
   String get messageTemplate => _messageTemplate;
   List<ReminderCandidate> get candidates => _candidates;
   Set<int> get selectedIds => _selectedIds;
-  bool get isLoading => _isLoading;
   bool get hasSearched => _hasSearched;
   int get selectedCount => _selectedIds.length;
 
   List<ReminderCandidate> get selectedCandidates =>
       _candidates.where((c) => _selectedIds.contains(c.customer.id)).toList();
 
-  Future<void> loadSettings() async {
+  Future<void> loadSettings() => load('reminder settings', _fetchSettings);
+
+  Future<void> _fetchSettings() async {
     final suppressRaw = await _settingsDao.getSetting('reminder_suppress_days');
     _suppressWithinDays = int.tryParse(suppressRaw ?? '') ?? 15;
     final template = await _settingsDao.getSetting('reminder_message_template');
     _messageTemplate = template != null && template.trim().isNotEmpty
         ? template
         : defaultTemplate;
-    notifyListeners();
   }
 
   Future<void> setSuppressWithinDays(int days) async {
@@ -150,12 +150,10 @@ Thank you,
   }
 
   /// Runs the search with the current filters.
-  Future<void> search() async {
-    _isLoading = true;
+  Future<void> search() {
     _hasSearched = true;
-    notifyListeners();
-    try {
-      var results = await _reminderDao.findCandidates(
+    return load('customers to remind', () async {
+      final results = await _reminderDao.findCandidates(
         minDaysSinceVisit: _daysSinceVisit,
         minAmount: _showNeverVisited ? 0 : _minAmount,
         includeNeverVisited: _showNeverVisited,
@@ -164,14 +162,10 @@ Thank you,
         suppressContactedWithinDays: _suppressWithinDays,
         sort: _sort,
       );
-      results = await _reminderDao.attachServices(results);
-      _candidates = results;
+      _candidates = await _reminderDao.attachServices(results);
       // Drop any selection that no longer appears in the results.
       _selectedIds.removeWhere((id) => !_candidates.any((c) => c.customer.id == id));
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    });
   }
 
   void toggleSelect(int customerId) {

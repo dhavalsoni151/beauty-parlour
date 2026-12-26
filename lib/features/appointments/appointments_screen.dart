@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/database/database.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({super.key});
@@ -101,6 +101,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 const SizedBox(height: 16),
                 if (provider.isLoading)
                   const LinearProgressIndicator(color: AppColors.primary)
+                else if (provider.loadFailed)
+                  LoadError(onRetry: provider.retry)
                 else if (grouped.isEmpty)
                   const SizedBox(
                     height: 360,
@@ -425,7 +427,7 @@ class _AppointmentCard extends StatelessWidget {
 
   Future<void> _handleAction(BuildContext context, String value) async {
     final provider = context.read<AppointmentProvider>();
-    try {
+    await trySave(context, () async {
       if (value == 'edit') {
         await context.push('/appointment/${appointment.id}/edit');
       } else if (value == 'complete') {
@@ -472,17 +474,6 @@ class _AppointmentCard extends StatelessWidget {
         await provider.deleteAppointment(appointment.id!);
       }
       await onActionComplete();
-    } on InUseException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.toString())));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to update appointment: $e')),
-        );
-      }
-    }
+    }, failure: 'The appointment could not be updated. Please try again.');
   }
 }

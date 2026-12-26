@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class CustomersListScreen extends StatefulWidget {
   const CustomersListScreen({super.key});
@@ -68,6 +69,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                 if (provider.isLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final customers = provider.customers;
                 if (customers.isEmpty && provider.showInactive) {
                   return const EmptyState(

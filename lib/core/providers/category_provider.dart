@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart' hide Category;
 import '../database/database.dart';
 import '../models/customer_models.dart';
+import 'load_state.dart';
 
-class CategoryProvider extends ChangeNotifier {
+class CategoryProvider extends ChangeNotifier with LoadState {
   final _categoryDao = CategoryDao();
   final _serviceTypeDao = ServiceTypeDao();
 
   List<Category> _categories = [];
-  bool _isLoading = false;
 
   // Service types for the currently-inspected category.
   final Map<int, List<ServiceType>> _serviceTypesByCategory = {};
@@ -15,15 +15,10 @@ class CategoryProvider extends ChangeNotifier {
   List<Category> get categories => _categories;
   List<Category> get activeCategories =>
       _categories.where((c) => c.isActive).toList();
-  bool get isLoading => _isLoading;
 
-  Future<void> loadCategories() async {
-    _isLoading = true;
-    notifyListeners();
-    _categories = await _categoryDao.getAll();
-    _isLoading = false;
-    notifyListeners();
-  }
+  Future<void> loadCategories() => load('categories', () async {
+        _categories = await _categoryDao.getAll();
+      });
 
   Future<void> addCategory(Category category) async {
     await _categoryDao.insert(category);
@@ -70,27 +65,31 @@ class CategoryProvider extends ChangeNotifier {
     return types;
   }
 
+  /// Reloads after a change that is already saved.
+  Future<void> _refreshServiceTypes(int categoryId) =>
+      load('service types', () => loadServiceTypes(categoryId));
+
   Future<List<ServiceType>> getServiceTypesForCategory(int categoryId) =>
       _serviceTypeDao.getForCategory(categoryId, activeOnly: true);
 
   Future<void> addServiceType(ServiceType type) async {
     await _serviceTypeDao.insert(type);
-    await loadServiceTypes(type.categoryId);
+    await _refreshServiceTypes(type.categoryId);
   }
 
   Future<void> updateServiceType(ServiceType type) async {
     await _serviceTypeDao.update(type);
-    await loadServiceTypes(type.categoryId);
+    await _refreshServiceTypes(type.categoryId);
   }
 
   Future<void> toggleServiceTypeActive(ServiceType type) async {
     await _serviceTypeDao.update(type.copyWith(isActive: !type.isActive));
-    await loadServiceTypes(type.categoryId);
+    await _refreshServiceTypes(type.categoryId);
   }
 
   Future<void> deleteServiceType(ServiceType type) async {
     await _serviceTypeDao.delete(type.id!);
-    await loadServiceTypes(type.categoryId);
+    await _refreshServiceTypes(type.categoryId);
   }
 
   Future<bool> serviceTypeNameExists(int categoryId, String name,
@@ -98,29 +97,23 @@ class CategoryProvider extends ChangeNotifier {
       _serviceTypeDao.nameExists(categoryId, name, excludeId: excludeId);
 }
 
-class ServiceProvider extends ChangeNotifier {
+class ServiceProvider extends ChangeNotifier with LoadState {
   final _serviceDao = ServiceDao();
 
   List<Service> _services = [];
   List<Service> _filteredServices = [];
-  bool _isLoading = false;
   String _searchQuery = '';
   int? _selectedCategoryId;
 
   List<Service> get services => _filteredServices;
   List<Service> get allServices => _services;
-  bool get isLoading => _isLoading;
   int? get selectedCategoryId => _selectedCategoryId;
 
-  Future<void> loadServices({int? categoryId}) async {
-    _isLoading = true;
-    notifyListeners();
-    _services =
-        await _serviceDao.getServices(categoryId: categoryId, activeOnly: false);
-    _applyFilter();
-    _isLoading = false;
-    notifyListeners();
-  }
+  Future<void> loadServices({int? categoryId}) => load('services', () async {
+        _services = await _serviceDao.getServices(
+            categoryId: categoryId, activeOnly: false);
+        _applyFilter();
+      });
 
   Future<List<Service>> getServicesForCategory(int categoryId,
       {int? serviceTypeId, bool onlyDirect = false}) async {

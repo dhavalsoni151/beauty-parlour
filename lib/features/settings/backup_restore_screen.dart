@@ -258,7 +258,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       await settings.recordBackup(now);
       _setStatus('Backup created: $fileName');
     } catch (e) {
-      _setStatus('Could not create the backup: $e', isError: true);
+      debugPrint('Backup failed: $e');
+      _setStatus('The backup could not be created. Please try again.', isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -277,7 +278,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       }
       await _restoreFile(File(result.path!));
     } catch (e) {
-      _setStatus('Could not open the file: $e', isError: true);
+      debugPrint('Opening a backup failed: $e');
+      _setStatus('The file could not be opened. Your data has not been changed.', isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

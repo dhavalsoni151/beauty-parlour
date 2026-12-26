@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/models/visit_models.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 class ExpenseCategoriesScreen extends StatelessWidget {
   const ExpenseCategoriesScreen({super.key});
@@ -14,6 +15,7 @@ class ExpenseCategoriesScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Expense Categories')),
       body: Consumer<ExpenseProvider>(
         builder: (context, provider, _) {
+          if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           return ListView.separated(
             padding: const EdgeInsets.all(16),
@@ -30,9 +32,12 @@ class ExpenseCategoriesScreen extends StatelessWidget {
                 title: Text(cats[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 trailing: PopupMenuButton<String>(
                   onSelected: (v) {
-                    if (v == 'edit') _showEditDialog(context, provider, cats[i]);
-                    else if (v == 'toggle') provider.updateCategory(
-                      ExpenseCategory(id: cats[i].id, name: cats[i].name, isActive: !cats[i].isActive));
+                    if (v == 'edit') {
+                      _showDialog(context, cats[i]);
+                    } else if (v == 'toggle') {
+                      trySave(context, () => provider.updateCategory(ExpenseCategory(
+                          id: cats[i].id, name: cats[i].name, isActive: !cats[i].isActive)));
+                    }
                   },
                   itemBuilder: (_) => [
                     const PopupMenuItem(value: 'edit', child: Text('Edit')),
@@ -45,61 +50,46 @@ class ExpenseCategoriesScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddDialog(context),
+        onPressed: () => _showDialog(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add Category'),
       ),
     );
   }
 
-  Future<void> _showAddDialog(BuildContext context) async {
-    final ctrl = TextEditingController();
+  Future<void> _showDialog(BuildContext context, [ExpenseCategory? existing]) async {
+    final provider = context.read<ExpenseProvider>();
+    var name = existing?.name ?? '';
+    final formKey = GlobalKey<FormState>();
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New Category'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(labelText: 'Category Name'),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (ctrl.text.trim().isEmpty) return;
-              await context.read<ExpenseProvider>().addCategory(
-                ExpenseCategory(name: ctrl.text.trim()));
-              Navigator.pop(ctx);
-            },
-            child: const Text('Add'),
+        title: Text(existing == null ? 'New Category' : 'Edit Category'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            initialValue: name,
+            decoration: const InputDecoration(labelText: 'Category Name'),
+            autofocus: true,
+            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+            onChanged: (v) => name = v,
           ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showEditDialog(BuildContext context, ExpenseProvider provider, ExpenseCategory cat) async {
-    final ctrl = TextEditingController(text: cat.name);
-    await showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Edit Category'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(labelText: 'Category Name'),
-          autofocus: true,
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (ctrl.text.trim().isEmpty) return;
-              await provider.updateCategory(
-                ExpenseCategory(id: cat.id, name: ctrl.text.trim(), isActive: cat.isActive));
-              Navigator.pop(ctx);
+          DialogSaveButton(
+            label: existing == null ? 'Add' : 'Save',
+            onSave: () async {
+              if (!formKey.currentState!.validate()) return false;
+              final category = ExpenseCategory(
+                  id: existing?.id, name: name.trim(), isActive: existing?.isActive ?? true);
+              if (existing == null) {
+                await provider.addCategory(category);
+              } else {
+                await provider.updateCategory(category);
+              }
+              return true;
             },
-            child: const Text('Save'),
           ),
         ],
       ),
