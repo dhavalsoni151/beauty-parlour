@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/models/app_feature.dart';
 import '../../../core/models/visit_models.dart';
+import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bill_math.dart';
 import '../../../core/utils/formatters.dart';
@@ -204,14 +206,15 @@ class _BillSummaryState extends State<BillSummary> {
                 ),
               ],
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _applyCoupon,
-                icon: const Icon(Icons.local_offer_rounded, size: 16),
-                label: const Text('Apply Coupon'),
+            if (context.shows(AppFeature.coupons))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _applyCoupon,
+                  icon: const Icon(Icons.local_offer_rounded, size: 16),
+                  label: const Text('Apply Coupon'),
+                ),
               ),
-            ),
           ],
           const Divider(height: 16),
           Row(

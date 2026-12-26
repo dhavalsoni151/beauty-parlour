@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/database/daos/reminder_dao.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
@@ -731,13 +732,15 @@ class _CustomerCardState extends State<_CustomerCard> {
                 label: const Text('WhatsApp'),
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFF25D366), padding: EdgeInsets.zero),
               ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: () => context.push('/appointment/new?customerId=${c.customer.id}'),
-                icon: const Icon(Icons.event_available_rounded, size: 16),
-                label: const Text('Book'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.secondary, padding: EdgeInsets.zero),
-              ),
+              if (context.shows(AppFeature.appointments)) ...[
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () => context.push('/appointment/new?customerId=${c.customer.id}'),
+                  icon: const Icon(Icons.event_available_rounded, size: 16),
+                  label: const Text('Book'),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.secondary, padding: EdgeInsets.zero),
+                ),
+              ],
             ],
           ),
         ],

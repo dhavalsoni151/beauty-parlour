@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/brand.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -221,6 +222,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? 'Set it to ask customers for a review after a visit'
                       : settings.reviewLink,
                   AppColors.warning, () => showReviewLinkDialog(context)),
+              ]),
+            ),
+            const SizedBox(height: 16),
+
+            // Features
+            _buildSectionTitle('Features'),
+            const SizedBox(height: 10),
+            Consumer<SettingsProvider>(
+              builder: (context, settings, _) => _buildCard([
+                const Text(
+                  'Hide what you don\'t use from the menus, home screen, billing and reports. '
+                  'Nothing is deleted, and you can show it again at any time.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                for (final feature in AppFeature.values)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: settings.shows(feature),
+                    activeThumbColor: AppColors.primary,
+                    title: Text(feature.label,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                    subtitle: Text(feature.description,
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    onChanged: (shown) =>
+                        trySave(context, () => settings.setFeatureShown(feature, shown)),
+                  ),
               ]),
             ),
             const SizedBox(height: 16),

@@ -14,12 +14,16 @@ class FinancialTab extends StatelessWidget {
   final String previousDates;
   final List<Map<String, dynamic>> paymentBreakdown;
 
+  /// Whether the parlour records expenses. Without them there is no profit.
+  final bool showExpenses;
+
   const FinancialTab({
     super.key,
     required this.summary,
     required this.previous,
     required this.previousDates,
     required this.paymentBreakdown,
+    this.showExpenses = true,
   });
 
   @override
@@ -46,9 +50,9 @@ class FinancialTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Profit & Loss',
-                style: TextStyle(
+              Text(
+                showExpenses ? 'Profit & Loss' : 'Sales',
+                style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -61,14 +65,16 @@ class FinancialTab extends StatelessWidget {
               _PLRow('Collected (cash in)', collected, AppColors.success, isBold: true),
               _PLRow('Pending Receivable', pending, AppColors.error),
               _PLRow('Written Off', writtenOff, AppColors.writtenOff, isDivider: true),
-              _PLRow('Expenses', 0 - expenses, AppColors.error, isDivider: true),
-              _PLRow(
-                'Profit (collected − expenses)',
-                profit,
-                profit >= 0 ? AppColors.success : AppColors.error,
-                isBold: true,
-                isLarge: true,
-              ),
+              if (showExpenses) ...[
+                _PLRow('Expenses', 0 - expenses, AppColors.error, isDivider: true),
+                _PLRow(
+                  'Profit (collected − expenses)',
+                  profit,
+                  profit >= 0 ? AppColors.success : AppColors.error,
+                  isBold: true,
+                  isLarge: true,
+                ),
+              ],
               const SizedBox(height: 6),
               const Text(
                 'Collected money counts on the day it was paid, so it can include '
@@ -80,7 +86,12 @@ class FinancialTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _Comparison(current: summary, previous: previous, previousDates: previousDates),
+        _Comparison(
+          current: summary,
+          previous: previous,
+          previousDates: previousDates,
+          showExpenses: showExpenses,
+        ),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -141,7 +152,9 @@ class FinancialTab extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          PaymentMethodX.fromString(d['payment_method'] as String? ?? 'OTHER').label,
+                          PaymentMethodX.fromString(
+                            d['payment_method'] as String? ?? 'OTHER',
+                          ).label,
                           style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
                         ),
                       ),
@@ -166,7 +179,13 @@ class _Comparison extends StatelessWidget {
   final Map<String, dynamic> current;
   final Map<String, dynamic> previous;
   final String previousDates;
-  const _Comparison({required this.current, required this.previous, required this.previousDates});
+  final bool showExpenses;
+  const _Comparison({
+    required this.current,
+    required this.previous,
+    required this.previousDates,
+    required this.showExpenses,
+  });
 
   @override
   Widget build(BuildContext context) => ReportCard(
@@ -187,10 +206,10 @@ class _Comparison extends StatelessWidget {
           const SizedBox(height: 2),
           Text(previousDates, style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
           const SizedBox(height: 8),
-          for (final (label, key, moreIsGood) in const [
+          for (final (label, key, moreIsGood) in [
             ('Net Sales', 'net_sales', true),
             ('Collected', 'collected', true),
-            ('Expenses', 'total_expenses', false),
+            if (showExpenses) ('Expenses', 'total_expenses', false),
           ])
             _row(
               label,

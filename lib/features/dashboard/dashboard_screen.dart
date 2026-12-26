@@ -10,6 +10,7 @@ import '../../core/providers/settings_provider.dart';
 import '../../core/database/daos/settings_dao.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/database/migration_mapping.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/providers/reminder_provider.dart';
 import '../../core/utils/formatters.dart';
@@ -217,7 +218,7 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
           ),
           const SizedBox(height: 16),
           const BackupReminderCard(),
-          const DueExpensesCard(),
+          if (context.shows(AppFeature.expenses)) const DueExpensesCard(),
 
           // Quick actions
           _QuickActions(),
@@ -230,21 +231,25 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
           const SizedBox(height: 20),
 
           // Appointments
-          const SectionHeader(title: "Today's / Upcoming Appointments"),
-          const SizedBox(height: 12),
-          const _UpcomingAppointmentsSection(),
-          const SizedBox(height: 20),
+          if (context.shows(AppFeature.appointments)) ...const [
+            SectionHeader(title: "Today's / Upcoming Appointments"),
+            SizedBox(height: 12),
+            _UpcomingAppointmentsSection(),
+            SizedBox(height: 20),
+          ],
 
-          // Customer reminders (uses the same query/rules as the Reminders screen)
-          const _CustomerRemindersCard(),
-          const SizedBox(height: 20),
+          if (context.shows(AppFeature.reminders)) ...const [
+            // The same query and rules as the Reminders screen
+            _CustomerRemindersCard(),
+            SizedBox(height: 20),
 
-          // Same-date-last-month ("monthly anniversary") reminders
-          const _MonthlyAnniversaryRemindersCard(),
-          const SizedBox(height: 20),
+            // Same-date-last-month ("monthly anniversary") reminders
+            _MonthlyAnniversaryRemindersCard(),
+            SizedBox(height: 20),
 
-          const BirthdaysCard(),
-          const SizedBox(height: 20),
+            BirthdaysCard(),
+            SizedBox(height: 20),
+          ],
 
           // Sales trend chart
           _SalesTrendChart(data: dash.salesTrend),
@@ -263,10 +268,12 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
           const SizedBox(height: 20),
 
           // Package KPIs
-          const SectionHeader(title: 'Packages (This Month)'),
-          const SizedBox(height: 12),
-          _PackageStats(stats: dash.monthPackageStats),
-          const SizedBox(height: 20),
+          if (context.shows(AppFeature.packages)) ...[
+            const SectionHeader(title: 'Packages (This Month)'),
+            const SizedBox(height: 12),
+            _PackageStats(stats: dash.monthPackageStats),
+            const SizedBox(height: 20),
+          ],
 
           // Payment breakdown
           _PaymentMethodChart(data: dash.paymentBreakdown),
@@ -290,7 +297,8 @@ class _QuickActions extends StatelessWidget {
     final actions = [
       ('New Visit', Icons.add_circle_rounded, AppColors.primary, () => _openAndRefresh(context, '/new-visit')),
       ('Customer', Icons.person_add_rounded, AppColors.secondary, () => _openAndRefresh(context, '/customer/new')),
-      ('Expense', Icons.receipt_rounded, AppColors.warning, () => _openAndRefresh(context, '/expenses')),
+      if (context.shows(AppFeature.expenses))
+        ('Expense', Icons.receipt_rounded, AppColors.warning, () => _openAndRefresh(context, '/expenses')),
       ('Pending', Icons.pending_actions_rounded, AppColors.error, () => _openAndRefresh(context, '/pending-payments')),
     ];
 
@@ -327,6 +335,31 @@ class _QuickActions extends StatelessWidget {
   }
 }
 
+/// Cards two in a row. An odd one at the end takes the whole width.
+class _CardPairs extends StatelessWidget {
+  final List<Widget> cards;
+  const _CardPairs(this.cards);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < cards.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: 12),
+        if (i + 1 == cards.length)
+          cards[i]
+        else
+          Row(
+            children: [
+              Expanded(child: cards[i]),
+              const SizedBox(width: 12),
+              Expanded(child: cards[i + 1]),
+            ],
+          ),
+      ],
+    ],
+  );
+}
+
 class _TodayStats extends StatelessWidget {
   final Map<String, dynamic> stats;
   const _TodayStats({required this.stats});
@@ -334,54 +367,43 @@ class _TodayStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profit = (stats['profit'] as num? ?? 0).toDouble();
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(child: StatCard(
-              title: 'Collections',
-              value: AppFormatters.formatCurrency((stats['collected'] as num? ?? 0).toDouble()),
-              icon: Icons.payments_rounded,
-              color: AppColors.success,
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: StatCard(
-              title: 'Expenses',
-              value: AppFormatters.formatCurrency((stats['total_expenses'] as num? ?? 0).toDouble()),
-              icon: Icons.shopping_bag_rounded,
-              color: AppColors.warning,
-            )),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: StatCard(
-              title: 'Profit',
-              value: AppFormatters.formatCurrency(profit),
-              icon: profit >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-              color: profit >= 0 ? AppColors.success : AppColors.error,
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: StatCard(
-              title: 'Customers',
-              value: '${stats['visit_count'] ?? 0}',
-              icon: Icons.people_rounded,
-              color: AppColors.primary,
-              subtitle: 'visits today',
-            )),
-          ],
-        ),
-        const SizedBox(height: 12),
+    final showExpenses = context.shows(AppFeature.expenses);
+    return _CardPairs([
+      StatCard(
+        title: 'Collections',
+        value: AppFormatters.formatCurrency((stats['collected'] as num? ?? 0).toDouble()),
+        icon: Icons.payments_rounded,
+        color: AppColors.success,
+      ),
+      if (showExpenses)
         StatCard(
-          title: 'Pending Payments',
-          value: AppFormatters.formatCurrency((stats['pending'] as num? ?? 0).toDouble()),
-          icon: Icons.pending_actions_rounded,
-          color: AppColors.error,
-          onTap: () => context.push('/pending-payments'),
+          title: 'Expenses',
+          value: AppFormatters.formatCurrency((stats['total_expenses'] as num? ?? 0).toDouble()),
+          icon: Icons.shopping_bag_rounded,
+          color: AppColors.warning,
         ),
-      ],
-    );
+      if (showExpenses)
+        StatCard(
+          title: 'Profit',
+          value: AppFormatters.formatCurrency(profit),
+          icon: profit >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+          color: profit >= 0 ? AppColors.success : AppColors.error,
+        ),
+      StatCard(
+        title: 'Customers',
+        value: '${stats['visit_count'] ?? 0}',
+        icon: Icons.people_rounded,
+        color: AppColors.primary,
+        subtitle: 'visits today',
+      ),
+      StatCard(
+        title: 'Pending Payments',
+        value: AppFormatters.formatCurrency((stats['pending'] as num? ?? 0).toDouble()),
+        icon: Icons.pending_actions_rounded,
+        color: AppColors.error,
+        onTap: () => context.push('/pending-payments'),
+      ),
+    ]);
   }
 }
 
@@ -392,63 +414,47 @@ class _MonthStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profit = (stats['profit'] as num? ?? 0).toDouble();
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(child: StatCard(
-              title: 'Net Sales',
-              value: AppFormatters.formatCurrency((stats['net_sales'] as num? ?? 0).toDouble()),
-              icon: Icons.store_rounded,
-              color: AppColors.primary,
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: StatCard(
-              title: 'Collections',
-              value: AppFormatters.formatCurrency((stats['collected'] as num? ?? 0).toDouble()),
-              icon: Icons.account_balance_wallet_rounded,
-              color: AppColors.success,
-            )),
-          ],
+    final showExpenses = context.shows(AppFeature.expenses);
+    return _CardPairs([
+      StatCard(
+        title: 'Net Sales',
+        value: AppFormatters.formatCurrency((stats['net_sales'] as num? ?? 0).toDouble()),
+        icon: Icons.store_rounded,
+        color: AppColors.primary,
+      ),
+      StatCard(
+        title: 'Collections',
+        value: AppFormatters.formatCurrency((stats['collected'] as num? ?? 0).toDouble()),
+        icon: Icons.account_balance_wallet_rounded,
+        color: AppColors.success,
+      ),
+      if (showExpenses)
+        StatCard(
+          title: 'Expenses',
+          value: AppFormatters.formatCurrency((stats['total_expenses'] as num? ?? 0).toDouble()),
+          icon: Icons.shopping_cart_rounded,
+          color: AppColors.warning,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: StatCard(
-              title: 'Expenses',
-              value: AppFormatters.formatCurrency((stats['total_expenses'] as num? ?? 0).toDouble()),
-              icon: Icons.shopping_cart_rounded,
-              color: AppColors.warning,
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: StatCard(
-              title: 'Profit',
-              value: AppFormatters.formatCurrency(profit),
-              icon: profit >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-              color: profit >= 0 ? AppColors.success : AppColors.error,
-            )),
-          ],
+      if (showExpenses)
+        StatCard(
+          title: 'Profit',
+          value: AppFormatters.formatCurrency(profit),
+          icon: profit >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+          color: profit >= 0 ? AppColors.success : AppColors.error,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: StatCard(
-              title: 'New Customers',
-              value: '${stats['new_customers'] ?? 0}',
-              icon: Icons.person_add_rounded,
-              color: AppColors.secondary,
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: StatCard(
-              title: 'Returning',
-              value: '${stats['returning_customers'] ?? 0}',
-              icon: Icons.replay_rounded,
-              color: AppColors.info,
-            )),
-          ],
-        ),
-      ],
-    );
+      StatCard(
+        title: 'New Customers',
+        value: '${stats['new_customers'] ?? 0}',
+        icon: Icons.person_add_rounded,
+        color: AppColors.secondary,
+      ),
+      StatCard(
+        title: 'Returning',
+        value: '${stats['returning_customers'] ?? 0}',
+        icon: Icons.replay_rounded,
+        color: AppColors.info,
+      ),
+    ]);
   }
 }
 
