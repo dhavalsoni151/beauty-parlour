@@ -62,8 +62,8 @@ Size is relative effort: S = small, M = medium, L = large.
 | 12.5 | Currency & regional settings | Medium | M | 1.3, Q18 |
 | 12.6 | Turn features on or off | Medium | M | 5.1 |
 | 12.7 | Neutral app name & icon | High | S | 12.1, Q17 |
-| 12.8 | Licensing | High | L | 12.1, Q15 |
-| 12.9 | Ready to sell | High | M | 12.3, 12.7, 12.8, Q16, Q19 |
+| 12.8 | Admin-issued licences | High | L | 12.1, Q15 |
+| 12.9 | Ready to sell | High | L | 2.2, 12.3, 12.7, 12.8, Q19 |
 | 13.1 | First-run flow | High | M | 12.1 |
 | 13.2 | Setup steps | High | L | 13.1, 12.3 |
 | 13.3 | Starter service catalogue | High | M | 13.1 |
@@ -436,29 +436,35 @@ Turn the app into a product that any beauty parlour can use under its own name, 
 * **Task 12.7: Neutral app name & icon** *(Depends on: 12.1, Q17)* — ⬜ TODO
   **Task Prompt:** "Complete Task 12.7 (subtasks 12.7.1–12.7.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.7.1: Rename the app and replace its icon
-    * *Prompt:* "Set the agreed product name and icon in the Android project and the default splash logo. Keep the application ID com.beautyparlour.beauty_parlour, so existing phones update normally and keep their data. Update 12.7.1 status."
+    * *Prompt:* "Set the agreed product name and icon in the Android project and the default splash logo. Keep the application ID com.beautyparlour.beauty_parlour, so phones already moved to the permanent signing key (Task 2.2) update normally and keep their data. Update 12.7.1 status."
   * [ ] ⬜ TODO 12.7.2: Check the update on an existing install
     * *Prompt:* "Confirm that Priyanka Beauty Parlour's data and in-app branding are unchanged after updating, and tell them the icon and name on their phone will change. Update 12.7.2 status."
 
-* **Task 12.8: Licensing** *(Depends on: 12.1, Q15)* — ⬜ TODO
-  **Task Prompt:** "Complete Task 12.8 (subtasks 12.8.1–12.8.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+* **Task 12.8: Admin-issued licences** *(Depends on: 12.1, Q15)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.8 (subtasks 12.8.1–12.8.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.8.1: Agree the licence rules
-    * *Prompt:* "Propose plans, trial length, device limits, renewal and what happens on expiry. State clearly that without a server, keys can't be cancelled remotely and copying can only be made harder. Update 12.8.1 status."
+    * *Prompt:* "Propose plans, trial length, device limits, renewal and what happens on expiry. The admin sells and issues every licence outside the app. State clearly that without a server, keys can't be cancelled remotely and copying can only be made harder. Update 12.8.1 status."
   * [ ] ⬜ TODO 12.8.2: Check licence keys offline
-    * *Prompt:* "Verify signed keys on the phone using a public key only. Keep the private key and the key generator out of this repository. Handle changed phone clocks sensibly. Add tests. Get approval before adding a package. Update 12.8.2 status."
-  * [ ] ⬜ TODO 12.8.3: Build the licence screen
-    * *Prompt:* "Show plan, expiry and key entry, with a reminder before expiry. After expiry, always keep viewing and backup available so no parlour is locked out of its own records. Update 12.8.3 status."
-  * [ ] ⬜ TODO 12.8.4: Give existing users a licence
-    * *Prompt:* "Make sure Priyanka Beauty Parlour's installs keep working without interruption. Update 12.8.4 status."
+    * *Prompt:* "Verify signed keys on the phone using a public key only. Handle changed phone clocks sensibly. Add tests. Get approval before adding a package. Update 12.8.2 status."
+  * [ ] ⬜ TODO 12.8.3: Create the admin's key tool
+    * *Prompt:* "Build a small tool, kept in a separate private repository, that lets the admin create and renew keys and keeps a list of parlours, plans and expiry dates. Never put the private key in the app or this repository. Update 12.8.3 status."
+  * [ ] ⬜ TODO 12.8.4: Build the licence screen
+    * *Prompt:* "Show plan, expiry and key entry, with a notice before expiry. Show no licence prices, buy buttons, payment details or purchase links. After expiry, always keep viewing and backup available so no parlour is locked out of its own records. Update 12.8.4 status."
+  * [ ] ⬜ TODO 12.8.5: Give existing users a licence
+    * *Prompt:* "Make sure Priyanka Beauty Parlour's installs keep working without interruption. Update 12.8.5 status."
 
-* **Task 12.9: Ready to sell** *(Depends on: 12.3, 12.7, 12.8, Q16, Q19)* — ⬜ TODO
-  **Task Prompt:** "Complete Task 12.9 (subtasks 12.9.1–12.9.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+* **Task 12.9: Ready to sell** *(Depends on: 2.2, 12.3, 12.7, 12.8, Q19)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.9 (subtasks 12.9.1–12.9.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.9.1: Add About, Help and Support
     * *Prompt:* "Show version, licence, support contact and the user guide inside the app. Let the user share a problem report that contains no customer data. Update 12.9.1 status."
   * [ ] ⬜ TODO 12.9.2: Prepare legal documents
     * *Prompt:* "List what is needed, such as a privacy policy, terms and refund policy, for the owner and a lawyer to review. Link them in the app. Update 12.9.2 status."
-  * [ ] ⬜ TODO 12.9.3: Prepare the store or download page
-    * *Prompt:* "Prepare the product name, icon, screenshots and description. If using Google Play, check its current rules on payments and data disclosure first. Update 12.9.3 status."
+  * [ ] ⬜ TODO 12.9.3: Check Google Play rules
+    * *Prompt:* "Re-read the current Payments policy and confirm the app is consumption-only: nothing can be bought in it and nothing leads users to pay elsewhere. Ask Google Play support whether unlocking the app with a licence key bought from the admin is acceptable. Check the permission declarations, including exact alarms. Update 12.9.3 status."
+  * [ ] ⬜ TODO 12.9.4: Prepare the Google Play listing
+    * *Prompt:* "Prepare the name, icon, screenshots, description, privacy policy link and data safety form. Give reviewers a working licence key and instructions. Update 12.9.4 status."
+  * [ ] ⬜ TODO 12.9.5: Run the closed test and publish
+    * *Prompt:* "Upload an app bundle. If the developer account is a personal one created after 13 November 2023, run a closed test with at least 12 testers for 14 days in a row before applying for production. Update 12.9.5 status."
 
 ---
 
@@ -487,7 +493,7 @@ Take a new parlour from first open to first bill in about ten minutes.
   * [ ] ⬜ TODO 13.2.4: Security and backup
     * *Prompt:* "Offer a PIN, warn that it can't be recovered, and explain that data is only on this phone so backups matter. Update 13.2.4 status."
   * [ ] ⬜ TODO 13.2.5: Licence step
-    * *Prompt:* "Start a trial or enter a licence key, if Task 12.8 is done. Update 13.2.5 status."
+    * *Prompt:* "Start a trial or enter the licence key given by the admin, if Task 12.8 is done. Show no prices or purchase links. Update 13.2.5 status."
 
 * **Task 13.3: Starter service catalogue** *(Depends on: 13.1)* — ⬜ TODO
   **Task Prompt:** "Complete Task 13.3 (subtasks 13.3.1–13.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."

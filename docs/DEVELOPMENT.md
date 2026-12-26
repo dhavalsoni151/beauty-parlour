@@ -51,6 +51,8 @@ Release builds currently use the debug key. Before distributing the app widely, 
 
 Android won't install an update signed with a different key. Changing the key means uninstalling the app, **which deletes its data**, so export a backup from every device first.
 
+The app will be published on Google Play, which needs an app bundle (`flutter build appbundle --release`) and uses Play App Signing. Give Google Play the same signing key used for direct installs. Otherwise phones that installed the APK can't update from Google Play.
+
 ## Adding a feature
 
 1. Add the model in `lib/core/models/`.

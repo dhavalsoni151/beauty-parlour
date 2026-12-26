@@ -34,7 +34,7 @@
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 6 warnings and 165 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
 * **Test:** `flutter test` (baseline: 17 passing)
-* **Build:** `flutter build apk --release`
+* **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
 All of these are already built. The prompts are for checking and improving them, not rebuilding them. Full rules are in [docs/FEATURES.md](docs/FEATURES.md).
@@ -228,6 +228,7 @@ Hotfix Flow:   prod ─► hotfix/* ─► prod (tag release)
 * **Privacy / Data rule:** Customer data stays on the device unless the user exports or shares it. Never commit backups, signing keys or real customer data.
 * **Offline rule:** Every feature must work without internet. Don't add servers, logins, cloud storage or analytics. Opening another app, such as WhatsApp, to share something is fine.
 * **Branding rule:** Don't add a parlour's name, logo or contact details to code. Read them from settings.
+* **Google Play rule:** The admin sells licences outside the app. Never show licence prices, buy buttons, payment details or purchase links in the app. This doesn't affect a parlour's own bills or its UPI QR code.
 * **Billing rule:** Never rebuild an old bill from current names or prices. Save related money changes in one database transaction.
 * **Schema rule:** Every schema change needs a version increase, a migration and backup support. Follow [docs/DATABASE.md](docs/DATABASE.md#changing-the-schema).
 * **Naming convention:** camelCase variables, PascalCase classes, snake_case files and database columns
@@ -367,7 +368,7 @@ Put the branch policy, automatic checks and release signing in place.
 * **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ⬜ TODO
   **Task Prompt:** "Complete Task 2.2 (subtasks 2.2.1–2.2.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
   * [ ] ⬜ TODO 2.2.1: Set up a permanent release key
-    * *Prompt:* "Configure signing from secrets, never committing the key. Write the steps for moving existing phones: back up, uninstall, install, restore. Requires Task 1.1 to be done. Update 2.2.1 status."
+    * *Prompt:* "Configure signing from secrets, never committing the key. Use the same app signing key for direct installs and Google Play (Play App Signing lets you provide your own), or existing phones would need reinstalling twice. Write the steps for moving existing phones: back up, uninstall, install, restore. Requires Task 1.1 to be done. Update 2.2.1 status."
   * [ ] ⬜ TODO 2.2.2: Remove leftover files and packages
     * *Prompt:* "List the project zip, Notes.txt, the unused uuid package and Firebase leftovers for approval, then remove them and refresh pubspec.lock. Keep excel; Task 10.1 uses it. Update 2.2.2 status."
 
@@ -477,8 +478,8 @@ Make the code easier to maintain, then release.
 * [ ] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers?
 * [ ] **Q13:** Is the parlour GST registered? *If not, skip Task 7.7.*
 * [x] **Q14:** One app that each parlour brands itself, or a separate build for each parlour? **Answer: one app for everyone. No separate builds.**
-* [ ] **Q15:** What is the pricing: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly licence key with a 14-day trial, and view and backup access after expiry.*
-* [ ] **Q16:** Will it be sold through Google Play, or as an APK sent directly to parlours?
+* [ ] **Q15:** What licence plans will the admin offer: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly key with a 14-day trial, and view and backup access after expiry.*
+* [x] **Q16:** Google Play, or an APK sent directly? **Answer: Google Play. The admin sells and issues licences outside the app, with no payment through Google Play.**
 * [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
@@ -500,6 +501,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | README rewritten as the project specification and tracker; detailed docs added in `docs/` | Baseline for planning |
 | 2026-12-26 | Roadmap expanded after a second code review | Plan all known work before starting |
 | 2026-12-26 | New features planned as Phases 6–11 in `docs/FEATURE_PLAN.md` | Keep the README focused on the first release |
+| 2026-12-26 | Distributed through Google Play; the admin sells and issues licences outside the app (Q16) | No Google Play payments |
 | 2026-12-26 | One app is sold to every parlour; no separate builds (Q14) | Simpler to build, update and support |
 | 2026-12-26 | White labelling (Phase 12) and parlour onboarding (Phase 13) planned | The app will be sold to other beauty parlours |
 | 2026-12-26 | App stays offline only for now; Google Drive backup and use on several phones deferred | Owner decision (Q9) |
