@@ -423,11 +423,11 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.3.3: Show the brand everywhere
     * *Prompt:* "Use the logo and colours on the splash, PIN lock, home and settings screens, with a neutral fallback when there is no logo. Update 12.3.3 status."
 
-* **Task 12.4: Branded messages & documents** *(Depends on: 12.1)* — ⬜ TODO
+* **Task 12.4: Branded messages & documents** *(Depends on: 12.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 12.4 (subtasks 12.4.1–12.4.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.4.1: Add contact and social details
+  * [x] ✅ DONE 12.4.1: Add contact and social details
     * *Prompt:* "Add address, phone, Instagram, website and map link to settings, each optional. Update 12.4.1 status."
-  * [ ] ⬜ TODO 12.4.2: Brand everything that is shared
+  * [x] ✅ DONE 12.4.2: Brand everything that is shared
     * *Prompt:* "Add an optional footer with the chosen details to bills, packages, services and reminders. Use the logo and colours on PDF receipts if Task 7.6 is done. Update 12.4.2 status."
 
 * **Task 12.5: Currency & regional settings** *(Depends on: 1.3, Q18)* — ⬜ TODO

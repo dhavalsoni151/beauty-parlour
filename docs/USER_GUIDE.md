@@ -71,6 +71,11 @@ Hold a finger on an empty part of the phone's home screen, tap **Widgets**, and 
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.
 
+## Add your contact details to messages
+
+1. In **Settings**, fill in your phone, address, Instagram, website or map link, then tap **Save Settings**.
+2. Tap **Message Footer** and choose which of them end every message you share.
+
 ## Share your price list
 
 Open **Services** from **More** and tap the PDF icon at the top. Choose the categories, then tap **Share PDF**.

@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../core/models/brand.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../security/pin_pad.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'message_footer_dialog.dart';
 import 'review_link_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -24,6 +26,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _ownerNameCtrl;
   late TextEditingController _phoneCtrl;
   late TextEditingController _addressCtrl;
+  late TextEditingController _instagramCtrl;
+  late TextEditingController _websiteCtrl;
+  late TextEditingController _mapLinkCtrl;
   bool _isSaving = false;
 
   @override
@@ -34,6 +39,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _ownerNameCtrl = TextEditingController(text: s.ownerName);
     _phoneCtrl = TextEditingController(text: s.phone);
     _addressCtrl = TextEditingController(text: s.address);
+    _instagramCtrl = TextEditingController(text: s.brand.instagram);
+    _websiteCtrl = TextEditingController(text: s.brand.website);
+    _mapLinkCtrl = TextEditingController(text: s.brand.mapLink);
   }
 
   @override
@@ -42,6 +50,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _ownerNameCtrl.dispose();
     _phoneCtrl.dispose();
     _addressCtrl.dispose();
+    _instagramCtrl.dispose();
+    _websiteCtrl.dispose();
+    _mapLinkCtrl.dispose();
     super.dispose();
   }
 
@@ -67,6 +78,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
               _buildField(_addressCtrl, 'Address', Icons.location_on_rounded, maxLines: 3),
+              const SizedBox(height: 12),
+              _buildField(_instagramCtrl, 'Instagram (Optional)', Icons.camera_alt_rounded,
+                hint: '@yourparlour',
+                validator: (v) => v.isEmpty || Brand.instagramName(v) != null
+                    ? null : 'Enter the name only, such as @yourparlour'),
+              const SizedBox(height: 12),
+              _buildField(_websiteCtrl, 'Website (Optional)', Icons.language_rounded,
+                keyboardType: TextInputType.url,
+                hint: 'www.yourparlour.in',
+                validator: (v) => v.isEmpty || RegExp(r'^\S+\.\S{2,}$').hasMatch(v)
+                    ? null : 'Enter an address such as www.yourparlour.in'),
+              const SizedBox(height: 12),
+              _buildField(_mapLinkCtrl, 'Map Link (Optional)', Icons.map_rounded,
+                keyboardType: TextInputType.url,
+                hint: 'Share your place in Google Maps and copy the link',
+                validator: (v) => v.isEmpty || RegExp(r'^https?://\S+$').hasMatch(v)
+                    ? null : 'Paste the full link, starting with https://'),
             ]),
             const SizedBox(height: 16),
 
@@ -82,6 +110,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 24),
+
+            // Messages
+            _buildSectionTitle('Messages'),
+            const SizedBox(height: 10),
+            Consumer<SettingsProvider>(
+              builder: (context, settings, _) {
+                final brand = settings.brand;
+                final shown = [
+                  for (final d in brand.footer) if (brand.contact(d).isNotEmpty) d.label,
+                ];
+                return _buildCard([
+                  _buildMenuTile(
+                    Icons.short_text_rounded, 'Message Footer',
+                    shown.isEmpty
+                        ? 'Add your contact details to everything you share'
+                        : shown.join(', '),
+                    AppColors.secondary, () => showMessageFooterDialog(context)),
+                ]);
+              },
+            ),
+            const SizedBox(height: 16),
 
             // Payments
             _buildSectionTitle('Payments'),
@@ -261,15 +310,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildField(TextEditingController ctrl, String label, IconData icon,
-      {TextInputType? keyboardType, int maxLines = 1}) {
+      {TextInputType? keyboardType, int maxLines = 1, String? hint,
+      String? Function(String)? validator}) {
     return TextFormField(
       controller: ctrl,
       keyboardType: keyboardType,
       maxLines: maxLines,
       decoration: InputDecoration(
         labelText: label,
+        hintText: hint,
         prefixIcon: Icon(icon, size: 20),
       ),
+      validator: validator == null ? null : (v) => validator((v ?? '').trim()),
     );
   }
 
@@ -344,6 +396,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    _instagramCtrl.text = Brand.instagramName(_instagramCtrl.text) ?? '';
     setState(() => _isSaving = true);
     try {
       final settings = context.read<SettingsProvider>();
@@ -352,6 +406,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ownerName: _ownerNameCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         address: _addressCtrl.text.trim(),
+        instagram: _instagramCtrl.text,
+        website: _websiteCtrl.text.trim(),
+        mapLink: _mapLinkCtrl.text.trim(),
       ), failure: 'The settings could not be saved. Please try again.');
       if (saved && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

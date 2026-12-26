@@ -503,7 +503,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => _MessagePreviewSheet(
         candidate: candidate,
-        initialMessage: initialMessage,
+        initialMessage: context.read<SettingsProvider>().brand.withFooter(initialMessage),
         stepLabel: stepLabel,
         isLast: isLast,
         onOpenWhatsApp: (message) async {
