@@ -5,6 +5,7 @@ import 'package:excel/excel.dart';
 import '../../core/database/database.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
+import 'busy_times_tab.dart' show weekdayNames;
 
 /// The reports, in the order of their tabs.
 enum ReportKind {
@@ -14,6 +15,7 @@ enum ReportKind {
   expenses('Expenses'),
   birthdays('Birthdays'),
   appointments('Appointments'),
+  busyTimes('Busy Times'),
   packages('Packages');
 
   final String label;
@@ -133,6 +135,15 @@ Future<List<ReportSheet>> loadReportSheets(
           for (final row in await reports.getTopReferrers(start, end, limit: all))
             [row['name'], _count(row['referred'])],
         ]),
+        ReportSheet('Lost regular customers', 'On ${AppFormatters.formatDate(today)}', [
+          'Customer',
+          'Phone',
+          'Last visit',
+          'Usual days between visits',
+        ], [
+          for (final c in await ReminderDao().findLostRegulars())
+            [c.name, c.phone, c.lastVisit, c.usualGap],
+        ]),
       ];
     case ReportKind.expenses:
       return [
@@ -169,6 +180,19 @@ Future<List<ReportSheet>> loadReportSheets(
             ('Total', 'total_appointments'),
           ])
             [label, _count(stats[key])],
+        ]),
+      ];
+    case ReportKind.busyTimes:
+      final visits = await reports.getVisitsByWeekday(start, end);
+      final bookings = await reports.getAppointmentsByHour(start, end);
+      return [
+        ReportSheet('Visits by day', period, ['Day', 'Visits', 'Days in period'], [
+          for (final MapEntry(key: day, value: name) in weekdayNames.entries)
+            [name, visits[day] ?? 0, range.countWeekday(day)],
+        ]),
+        ReportSheet('Appointments by hour', period, ['Start hour', 'Appointments'], [
+          for (final hour in bookings.keys.toList()..sort())
+            [AppFormatters.formatHour(hour), bookings[hour]],
         ]),
       ];
     case ReportKind.packages:

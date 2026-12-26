@@ -29,6 +29,7 @@ import 'features/campaigns/campaigns_screen.dart';
 import 'features/coupons/coupons_screen.dart';
 import 'features/packages/packages_screen.dart';
 import 'features/packages/package_form_screen.dart';
+import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/backup_restore_screen.dart';
@@ -79,6 +80,11 @@ final GoRouter _router = GoRouter(
       path: '/reminders',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const RemindersScreen(),
+    ),
+    GoRoute(
+      path: '/lost-customers',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const LostCustomersScreen(),
     ),
     GoRoute(
       path: '/appointment/new',

@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 10.1 (Report comparison & export), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 10.2 (Customer & demand insights), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 10.2 (Customer & demand insights), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 10.3 (Targets & recurring expenses), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 94 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (300 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 97 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (305 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -302,7 +302,7 @@ A task is only ✅ DONE when:
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
-| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/9 tasks |
+| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |

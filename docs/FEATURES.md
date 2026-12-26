@@ -120,6 +120,8 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 
 **Comparison.** The Financial report shows net sales, collected money and expenses next to those of the period before. This month and this year so far are compared with the same days of the one before, and this week with the same weekdays of last week. Other periods are compared with as many days just before them. When the earlier figure is zero, the change is shown as an amount instead of a percentage.
 
+**Busy times.** Visits are counted by day of the week, with the average for each such day in the period. Hours come from the start times of appointments, because a visit's time is when its bill was entered. Cancelled appointments aren't counted.
+
 **Export.** The open report can be shared as an Excel file for the chosen period, with one sheet per list. Exported lists are complete, while the screen shows only the top services and customers. Birthdays are always those of the current month, and package usage covers all dates. The file isn't protected by a password and can contain customers' names and phone numbers.
 
 ## Customer reminders
@@ -138,6 +140,15 @@ Details:
 - The home screen also highlights customers whose latest visit was exactly one month ago.
 
 The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`. The message for a due service has its own wording, with `{customer_name}`, `{due_services}`, `{last_visit_date}` and `{parlour_name}`.
+
+### Lost regular customers
+
+Lists customers who used to come regularly and have stopped. It opens from the Customers report and from the reminders screen.
+
+- **Regular** means visits on at least 4 days, with at least two in three gaps no longer than one and a half times the usual gap. The usual gap is the median.
+- **Stopped** means away for more than twice the usual gap, and for more than 30 days.
+- Customers with an appointment booked aren't listed.
+- **Send** prepares a "we miss you" message to edit and share, and records it as a come-back reminder. The pencil changes the wording. It supports `{customer_name}`, `{last_visit_date}` and `{parlour_name}`.
 
 ### Payment reminders
 

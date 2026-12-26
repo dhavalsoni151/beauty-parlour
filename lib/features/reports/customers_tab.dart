@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -46,6 +47,17 @@ class CustomersTab extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        ReportCard(
+          radius: 12,
+          child: ListTile(
+            leading: const Icon(Icons.heart_broken_rounded, color: AppColors.primary),
+            title: const Text('Lost Regular Customers'),
+            subtitle: const Text('Who came regularly and has stopped'),
+            trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+            onTap: () => context.push('/lost-customers'),
+          ),
         ),
         const SizedBox(height: 16),
         SortChips(

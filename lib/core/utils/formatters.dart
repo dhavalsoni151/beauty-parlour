@@ -43,6 +43,9 @@ class AppFormatters {
     return _monthYearFormatter.format(date);
   }
 
+  /// An hour of the day from 0 to 23, such as `3 PM`.
+  static String formatHour(int hour) => DateFormat('h a').format(DateTime(2000, 1, 1, hour));
+
   static String formatDayMonth(DateTime date) {
     return _dayMonthFormatter.format(date);
   }
@@ -88,6 +91,14 @@ class DateRange {
     final first = AppFormatters.formatDate(start);
     final last = AppFormatters.formatDate(end);
     return first == last ? first : '$first to $last';
+  }
+
+  /// How often [weekday] (see [DateTime.weekday]) occurs in it.
+  int countWeekday(int weekday) {
+    final first = DateTime.utc(start.year, start.month, start.day);
+    final days = DateTime.utc(end.year, end.month, end.day).difference(first).inDays + 1;
+    final skipped = (weekday - first.weekday) % 7;
+    return days <= skipped ? 0 : (days - skipped - 1) ~/ 7 + 1;
   }
 
   /// The period to compare this one with. A month or year so far is compared

@@ -11,6 +11,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'appointments_tab.dart';
 import 'birthdays_tab.dart';
+import 'busy_times_tab.dart';
 import 'customers_tab.dart';
 import 'expenses_tab.dart';
 import 'financial_tab.dart';
@@ -52,6 +53,8 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   List<Map<String, dynamic>> _expenseByCategory = [];
   List<Map<String, dynamic>> _birthdays = [];
   Map<String, dynamic> _appointmentStats = {};
+  Map<int, int> _visitsByWeekday = {};
+  Map<int, int> _bookingsByHour = {};
   List<Map<String, dynamic>> _packageSales = [];
   List<Map<String, dynamic>> _packageUsage = [];
   Map<String, dynamic> _packageDiscountSummary = {};
@@ -99,6 +102,8 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     _appointmentStats = await appointments.getAppointmentStats(
       _currentRange,
     );
+    _visitsByWeekday = await _reportDao.getVisitsByWeekday(_startDate, _endDate);
+    _bookingsByHour = await _reportDao.getAppointmentsByHour(_startDate, _endDate);
     _packageSales = await _packageDao.getPackageSalesReport(
       startDate: _startDate,
       endDate: _endDate,
@@ -136,7 +141,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
             // Birthdays are always those of the current month.
             kind == ReportKind.birthdays
                 ? 'Birthdays-${isoDate(DateTime.now())}.xlsx'
-                : '${kind.label}-${isoDate(range.start)}-to-${isoDate(range.end)}.xlsx',
+                : '${kind.label.replaceAll(' ', '-')}-${isoDate(range.start)}-to-${isoDate(range.end)}.xlsx',
           ],
           subject: title,
         ),
@@ -219,6 +224,11 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
                       ExpensesTab(expenseByCategory: _expenseByCategory, summary: _summary),
                       BirthdaysTab(birthdays: _birthdays),
                       AppointmentsTab(stats: _appointmentStats),
+                      BusyTimesTab(
+                        visitsByWeekday: _visitsByWeekday,
+                        bookingsByHour: _bookingsByHour,
+                        range: _currentRange,
+                      ),
                       PackagesTab(
                         sales: _packageSales,
                         usage: _packageUsage,

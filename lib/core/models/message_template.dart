@@ -14,6 +14,19 @@ We'd love to welcome you again. ❤️ Please contact us to book your visit.
 Thank you,
 {parlour_name}''',
   ),
+  missedYou(
+    title: 'We miss you message',
+    settingKey: 'missed_you_message_template',
+    variables: ['customer_name', 'last_visit_date', 'parlour_name'],
+    standardText: '''Hi {customer_name} 😊
+
+We miss you! It has been a while since your last visit on {last_visit_date}.
+
+We'd love to see you again. ❤️ Please contact us to book your visit.
+
+Thank you,
+{parlour_name}''',
+  ),
   paymentDue(
     title: 'Payment reminder message',
     settingKey: 'payment_message_template',
