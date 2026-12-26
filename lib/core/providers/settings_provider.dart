@@ -110,6 +110,9 @@ class SettingsProvider extends ChangeNotifier {
   /// Where customers are asked to leave a review; empty when not set.
   String get reviewLink => _settings['review_link'] ?? '';
 
+  /// Where UPI payments go, or empty to show the uploaded image instead.
+  String get upiId => _settings['upi_id'] ?? '';
+
   // ── Payment scanner (QR code) image ──────────────────────────────────────
 
   /// Local file path of the uploaded payment scanner (UPI QR code) image, so

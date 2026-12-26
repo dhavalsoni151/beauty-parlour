@@ -10,6 +10,7 @@ import '../../core/providers/visit_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
+import 'upi_payment_code.dart';
 
 /// Asks for a payment on [visit] and records it. Returns once the bill may have
 /// changed, so the caller can reload it; false means the user cancelled.
@@ -26,6 +27,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('Receive Payment'),
+      scrollable: true,
       content: Form(
         key: formKey,
         child: Column(
@@ -43,6 +45,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
               method: method,
               onAmount: (v) => amountText = v,
               onMethod: (m) => method = m,
+              upiNote: 'Bill ${visit.id}',
             ),
           ],
         ),
@@ -249,39 +252,61 @@ class _ReasonField extends StatelessWidget {
       );
 }
 
-class _PaymentFields extends StatelessWidget {
+class _PaymentFields extends StatefulWidget {
   final String amount;
   final PaymentMethod method;
   final ValueChanged<String> onAmount;
   final ValueChanged<PaymentMethod> onMethod;
+
+  /// Set when the customer pays now, to show a UPI code with this note.
+  final String? upiNote;
   const _PaymentFields({
     required this.amount,
     required this.method,
     required this.onAmount,
     required this.onMethod,
+    this.upiNote,
   });
+
+  @override
+  State<_PaymentFields> createState() => _PaymentFieldsState();
+}
+
+class _PaymentFieldsState extends State<_PaymentFields> {
+  late var _amount = widget.amount;
+  late var _method = widget.method;
 
   @override
   Widget build(BuildContext context) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextFormField(
-            initialValue: amount,
+            initialValue: _amount,
             decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             validator: validatePayment,
-            onChanged: onAmount,
+            onChanged: (v) {
+              setState(() => _amount = v);
+              widget.onAmount(v);
+            },
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<PaymentMethod>(
-            initialValue: method,
+            initialValue: _method,
             decoration: const InputDecoration(labelText: 'Payment Method'),
             items: PaymentMethodX.all
                 .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
                 .toList(),
-            onChanged: (m) => onMethod(m!),
+            onChanged: (m) {
+              setState(() => _method = m!);
+              widget.onMethod(m!);
+            },
           ),
+          if (widget.upiNote case final note? when _method == PaymentMethod.upi) ...[
+            const SizedBox(height: 16),
+            UpiPaymentCode(amount: double.tryParse(_amount) ?? 0, note: note),
+          ],
         ],
       );
 }

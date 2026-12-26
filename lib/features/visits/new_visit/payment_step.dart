@@ -1,14 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/visit_models.dart';
-import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../shared/widgets/upi_payment_code.dart';
 import '../bill_draft.dart';
 import 'step_header.dart';
 
@@ -155,6 +152,7 @@ class PaymentStep extends StatelessWidget {
                       key: ObjectKey(payment),
                       bill: bill,
                       payment: payment,
+                      visitDate: visitDate,
                       onChanged: onChanged,
                     ),
                   if (bill.canSplit)
@@ -278,9 +276,11 @@ class _PaidAlready extends StatelessWidget {
 class _PaymentEntry extends StatefulWidget {
   final BillDraft bill;
   final BillPayment payment;
+  final DateTime visitDate;
   final VoidCallback onChanged;
   const _PaymentEntry({
     super.key,
+    required this.visitDate,
     required this.bill,
     required this.payment,
     required this.onChanged,
@@ -353,8 +353,12 @@ class _PaymentEntryState extends State<_PaymentEntry> {
           },
         ),
         const SizedBox(height: 16),
-        // Lets the customer pay by scanning the parlour's QR code.
-        if (payment.method == PaymentMethod.upi) const _ScannerCard(),
+        // The amount to pay is the rest of the bill until one is entered.
+        if (payment.method == PaymentMethod.upi)
+          UpiPaymentCode(
+            amount: payment.amount > 0 ? payment.amount : bill.limitFor(payment),
+            note: 'Bill of ${AppFormatters.formatDate(widget.visitDate)}',
+          ),
         Row(
           children: [
             Expanded(
@@ -391,63 +395,6 @@ class _PaymentEntryState extends State<_PaymentEntry> {
         ),
         const SizedBox(height: 16),
       ],
-    );
-  }
-}
-
-/// The parlour's uploaded payment QR image, if there is one.
-class _ScannerCard extends StatelessWidget {
-  const _ScannerCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<SettingsProvider>(
-      builder: (context, settings, _) {
-        final path = settings.scannerImagePath;
-        final hasImage = path != null && File(path).existsSync();
-        if (!hasImage) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.divider),
-            ),
-            child: Column(
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.qr_code_scanner_rounded, size: 18, color: AppColors.primary),
-                    SizedBox(width: 8),
-                    Text(
-                      'Scan to Pay',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.file(File(path), height: 200, fit: BoxFit.contain),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Ask the customer to scan this code to complete the payment.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

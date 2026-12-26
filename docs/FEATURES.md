@@ -237,7 +237,9 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 ## Settings and PIN lock
 
-- Settings hold the parlour name, owner, phone, address, the default payment method (cash until changed) and a payment QR image shown while billing.
+- Settings hold the parlour name, owner, phone, address, the default payment method (cash until changed) and a payment QR image.
+- With a **UPI ID** set, choosing UPI while billing or receiving a payment shows a QR code with the payee, amount and bill reference filled in. The amount is what was entered, or the rest of the bill. Without a UPI ID, the uploaded image is shown.
+- The app can't tell whether a UPI payment arrived, and says so beside the code. Staff check their UPI app and record the payment.
 - Instagram, a website and a map link are optional. **Message Footer** chooses which contact details end every shared message; it is empty at first. It can still be edited in each preview. A detail that the message already contains isn't repeated.
 - PDF receipts and price lists always show the address and phone, and also Instagram and the website when chosen for the footer.
 - A new install has neutral branding: "My Beauty Parlour" and a plain icon. Phones that used the app before branding was added keep the Priyanka Beauty Parlour name, logo and colours, and so do backups made then.

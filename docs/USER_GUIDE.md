@@ -42,6 +42,8 @@ To remind a customer, tap **Remind** under one of their bills. The message cover
 
 **The app does not check that money has arrived.** For UPI, look at your payment app before you save.
 
+To show customers a code with the amount already filled in, tap **UPI ID** in **Settings** and enter yours. Pay a small amount to it once, to be sure the money reaches you. The code then appears whenever you choose **UPI**.
+
 If a customer will never pay, open the bill and tap **Write Off**. You can undo this with **Reverse Write-Off**.
 
 ## Close the day

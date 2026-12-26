@@ -82,16 +82,16 @@ Size is relative effort: S = small, M = medium, L = large.
 
 ---
 
-## Phase 6: Quick Wins — 🔄 IN PROGRESS
+## Phase 6: Quick Wins — ✅ DONE
 Small features that save time on every bill or bring in money.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 6 task by task (6.1 → 6.5) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 6.1: UPI QR with the amount filled in** *(Depends on: 1.3)* — ⬜ TODO
+* **Task 6.1: UPI QR with the amount filled in** *(Depends on: 1.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 6.1 (subtasks 6.1.1–6.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 6.1.1: Add a UPI ID setting
+  * [x] ✅ DONE 6.1.1: Add a UPI ID setting
     * *Prompt:* "Add the parlour's UPI ID to Settings with format checks. Keep the uploaded QR image as a fallback. Update 6.1.1 status."
-  * [ ] ⬜ TODO 6.1.2: Show a QR code for the bill
+  * [x] ✅ DONE 6.1.2: Show a QR code for the bill
     * *Prompt:* "Create a UPI payment link with payee, amount and bill reference, and show it as a QR code while billing and when receiving a payment. Get approval before adding a package. Make clear the app can't confirm payment; staff still record it. Update 6.1.2 status."
 
 * **Task 6.2: Payment due reminders** *(Depends on: 1.2, 1.4)* — ✅ DONE

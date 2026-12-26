@@ -13,6 +13,7 @@ import '../security/pin_pad.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'message_footer_dialog.dart';
 import 'review_link_dialog.dart';
+import 'upi_id_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -167,10 +168,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 10),
             Consumer<SettingsProvider>(
               builder: (context, settings, _) => _buildCard([
-                const Text(
-                  'Upload your UPI/payment scanner image. It will be shown to customers '
-                  'at the "Proceed to Payment" step so they can scan and pay.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                _buildMenuTile(
+                  Icons.qr_code_2_rounded, 'UPI ID',
+                  settings.upiId.isEmpty
+                      ? 'Set it to show customers a code with the amount filled in'
+                      : settings.upiId,
+                  AppColors.primary, () => showUpiIdDialog(context)),
+                const Divider(height: 20),
+                Text(
+                  settings.upiId.isEmpty
+                      ? 'Or upload the image of your own QR code. Customers scan it and type '
+                          'the amount themselves.'
+                      : 'The uploaded image is used only when no UPI ID is set.',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 if (settings.scannerImagePath != null &&
