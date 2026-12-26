@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'support/bills.dart';
+import 'support/new_visit.dart' show enterDiscount;
 import 'support/test_database.dart';
 
 void main() {
@@ -67,19 +68,10 @@ void main() {
           categoryId: categoryId, name: 'Cut', defaultPrice: 1000, createdDate: billDate));
     });
     await tester.tap(find.byTooltip('Edit visit'));
-    final proceed = find.text('Proceed to Payment →');
-    await settle(tester, until: proceed);
-    if (discount != null) {
-      if (percent) {
-        await tester.tap(find.text('%'));
-        await tester.pump();
-      }
-      await tester.enterText(
-          find.widgetWithText(TextField, percent ? '0%' : '₹0'), discount);
-      await tester.pump();
-    }
-    await tester.tap(proceed);
+    await settle(tester, until: find.text('Continue'));
+    await tester.tap(find.text('Continue'));
     await settle(tester);
+    if (discount != null) await enterDiscount(tester, discount, percent: percent);
   }
 
   testWidgets('saving an edit keeps the notes', (tester) async {
@@ -121,7 +113,7 @@ void main() {
     await tester.tap(find.byTooltip('Edit visit'));
     await settle(tester);
     expect(find.text(VisitDao.writtenOffMessage), findsOneWidget);
-    expect(find.text('Edit Visit'), findsNothing);
+    expect(find.byType(NewVisitScreen), findsNothing);
 
     await tester.tap(find.text('Reverse Write-Off'));
     await settle(tester);

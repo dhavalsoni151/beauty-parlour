@@ -88,10 +88,10 @@ void main() {
     await openScreen(tester, const NewVisitScreen());
     await tester.tap(find.text('Asha'));
     await settleApp(tester);
-    expect(find.byTooltip('Add Package'), findsOneWidget);
+    expect(find.text('Package'), findsOneWidget);
     await _set(tester, NewVisitScreen, false);
-    expect(find.byTooltip('Add Package'), findsNothing);
-    expect(find.byTooltip('Add New Service'), findsOneWidget);
+    expect(find.text('Package'), findsNothing);
+    expect(find.text('Add New Service'), findsOneWidget);
 
     final settings = SettingsProvider();
     await tester.runAsync(settings.loadSettings);

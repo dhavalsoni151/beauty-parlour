@@ -39,6 +39,25 @@ class BillLine {
       packageId = s.isPackageItem ? s.packageId : null,
       normalPrice = s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null;
 
+  BillLine.fromJson(Map<String, dynamic> json)
+    : service = Service.fromMap(json['service'] as Map<String, dynamic>),
+      price = (json['price'] as num).toDouble(),
+      quantity = json['quantity'] as int,
+      packageId = json['package_id'] as int?,
+      normalPrice = (json['normal_price'] as num?)?.toDouble();
+
+  Map<String, dynamic> toJson() => {
+    'service': {
+      ...service.toMap(),
+      'category_name': service.categoryName,
+      'service_type_name': service.serviceTypeName,
+    },
+    'price': price,
+    'quantity': quantity,
+    'package_id': packageId,
+    'normal_price': normalPrice,
+  };
+
   bool get isPackageItem => packageId != null;
   double get total => price * quantity;
 
@@ -64,8 +83,8 @@ class BillLine {
 /// Money received for a new bill in one way.
 class BillPayment {
   PaymentMethod method;
-  double amount = 0;
-  BillPayment(this.method);
+  double amount;
+  BillPayment(this.method, [this.amount = 0]);
 }
 
 /// A bill while it is being made or edited, and the rules for its amounts.
@@ -136,6 +155,43 @@ class BillDraft {
     }
   }
 
+  /// A new bill that was kept by [toJson].
+  BillDraft.fromJson(Map<String, dynamic> json)
+    : editing = null,
+      lines = [
+        for (final line in json['lines'] as List) BillLine.fromJson(line as Map<String, dynamic>),
+      ],
+      discountType = DiscountTypeX.fromString(json['discount_type'] as String),
+      discountValue = (json['discount_value'] as num).toDouble(),
+      coupon = switch (json['coupon']) {
+        final Map<String, dynamic> coupon => Coupon.fromMap(coupon),
+        _ => null,
+      },
+      payments = [
+        for (final p in (json['payments'] as List).cast<Map<String, dynamic>>())
+          BillPayment(
+            PaymentMethodX.fromString(p['method'] as String),
+            (p['amount'] as num).toDouble(),
+          ),
+      ] {
+    if (json['package'] case {'id': final int id, 'name': final String name, 'price': final num price}) {
+      package = _savedPackage(id, name, price.toDouble(), DateTime.now().toIso8601String());
+    }
+  }
+
+  Map<String, dynamic> toJson() => {
+    'lines': [for (final line in lines) line.toJson()],
+    'package': package == null
+        ? null
+        : {'id': package!.id, 'name': package!.name, 'price': package!.packagePrice},
+    'discount_type': discountType.dbValue,
+    'discount_value': discountValue,
+    'coupon': coupon?.toMap(),
+    'payments': [
+      for (final p in payments) {'method': p.method.dbValue, 'amount': p.amount},
+    ],
+  };
+
   /// The package as it was when the bill or appointment was saved, never as it
   /// is now, so later changes to it don't alter an old bill.
   Package _savedPackage(int? id, String? name, double? price, String createdDate) => Package(
@@ -168,18 +224,24 @@ class BillDraft {
 
   BillLine? lineFor(Service service) => lines.where((l) => l.service.id == service.id).firstOrNull;
 
-  /// Adds [service], or removes it. Removing one that came with the package
-  /// removes the whole package.
+  /// Adds [service], or removes it (see [remove]).
   void toggle(Service service) {
     final line = lineFor(service);
     if (line == null) {
       lines.add(BillLine(service: service, price: service.defaultPrice.roundToDouble()));
-    } else if (line.isPackageItem) {
-      removePackage();
     } else {
-      lines.remove(line);
+      remove(line);
     }
   }
+
+  /// Removes [line], or the whole package when it came with one.
+  void remove(BillLine line) {
+    line.isPackageItem ? removePackage() : lines.remove(line);
+    limitPayments();
+  }
+
+  /// Such as `1 service`.
+  String get servicesLabel => lines.length == 1 ? '1 service' : '${lines.length} services';
 
   /// Adds the services of an earlier visit at today's prices. Its discount,
   /// package and payments are not copied; services that came with a package are
@@ -289,6 +351,15 @@ class BillDraft {
 
   void setPaid(BillPayment payment, double value) =>
       payment.amount = value.clamp(0.0, limitFor(payment));
+
+  /// Lowers what was entered once the bill has become smaller than that.
+  void limitPayments() {
+    var left = total;
+    for (final p in payments) {
+      p.amount = p.amount.clamp(0.0, left);
+      left -= p.amount;
+    }
+  }
 
   /// The methods [payment] can use: those no other payment has.
   List<PaymentMethod> methodsFor(BillPayment payment) => [

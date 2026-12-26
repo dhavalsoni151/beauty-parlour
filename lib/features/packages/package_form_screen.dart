@@ -213,7 +213,12 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
               categories: categories,
               services: svcProvider.allServices.where(_isOffered).toList(),
               rowBuilder: _buildServiceSelectRow,
-              sectionPadding: const EdgeInsets.only(bottom: 12),
+              chosen: [
+                for (final s in svcProvider.allServices)
+                  if (_services.any((p) => p.serviceId == s.id))
+                    (serviceId: s.id, row: _buildServiceSelectRow(s)),
+              ],
+              chosenLabel: 'In this package',
             ),
           ],
         );
@@ -227,7 +232,6 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
         key: ValueKey(svc.id),
         service: svc,
         amount: _services.where((s) => s.serviceId == svc.id).firstOrNull?.packageServiceAmount,
-        amountWidth: 90,
         onToggle: () => _toggleServiceSelection(svc),
         onAmountChanged: (amount) => _updatePackageAmount(svc.id!, amount),
       );

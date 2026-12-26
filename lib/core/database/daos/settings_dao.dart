@@ -2,6 +2,10 @@ import 'package:sqflite/sqflite.dart';
 import '../app_database.dart';
 
 class SettingsDao {
+  /// The bill being made when the app closed. It is only for this phone and the
+  /// data on it, so it is left out of backups and removed by a restore.
+  static const unfinishedBill = 'unfinished_bill';
+
   Future<Map<String, String>> getSettings() async {
     final db = await AppDatabase.instance.database;
     final rows = await db.query('settings');

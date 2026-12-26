@@ -27,6 +27,7 @@ flowchart TD
 | `lib/core/theme/`, `lib/core/utils/` | Colours and theme; currency, date and date-range helpers, and billing arithmetic (`bill_math.dart`) |
 | `lib/features/<name>/` | Screens, one folder per feature |
 | `lib/features/visits/bill_draft.dart` | The rules for a bill being made or edited, without any UI. `new_visit/` has one file per step |
+| `lib/features/visits/unfinished_bill.dart` | Keeps a new bill on the phone until it is saved |
 | `lib/features/reports/` | `reports_home_screen.dart` loads the figures; each tab has its own file |
 | `lib/shared/` | Shared widgets, the bottom navigation and WhatsApp sharing |
 

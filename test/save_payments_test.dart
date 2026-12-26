@@ -247,7 +247,7 @@ void main() {
   testWidgets('a failed refresh after saving does not look like a failed save', (tester) async {
     final appointmentId = (await tester.runAsync(_book))!;
     await open(tester, NewVisitScreen(fromAppointmentId: appointmentId));
-    await tester.tap(find.text('Proceed to Payment →'));
+    await tester.tap(find.text('Continue'));
     await settle(tester);
     // The dashboard reads expenses, so its refresh now fails after the save.
     await tester.runAsync(() async =>

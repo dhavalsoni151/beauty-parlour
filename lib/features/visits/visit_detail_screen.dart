@@ -74,92 +74,114 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             icon: const Icon(Icons.edit_rounded, size: 20),
             tooltip: 'Edit visit',
           ),
-          if (v.pendingAmount > 0)
-            TextButton.icon(
-              onPressed: () => _changeBill(showReceivePaymentDialog(context, v)),
-              icon: const Icon(Icons.payments_rounded, size: 18),
-              label: const Text('Receive'),
-            ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.l),
         children: [
-          // Customer & date header
-          _buildHeader(v),
-          const SizedBox(height: 16),
+          _buildSummary(v),
+          const SizedBox(height: AppSpace.m),
           if (v.isCancelled) ...[
             _buildCancelledCard(v),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.m),
           ],
-          // Package summary (financial impact of the package, if any)
-          if (v.hasPackage) _buildPackageCard(v),
-          if (v.hasPackage) const SizedBox(height: 12),
-          // Services
           _buildServicesCard(v),
-          const SizedBox(height: 12),
-          // Payment summary
-          _buildPaymentSummary(v),
-          const SizedBox(height: 12),
-          // Payment history
-          if (v.payments.isNotEmpty) _buildPaymentHistory(v),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.m),
+          if (v.hasPackage) ...[
+            _buildPackageCard(v),
+            const SizedBox(height: AppSpace.m),
+          ],
+          if (v.payments.isNotEmpty) ...[
+            _buildPayments(v),
+            const SizedBox(height: AppSpace.m),
+          ],
           if (_writeOffs.isNotEmpty) ...[
             _buildWriteOffs(),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.m),
           ],
-          // Actions for pending
-          if (v.paymentStatus == PaymentStatus.pending || v.paymentStatus == PaymentStatus.partiallyPaid)
-            _buildPendingActions(v),
-          if (_isWrittenOff && !v.isCancelled) ...[
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _confirmReverseWriteOff(v),
-                icon: const Icon(Icons.undo_rounded),
-                label: const Text('Reverse Write-Off'),
-              ),
+          // Rarely needed, so below everything else.
+          if (_canReceive(v))
+            TextButton.icon(
+              onPressed: () => _changeBill(showWriteOffDialog(context, v)),
+              icon: const Icon(Icons.money_off_rounded, size: 20),
+              label: const Text('Write Off'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
             ),
-          ],
-          if (!v.isCancelled) ...[
-            const SizedBox(height: 8),
+          if (_isWrittenOff && !v.isCancelled)
+            TextButton.icon(
+              onPressed: () => _confirmReverseWriteOff(v),
+              icon: const Icon(Icons.undo_rounded, size: 20),
+              label: const Text('Reverse Write-Off'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+            ),
+          if (!v.isCancelled)
             TextButton.icon(
               onPressed: () => _changeBill(showCancelVisitDialog(context, v)),
-              icon: const Icon(Icons.cancel_outlined),
+              icon: const Icon(Icons.cancel_outlined, size: 20),
               label: const Text('Cancel This Bill'),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
             ),
-          ],
-          const SizedBox(height: 80),
         ],
       ),
+      bottomNavigationBar: v.isCancelled
+          ? null
+          : _canReceive(v)
+              ? BottomActionBar(
+                  label: 'Still to pay',
+                  value: AppFormatters.formatCurrency(v.pendingAmount),
+                  button: ElevatedButton(
+                    onPressed: () => _changeBill(showReceivePaymentDialog(context, v)),
+                    child: const Text('Receive Payment'),
+                  ),
+                )
+              : BottomActionBar(
+                  button: ElevatedButton.icon(
+                    onPressed: () => showShareBill(context, v.id!),
+                    icon: const Icon(Icons.share_rounded, size: 20),
+                    label: const Text('Share Bill'),
+                  ),
+                ),
     );
   }
 
-  Widget _buildHeader(Visit v) {
-    return AppCard(children: [
-      Row(
+  bool _canReceive(Visit v) =>
+      v.paymentStatus == PaymentStatus.pending || v.paymentStatus == PaymentStatus.partiallyPaid;
+
+  /// Who, how much, and whether it is paid.
+  Widget _buildSummary(Visit v) => AppCard(
+        divided: true,
         children: [
-          Expanded(
+          AppRow(
+            leading: InitialsAvatar(v.customerName ?? ''),
+            title: v.customerName ?? 'Unknown',
+            subtitle: AppFormatters.formatDateTime(DateTime.parse(v.visitDate)),
+            onTap: () => context.push('/customer/${v.customerId}/profile'),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(v.customerName ?? 'Unknown',
-                  style: AppText.title),
-                if (v.customerPhone != null && v.customerPhone!.isNotEmpty)
-                  Text(v.customerPhone!, style: AppText.body),
-                const SizedBox(height: 4),
-                Text(AppFormatters.formatDateTime(DateTime.parse(v.visitDate)),
-                  style: AppText.label),
+                const Text('Total', style: AppText.body),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(AppFormatters.formatCurrency(v.finalTotal), style: AppText.amount),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                PaymentStatusBadge(status: v.paymentStatus),
               ],
             ),
           ),
-          PaymentStatusBadge(status: v.paymentStatus),
+          if (v.pendingAmount > 0 && v.totalPaid > 0)
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.l),
+              child: Figures([
+                ('Paid', AppFormatters.formatCurrency(v.totalPaid)),
+                ('Still to pay', AppFormatters.formatCurrency(v.pendingAmount)),
+              ], colors: const {1: AppColors.error}),
+            ),
         ],
-      ),
-    ]);
-  }
+      );
 
   Widget _buildCancelledCard(Visit v) => _record(
         title: 'Cancelled',
@@ -198,216 +220,110 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
         ],
       );
 
-  Widget _buildServicesCard(Visit v) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildServicesCard(Visit v) => _record(
+        title: 'Services',
         children: [
-          const Text('Services', style: AppText.row),
-          const SizedBox(height: 12),
-          ...v.services.map((s) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: context.brandTint,
-                    borderRadius: BorderRadius.circular(AppRadius.small),
+          for (final s in v.services)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.serviceNameSnapshot, style: AppText.row),
+                        Text(
+                          [
+                            s.categoryNameSnapshot,
+                            s.serviceTypeNameSnapshot ?? '',
+                            if (s.isPackageItem) 'in the package',
+                            if (s.quantity > 1) '×${s.quantity}',
+                          ].where((t) => t.isNotEmpty).join(', '),
+                          style: AppText.label,
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Text(s.categoryNameSnapshot,
-                    style: AppText.labelStrong.copyWith(color: context.brandColor)),
-                ),
-                const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s),
+                  Text(AppFormatters.formatCurrency(s.total), style: AppText.row),
+                ],
+              ),
+            ),
+          if (v.discountAmount > 0) ...[
+            const Divider(height: AppSpace.l),
+            ValueRow('Subtotal', AppFormatters.formatCurrency(v.subtotal)),
+            ValueRow(
+              '${v.couponCode == null ? 'Discount' : 'Coupon ${v.couponCode}'} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
+              '- ${AppFormatters.formatCurrency(v.discountAmount)}',
+              color: AppColors.success,
+            ),
+          ],
+          const Divider(height: AppSpace.l),
+          ValueRow('Total', AppFormatters.formatCurrency(v.finalTotal), isTotal: true),
+        ],
+      );
+
+  /// How the package changed the bill.
+  Widget _buildPackageCard(Visit v) {
+    final additionalTotal = v.subtotal - (v.packagePrice ?? 0);
+    return _record(
+      title: v.packageNameSnapshot ?? 'Package',
+      children: [
+        ValueRow('Services on their own',
+            AppFormatters.formatCurrency(v.packageNormalTotal ?? 0)),
+        ValueRow('Package discount', '- ${AppFormatters.formatCurrency(v.packageDiscount ?? 0)}',
+            color: AppColors.success),
+        ValueRow('Package price', AppFormatters.formatCurrency(v.packagePrice ?? 0)),
+        if (additionalTotal > 0)
+          ValueRow('Other services', AppFormatters.formatCurrency(additionalTotal)),
+      ],
+    );
+  }
+
+  Widget _buildPayments(Visit v) => _record(
+        title: 'Payments',
+        children: [
+          for (final p in v.payments)
+            Row(
+              children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (s.serviceTypeNameSnapshot != null &&
-                          s.serviceTypeNameSnapshot!.isNotEmpty)
-                        Text(s.serviceTypeNameSnapshot!,
-                            style: AppText.label),
-                      Text(s.isPackageItem ? '${s.serviceNameSnapshot} (Package)' : s.serviceNameSnapshot,
-                          style: AppText.body.copyWith(color: s.isPackageItem ? AppColors.warning : AppColors.textPrimary)),
+                      Text(p.paymentMethod.label, style: AppText.row),
+                      Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
+                          style: AppText.label),
+                      if (p.isCancelled)
+                        Text('Cancelled: ${p.cancelReason ?? ''}',
+                            style: AppText.label.copyWith(color: AppColors.error)),
                     ],
                   ),
                 ),
-                if (s.quantity > 1) Text('×${s.quantity} ', style: AppText.label),
-                Text(AppFormatters.formatCurrency(s.total),
-                  style: AppText.row.copyWith(color: AppColors.textSecondary)),
-              ],
-            ),
-          )),
-          const Divider(height: 12),
-          Row(children: [
-            const Expanded(child: Text('Subtotal', style: AppText.body)),
-            Text(AppFormatters.formatCurrency(v.subtotal),
-              style: AppText.row),
-          ]),
-          if (v.discountAmount > 0) ...[
-            const SizedBox(height: 4),
-            Row(children: [
-              Expanded(child: Text('${v.couponCode == null ? 'Discount' : 'Coupon ${v.couponCode}'} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
-                style: AppText.body.copyWith(color: AppColors.success))),
-              Text('- ${AppFormatters.formatCurrency(v.discountAmount)}',
-                style: AppText.row.copyWith(color: AppColors.success)),
-            ]),
-          ],
-          const Divider(height: 12),
-          Row(children: [
-            const Expanded(child: Text('TOTAL', style: AppText.heading)),
-            Text(AppFormatters.formatCurrency(v.finalTotal),
-              style: AppText.heading.copyWith(color: context.brandColor)),
-          ]),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPackageCard(Visit v) {
-    final additionalTotal = v.subtotal - (v.packagePrice ?? 0);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.warningLight.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.card_giftcard_rounded, size: 18, color: AppColors.warning),
-              const SizedBox(width: 8),
-              Expanded(child: Text(v.packageNameSnapshot ?? 'Package',
-                style: AppText.heading)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ValueRow('Actual Service Amount', AppFormatters.formatCurrency(v.packageNormalTotal ?? 0)),
-          const SizedBox(height: 8),
-          ValueRow('Package Discount', '- ${AppFormatters.formatCurrency(v.packageDiscount ?? 0)}',
-            color: AppColors.success),
-          const SizedBox(height: 8),
-          ValueRow('Package Amount', AppFormatters.formatCurrency(v.packagePrice ?? 0),
-            color: context.brandColor),
-          if (additionalTotal > 0) ...[
-            const SizedBox(height: 8),
-            ValueRow('Additional Services', AppFormatters.formatCurrency(additionalTotal)),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentSummary(Visit v) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        children: [
-          ValueRow('Bill Total', AppFormatters.formatCurrency(v.finalTotal)),
-          const SizedBox(height: 8),
-          ValueRow('Paid', AppFormatters.formatCurrency(v.totalPaid),
-            color: v.totalPaid > 0 ? AppColors.success : AppColors.textSecondary),
-          const SizedBox(height: 8),
-          ValueRow('Pending', AppFormatters.formatCurrency(v.pendingAmount),
-            color: v.pendingAmount > 0 ? AppColors.error : AppColors.textSecondary),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentHistory(Visit v) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Payment History', style: AppText.row),
-          const SizedBox(height: 12),
-          ...v.payments.map((p) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Icon(Icons.payments_rounded, size: 16,
-                    color: p.isCancelled ? AppColors.textSecondary : AppColors.success),
-                const SizedBox(width: 8),
-                Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(p.paymentMethod.label,
-                      style: AppText.row),
-                    Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
-                      style: AppText.label),
-                    if (p.isCancelled)
-                      Text('Cancelled: ${p.cancelReason ?? ''}',
-                        style: AppText.label.copyWith(color: AppColors.error)),
-                  ],
-                )),
-                Text(AppFormatters.formatCurrency(p.amount),
-                  style: AppText.row.copyWith(color: p.isCancelled ? AppColors.textSecondary : AppColors.success, decoration: p.isCancelled ? TextDecoration.lineThrough : null)),
+                Text(
+                  AppFormatters.formatCurrency(p.amount),
+                  style: p.isCancelled
+                      ? AppText.row.copyWith(
+                          color: AppColors.textSecondary, decoration: TextDecoration.lineThrough)
+                      : AppText.row,
+                ),
                 if (!p.isCancelled && !v.isCancelled)
                   PopupMenuButton<Future<bool> Function(BuildContext, Payment)>(
                     tooltip: 'Change payment',
-                    icon: const Icon(Icons.more_vert_rounded, size: 18, color: AppColors.textSecondary),
+                    icon: const Icon(Icons.more_vert_rounded,
+                        size: 20, color: AppColors.textSecondary),
                     onSelected: (show) => _changeBill(show(context, p)),
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: showCorrectPaymentDialog, child: Text('Correct payment')),
                       PopupMenuItem(value: showCancelPaymentDialog, child: Text('Cancel payment')),
                     ],
-                  ),
+                  )
+                else
+                  const SizedBox(height: 48),
               ],
             ),
-          )),
         ],
-      ),
-    );
-  }
-
-  Widget _buildPendingActions(Visit v) {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => _changeBill(showReceivePaymentDialog(context, v)),
-            icon: const Icon(Icons.payments_rounded),
-            label: const Text('Receive Payment'),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () => _changeBill(showWriteOffDialog(context, v)),
-            icon: const Icon(Icons.money_off_rounded),
-            label: const Text('Write Off'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.textSecondary,
-              side: const BorderSide(color: AppColors.textSecondary),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+      );
 
   /// Reloads the bill once a dialog from bill_dialogs.dart may have changed it.
   Future<void> _changeBill(Future<bool> dialog) async {

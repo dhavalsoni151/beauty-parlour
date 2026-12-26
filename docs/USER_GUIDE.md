@@ -14,14 +14,16 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 ## Make a bill
 
 1. Tap **New Visit** at the bottom of the screen.
-2. Choose the customer, or tap **New Customer**.
-3. Tap each service. To charge a different price, change the number beside it.
-4. To use a package, tap the gift icon at the top and choose the package.
-5. Enter a discount if you are giving one. Tap **₹** for an amount or **%** for a percentage.
-6. Tap **Proceed to Payment**.
-7. Check the date, choose how the customer is paying, and enter the amount. Tap **Full** if they are paying everything.
+2. Choose the customer, or tap **New Customer**. Those who came last are at the top.
+3. Tap each service. Search for it, or tap a category above the list. To charge a different price, change the number beside it.
+4. To use a package, tap **Package** and choose one.
+5. Tap **Continue**. The total stays at the bottom of the screen.
+6. To give a discount, tap **Discount**. Choose **Rupees** or **Percent** and enter it.
+7. Check the date and choose how the customer is paying. Enter the amount, or tap **Full**, **Half** or **Pay later**.
    - If they pay in two ways, such as part cash and part UPI, enter the first amount, tap **Add Another Payment Method**, then enter the second or tap **Rest**.
 8. Tap **Save Bill**.
+
+If the app closes before you save, the bill isn't lost. Tap **Unfinished bill** on the home screen to go on with it.
 
 To have your usual payment method already chosen, set **Default Payment Method** in **Settings**.
 
@@ -102,7 +104,7 @@ Open **Services** from **More** and tap the PDF icon at the top. Choose the cate
 ## Give a discount with a coupon
 
 1. Tap **More**, then **Coupons**, then **Add Coupon**. Enter a code, the discount and the dates.
-2. On a bill, tap **Apply Coupon** and type the code, or tap one that is listed.
+2. When making a bill, tap **Discount**, then **Apply Coupon**, and type the code, or tap one that is listed.
 
 ## Remind customers to come back
 

@@ -88,7 +88,14 @@ An Android widget lists today's appointments that aren't completed, missed or ca
 
 Creating a visit has three steps: customer, services, payment. New visits can't be dated in the future.
 
-**Repeat Last Visit**, on the customer's profile and in New Visit, adds the services of their latest visit that wasn't cancelled. It uses today's prices and names any service that is no longer offered. The discount, package and payments aren't copied: services from a package are added on their own at their normal price.
+New Visit has three steps: customer, services and payment. The total and the main button stay at the bottom.
+
+- The last five customers served are listed first. Services start with the favourites, and anything chosen outside the open category is listed under **On this bill**.
+- An amount or discount above what the bill allows is lowered to the most allowed, with a message beside the field. When a bill becomes smaller, the amount entered as received is lowered too.
+- Leaving a bill with services on it asks first. So does leaving changes to a saved bill.
+- **Unfinished bill.** A new bill is stored on the phone after every change. If the app closes, the home screen and New Visit offer to continue it, with the prices as typed. Saving any new bill clears it in the same transaction, so it can't be saved twice. It is left out of backups, and restoring a backup removes it.
+
+**Repeat Last Visit** on the customer's profile, or **Repeat Last** in New Visit, adds the services of their latest visit that wasn't cancelled. It uses today's prices and names any service that is no longer offered. The discount, package and payments aren't copied: services from a package are added on their own at their normal price.
 
 | Figure | Calculation |
 | --- | --- |

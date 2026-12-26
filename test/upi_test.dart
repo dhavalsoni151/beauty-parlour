@@ -51,14 +51,14 @@ void main() {
     }
 
     await tap(find.text('Asha'));
-    await tap(find.text('Colour').first);
-    await tap(find.text('Proceed to Payment →'));
+    await tap(find.text('Colour'));
+    await tap(find.text('Continue'));
     expect(find.byType(QrCode), findsNothing, reason: 'the payment is in cash');
     await tap(find.text('UPI'));
     expect(shownCode(tester)['am'], '800.00');
     expect(shownCode(tester)['tn'], startsWith('Bill of '));
     expect(shownCode(tester).values.join(), isNot(contains('Asha')));
-    await tester.enterText(find.widgetWithText(TextField, 'Amount Paid'), '300');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount Received'), '300');
     await settleApp(tester);
     expect(shownCode(tester)['am'], '300.00');
     expect(find.textContaining('can\'t see whether the money arrived'), findsOneWidget);

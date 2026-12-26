@@ -53,6 +53,8 @@ class VisitProvider extends ChangeNotifier with LoadState {
 
   Future<Visit?> getLastVisit(int customerId) => _visitDao.getLastVisit(customerId);
 
+  Future<List<int>> getRecentCustomerIds() => _visitDao.getRecentCustomerIds();
+
   Future<Visit?> getVisit(int id) async {
     return _visitDao.get(id);
   }

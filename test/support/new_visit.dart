@@ -89,3 +89,31 @@ Future<void> openNewVisit(WidgetTester tester, {bool package = false}) async {
   await tester.runAsync(() => addParlourData(package: package));
   await openScreen(tester, const NewVisitScreen());
 }
+
+/// Taps [name] on the services step, among all services.
+Future<void> chooseService(WidgetTester tester, String name) async {
+  await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+}
+
+/// Goes from the services to the payment.
+Future<void> continueToPayment(WidgetTester tester) async {
+  await tester.tap(find.text('Continue'));
+  await tester.pumpAndSettle();
+}
+
+/// Types a discount on the payment step.
+Future<void> enterDiscount(WidgetTester tester, String value, {bool percent = false}) async {
+  await tester.tap(find.text('Discount'));
+  await tester.pumpAndSettle();
+  if (percent) {
+    await tester.tap(find.text('Percent'));
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(find.widgetWithText(TextField, 'Discount'), value);
+  await tester.pump();
+  await tester.tap(find.text('Done'));
+  await tester.pumpAndSettle();
+}

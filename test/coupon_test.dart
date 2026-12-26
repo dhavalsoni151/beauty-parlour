@@ -163,7 +163,9 @@ void main() {
     }
 
     await tap(find.text('Asha'));
-    await tap(find.text('Colour').first);
+    await tap(find.text('Colour'));
+    await tap(find.text('Continue'));
+    await tap(find.text('Discount'));
     await tap(find.text('Apply Coupon'));
     expect(find.text('DIWALI10 (10% off)'), findsOneWidget);
     expect(find.textContaining('BIG'), findsNothing);
@@ -177,9 +179,9 @@ void main() {
 
     await tap(find.byTooltip('Remove Coupon'));
     expect(find.text('₹720'), findsNothing);
+    await tap(find.text('Discount'));
     await tap(find.text('Apply Coupon'));
     await tap(find.text('DIWALI10 (10% off)'));
-    await tap(find.text('Proceed to Payment →'));
     await tap(find.text('Save Bill'));
     expect(find.text('Visit Saved!'), findsOneWidget);
     final visit = (await tester.runAsync(() => VisitDao().get(1)))!;

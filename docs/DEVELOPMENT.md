@@ -74,6 +74,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/notification_tap_test.dart` | Opening an appointment from its notification, after the splash screen and the PIN |
 | `test/package_price_test.dart` | Package amounts that must match the price |
 | `test/bill_draft_test.dart` | The rules for a bill being made or edited |
+| `test/unfinished_bill_test.dart` | Continuing a bill after the app closed, and asking before leaving one |
 | `test/new_visit_flow_test.dart` | Making a bill from start to finish: prices, discounts, packages and part payment |
 | `test/design_test.dart` | Screens keep to the shared styles, colours are easy to read, and components fit a small phone |
 | `test/branding_test.dart` | Choosing the parlour's colour |
