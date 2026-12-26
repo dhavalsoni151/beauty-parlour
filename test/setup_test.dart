@@ -1,27 +1,17 @@
 import 'dart:convert';
 
-import 'package:beauty_parlour/app.dart';
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/brand.dart';
 import 'package:beauty_parlour/core/models/setup_step.dart';
-import 'package:beauty_parlour/core/providers/app_lock_provider.dart';
-import 'package:beauty_parlour/core/providers/appointment_provider.dart';
-import 'package:beauty_parlour/core/providers/customer_provider.dart';
-import 'package:beauty_parlour/core/providers/dashboard_provider.dart';
-import 'package:beauty_parlour/core/providers/expense_provider.dart';
-import 'package:beauty_parlour/core/providers/reminder_provider.dart';
-import 'package:beauty_parlour/core/providers/package_provider.dart';
-import 'package:beauty_parlour/core/providers/service_provider.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
-import 'package:beauty_parlour/core/providers/visit_provider.dart';
 import 'package:beauty_parlour/features/dashboard/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 
 import 'support/bills.dart';
 import 'support/new_visit.dart';
 import 'support/test_database.dart';
+import 'support/whole_app.dart';
 
 Future<SettingsProvider> _load() async {
   final settings = SettingsProvider();
@@ -67,24 +57,8 @@ void main() {
   });
 
   testWidgets('a new parlour goes from the first screen to the home screen', (tester) async {
-    tester.view.physicalSize = const Size(1200, 2600);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
     final settings = (await tester.runAsync(_load))!;
-    await tester.pumpWidget(MultiProvider(providers: [
-      ChangeNotifierProvider.value(value: settings),
-      ChangeNotifierProvider(create: (_) => AppLockProvider()),
-      ChangeNotifierProvider(create: (_) => CustomerProvider()),
-      ChangeNotifierProvider(create: (_) => ExpenseProvider()),
-      ChangeNotifierProvider(create: (_) => ServiceProvider()),
-      ChangeNotifierProvider(create: (_) => VisitProvider()),
-      ChangeNotifierProvider(create: (_) => PackageProvider()),
-      ChangeNotifierProvider(create: (_) => DashboardProvider()),
-      ChangeNotifierProvider(create: (_) => AppointmentProvider()),
-      ChangeNotifierProvider(create: (_) => ReminderProvider()),
-    ], child: const BeautyParlourApp()));
-    await tester.pump(const Duration(seconds: 3));
-    await settleApp(tester);
+    await openWholeApp(tester, settings);
     Future<void> tap(String text) async {
       await tester.tap(find.text(text));
       await settleApp(tester);

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
@@ -316,6 +319,15 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
     super.dispose();
   }
 
+  /// Back leaves the app while it is locked, instead of closing the screen
+  /// behind the lock.
+  @override
+  Future<bool> didPopRoute() async {
+    if (!_showLock) return false;
+    unawaited(SystemNavigator.pop());
+    return true;
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Re-lock whenever the app leaves the foreground so the PIN is required
@@ -337,7 +349,12 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
         }
         return Stack(
           children: [
-            widget.child,
+            // The lock only covers what is behind it, so that is also closed to
+            // screen readers and the keyboard. It stays open, unsaved text and all.
+            ExcludeSemantics(
+              excluding: _showLock,
+              child: ExcludeFocus(excluding: _showLock, child: widget.child),
+            ),
             if (_showLock) const PinLockScreen(),
           ],
         );
