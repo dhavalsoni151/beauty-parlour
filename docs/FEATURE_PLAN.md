@@ -562,15 +562,15 @@ Make every screen look consistent, read easily and need fewer taps.
   * [x] ✅ DONE 14.3.2: Redesign the home screen
     * *Prompt:* "Put what needs attention first: today's appointments, money collected, pending payments and customers to contact. Move detailed charts to Reports. Update 14.3.2 status."
 
-* **Task 14.4: Faster billing** *(Depends on: 1.2, 1.3, 14.2)* — ⬜ TODO
+* **Task 14.4: Faster billing** *(Depends on: 1.2, 1.3, 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.4 (subtasks 14.4.1–14.4.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.4.1: Simplify the New Visit steps
+  * [x] ✅ DONE 14.4.1: Simplify the New Visit steps
     * *Prompt:* "Keep the running total and main button always visible, show recent customers and favourite services first, and let the user add a customer without leaving the bill. Use the billing rules from Task 5.1 without changing them. Update 14.4.1 status."
-  * [ ] ⬜ TODO 14.4.2: Make amounts easy to enter
+  * [x] ✅ DONE 14.4.2: Make amounts easy to enter
     * *Prompt:* "Use a clear number entry, quick buttons such as full payment, and messages beside the field that has a problem. Update 14.4.2 status."
-  * [ ] ⬜ TODO 14.4.3: Protect unfinished bills
+  * [x] ✅ DONE 14.4.3: Protect unfinished bills
     * *Prompt:* "Ask before discarding a bill, and restore a draft if the app closes. Add tests. Update 14.4.3 status."
-  * [ ] ⬜ TODO 14.4.4: Improve the bill screen
+  * [x] ✅ DONE 14.4.4: Improve the bill screen
     * *Prompt:* "Make the total, status and next action clear at a glance, with receive payment and share easy to reach. Update 14.4.4 status."
 
 * **Task 14.5: Redesign the other screens** *(Depends on: 14.2)* — ⬜ TODO

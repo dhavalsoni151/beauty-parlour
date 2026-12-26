@@ -25,14 +25,14 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(color: AppColors.successLight, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: AppColors.successLight,
+                shape: BoxShape.circle,
+              ),
               child: const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 40),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Visit Saved!',
-              style: AppText.title,
-            ),
+            const Text('Visit Saved!', style: AppText.title),
             const SizedBox(height: 12),
             ValueRow('Customer', customer.name),
             ValueRow('Total', AppFormatters.formatCurrency(visit.finalTotal)),
@@ -104,4 +104,3 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
     ),
   );
 }
-

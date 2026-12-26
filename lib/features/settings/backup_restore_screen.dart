@@ -18,6 +18,7 @@ import '../../core/providers/reminder_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/safety_backup_service.dart';
 import '../../core/utils/formatters.dart';
+import '../visits/unfinished_bill.dart';
 import '../../shared/widgets/app_widgets.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
@@ -397,6 +398,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           packages.loadPackages(),
           reminders.loadSettings(),
           dashboard.loadDashboard(),
+          UnfinishedBill.load(),
         ]);
   }
 

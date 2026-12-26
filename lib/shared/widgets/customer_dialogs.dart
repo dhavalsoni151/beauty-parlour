@@ -82,11 +82,14 @@ Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> 
 /// Adds a customer without leaving the current screen. Returns the customer to
 /// use, which can be an existing one with the same phone number, or null if the
 /// user cancelled. An inactive customer chosen this way is made active again.
-Future<Customer?> showNewCustomerDialog(BuildContext context) =>
-    showDialog<Customer>(context: context, builder: (_) => const _NewCustomerDialog());
+///
+/// [typed] is what was searched for: it becomes the name, or the phone number.
+Future<Customer?> showNewCustomerDialog(BuildContext context, {String typed = ''}) =>
+    showDialog<Customer>(context: context, builder: (_) => _NewCustomerDialog(typed.trim()));
 
 class _NewCustomerDialog extends StatefulWidget {
-  const _NewCustomerDialog();
+  final String typed;
+  const _NewCustomerDialog(this.typed);
 
   @override
   State<_NewCustomerDialog> createState() => _NewCustomerDialogState();
@@ -94,8 +97,9 @@ class _NewCustomerDialog extends StatefulWidget {
 
 class _NewCustomerDialogState extends State<_NewCustomerDialog> {
   final _formKey = GlobalKey<FormState>();
-  var _name = '';
-  var _phone = '';
+  late final bool _isPhone = RegExp(r'^[\d\s+()-]+$').hasMatch(widget.typed);
+  late var _name = _isPhone ? '' : widget.typed;
+  late var _phone = _isPhone ? widget.typed : '';
   bool _isSaving = false;
   String? _error;
 
@@ -149,6 +153,8 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextFormField(
+              initialValue: _name,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(labelText: 'Name *'),
               autofocus: true,
               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
@@ -156,6 +162,7 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              initialValue: _phone,
               decoration: const InputDecoration(labelText: 'Phone (Optional)'),
               keyboardType: TextInputType.phone,
               onChanged: (v) => _phone = v,

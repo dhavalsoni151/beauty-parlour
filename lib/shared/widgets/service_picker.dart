@@ -4,22 +4,28 @@ import 'package:flutter/services.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import 'design.dart';
 
-/// Services to choose from: favourites first, then each category with its
-/// service types. Every section can be collapsed. Each [Service] is shown by
-/// [rowBuilder], usually as a [ServiceSelectRow].
+/// Services to choose from, found by typing or by category. It starts with the
+/// favourites if there are any. Each [Service] is shown by [rowBuilder],
+/// usually as a [ServiceSelectRow].
 class ServicePicker extends StatefulWidget {
   final List<Category> categories;
   final List<Service> services;
   final Widget Function(Service service) rowBuilder;
-  final EdgeInsets sectionPadding;
+
+  /// Rows for everything chosen so far. Those the current category leaves out
+  /// are listed first, under [chosenLabel], so nothing chosen is hidden.
+  final List<({int? serviceId, Widget row})> chosen;
+  final String chosenLabel;
 
   const ServicePicker({
     super.key,
     required this.categories,
     required this.services,
     required this.rowBuilder,
-    required this.sectionPadding,
+    required this.chosen,
+    required this.chosenLabel,
   });
 
   @override
@@ -27,117 +33,155 @@ class ServicePicker extends StatefulWidget {
 }
 
 class _ServicePickerState extends State<ServicePicker> {
-  static const _favorites = '__favorites__';
-  final _collapsed = <String>{};
+  static const _favourites = -1;
+  static const _all = 0;
+
+  final _query = TextEditingController();
+
+  /// [_favourites], [_all] or the id of a category. Null until one is chosen.
+  int? _chosenFilter;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final favorites = widget.services.where((s) => s.isFavorite).toList()
+    final categories = [
+      for (final c in widget.categories)
+        if (widget.services.any((s) => s.categoryId == c.id)) c,
+    ];
+    final services = [
+      for (final c in categories) ..._inOrder(widget.services.where((s) => s.categoryId == c.id)),
+    ];
+    final favourites = services.where((s) => s.isFavorite).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+    var filter = _chosenFilter ?? (favourites.isEmpty ? _all : _favourites);
+    if (filter == _favourites && favourites.isEmpty) filter = _all;
+    if (filter > 0 && !categories.any((c) => c.id == filter)) filter = _all;
+
+    final query = _query.text.trim().toLowerCase();
+    final sections = <(String?, List<Service>)>[
+      if (query.isNotEmpty)
+        (
+          null,
+          [
+            for (final s in services)
+              if ([
+                s.name,
+                s.serviceTypeName,
+                s.categoryName,
+              ].any((text) => (text ?? '').toLowerCase().contains(query)))
+                s,
+          ],
+        )
+      else if (filter == _favourites)
+        (null, favourites)
+      else
+        for (final c in categories)
+          if (filter == _all || filter == c.id)
+            (filter == _all ? c.name : null, services.where((s) => s.categoryId == c.id).toList()),
+    ];
+    final shown = {
+      for (final (_, list) in sections)
+        for (final s in list) s.id,
+    };
+    final others = query.isNotEmpty
+        ? const <Widget>[]
+        : [
+            for (final c in widget.chosen)
+              if (!shown.contains(c.serviceId)) c.row,
+          ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (favorites.isNotEmpty)
-          _section(
-            sectionKey: _favorites,
-            label: 'Favorites',
-            icon: Icons.star_rounded,
-            color: AppColors.warning,
-            background: AppColors.warningLight,
-            rows: () => favorites.map(widget.rowBuilder),
+        TextField(
+          controller: _query,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: 'Search services',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _query.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Clear search',
+                    onPressed: () => setState(_query.clear),
+                  ),
           ),
-        for (final category in widget.categories)
-          if (widget.services.any((s) => s.categoryId == category.id))
-            _section(
-              sectionKey: 'cat_${category.id}',
-              label: category.name,
-              icon: Icons.category_rounded,
-              color: AppColors.textSecondary,
-              background: AppColors.fill,
-              rows: () => _byType(widget.services.where((s) => s.categoryId == category.id)),
+        ),
+        if (query.isEmpty) ...[
+          const SizedBox(height: AppSpace.s),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (value, label) in [
+                  if (favourites.isNotEmpty) (_favourites, 'Favourites'),
+                  (_all, 'All'),
+                  for (final c in categories) (c.id!, c.name),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpace.s),
+                    child: ChoiceChip(
+                      label: Text(label),
+                      selected: value == filter,
+                      onSelected: (_) => setState(() => _chosenFilter = value),
+                    ),
+                  ),
+              ],
             ),
+          ),
+        ],
+        if (others.isNotEmpty) _section(widget.chosenLabel, others),
+        for (final (title, list) in sections)
+          if (list.isNotEmpty) _section(title, [for (final s in list) widget.rowBuilder(s)]),
+        if (query.isNotEmpty && shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.l),
+            child: Text(
+              'No service matches "${_query.text.trim()}".',
+              style: AppText.body,
+              textAlign: TextAlign.center,
+            ),
+          ),
       ],
     );
   }
 
   /// Services without a type first, then each type by name. Favourites come
   /// first within a type; otherwise the display order is kept.
-  Iterable<Widget> _byType(Iterable<Service> services) sync* {
-    final types = <String?, List<Service>>{};
+  List<Service> _inOrder(Iterable<Service> services) {
+    final types = <String, List<Service>>{};
     for (final s in services) {
-      types.putIfAbsent(s.serviceTypeName, () => []).add(s);
+      types.putIfAbsent(s.serviceTypeName ?? '', () => []).add(s);
     }
-    final names = types.keys.toList()
-      ..sort((a, b) => a == null ? -1 : (b == null ? 1 : a.compareTo(b)));
-    for (final name in names) {
-      if (name != null) yield _typeHeader(name);
-      yield* types[name]!.where((s) => s.isFavorite).map(widget.rowBuilder);
-      yield* types[name]!.where((s) => !s.isFavorite).map(widget.rowBuilder);
-    }
+    return [
+      for (final name in types.keys.toList()..sort()) ...[
+        ...types[name]!.where((s) => s.isFavorite),
+        ...types[name]!.where((s) => !s.isFavorite),
+      ],
+    ];
   }
 
-  Widget _typeHeader(String name) => Padding(
-    padding: const EdgeInsets.only(left: 4, top: 4, bottom: 4),
-    child: Row(
+  Widget _section(String? title, List<Widget> rows) => Padding(
+    padding: const EdgeInsets.only(top: AppSpace.m),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.account_tree_rounded, size: 13, color: AppColors.textSecondary),
-        const SizedBox(width: 4),
-        Text(
-          name,
-          style: AppText.labelStrong,
-        ),
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s),
+            child: Text(title, style: AppText.heading),
+          ),
+        AppCard(divided: true, children: rows),
       ],
     ),
   );
-
-  Widget _section({
-    required String sectionKey,
-    required String label,
-    required IconData icon,
-    required Color color,
-    required Color background,
-    required Iterable<Widget> Function() rows,
-  }) {
-    final isCollapsed = _collapsed.contains(sectionKey);
-    return Padding(
-      padding: widget.sectionPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          InkWell(
-            onTap: () => setState(() {
-              if (!_collapsed.add(sectionKey)) _collapsed.remove(sectionKey);
-            }),
-            borderRadius: BorderRadius.circular(AppRadius.small),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.small)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 14, color: color),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: AppText.row.copyWith(color: color),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    isCollapsed
-                        ? Icons.keyboard_arrow_down_rounded
-                        : Icons.keyboard_arrow_up_rounded,
-                    size: 18,
-                    color: color,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (!isCollapsed) ...[const SizedBox(height: 8), ...rows()],
-        ],
-      ),
-    );
-  }
 }
 
 /// A service that is added or removed by tapping it. Once selected its amount
@@ -148,7 +192,9 @@ class ServiceSelectRow extends StatefulWidget {
   /// The amount while selected, or null when it isn't.
   final double? amount;
   final bool fixedAmount;
-  final double amountWidth;
+
+  /// Shown under the name, after the service type.
+  final String? note;
   final VoidCallback onToggle;
   final ValueChanged<double> onAmountChanged;
 
@@ -157,7 +203,7 @@ class ServiceSelectRow extends StatefulWidget {
     required this.service,
     required this.amount,
     this.fixedAmount = false,
-    this.amountWidth = 80,
+    this.note,
     required this.onToggle,
     required this.onAmountChanged,
   });
@@ -174,8 +220,8 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
   @override
   void didUpdateWidget(covariant ServiceSelectRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Changed from outside, such as in the service's other row or by sharing a
-    // package price. What the user is typing already matches.
+    // Changed from outside, such as by sharing a package price. What the user
+    // is typing already matches.
     if (widget.amount == null || (double.tryParse(_amountCtrl.text) ?? 0) != widget.amount) {
       if (_amountCtrl.text != _text) _amountCtrl.text = _text;
     }
@@ -191,68 +237,66 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
   Widget build(BuildContext context) {
     final amount = widget.amount;
     final isSelected = amount != null;
-    return GestureDetector(
-      onTap: widget.onToggle,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? context.brandTint : Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(
-            color: isSelected ? context.brandColor : AppColors.divider,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: isSelected ? context.brandColor : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? context.brandColor : AppColors.textSecondary,
-                  width: 2,
-                ),
-              ),
-              child: isSelected
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
-                  : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                widget.service.name,
-                style: AppText.body.copyWith(fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal, color: isSelected ? AppColors.textPrimary : AppColors.textSecondary),
-              ),
-            ),
-            if (isSelected && !widget.fixedAmount)
-              SizedBox(
-                width: widget.amountWidth,
-                height: 32,
-                child: TextField(
-                  controller: _amountCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textAlign: TextAlign.right,
-                  decoration: const InputDecoration(
-                    prefixText: '₹',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                    isDense: true,
+    final details = [
+      if ((widget.service.serviceTypeName ?? '').isNotEmpty) widget.service.serviceTypeName!,
+      ?widget.note,
+    ].join(', ');
+    return Material(
+      color: isSelected ? context.brandTint : AppColors.surface,
+      child: Semantics(
+        checked: isSelected,
+        child: InkWell(
+          onTap: widget.onToggle,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.xs),
+              child: Row(
+                children: [
+                  Icon(
+                    isSelected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                    color: isSelected ? context.brandColor : AppColors.textSecondary,
                   ),
-                  onChanged: (v) => widget.onAmountChanged(double.tryParse(v) ?? 0),
-                ),
-              )
-            else
-              Text(
-                AppFormatters.formatCurrency(amount ?? widget.service.defaultPrice),
-                style: AppText.row.copyWith(color: isSelected ? AppColors.warning : AppColors.textSecondary),
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(widget.service.name, style: AppText.row),
+                        if (details.isNotEmpty) Text(details, style: AppText.label),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s),
+                  if (isSelected && !widget.fixedAmount)
+                    SizedBox(
+                      width: 96,
+                      child: TextField(
+                        controller: _amountCtrl,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        textAlign: TextAlign.right,
+                        style: AppText.row,
+                        decoration: const InputDecoration(
+                          prefixText: '₹',
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: AppSpace.m,
+                            vertical: AppSpace.m,
+                          ),
+                          isDense: true,
+                        ),
+                        onChanged: (v) => widget.onAmountChanged(double.tryParse(v) ?? 0),
+                      ),
+                    )
+                  else
+                    Text(
+                      AppFormatters.formatCurrency(amount ?? widget.service.defaultPrice),
+                      style: AppText.row,
+                    ),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
       ),
     );

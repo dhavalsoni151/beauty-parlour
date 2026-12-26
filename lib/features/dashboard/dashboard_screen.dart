@@ -18,6 +18,7 @@ import '../../shared/widgets/brand_logo.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../settings/backup_reminder_card.dart';
+import '../visits/unfinished_bill.dart';
 import 'due_expenses_card.dart';
 
 /// Today at a glance: money collected, what needs attention, and today's
@@ -45,6 +46,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     await Future.wait([
       context.read<DashboardProvider>().loadDashboard(),
       context.read<AppointmentProvider>().loadUpcomingAppointments(),
+      UnfinishedBill.load(),
     ]);
   }
 
@@ -136,6 +138,25 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         const SizedBox(height: AppSpace.xl),
         const SectionHeader(title: 'Needs attention'),
         const SizedBox(height: AppSpace.s),
+        ValueListenableBuilder(
+          valueListenable: UnfinishedBill.current,
+          builder: (context, unfinished, _) => unfinished == null
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.m),
+                  child: AppCard(
+                    divided: true,
+                    children: [
+                      AppRow(
+                        leading: const Icon(Icons.edit_note_rounded, color: AppColors.warning),
+                        title: 'Unfinished bill',
+                        subtitle: unfinished.summary,
+                        onTap: () => _open('/new-visit?continue=true'),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
         AppCard(
           divided: true,
           children: [

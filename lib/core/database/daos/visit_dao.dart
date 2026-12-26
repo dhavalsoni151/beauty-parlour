@@ -3,6 +3,7 @@ import '../../models/appointment_models.dart';
 import '../../models/visit_models.dart';
 import '../../utils/formatters.dart';
 import 'bill_state.dart';
+import 'settings_dao.dart';
 import 'coupon_dao.dart';
 import 'db_exceptions.dart';
 
@@ -36,6 +37,9 @@ class VisitDao {
           ..['created_date'] = createdAt;
         await txn.insert('payments', map);
       }
+      // This was that bill, or replaced it. Together with saving it, so that a
+      // bill can't be continued and saved a second time.
+      await txn.delete('settings', where: 'key = ?', whereArgs: [SettingsDao.unfinishedBill]);
       if (appointmentId != null) {
         final completed = await txn.update(
           'appointments',
@@ -65,6 +69,20 @@ class VisitDao {
       ORDER BY v.visit_date DESC, v.id DESC LIMIT 1
     ''', [customerId]);
     return rows.isEmpty ? null : get(rows.first['id'] as int);
+  }
+
+  /// The customers with the latest visits, latest first.
+  Future<List<int>> getRecentCustomerIds({int limit = 5}) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT v.customer_id FROM visits v
+      JOIN customers c ON c.id = v.customer_id AND c.is_active = 1
+      WHERE ${notCancelled('v')}
+      GROUP BY v.customer_id
+      ORDER BY MAX(v.visit_date) DESC, MAX(v.id) DESC
+      LIMIT ?
+    ''', [limit]);
+    return [for (final r in rows) r['customer_id'] as int];
   }
 
   /// Updates an existing visit's details and replaces its service lines.

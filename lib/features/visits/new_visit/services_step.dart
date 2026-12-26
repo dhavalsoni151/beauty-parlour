@@ -8,25 +8,25 @@ import '../../../core/providers/category_provider.dart';
 import '../../../core/providers/package_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import '../../../shared/widgets/design.dart';
 import '../../../shared/widgets/load_and_save.dart';
 import '../../../shared/widgets/service_dialog.dart';
 import '../../../shared/widgets/service_picker.dart';
 import '../../packages/package_picker_sheet.dart';
 import '../bill_draft.dart';
-import 'bill_summary.dart';
-import 'step_header.dart';
 
-/// Step 2 of a new visit: choose services or a package, and any discount.
+/// Step 2 of a new visit: choose services or a package.
 class ServicesStep extends StatelessWidget {
   final BillDraft bill;
   final Customer customer;
+  final DateTime? lastVisitDate;
   final DateTime visitDate;
 
   /// Called after [bill] was changed.
   final VoidCallback onChanged;
   final VoidCallback onChangeCustomer;
-  final VoidCallback onProceed;
 
   /// Null when there is no earlier visit to repeat.
   final VoidCallback? onRepeatLastVisit;
@@ -35,10 +35,10 @@ class ServicesStep extends StatelessWidget {
     super.key,
     required this.bill,
     required this.customer,
+    this.lastVisitDate,
     required this.visitDate,
     required this.onChanged,
     required this.onChangeCustomer,
-    required this.onProceed,
     this.onRepeatLastVisit,
   });
 
@@ -72,139 +72,180 @@ class ServicesStep extends StatelessWidget {
     onChanged();
   }
 
-  Widget _serviceRow(Service service) {
-    final line = bill.lineFor(service);
-    return ServiceSelectRow(
-      service: service,
-      amount: line?.price,
-      fixedAmount: line?.isPackageItem ?? false,
-      onToggle: () {
-        bill.toggle(service);
-        onChanged();
-      },
-      onAmountChanged: (amount) {
-        line?.price = amount;
-        onChanged();
-      },
-    );
-  }
+  Widget _row(Service service, BillLine? line) => ServiceSelectRow(
+    key: ObjectKey(line?.service ?? service),
+    service: service,
+    amount: line?.price,
+    fixedAmount: line?.isPackageItem ?? false,
+    note: line == null
+        ? null
+        : [
+            if (line.isPackageItem) 'In the package',
+            if (line.quantity > 1)
+              '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
+          ].join(', ').orNull,
+    onToggle: () {
+      line == null ? bill.toggle(service) : bill.remove(line);
+      onChanged();
+    },
+    onAmountChanged: (amount) {
+      line?.price = amount;
+      onChanged();
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<CategoryProvider, ServiceProvider>(
-      builder: (context, catProvider, svcProvider, _) {
-        final services = svcProvider.allServices.where((s) => s.isActive).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            StepHeader(
-              'Add Services',
-              Icons.spa_rounded,
-              step: 1,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (context.shows(AppFeature.packages))
-                    IconButton(
-                      icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.warning),
-                      tooltip: 'Add Package',
-                      onPressed: () => _addPackage(context),
-                    ),
-                  IconButton(
-                    icon: Icon(Icons.add_circle_rounded, color: context.brandColor),
-                    tooltip: 'Add New Service',
-                    onPressed: () => showServiceDialog(context, brief: true),
-                  ),
-                ],
-              ),
+    final categories = context.watch<CategoryProvider>().activeCategories;
+    final services = context.watch<ServiceProvider>().allServices.where((s) => s.isActive).toList();
+    void addService() => showServiceDialog(context, brief: true);
+    return ListView(
+      padding: const EdgeInsets.all(AppSpace.l),
+      children: [
+        _customerCard(),
+        ..._shortcuts(context),
+        if (bill.package case final package?) ...[
+          const SizedBox(height: AppSpace.m),
+          _packageCard(package),
+        ],
+        const SizedBox(height: AppSpace.m),
+        if (services.isEmpty && bill.lines.isEmpty)
+          EmptyState(
+            title: 'No Services Yet',
+            subtitle: 'Add a service to start billing this customer',
+            icon: Icons.spa_rounded,
+            actionLabel: 'Add Service',
+            onAction: addService,
+          )
+        else ...[
+          ServicePicker(
+            categories: categories,
+            services: services,
+            rowBuilder: (service) => _row(service, bill.lineFor(service)),
+            chosen: [
+              for (final line in bill.lines)
+                (serviceId: line.service.id, row: _row(line.service, line)),
+            ],
+            chosenLabel: 'On this bill',
+          ),
+          const SizedBox(height: AppSpace.s),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: addService,
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Add New Service'),
             ),
-            // Customer chip
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Row(
-                children: [
-                  Icon(Icons.person_rounded, size: 16, color: context.brandColor),
-                  const SizedBox(width: 8),
-                  Text(
-                    customer.name,
-                    style: AppText.row.copyWith(color: context.brandColor),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: onChangeCustomer,
-                    child: const Text('Change'),
-                  ),
-                ],
-              ),
-            ),
-            if ((customer.allergies ?? '').isNotEmpty)
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.errorLight,
-                  borderRadius: BorderRadius.circular(AppRadius.medium),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Allergies: ${customer.allergies}',
-                        style: AppText.row.copyWith(color: AppColors.error),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: services.isEmpty
-                  ? EmptyState(
-                      title: 'No Services Yet',
-                      subtitle: 'Add a service to start billing this customer',
-                      icon: Icons.spa_rounded,
-                      actionLabel: 'Add Service',
-                      onAction: () => showServiceDialog(context, brief: true),
-                    )
-                  : CustomScrollView(
-                      slivers: [
-                        if (onRepeatLastVisit != null && bill.lines.isEmpty)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                              child: OutlinedButton.icon(
-                                onPressed: onRepeatLastVisit,
-                                icon: const Icon(Icons.replay_rounded, size: 18),
-                                label: const Text('Repeat Last Visit'),
-                              ),
-                            ),
-                          ),
-                        SliverToBoxAdapter(
-                          child: ServicePicker(
-                            categories: catProvider.activeCategories,
-                            services: services,
-                            rowBuilder: _serviceRow,
-                            sectionPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                          ),
-                        ),
-                        if (bill.lines.isNotEmpty)
-                          SliverToBoxAdapter(
-                            child: BillSummary(
-                              bill: bill,
-                              visitDate: visitDate,
-                              onChanged: onChanged,
-                              onProceed: onProceed,
-                            ),
-                          ),
-                        const SliverToBoxAdapter(child: SizedBox(height: 80)),
-                      ],
-                    ),
-            ),
-          ],
-        );
-      },
+          ),
+        ],
+      ],
     );
   }
+
+  Widget _customerCard() => AppCard(
+    children: [
+      Row(
+        children: [
+          InitialsAvatar(customer.name),
+          const SizedBox(width: AppSpace.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(customer.name, style: AppText.row),
+                if (lastVisitDate != null)
+                  Text(
+                    'Last visit ${AppFormatters.formatDate(lastVisitDate!)}',
+                    style: AppText.label,
+                  )
+                else if ((customer.phone ?? '').isNotEmpty)
+                  Text(customer.phone!, style: AppText.label),
+              ],
+            ),
+          ),
+          TextButton(onPressed: onChangeCustomer, child: const Text('Change')),
+        ],
+      ),
+      if ((customer.allergies ?? '').isNotEmpty) ...[
+        const SizedBox(height: AppSpace.s),
+        Notice('Allergies: ${customer.allergies}', tone: NoticeTone.problem),
+      ],
+    ],
+  );
+
+  List<Widget> _shortcuts(BuildContext context) {
+    final buttons = [
+      if (onRepeatLastVisit != null && bill.lines.isEmpty)
+        OutlinedButton.icon(
+          onPressed: onRepeatLastVisit,
+          icon: const Icon(Icons.replay_rounded, size: 20),
+          label: const Text('Repeat Last'),
+        ),
+      if (context.shows(AppFeature.packages))
+        OutlinedButton.icon(
+          onPressed: () => _addPackage(context),
+          icon: const Icon(Icons.card_giftcard_rounded, size: 20),
+          label: const Text('Package'),
+        ),
+    ];
+    if (buttons.isEmpty) return const [];
+    return [
+      const SizedBox(height: AppSpace.m),
+      Row(
+        children: [
+          for (final (i, button) in buttons.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpace.m),
+            Expanded(child: button),
+          ],
+        ],
+      ),
+    ];
+  }
+
+  Widget _packageCard(Package package) {
+    final amounts = bill.packageAmounts(package);
+    String money(double amount) => AppFormatters.formatCurrency(amount);
+    return AppCard(
+      divided: true,
+      children: [
+        AppRow(
+          leading: const Icon(Icons.card_giftcard_rounded, color: AppColors.textSecondary),
+          title: package.name,
+          subtitle: amounts.discount > 0
+              ? '${money(amounts.charged)} instead of ${money(amounts.normal)}'
+              : money(amounts.charged),
+          trailing: IconButton(
+            icon: const Icon(Icons.close_rounded, size: 20),
+            tooltip: 'Remove Package',
+            onPressed: () {
+              bill.removePackage();
+              onChanged();
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The total so far and the way on. It belongs in [Scaffold.bottomNavigationBar],
+/// so that messages appear above it.
+class ServicesBar extends StatelessWidget {
+  final BillDraft bill;
+  final VoidCallback onProceed;
+  const ServicesBar({super.key, required this.bill, required this.onProceed});
+
+  @override
+  Widget build(BuildContext context) => BottomActionBar(
+    label: bill.servicesLabel,
+    value: AppFormatters.formatCurrency(bill.total),
+    button: ElevatedButton(
+      onPressed: bill.lines.isEmpty ? null : onProceed,
+      child: const Text('Continue'),
+    ),
+  );
+}
+
+extension on String {
+  String? get orNull => isEmpty ? null : this;
 }

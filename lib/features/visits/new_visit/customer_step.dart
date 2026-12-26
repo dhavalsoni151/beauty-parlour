@@ -5,13 +5,14 @@ import '../../../core/models/customer_models.dart';
 import '../../../core/providers/customer_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/customer_dialogs.dart';
-import 'step_header.dart';
 import '../../../shared/widgets/design.dart';
 
 /// Step 1 of a new visit: choose the customer, or add one.
 class CustomerStep extends StatefulWidget {
+  /// The customers who came last, latest first. They are listed before the rest.
+  final List<int> recentIds;
   final ValueChanged<Customer> onSelected;
-  const CustomerStep({super.key, required this.onSelected});
+  const CustomerStep({super.key, this.recentIds = const [], required this.onSelected});
 
   @override
   State<CustomerStep> createState() => _CustomerStepState();
@@ -27,129 +28,93 @@ class _CustomerStepState extends State<CustomerStep> {
   }
 
   Future<void> _createNewCustomer() async {
-    final created = await showNewCustomerDialog(context);
+    final created = await showNewCustomerDialog(context, typed: _queryCtrl.text);
     if (created != null && mounted) widget.onSelected(created);
   }
 
   @override
   Widget build(BuildContext context) {
-    final query = _queryCtrl.text;
-    final customers =
-        context
-            .watch<CustomerProvider>()
-            .allCustomers
-            .where(
-              (c) =>
-                  c.name.toLowerCase().contains(query.toLowerCase()) ||
-                  (c.phone?.contains(query) ?? false),
-            )
-            .toList()
-          ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final query = _queryCtrl.text.trim().toLowerCase();
+    final customers = context.watch<CustomerProvider>().allCustomers
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final byId = {for (final c in customers) c.id: c};
+    final recent = [for (final id in widget.recentIds) ?byId[id]];
+    // Headings and customers, each shown once.
+    final items = query.isNotEmpty
+        ? <Object>[
+            for (final c in customers)
+              if (c.name.toLowerCase().contains(query) || (c.phone?.contains(query) ?? false)) c,
+          ]
+        : <Object>[
+            if (recent.isNotEmpty) ...['Recent', ...recent],
+            if (recent.length < customers.length) ...[
+              recent.isEmpty ? 'All customers' : 'Other customers',
+              for (final c in customers)
+                if (!widget.recentIds.contains(c.id)) c,
+            ],
+          ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const StepHeader('Select Customer', Icons.person_rounded, step: 0),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: TextField(
-            controller: _queryCtrl,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: 'Search by name or phone...',
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
-              suffixIcon: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_queryCtrl.text.isNotEmpty)
-                    IconButton(
-                      icon: const Icon(Icons.clear_rounded, color: AppColors.textSecondary, size: 18),
-                      onPressed: () => setState(_queryCtrl.clear),
-                    ),
-                ],
+          padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, AppSpace.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _queryCtrl,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Search by name or phone',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _queryCtrl.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          tooltip: 'Clear search',
+                          onPressed: () => setState(_queryCtrl.clear),
+                        ),
+                ),
               ),
-            ),
-          ),
-        ),
-        // New customer button
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: OutlinedButton.icon(
-            onPressed: _createNewCustomer,
-            icon: const Icon(Icons.person_add_rounded, size: 18),
-            label: const Text('New Customer'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Text(
-            _queryCtrl.text.isEmpty
-                ? '${customers.length} customers · tap to select'
-                : '${customers.length} results',
-            style: AppText.labelStrong,
+              const SizedBox(height: AppSpace.m),
+              OutlinedButton.icon(
+                onPressed: _createNewCustomer,
+                icon: const Icon(Icons.person_add_rounded, size: 20),
+                label: const Text('New Customer'),
+              ),
+            ],
           ),
         ),
         Expanded(
-          child: customers.isEmpty
-              ? const Center(
-                  child: Text('No customers found', style: AppText.body),
+          child: items.isEmpty
+              ? Center(
+                  child: Text(
+                    query.isEmpty ? 'No customers yet' : 'No customers found',
+                    style: AppText.body,
+                  ),
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
-                  itemCount: customers.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) {
-                    final c = customers[i];
-                    return Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(AppRadius.medium),
-                        onTap: () => widget.onSelected(c),
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(AppRadius.medium),
-                            border: Border.all(color: AppColors.divider),
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.xl),
+                  itemCount: items.length,
+                  itemBuilder: (context, i) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.s),
+                    child: switch (items[i]) {
+                      final Customer c => AppCard(
+                        divided: true,
+                        children: [
+                          AppRow(
+                            leading: InitialsAvatar(c.name),
+                            title: c.name,
+                            subtitle: (c.phone ?? '').isEmpty ? null : c.phone,
+                            onTap: () => widget.onSelected(c),
                           ),
-                          child: Row(
-                            children: [
-                              InitialsAvatar(c.name, radius: 22),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      c.name,
-                                      style: AppText.row,
-                                    ),
-                                    if (c.phone != null && c.phone!.isNotEmpty)
-                                      Text(
-                                        c.phone!,
-                                        style: AppText.label,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: context.brandTint,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: context.brandColor,
-                                  size: 18,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
                       ),
-                    );
-                  },
+                      final heading => Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.s),
+                        child: Text('$heading', style: AppText.heading),
+                      ),
+                    },
+                  ),
                 ),
         ),
       ],

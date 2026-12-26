@@ -20,23 +20,18 @@ void main() {
     await openNewVisit(tester);
     await tester.tap(find.text('Asha'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cut'));
-    await tester.tap(find.text('Colour').first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, '800').first, '900');
+    await chooseService(tester, 'Cut');
+    await chooseService(tester, 'Colour');
+    await tester.enterText(find.widgetWithText(TextField, '800'), '900');
     await tester.pump();
-    await tester.tap(find.text('%'));
-    await tester.pump();
-    await tester.enterText(find.widgetWithText(TextField, '0%'), '10');
-    await tester.pump();
+    expect(find.text('₹1,100'), findsOneWidget);
+    await continueToPayment(tester);
+    await enterDiscount(tester, '10', percent: true);
     expect(find.text('₹990'), findsOneWidget);
-
-    await tester.tap(find.text('Proceed to Payment →'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('UPI'));
-    await tester.enterText(find.widgetWithText(TextField, 'Amount Paid'), '400');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount Received'), '400');
     await tester.pump();
-    expect(find.text('Pending: ₹590'), findsOneWidget);
+    expect(find.text('Partly paid, ₹590 still to pay'), findsOneWidget);
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
     expect(find.text('Visit Saved!'), findsOneWidget);
@@ -56,12 +51,10 @@ void main() {
     await openNewVisit(tester);
     await tester.tap(find.text('Asha'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Colour').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Proceed to Payment →'));
-    await tester.pumpAndSettle();
+    await chooseService(tester, 'Colour');
+    await continueToPayment(tester);
     expect(find.text('Add Another Payment Method'), findsNothing);
-    await tester.enterText(find.widgetWithText(TextField, 'Amount Paid'), '300');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount Received'), '300');
     await tester.pump();
 
     // Added, removed and added again.
@@ -70,12 +63,13 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'UPI Amount'), '900');
     await tester.pump();
     expect(find.widgetWithText(TextField, '500'), findsOneWidget);
+    expect(find.text('Only ₹500 is left to pay.'), findsOneWidget);
     await tester.tap(find.byTooltip('Remove This Payment'));
     await tester.pumpAndSettle();
-    expect(find.text('Pending: ₹500'), findsOneWidget);
+    expect(find.text('Partly paid, ₹500 still to pay'), findsOneWidget);
     await tester.tap(find.text('Add Another Payment Method'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rest'));
+    await tester.tap(find.text('Rest ₹500'));
     await tester.pump();
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
@@ -111,11 +105,9 @@ void main() {
     await settleApp(tester);
     await tester.tap(find.text('Asha'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cut'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Proceed to Payment →'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Full'));
+    await chooseService(tester, 'Cut');
+    await continueToPayment(tester);
+    await tester.tap(find.textContaining('Full '));
     await tester.pump();
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
@@ -126,16 +118,15 @@ void main() {
     await openNewVisit(tester, package: true);
     await tester.tap(find.text('Asha'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add Package'));
+    await tester.tap(find.text('Package'));
     await settleApp(tester);
     await tester.tap(find.text('Bridal'));
     await settleApp(tester);
-    expect(find.text('Cut (Package)'), findsOneWidget);
-    await tester.tap(find.text('Facial').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Proceed to Payment →'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Full'));
+    expect(find.text('In the package'), findsNWidgets(2));
+    expect(find.text('₹850 instead of ₹1,000'), findsOneWidget);
+    await chooseService(tester, 'Facial');
+    await continueToPayment(tester);
+    await tester.tap(find.textContaining('Full '));
     await tester.pump();
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
@@ -159,23 +150,25 @@ void main() {
     await openNewVisit(tester, package: true);
     await tester.tap(find.text('Asha'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add Package'));
+    await tester.tap(find.text('Package'));
     await settleApp(tester);
     await tester.tap(find.text('Bridal'));
     await settleApp(tester);
-    await tester.tap(find.text('Cut'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bill Summary'), findsNothing);
+    expect(find.text('Bridal'), findsOneWidget);
+    await chooseService(tester, 'Cut');
+    expect(find.text('Bridal'), findsNothing);
+    expect(find.text('0 services'), findsOneWidget);
   });
 
   testWidgets('going back keeps the bill, and the customer can be changed', (tester) async {
     await openNewVisit(tester);
     await tester.tap(find.text('Asha'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cut'));
+    await chooseService(tester, 'Cut');
+    await continueToPayment(tester);
+    await enterDiscount(tester, '50');
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, '₹0'), '50');
-    await tester.pump();
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'bin');
@@ -183,9 +176,8 @@ void main() {
     expect(find.text('Asha'), findsNothing);
     await tester.tap(find.text('Bina'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, '50'), findsOneWidget);
-    await tester.tap(find.text('Proceed to Payment →'));
-    await tester.pumpAndSettle();
+    expect(find.text('₹150'), findsOneWidget);
+    await continueToPayment(tester);
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
 
@@ -206,7 +198,7 @@ void main() {
       await settleApp(tester);
     }
 
-    await tester.tap(find.byTooltip('Add New Service'));
+    await tester.tap(find.text('Add New Service'));
     await settleApp(tester);
     expect(find.text('Description (Optional)'), findsNothing);
     await add('cut');
@@ -215,6 +207,8 @@ void main() {
     await tester.pumpAndSettle();
     await add('Waxing');
     expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pumpAndSettle();
     expect(find.text('Waxing'), findsOneWidget);
   });
 
@@ -262,9 +256,8 @@ void main() {
 
     Future<void> expectRepeated(WidgetTester tester) async {
       expect(find.text('Left out because no longer offered: Facial'), findsOneWidget);
-      expect(find.text('Repeat Last Visit'), findsNothing);
-      await tester.tap(find.text('Proceed to Payment →'));
-      await tester.pumpAndSettle();
+      expect(find.text('Repeat Last'), findsNothing);
+      await continueToPayment(tester);
       await tester.tap(find.text('Save Bill'));
       await settleApp(tester);
       final visit = await tester.runAsync(() => VisitDao().get(4));
@@ -279,12 +272,12 @@ void main() {
       await openScreen(tester, const NewVisitScreen());
       await tester.tap(find.text('Bina'));
       await settleApp(tester);
-      expect(find.text('Repeat Last Visit'), findsNothing);
+      expect(find.text('Repeat Last'), findsNothing);
       await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Asha'));
       await settleApp(tester);
-      await tester.tap(find.text('Repeat Last Visit'));
+      await tester.tap(find.text('Repeat Last'));
       await tester.pump();
       await expectRepeated(tester);
     });

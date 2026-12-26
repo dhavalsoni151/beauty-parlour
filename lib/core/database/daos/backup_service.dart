@@ -4,6 +4,7 @@ import '../app_database.dart';
 import '../broken_links.dart';
 import '../migration_mapping.dart';
 import 'db_exceptions.dart';
+import 'settings_dao.dart';
 
 /// Handles JSON backup/export and restore/import. JSON is used ONLY here (for
 /// backup and migration) — never as the live store.
@@ -148,7 +149,8 @@ class BackupService {
 
   List<Map<String, dynamic>> _withoutDeviceSettings(Object? rows) => _rows(rows)
       .map(_map)
-      .where((r) => !deviceOnlySettings.contains(r['key']))
+      .where((r) =>
+          !deviceOnlySettings.contains(r['key']) && r['key'] != SettingsDao.unfinishedBill)
       .toList();
 
   bool _isNewSchema(Map<String, dynamic> data) {

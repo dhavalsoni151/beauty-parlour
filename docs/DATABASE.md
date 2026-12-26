@@ -58,7 +58,7 @@ Things to know:
 
 ### Settings keys
 
-`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `upi_id`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `service_due_message_template`, `birthday_message_template`, `appointment_message_template`, `diwali_message_template`, `karva_chauth_message_template`, `new_year_message_template`, `wedding_message_template`, `review_message_template`, `review_link`, `birthday_offer`, `birthday_offer_days`, `missed_you_message_template`, `instagram`, `website`, `map_link`, `message_footer`, `hidden_features`, `setup_step`, `monthly_sales_target`, `widget_show_names`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`
+`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `upi_id`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `service_due_message_template`, `birthday_message_template`, `appointment_message_template`, `diwali_message_template`, `karva_chauth_message_template`, `new_year_message_template`, `wedding_message_template`, `review_message_template`, `review_link`, `birthday_offer`, `birthday_offer_days`, `missed_you_message_template`, `instagram`, `website`, `map_link`, `message_footer`, `hidden_features`, `setup_step`, `monthly_sales_target`, `widget_show_names`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`, `unfinished_bill`
 
 ## Schema history
 
@@ -112,7 +112,7 @@ Restoring **replaces all data**, in this order:
 
 Files with `schemaVersion` 2 or higher, or a service types list, are loaded directly. Older files are converted.
 
-- Backups are not encrypted. They contain customer details, so store them privately. PIN settings (`BackupService.deviceOnlySettings`) are left out, and a restore keeps the phone's own PIN.
+- Backups are not encrypted. They contain customer details, so store them privately. PIN settings (`BackupService.deviceOnlySettings`) are left out, and a restore keeps the phone's own PIN. The unfinished bill (`unfinished_bill`) is left out too, and a restore removes it.
 - The files written for sharing are deleted when the app next starts, once they are an hour old. Android's automatic backup to a Google account is switched off.
 - The logo and payment QR image are included since schema version 21. Before that the payment image was a file, and backups held only its path. The app copies such a file into the database when it finds one, and removes the path (`scanner_image_path`).
 - The home screen asks for a backup when the last one is more than 7 days old. **Later** hides this for a day.

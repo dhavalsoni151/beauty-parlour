@@ -90,6 +90,7 @@ final GoRouter _router = GoRouter(
           fromAppointmentId: fromAppointmentId != null ? int.tryParse(fromAppointmentId) : null,
           editVisitId: editVisitId != null ? int.tryParse(editVisitId) : null,
           repeatLastVisit: s.uri.queryParameters['repeat'] == 'true',
+          continueUnfinished: s.uri.queryParameters['continue'] == 'true',
         );
       },
     ),

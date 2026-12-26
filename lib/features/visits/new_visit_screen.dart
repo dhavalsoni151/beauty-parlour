@@ -15,12 +15,15 @@ import '../../core/providers/package_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'bill_draft.dart';
 import 'new_visit/customer_step.dart';
 import 'new_visit/payment_step.dart';
 import 'new_visit/services_step.dart';
 import 'new_visit/visit_saved_dialog.dart';
+import 'unfinished_bill.dart';
 
 /// Makes a bill in three steps, or edits a saved one. The rules for its amounts
 /// are in [BillDraft].
@@ -33,12 +36,16 @@ class NewVisitScreen extends StatefulWidget {
 
   /// Fills the bill from the customer's last visit.
   final bool repeatLastVisit;
+
+  /// Continues the unfinished bill without asking.
+  final bool continueUnfinished;
   const NewVisitScreen({
     super.key,
     this.preselectedCustomerId,
     this.fromAppointmentId,
     this.editVisitId,
     this.repeatLastVisit = false,
+    this.continueUnfinished = false,
   });
 
   @override
@@ -47,17 +54,28 @@ class NewVisitScreen extends StatefulWidget {
 
 class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   int _step = 0; // 0 = customer, 1 = services, 2 = payment
+
+  /// Where Back leaves this screen: a bill opened for a customer starts at its
+  /// services.
+  int _firstStep = 0;
   BillDraft _bill = BillDraft();
   Customer? _customer;
 
   /// The customer's last visit, which a new bill can repeat.
   Visit? _lastVisit;
   Appointment? _appointment;
+  List<int> _recentCustomerIds = const [];
   DateTime _visitDate = DateTime.now();
   bool _isSaving = false;
   bool _isSaved = false;
 
+  /// Whether the user changed the bill since it was opened.
+  bool _isChanged = false;
+
   bool get _isEditing => widget.editVisitId != null;
+
+  /// Whether leaving now would lose something.
+  bool get _hasUnsaved => _isChanged && !_isSaved && (_isEditing || _bill.lines.isNotEmpty);
 
   @override
   void initState() {
@@ -80,6 +98,11 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     categories.throwIfLoadFailed();
     services.throwIfLoadFailed();
     customers.throwIfLoadFailed();
+
+    if (!_isEditing) {
+      _recentCustomerIds = await visits.getRecentCustomerIds();
+      if (await _continueUnfinished()) return;
+    }
 
     if (widget.editVisitId != null) {
       final visit = await visits.getVisit(widget.editVisitId!);
@@ -108,6 +131,101 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       }
     }
     if (!_isEditing) _bill.payments.first.method = method;
+    _firstStep = _step;
+  }
+
+  /// Offers the bill that was being made when the app closed. Returns true if it
+  /// is on the screen now.
+  Future<bool> _continueUnfinished() async {
+    final found = await UnfinishedBill.load();
+    if (found == null || !mounted) return false;
+    final customer = await context.read<CustomerProvider>().getCustomer(found.customerId);
+    if (!mounted) return false;
+    if (customer == null || !(widget.continueUnfinished || await _askToContinue(found.summary))) {
+      await UnfinishedBill.clear();
+      return false;
+    }
+    if (!mounted) return false;
+    // The price stays as it was typed, but the service must still exist.
+    final existing = {for (final s in context.read<ServiceProvider>().allServices) s.id};
+    final missing = [
+      for (final line in found.bill.lines)
+        if (!existing.contains(line.service.id)) line,
+    ];
+    missing.forEach(found.bill.remove);
+    _bill = found.bill;
+    _customer = customer;
+    _visitDate = found.visitDate;
+    _step = found.step.clamp(1, _bill.lines.isEmpty ? 1 : 2);
+    _isChanged = true;
+    if (found.appointmentId != null) {
+      final booked = await context.read<AppointmentProvider>().getAppointment(found.appointmentId!);
+      if (booked?.status == AppointmentStatus.pending) _appointment = booked;
+    }
+    if (missing.isNotEmpty && mounted) {
+      _showMessage(
+        'Left out because no longer offered: ${missing.map((l) => l.service.name).join(', ')}',
+      );
+    }
+    return true;
+  }
+
+  Future<bool> _askToContinue(String summary) async {
+    final wanted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Unfinished Bill'),
+          content: Text('This bill was not saved: $summary.', style: AppText.body),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Discard It')),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Continue Bill'),
+            ),
+          ],
+        ),
+      ),
+    );
+    // Closed with the screen rather than by a choice: keep the bill.
+    return wanted ?? true;
+  }
+
+  /// Called after every change. A new bill is kept in case the app closes.
+  void _onChanged() {
+    setState(() {
+      _isChanged = true;
+      _bill.limitPayments();
+    });
+    _keep();
+  }
+
+  Future<void> _keep() async {
+    if (_isEditing || _isSaving || _isSaved || !_isChanged) return;
+    final customer = _customer;
+    try {
+      if (_bill.lines.isEmpty) {
+        await UnfinishedBill.clear();
+      } else if (customer != null) {
+        await UnfinishedBill(
+          customerId: customer.id!,
+          customerName: customer.name,
+          step: _step,
+          visitDate: _visitDate,
+          appointmentId: _appointment?.id,
+          bill: _bill,
+        ).store();
+      }
+    } catch (e) {
+      debugPrint('Keeping the unfinished bill failed: $e'); // billing goes on
+    }
+  }
+
+  void _goTo(int step) {
+    setState(() => _step = step);
+    _keep();
   }
 
   Future<void> _findLastVisit(Customer customer) async {
@@ -130,7 +248,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         .where((s) => s.isActive && categories.contains(s.categoryId))
         .toList();
     final missing = _bill.repeat(last, offered);
-    setState(() {});
+    // Opened from the profile to repeat it: nothing was entered here yet.
+    isLoading ? setState(() {}) : _onChanged();
     if (missing.isNotEmpty) {
       _showMessage('Left out because no longer offered: ${missing.join(', ')}');
     }
@@ -201,6 +320,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       // The visit is saved from here on. A failed refresh must not be reported
       // as a failed save, or the user would enter the visit again.
       _isSaved = true;
+      UnfinishedBill.current.value = null; // the DAO cleared it
       if (!mounted) return;
       await _refreshOtherScreens();
       if (!mounted) return;
@@ -235,50 +355,79 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   // it always lands on the customer list instead of the (already saved) bill form.
   void _leaveToCustomers() => context.go('/customers');
 
-  void _close() {
-    if (_isEditing) {
-      context.pop(_isSaved);
-    } else if (_isSaved) {
-      _leaveToCustomers();
-    } else {
-      context.pop();
+  /// Back, in the app bar and on the phone: the step before, then out.
+  Future<void> _back() async {
+    if (_isSaving) return;
+    if (_isSaved && !_isEditing) return _leaveToCustomers();
+    if (_step > _firstStep && !_isSaved) return _goTo(_step - 1);
+    if (_hasUnsaved) {
+      final discard = await ConfirmDialog.show(
+        context,
+        title: _isEditing ? 'Discard Changes?' : 'Discard This Bill?',
+        message: _isEditing
+            ? 'The bill stays as it was before.'
+            : '${_customer?.name ?? 'It'}: ${_bill.servicesLabel}, '
+                  '${AppFormatters.formatCurrency(_bill.total)}. It has not been saved.',
+        confirmLabel: 'Discard',
+        confirmColor: AppColors.error,
+      );
+      if (!discard || !mounted) return;
+      if (!_isEditing) {
+        // Leaving must work even if this fails; the bill is then offered again.
+        await UnfinishedBill.clear().catchError((Object e) => debugPrint('$e'));
+        if (!mounted) return;
+      }
     }
+    _isEditing ? context.pop(_isSaved) : context.pop();
   }
-
-  void _rebuild() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
     final customer = _customer;
     return PopScope(
-      canPop: !_isSaved || _isEditing,
+      canPop:
+          isLoading ||
+          loadFailed ||
+          (_step <= _firstStep && !_hasUnsaved && !_isSaving && (!_isSaved || _isEditing)),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_isEditing) _leaveToCustomers();
+        if (!didPop) _back();
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: Text(_isEditing ? 'Edit Visit' : 'New Visit'),
-          leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _close),
+          title: Text(const ['New Visit', 'Services', 'Payment'][_step]),
+          leading: BackButton(onPressed: isLoading || loadFailed ? null : _back),
           actions: [
-            if (_step > 0 && !_isSaved)
-              TextButton(
-                onPressed: () => setState(() => _step = _step - 1),
-                child: const Text('Back'),
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpace.l),
+              child: Text(
+                _isEditing ? 'Bill #${widget.editVisitId}' : 'Step ${_step + 1} of 3',
+                style: AppText.body,
               ),
+            ),
           ],
+          bottom: _isEditing ? null : _Progress(_step),
         ),
+        bottomNavigationBar: isLoading || loadFailed || customer == null
+            ? null
+            : switch (_step) {
+                1 => ServicesBar(bill: _bill, onProceed: () => _goTo(2)),
+                2 => PaymentBar(bill: _bill, isSaving: _isSaving, isSaved: _isSaved, onSave: _save),
+                _ => null,
+              },
         body: whenLoaded(
           () => IndexedStack(
             index: _step,
             children: [
               CustomerStep(
+                recentIds: _recentCustomerIds,
                 onSelected: (chosen) {
                   setState(() {
                     _customer = chosen;
                     _lastVisit = null;
                     _step = 1;
                   });
+                  _keep();
                   if (!_isEditing && _appointment == null) _findLastVisit(chosen);
                 },
               ),
@@ -286,24 +435,25 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                 ServicesStep(
                   bill: _bill,
                   customer: customer,
+                  lastVisitDate: DateTime.tryParse(_lastVisit?.visitDate ?? ''),
                   visitDate: _visitDate,
-                  onChanged: _rebuild,
+                  onChanged: _onChanged,
                   onRepeatLastVisit: _lastVisit == null ? null : _repeatLastVisit,
                   onChangeCustomer: () => setState(() {
-                    _step = 0;
+                    _step = _firstStep = 0;
                     _customer = null;
                   }),
-                  onProceed: () => setState(() => _step = 2),
                 ),
                 PaymentStep(
                   bill: _bill,
                   customer: customer,
                   visitDate: _visitDate,
-                  isSaving: _isSaving,
                   isSaved: _isSaved,
-                  onChanged: _rebuild,
-                  onDateChanged: (date) => setState(() => _visitDate = date),
-                  onSave: _save,
+                  onChanged: _onChanged,
+                  onDateChanged: (date) {
+                    _visitDate = date;
+                    _onChanged();
+                  },
                 ),
               ],
             ],
@@ -312,4 +462,36 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       ),
     );
   }
+}
+
+/// How far along the bill is, under the title.
+class _Progress extends StatelessWidget implements PreferredSizeWidget {
+  final int step;
+  const _Progress(this.step);
+
+  @override
+  Size get preferredSize => const Size.fromHeight(12);
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.s),
+      child: Row(
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpace.xs),
+            Expanded(
+              child: Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  color: i <= step ? context.brandColor : AppColors.divider,
+                  borderRadius: BorderRadius.circular(AppRadius.small),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
