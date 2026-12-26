@@ -40,6 +40,29 @@ Valid until {offer_expiry}
 
 With love,
 {parlour_name}''',
+  ),
+  appointment(
+    title: 'Appointment message',
+    settingKey: 'appointment_message_template',
+    variables: [
+      'customer_name',
+      'appointment_date',
+      'appointment_time',
+      'services',
+      'parlour_name',
+    ],
+    standardText: '''Hi {customer_name} 😊
+
+Your appointment is booked.
+
+📅 {appointment_date}
+🕒 {appointment_time}
+💇 {services}
+
+If you need to change it, please let us know.
+
+Thank you,
+{parlour_name}''',
   );
 
   const MessageTemplate({

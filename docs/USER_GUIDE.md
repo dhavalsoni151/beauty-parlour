@@ -51,6 +51,10 @@ When adding a customer under **Customers**, tap **Choose from Contacts** to fill
 
 Under **Appointments**, choose **Day** or **Week** to see bookings by the hour. Tap a booking to open it, or a free time to book it. In the week view, swipe sideways to see all the days.
 
+To book the same thing every few weeks, choose **Repeat** when adding the appointment. If you later change or cancel one, the app asks whether to include the later ones.
+
+After you save, the app offers a message confirming the date and time. Check it and share it, or tap **Not Now**.
+
 To get end times, open each service under **Services**, tap edit and fill in **Time Taken**.
 
 ## Keep beauty details

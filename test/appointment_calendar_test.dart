@@ -68,10 +68,10 @@ void main() {
     await addParlourData();
     final id = await _book(_at('10:00', '11:00'));
     final dao = AppointmentDao();
-    expect(await dao.getOverlapping(_at('10:30')), hasLength(1));
-    expect(await dao.getOverlapping((await dao.get(id))!), isEmpty);
+    expect(await dao.getOverlapping([_at('10:30')]), hasLength(1));
+    expect(await dao.getOverlapping([(await dao.get(id))!]), isEmpty);
     await dao.updateStatus(id, AppointmentStatus.cancelled);
-    expect(await dao.getOverlapping(_at('10:30')), isEmpty);
+    expect(await dao.getOverlapping([_at('10:30')]), isEmpty);
   });
 
   test('durations are in a backup, and an upgrade adds them', () async {
@@ -84,6 +84,7 @@ void main() {
     final db = await AppDatabase.instance.database;
     await db.execute('ALTER TABLE services DROP COLUMN duration_minutes');
     await db.execute('PRAGMA user_version = 15');
+    await db.execute('ALTER TABLE appointments DROP COLUMN series_id');
     await AppDatabase.instance.close();
     expect(await ServiceDao().getDurations(), isEmpty);
     await _setCutMinutes(30);
@@ -111,7 +112,7 @@ void main() {
 
     await tester.tap(find.text('Save Appointment'));
     await settleApp(tester);
-    expect(find.textContaining('11:15 - 12:00 Asha (Cut)'), findsOneWidget);
+    expect(find.textContaining('14 Jan, 11:15 - 12:00 Asha (Cut)'), findsOneWidget);
     await tester.tap(find.text('Go Back'));
     await settleApp(tester);
     expect((await tester.runAsync(() => AppointmentDao().get(id)))!.endTime, isNull);

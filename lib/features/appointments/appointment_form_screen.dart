@@ -13,6 +13,7 @@ import '../../core/providers/package_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../packages/package_picker_sheet.dart';
+import 'appointment_dialogs.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 
@@ -75,6 +76,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     DateTime.now().add(const Duration(minutes: 30)),
   );
   int? _reminderMinutesBefore = 30;
+
+  /// Weeks between repeats of a new appointment, or null to book it once.
+  int? _repeatWeeks;
+  int _repeatCount = 4;
 
   /// Minutes taken by each service that has a duration, by service id.
   Map<int, int> _durations = {};
@@ -316,6 +321,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         packageNormalTotal: packageNormalTotal,
         packagePrice: packagePrice,
         packageDiscount: packageDiscount,
+        seriesId: _existingAppointment?.seriesId,
       );
 
       final serviceRows = _selectedServices
@@ -339,16 +345,23 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
       if (!mounted) return;
       final provider = context.read<AppointmentProvider>();
+      final toSave = await _withRepeats(appointment, provider);
+      if (toSave == null || !mounted) return;
       if (appointment.status == AppointmentStatus.pending) {
-        final others = await provider.getOverlapping(appointment);
+        final others = await provider.getOverlapping(toSave);
         if (!mounted || (others.isNotEmpty && !await _confirmOverlap(others))) return;
       }
       if (_existingAppointment == null) {
-        await provider.addAppointment(appointment, services: serviceRows);
+        await provider.addAppointments(toSave, services: serviceRows);
       } else {
-        await provider.updateAppointment(appointment, services: serviceRows);
+        await provider.updateAppointments(toSave, services: serviceRows);
       }
 
+      if (mounted && _shouldConfirm(appointment)) {
+        await sendConfirmation(context, [
+          for (final a in toSave) a..services = serviceRows,
+        ]);
+      }
       if (mounted) context.pop(true);
     } catch (e) {
       debugPrint('Saving an appointment failed: $e');
@@ -356,6 +369,65 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  /// [appointment] with the others to save alongside it: its repeats when new,
+  /// or the later ones of its series if the user wants those changed too. Null
+  /// when the user went back or a repeat isn't possible.
+  Future<List<Appointment>?> _withRepeats(
+      Appointment appointment, AppointmentProvider provider) async {
+    final existing = _existingAppointment;
+    if (existing == null) {
+      if (_repeatWeeks == null) return [appointment];
+      final dates = [
+        for (var i = 0; i < _repeatCount; i++)
+          _dateOnly(DateUtils.addDaysToDate(_appointmentDate, i * 7 * _repeatWeeks!)),
+      ];
+      if (_selectedPackage != null) {
+        final check =
+            await context.read<PackageProvider>().validate(_selectedPackage!.id!, dates.last);
+        if (!check.isValid) {
+          _showMessage('The package must be valid for every repeat, up to '
+              '${AppFormatters.formatDate(DateTime.parse(dates.last))}.');
+          return null;
+        }
+      }
+      return [for (final date in dates) appointment.copyWith(appointmentDate: date)];
+    }
+
+    final later = await provider.getLaterInSeries(existing);
+    if (later.isEmpty) return [appointment];
+    if (!mounted) return null;
+    final all =
+        await askIncludeLater(context, title: 'Change repeat bookings?', later: later.length);
+    if (all == null) return null;
+    // Later ones move by as many days as this one.
+    final days = DateUtils.dateOnly(_appointmentDate)
+        .difference(DateTime.parse(existing.appointmentDate))
+        .inDays;
+    return [
+      appointment,
+      if (all)
+        for (final a in later)
+          appointment.copyWith(
+            id: a.id,
+            createdDate: a.createdDate,
+            appointmentDate:
+                _dateOnly(DateUtils.addDaysToDate(DateTime.parse(a.appointmentDate), days)),
+          ),
+    ];
+  }
+
+  /// Whether to offer a message: for a new or moved appointment that is still
+  /// to come.
+  bool _shouldConfirm(Appointment a) {
+    final old = _existingAppointment;
+    final moved = old == null ||
+        old.appointmentDate != a.appointmentDate ||
+        old.startTime != a.startTime;
+    return moved &&
+        a.status == AppointmentStatus.pending &&
+        DateTime.parse('${a.appointmentDate}T${a.startTime}').isAfter(DateTime.now());
   }
 
   Future<bool> _confirmOverlap(List<Appointment> others) async =>
@@ -367,7 +439,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             child: Text([
               'This appointment overlaps with:',
               for (final a in others)
-                '• ${a.startTime} - ${Appointment.timeOf(a.endMinutes)} '
+                '• ${AppFormatters.formatDayMonth(DateTime.parse(a.appointmentDate))}, '
+                    '${a.startTime} - ${Appointment.timeOf(a.endMinutes)} '
                     '${a.customerName ?? ''} (${a.serviceNameSnapshot})',
             ].join('\n')),
           ),
@@ -865,6 +938,44 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           ],
                           onChanged: (value) => setState(() => _reminderMinutesBefore = value),
                         ),
+                        if (widget.appointmentId == null) ...[
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<int?>(
+                            initialValue: _repeatWeeks,
+                            decoration: const InputDecoration(
+                              labelText: 'Repeat',
+                              prefixIcon: Icon(Icons.repeat_rounded),
+                            ),
+                            items: [
+                              const DropdownMenuItem<int?>(
+                                  value: null, child: Text('Does not repeat')),
+                              const DropdownMenuItem<int?>(value: 1, child: Text('Every week')),
+                              for (final weeks in const [2, 3, 4, 6, 8, 12])
+                                DropdownMenuItem<int?>(
+                                    value: weeks, child: Text('Every $weeks weeks')),
+                            ],
+                            onChanged: (value) => setState(() => _repeatWeeks = value),
+                          ),
+                          if (_repeatWeeks != null) ...[
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<int>(
+                              initialValue: _repeatCount,
+                              decoration: InputDecoration(
+                                labelText: 'Number of Appointments',
+                                prefixIcon: const Icon(Icons.numbers_rounded),
+                                helperText: 'The last is on ${AppFormatters.formatDate(
+                                  DateUtils.addDaysToDate(
+                                      _appointmentDate, (_repeatCount - 1) * 7 * _repeatWeeks!),
+                                )}',
+                              ),
+                              items: [
+                                for (var n = 2; n <= 12; n++)
+                                  DropdownMenuItem(value: n, child: Text('$n')),
+                              ],
+                              onChanged: (value) => setState(() => _repeatCount = value!),
+                            ),
+                          ],
+                        ],
                       ],
                     ),
                   ),

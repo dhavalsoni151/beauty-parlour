@@ -84,6 +84,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/beauty_details_test.dart` | Beauty details, allergies when billing, and referrals |
 | `test/phone_service_test.dart` | WhatsApp numbers, calling, and choosing a contact |
 | `test/appointment_calendar_test.dart` | End times, overlapping bookings, and the day and week views |
+| `test/repeat_booking_test.dart` | Repeat bookings, changing later ones, and confirmation messages |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

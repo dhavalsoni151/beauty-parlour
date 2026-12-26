@@ -58,20 +58,23 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
   Future<List<Appointment>> getForCustomer(int customerId) =>
       _appointmentDao.getForCustomer(customerId);
 
-  Future<int> addAppointment(Appointment appointment,
+  /// Adds [appointments], each with [services]. Several become a series.
+  Future<List<int>> addAppointments(List<Appointment> appointments,
       {List<AppointmentService> services = const []}) async {
-    final id = await _appointmentDao.insert(appointment, services: services);
-    final saved = appointment.copyWith(id: id);
-    await _notifications.scheduleAppointmentReminder(saved);
+    final ids = await _appointmentDao.insertAll(appointments, services: services);
+    for (final (i, id) in ids.indexed) {
+      await _notifications.scheduleAppointmentReminder(appointments[i].copyWith(id: id));
+    }
     await _reloadCurrentLists();
-    return id;
+    return ids;
   }
 
-  Future<void> updateAppointment(Appointment appointment,
+  Future<void> updateAppointments(List<Appointment> appointments,
       {List<AppointmentService>? services}) async {
-    await _appointmentDao.update(appointment, services: services);
-    final refreshed = await _appointmentDao.get(appointment.id!);
-    if (refreshed != null) {
+    await _appointmentDao.updateAll(appointments, services: services);
+    for (final appointment in appointments) {
+      final refreshed = await _appointmentDao.get(appointment.id!);
+      if (refreshed == null) continue;
       if (refreshed.status == AppointmentStatus.pending) {
         await _notifications.scheduleAppointmentReminder(refreshed);
       } else {
@@ -80,6 +83,9 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     }
     await _reloadCurrentLists();
   }
+
+  Future<List<Appointment>> getLaterInSeries(Appointment appointment) =>
+      _appointmentDao.getLaterInSeries(appointment);
 
   /// Replaces every scheduled notification with one for each pending
   /// appointment from today on. Needed after a restore, because notifications
@@ -98,9 +104,11 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     }
   }
 
-  Future<void> cancelAppointment(int id) async {
-    await _appointmentDao.updateStatus(id, AppointmentStatus.cancelled);
-    await _notifications.cancelReminder(id);
+  Future<void> cancelAppointments(List<int> ids) async {
+    await _appointmentDao.cancelAll(ids);
+    for (final id in ids) {
+      await _notifications.cancelReminder(id);
+    }
     await _reloadCurrentLists();
   }
 
@@ -209,9 +217,11 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     await _reloadCurrentLists();
   }
 
-  Future<void> deleteAppointment(int id) async {
-    await _appointmentDao.delete(id);
-    await _notifications.cancelReminder(id);
+  Future<void> deleteAppointments(List<int> ids) async {
+    await _appointmentDao.deleteAll(ids);
+    for (final id in ids) {
+      await _notifications.cancelReminder(id);
+    }
     await _reloadCurrentLists();
   }
 
@@ -227,8 +237,8 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     return items;
   }
 
-  Future<List<Appointment>> getOverlapping(Appointment appointment) =>
-      _appointmentDao.getOverlapping(appointment);
+  Future<List<Appointment>> getOverlapping(List<Appointment> appointments) =>
+      _appointmentDao.getOverlapping(appointments);
 
   Future<Map<String, dynamic>> getAppointmentStats(DateRange range) {
     return _reportDao.getAppointmentStats(

@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/appointment_models.dart';
+import '../../core/models/message_template.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/message_template_dialog.dart';
 import 'appointment_calendar.dart';
+import 'appointment_dialogs.dart';
 
 enum _View { list, day, week }
 
@@ -82,7 +85,16 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Appointments')),
+      appBar: AppBar(
+        title: const Text('Appointments'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_note_rounded),
+            tooltip: 'Edit appointment message',
+            onPressed: () => showMessageTemplateDialog(context, MessageTemplate.appointment),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _book(_selectedDate),
         icon: const Icon(Icons.add_rounded),
@@ -514,6 +526,14 @@ class _AppointmentCard extends StatelessWidget {
               onSelected: (value) => _handleAction(context, value),
               itemBuilder: (_) => const [
                 PopupMenuItem(
+                  value: 'confirm',
+                  child: ListTile(
+                    dense: true,
+                    leading: Icon(Icons.chat_rounded),
+                    title: Text('Send Confirmation'),
+                  ),
+                ),
+                PopupMenuItem(
                   value: 'complete',
                   child: ListTile(
                     dense: true,
@@ -567,6 +587,8 @@ class _AppointmentCard extends StatelessWidget {
     await trySave(context, () async {
       if (value == 'edit') {
         await context.push('/appointment/${appointment.id}/edit');
+      } else if (value == 'confirm') {
+        await sendConfirmation(context, [appointment]);
       } else if (value == 'complete') {
         final confirmed = await ConfirmDialog.show(
           context,
@@ -590,25 +612,43 @@ class _AppointmentCard extends StatelessWidget {
         if (!confirmed) return;
         await provider.markNotAttended(appointment.id!);
       } else if (value == 'cancel') {
-        final confirmed = await ConfirmDialog.show(
-          context,
-          title: 'Cancel appointment?',
-          message: 'This appointment will be marked as cancelled.',
-          confirmLabel: 'Cancel Appointment',
-          confirmColor: AppColors.error,
-        );
-        if (!confirmed) return;
-        await provider.cancelAppointment(appointment.id!);
+        final later = await provider.getLaterInSeries(appointment);
+        if (!context.mounted) return;
+        final all = later.isNotEmpty
+            ? await askIncludeLater(context, title: 'Cancel appointment?', later: later.length)
+            : await ConfirmDialog.show(
+                context,
+                title: 'Cancel appointment?',
+                message: 'This appointment will be marked as cancelled.',
+                confirmLabel: 'Cancel Appointment',
+                confirmColor: AppColors.error,
+              )
+                ? false
+                : null;
+        if (all == null) return;
+        await provider.cancelAppointments([
+          appointment.id!,
+          if (all) ...later.map((a) => a.id!),
+        ]);
       } else if (value == 'delete') {
-        final confirmed = await ConfirmDialog.show(
-          context,
-          title: 'Delete appointment?',
-          message: 'This only works for appointments not linked to a visit.',
-          confirmLabel: 'Delete',
-          confirmColor: AppColors.error,
-        );
-        if (!confirmed) return;
-        await provider.deleteAppointment(appointment.id!);
+        final later = await provider.getLaterInSeries(appointment);
+        if (!context.mounted) return;
+        final all = later.isNotEmpty
+            ? await askIncludeLater(context, title: 'Delete appointment?', later: later.length)
+            : await ConfirmDialog.show(
+                context,
+                title: 'Delete appointment?',
+                message: 'This only works for appointments not linked to a visit.',
+                confirmLabel: 'Delete',
+                confirmColor: AppColors.error,
+              )
+                ? false
+                : null;
+        if (all == null) return;
+        await provider.deleteAppointments([
+          appointment.id!,
+          if (all) ...later.map((a) => a.id!),
+        ]);
       }
       await onActionComplete();
     }, failure: 'The appointment could not be updated. Please try again.');

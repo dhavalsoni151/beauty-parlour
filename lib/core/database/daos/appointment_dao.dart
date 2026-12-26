@@ -97,40 +97,86 @@ class AppointmentDao {
   }
 
   Future<int> insert(Appointment appointment,
+          {List<AppointmentService> services = const []}) async =>
+      (await insertAll([appointment], services: services)).single;
+
+  /// Adds [appointments], each with [services]. All are saved or none. Several
+  /// become a series.
+  Future<List<int>> insertAll(List<Appointment> appointments,
       {List<AppointmentService> services = const []}) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
-      final id = await txn.insert('appointments', appointment.toMap());
-      for (final service in services) {
-        await txn.insert(
-            'appointment_services', service.copyWith(appointmentId: id).toMap());
+      final ids = <int>[];
+      for (final appointment in appointments) {
+        final id = await txn.insert('appointments', appointment.toMap());
+        ids.add(id);
+        await _insertServices(txn, id, services);
       }
-      return id;
+      if (ids.length > 1) {
+        await txn.update('appointments', {'series_id': ids.first},
+            where: 'id IN (${ids.join(',')})');
+      }
+      return ids;
     });
   }
 
-  Future<int> update(Appointment appointment,
+  Future<void> _insertServices(
+      DatabaseExecutor db, int appointmentId, List<AppointmentService> services) async {
+    for (final service in services) {
+      await db.insert(
+          'appointment_services', service.copyWith(appointmentId: appointmentId).toMap());
+    }
+  }
+
+  Future<void> update(Appointment appointment, {List<AppointmentService>? services}) =>
+      updateAll([appointment], services: services);
+
+  /// Saves [appointments], each with [services] when given. All are saved or
+  /// none.
+  Future<void> updateAll(List<Appointment> appointments,
       {List<AppointmentService>? services}) async {
     final db = await AppDatabase.instance.database;
-    return db.transaction((txn) async {
-      final result = await txn.update(
-        'appointments',
-        {...appointment.toMap(), 'updated_date': DateTime.now().toIso8601String()},
-        where: 'id = ?',
-        whereArgs: [appointment.id],
-      );
-      if (services != null) {
+    await db.transaction((txn) async {
+      for (final appointment in appointments) {
+        await txn.update(
+          'appointments',
+          {...appointment.toMap(), 'updated_date': DateTime.now().toIso8601String()},
+          where: 'id = ?',
+          whereArgs: [appointment.id],
+        );
+        if (services == null) continue;
         await txn.delete('appointment_services',
             where: 'appointment_id = ?', whereArgs: [appointment.id]);
-        for (final service in services) {
-          await txn.insert(
-            'appointment_services',
-            service.copyWith(appointmentId: appointment.id!).toMap(),
-          );
-        }
+        await _insertServices(txn, appointment.id!, services);
       }
-      return result;
     });
+  }
+
+  /// The pending appointments of the same series on days after [appointment].
+  Future<List<Appointment>> getLaterInSeries(Appointment appointment) async {
+    if (appointment.seriesId == null) return const [];
+    final later = await getAll(
+      startDate: appointment.appointmentDate,
+      customerId: appointment.customerId,
+      status: AppointmentStatus.pending,
+    );
+    return later
+        .where((a) =>
+            a.seriesId == appointment.seriesId &&
+            a.appointmentDate.compareTo(appointment.appointmentDate) > 0)
+        .toList();
+  }
+
+  Future<void> cancelAll(List<int> ids) async {
+    final db = await AppDatabase.instance.database;
+    await db.update(
+      'appointments',
+      {
+        'status': AppointmentStatus.cancelled.dbValue,
+        'updated_date': DateTime.now().toIso8601String(),
+      },
+      where: 'id IN (${ids.join(',')})',
+    );
   }
 
   Future<void> updateStatus(int id, AppointmentStatus status, {int? visitId}) async {
@@ -171,36 +217,40 @@ class AppointmentDao {
     return getAll(customerId: customerId);
   }
 
-  Future<void> delete(int id) async {
+  Future<void> delete(int id) => deleteAll([id]);
+
+  /// Deletes all of [ids], or none if any is linked to a visit.
+  Future<void> deleteAll(List<int> ids) async {
     final db = await AppDatabase.instance.database;
-    final current = await db.query(
-      'appointments',
-      columns: ['visit_id'],
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (current.isEmpty) return;
-    if (current.first['visit_id'] != null) {
-      throw const InUseException(
-        'This appointment is already linked to a visit and cannot be deleted.',
-      );
-    }
+    final list = ids.join(',');
     await db.transaction((txn) async {
-      await txn.delete('appointment_services',
-          where: 'appointment_id = ?', whereArgs: [id]);
-      await txn.delete('appointments', where: 'id = ?', whereArgs: [id]);
+      final linked = await txn.query('appointments',
+          columns: ['id'], where: 'id IN ($list) AND visit_id IS NOT NULL', limit: 1);
+      if (linked.isNotEmpty) {
+        throw const InUseException(
+          'This appointment is already linked to a visit and cannot be deleted.',
+        );
+      }
+      await txn.delete('appointment_services', where: 'appointment_id IN ($list)');
+      await txn.delete('appointments', where: 'id IN ($list)');
     });
   }
 
-  /// Pending appointments that share some time with [appointment], leaving out
-  /// the saved copy of itself.
-  Future<List<Appointment>> getOverlapping(Appointment appointment) async {
-    final sameDay = await getAll(
-      date: DateTime.parse(appointment.appointmentDate),
-      status: AppointmentStatus.pending,
-    );
-    return sameDay.where((a) => a.id != appointment.id && a.overlaps(appointment)).toList();
+  /// Pending appointments that share some time with any of [appointments],
+  /// leaving out the saved copies of those.
+  Future<List<Appointment>> getOverlapping(List<Appointment> appointments) async {
+    final ids = appointments.map((a) => a.id).toSet();
+    final found = <int?, Appointment>{};
+    for (final appointment in appointments) {
+      final sameDay = await getAll(
+        date: DateTime.parse(appointment.appointmentDate),
+        status: AppointmentStatus.pending,
+      );
+      for (final a in sameDay) {
+        if (!ids.contains(a.id) && a.overlaps(appointment)) found[a.id] = a;
+      }
+    }
+    return found.values.toList();
   }
 
   String _dateOnly(DateTime value) =>

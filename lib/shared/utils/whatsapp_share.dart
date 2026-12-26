@@ -20,6 +20,7 @@ class WhatsAppShare {
     required String title,
     required String message,
     String? subject,
+    String cancelLabel = 'Cancel',
   }) async {
     subject ??= context.read<SettingsProvider>().parlourName;
     final controller = TextEditingController(text: message);
@@ -54,7 +55,7 @@ class WhatsAppShare {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(cancelLabel),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
