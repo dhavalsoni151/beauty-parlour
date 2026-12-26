@@ -45,8 +45,9 @@ It does not run on `dev` or on pull requests, it does not run the tests, and ana
 | `test/backup_restore_test.dart` | File checks, restore, old backups, safety copies and rescheduling |
 | `test/backup_restore_screen_test.dart` | Undoing a restore from the screen |
 | `test/backup_reminder_test.dart` | When the backup reminder appears |
+| `test/bill_math_test.dart` | Discounts, rounding, clearing balances and amount fields |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
-| `test/bill_editing_screen_test.dart` | Editing a bill and reversing a write-off from the screens |
+| `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 
 For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. `test/support/bills.dart` adds a sample bill. There are no tests yet for upgrades from versions before 7 or for creating a new bill.
 

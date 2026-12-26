@@ -24,7 +24,7 @@ flowchart TD
 | `lib/core/models/` | Data classes with `fromMap` / `toMap` |
 | `lib/core/providers/` | App state, using `ChangeNotifier` |
 | `lib/core/services/` | Local notifications |
-| `lib/core/theme/`, `lib/core/utils/` | Colours and theme; currency, date and date-range helpers |
+| `lib/core/theme/`, `lib/core/utils/` | Colours and theme; currency, date and date-range helpers, and billing arithmetic (`bill_math.dart`) |
 | `lib/features/<name>/` | Screens, one folder per feature |
 | `lib/shared/` | Shared widgets, the bottom navigation and WhatsApp sharing |
 

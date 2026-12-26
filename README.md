@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 1 — Data Safety & Billing Fixes
-**Last Completed:** Task 1.2 (Correct bill editing), merged into `dev`; Tasks 1.1 and 1.2 still to be tried on a real phone
-**Next Action:** Task 1.3 (Correct amounts and discounts)
+**Last Completed:** Task 1.3 (Correct amounts and discounts), merged into `dev`; Tasks 1.1 to 1.3 still to be tried on a real phone
+**Next Action:** Task 1.4 (Save payments safely)
 
 ---
 
@@ -34,7 +34,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 5 warnings and 168 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
-* **Test:** `flutter test` (56 passing)
+* **Test:** `flutter test` (70 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -171,7 +171,7 @@ lib/
 │   ├── providers/     # State management
 │   ├── services/      # Local notifications
 │   ├── theme/         # Colours and theme
-│   └── utils/         # Formatting and date ranges
+│   └── utils/         # Formatting, date ranges and billing arithmetic
 ├── features/          # Screens, one folder per feature
 └── shared/            # Reusable widgets and sharing helpers
 test/                  # Automated tests
@@ -267,7 +267,7 @@ A task is only ✅ DONE when:
 ##### Quick Status Overview
 | Phase | Name | Status | Progress |
 | ------ | ------ | ------ | ------ |
-| Phase 1 | Data Safety & Billing Fixes | 🔄 IN PROGRESS | 2/4 tasks |
+| Phase 1 | Data Safety & Billing Fixes | 🔄 IN PROGRESS | 3/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | ⬜ TODO | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ⬜ TODO | 0/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
@@ -336,11 +336,11 @@ Fix the bugs that can lose data or show wrong balances first.
   * [x] ✅ DONE 1.2.4: Keep visit notes when editing
     * *Prompt:* "Carry existing notes through _saveVisit when editing. Add a test. Update 1.2.4 status."
 
-* **Task 1.3: Correct amounts and discounts** *(Depends on: 1.1.1)* — ⬜ TODO
+* **Task 1.3: Correct amounts and discounts** *(Depends on: 1.1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 1.3 (subtasks 1.3.1–1.3.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 1.3.1: Limit discounts to the bill total
+  * [x] ✅ DONE 1.3.1: Limit discounts to the bill total
     * *Prompt:* "Stop percentage discounts above 100% and never store a discount larger than the subtotal. Reject malformed numbers. Add tests. Update 1.3.1 status."
-  * [ ] ⬜ TODO 1.3.2: Use whole rupees
+  * [x] ✅ DONE 1.3.2: Use whole rupees
     * *Prompt:* "Accept whole rupees only for prices, fixed discounts and payments, and round the final total to the nearest rupee, so a fully paid bill never keeps a small hidden balance. Don't change saved bills; make sure old balances with paise can still be cleared. Add tests. Update 1.3.2 status."
 
 * **Task 1.4: Save payments safely** *(Depends on: 1.1.1)* — ⬜ TODO
@@ -487,13 +487,15 @@ Make the code easier to maintain, then release.
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
 * [ ] **Q20:** What style should the app have? *Suggested: clean and calm, with white space, clear numbers and the brand colour used only for main actions.* Links to apps you like would help.
+* [ ] **Q21:** When a package's service amounts don't add up to its package price, what should happen? *Suggested: don't allow the package to be saved until they match.*
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 * [x] **Known Issue:** Restoring an unrelated JSON file erases all data and reports success (fixed in Task 1.1)
 * [x] **Known Issue:** Editing a written-off visit counts the amount as pending again (fixed in Task 1.2)
 * [x] **Known Issue:** Reducing a bill below the amount paid makes totals and payments disagree (fixed in Task 1.2)
-* [ ] **Known Issue:** A percentage discount above 100% is accepted (Task 1.3)
+* [x] **Known Issue:** A percentage discount above 100% is accepted (fixed in Task 1.3)
+* [ ] **Known Issue:** A package is billed at the sum of its service amounts, which can differ from its package price (not planned yet, see Q21)
 * [ ] **Known Issue:** Visits and payments can't be cancelled or corrected, and deactivated customers can't be restored (Tasks 4.1, 4.2)
 * [ ] **Known Issue:** Release APKs use the debug key, so updates may not install over each other (Task 2.2)
 * [ ] **Known Issue:** The PIN is easy to recover from a backup file (Task 3.1)

@@ -293,12 +293,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       controller: priceCtrl,
                       decoration: const InputDecoration(
                           labelText: 'Default Price (₹) *', prefixText: '₹ '),
-                      keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d*\.?\d*')),
-                      ],
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
                         final parsed = double.tryParse(v);

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/visit_models.dart';
+import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 
@@ -172,7 +173,7 @@ class _PendingCard extends StatelessWidget {
   }
 
   Future<void> _showPaymentDialog(BuildContext context) async {
-    final amtCtrl = TextEditingController(text: visit.pendingAmount.toStringAsFixed(0));
+    final amtCtrl = TextEditingController(text: amountToClear(visit.pendingAmount).toStringAsFixed(0));
     PaymentMethod method = PaymentMethod.cash;
     final formKey = GlobalKey<FormState>();
 
@@ -186,7 +187,7 @@ class _PendingCard extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Pending: ${AppFormatters.formatCurrency(visit.pendingAmount)}',
+                Text('Pending: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
                   style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -194,7 +195,7 @@ class _PendingCard extends StatelessWidget {
                   decoration: const InputDecoration(labelText: 'Amount', prefixText: '₹ '),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (v) => double.tryParse(v ?? '') == null ? 'Invalid' : null,
+                  validator: validatePayment,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<PaymentMethod>(
@@ -212,9 +213,9 @@ class _PendingCard extends StatelessWidget {
             ElevatedButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
-                final amount = double.parse(amtCtrl.text).clamp(0.0, visit.pendingAmount);
+                final (:amount, pending: newPending) =
+                    applyPayment(double.parse(amtCtrl.text), visit.pendingAmount);
                 final newPaid = visit.totalPaid + amount;
-                final newPending = (visit.finalTotal - newPaid).clamp(0.0, double.infinity);
                 final payment = Payment(
                   visitId: visit.id!,
                   paymentDate: DateTime.now().toIso8601String(),
