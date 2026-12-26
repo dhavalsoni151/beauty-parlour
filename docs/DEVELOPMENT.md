@@ -72,11 +72,41 @@ For tests that need a database, call `useTestDatabase()` from `test/support/test
 
 ## Release signing
 
-Release builds currently use the debug key. Before distributing the app widely, create a permanent key, keep it out of Git and configure it in `android/app/build.gradle.kts`.
+Android only installs an update that is signed with the same key as the installed app. The build uses the permanent key when `android/key.properties` exists. Otherwise it uses the computer's debug key, which is only for testing.
 
-Android won't install an update signed with a different key. Changing the key means uninstalling the app, **which deletes its data**, so export a backup from every device first.
+### Create the key (once, by the owner)
 
-The app will be published on Google Play, which needs an app bundle (`flutter build appbundle --release`) and uses Play App Signing. Give Google Play the same signing key used for direct installs. Otherwise phones that installed the APK can't update from Google Play.
+```bash
+keytool -genkeypair -v -keystore ~/beauty-parlour-release.jks \
+  -alias release -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Keep the file and its passwords in two safe places, such as a password manager and a USB drive. **If they are lost, installed apps can never be updated.** Never commit them or send them by chat.
+
+Create `android/key.properties` on the computer that builds releases. Git ignores this file:
+
+```properties
+storeFile=/full/path/to/beauty-parlour-release.jks
+storePassword=...
+keyAlias=release
+keyPassword=...
+```
+
+For GitHub builds, add these repository secrets: `ANDROID_KEYSTORE_BASE64` (from `base64 -i beauty-parlour-release.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Builds from `prod` stop if the key is missing. A password containing a backslash must have it doubled in `key.properties`.
+
+### Move existing phones to the new key
+
+Phones with a debug-signed app can't be updated in place, and **uninstalling deletes all data**. On each phone:
+
+1. Export a backup and save it somewhere other than the phone.
+2. Open the file on another device and check that it isn't empty.
+3. Uninstall the old app and install the new one.
+4. Restore the backup, then check the customers and recent bills.
+5. Set the PIN and upload the payment QR code again if they are missing.
+
+### Google Play
+
+Google Play needs an app bundle (`flutter build appbundle --release`) and uses Play App Signing. When setting it up, choose to provide your own app signing key and upload this one. If Google creates a different key, phones that installed the APK can't update from Google Play.
 
 ## Adding a feature
 
