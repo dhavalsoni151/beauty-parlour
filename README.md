@@ -2,9 +2,9 @@
 **Last Updated:** 2026-12-26
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
-**Active Phase:** Phase 13 — Parlour Onboarding (first release waits for phone testing)
+**Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
 **Last Completed:** Task 13.3 (Starter service catalogue; its draft list needs the owner's review), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
-**Next Action:** Task 13.3.1 (the owner's review of the common services), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
+**Next Action:** Task 14.1.2 (the owner's approval of the mock-ups in [docs/DESIGN.md](docs/DESIGN.md)), then Task 14.2. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
 
 ---
 
@@ -13,7 +13,7 @@
 * **Target Audience:** The owner and staff of Priyanka Beauty Parlour today; other beauty parlours once Phases 12 and 13 are done.
 * **Primary Goal:** Record every visit and payment accurately, and show what was earned, what is owed and which customers to invite back.
 
-**Detailed docs:** [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md)
+**Detailed docs:** [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md) · [Design](docs/DESIGN.md)
 
 #### 2. Tech Stack & Platforms
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
