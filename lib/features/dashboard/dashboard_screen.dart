@@ -74,7 +74,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Data Migration Complete'),
+        title: const Text('Your Data Was Updated'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
               style: AppText.body.copyWith(color: AppColors.textPrimary)),
@@ -169,7 +169,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             ),
             if (context.shows(AppFeature.reminders))
               _AttentionRow(
-                icon: Icons.chat_outlined,
+                icon: Icons.chat_rounded,
                 color: AppColors.textSecondary,
                 title: 'Customers to contact',
                 count: home.toContact,

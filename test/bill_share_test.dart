@@ -42,9 +42,9 @@ void main() {
     final owed = billMessage(await _visit(await addBill(paid: 400)), 'Glow');
     expect(owed, startsWith('Hi Asha, thank you for visiting Glow!\nYour visit on 15-Jan-2026:'));
     expect(owed, contains('• Cut — ₹1,000'));
-    expect(owed, contains('Paid: ₹400\nPending: ₹600'));
+    expect(owed, contains('Paid: ₹400\nStill to pay: ₹600'));
     expect(billMessage(await _visit(await addBill(paid: 1000)), 'Glow'),
-        isNot(anyOf(contains('Paid'), contains('Pending'))));
+        isNot(anyOf(contains('Paid'), contains('Still to pay'))));
   });
 
   test('a long bill makes a PDF, with letters the font does not have', () async {
@@ -83,12 +83,12 @@ void main() {
       await openScreen(tester, VisitDetailScreen(visitId: id));
       await tester.tap(find.byTooltip('Share bill'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Send a PDF Receipt'));
+      await tester.tap(find.text('Send as a PDF'));
       for (var i = 0; i < 20 && shared.isEmpty; i++) {
         await settleApp(tester);
       }
       final path = (shared.single['paths'] as List).single as String;
-      expect(path, endsWith('Receipt-$id.pdf'));
+      expect(path, endsWith('Bill-$id.pdf'));
       expect(File(path).readAsBytesSync().length, greaterThan(1000));
 
       await tester.tap(find.byTooltip('Share bill'));
@@ -97,7 +97,7 @@ void main() {
       await settleApp(tester);
       await tester.tap(find.text('Share on WhatsApp'));
       await settleApp(tester);
-      expect(shared.last['text'], contains('Pending: ₹600'));
+      expect(shared.last['text'], contains('Still to pay: ₹600'));
     });
 
     testWidgets('but not once it is cancelled', (tester) async {

@@ -78,7 +78,7 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
           ValueRow('Paid', '₹250', color: AppColors.success),
           ValueRow('Total', '₹500', isTotal: true),
           SizedBox(height: 8),
-          Figures([('Visits', '4'), ('Paid', '₹2,100'), ('Pending', '₹2,800')],
+          Figures([('Visits', '4'), ('Paid', '₹2,100'), ('Still to pay', '₹2,800')],
               colors: {2: AppColors.error}),
         ]),
       ],

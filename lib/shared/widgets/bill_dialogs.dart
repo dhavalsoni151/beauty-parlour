@@ -36,7 +36,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
           children: [
             Text(
               '${visit.customerName ?? 'Unknown'} • '
-              'Pending: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
+              'Still to pay: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
               style: AppText.row.copyWith(color: AppColors.error),
             ),
             const SizedBox(height: 12),
@@ -83,7 +83,7 @@ Future<bool> showWriteOffDialog(BuildContext context, Visit visit) async {
     context,
     title: 'Write Off',
     message: 'Write off ${AppFormatters.formatCurrencyExact(visit.pendingAmount)} '
-        'pending from ${visit.customerName ?? 'Unknown'}?',
+        'still to be paid by ${visit.customerName ?? 'Unknown'}?',
     confirm: 'Write Off',
   );
   if (reason == null) return false;
@@ -122,7 +122,7 @@ Future<bool> showCancelVisitDialog(BuildContext context, Visit visit) async {
     } catch (e) {
       debugPrint('Refreshing appointments failed: $e');
     }
-    return 'Bill cancelled. Its appointment is pending again.';
+    return 'Bill cancelled. Its appointment is booked again.';
   });
   return true;
 }
@@ -136,7 +136,7 @@ Future<bool> showCancelPaymentDialog(BuildContext context, Payment payment) asyn
   final reason = await _askReason(
     context,
     title: 'Cancel This Payment?',
-    message: '$amount will be pending on this bill again. '
+    message: 'This bill will have $amount more to pay. '
         'The cancelled payment stays in the history.',
     confirm: 'Cancel Payment',
   );

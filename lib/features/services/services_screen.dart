@@ -78,7 +78,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: AppSearchBar(
-              hint: 'Search services...',
+              hint: 'Search services',
               onChanged: (q) => context.read<ServiceProvider>().search(q),
             ),
           ),
@@ -111,12 +111,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final services = provider.services;
                 if (services.isEmpty) {
-                  return EmptyState(
+                  return const EmptyState(
                     title: 'No Services',
                     subtitle: 'Add a service, or change the search or category above',
                     icon: Icons.spa_rounded,
-                    actionLabel: 'Add Service',
-                    onAction: () => showServiceDialog(context),
                   );
                 }
                 return ListView.builder(

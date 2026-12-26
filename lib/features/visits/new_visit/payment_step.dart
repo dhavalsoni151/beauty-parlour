@@ -186,7 +186,7 @@ class PaymentBar extends StatelessWidget {
           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
           : Text(
               isSaved
-                  ? 'Bill Saved'
+                  ? 'Saved'
                   : bill.isEditing
                   ? 'Update Bill'
                   : 'Save Bill',

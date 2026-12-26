@@ -20,7 +20,7 @@ class PaymentStatusBadge extends StatelessWidget {
         PaymentStatus.writtenOff =>
           StatusLabel(status.label, Icons.money_off_rounded, AppColors.textSecondary),
         PaymentStatus.cancelled =>
-          StatusLabel(status.label, Icons.cancel_outlined, AppColors.textSecondary),
+          StatusLabel(status.label, Icons.cancel_rounded, AppColors.textSecondary),
       };
 }
 
@@ -39,7 +39,7 @@ class AppointmentStatusBadge extends StatelessWidget {
         AppointmentStatus.notAttended =>
           StatusLabel(status.label, Icons.event_busy_rounded, AppColors.error),
         AppointmentStatus.cancelled =>
-          StatusLabel(status.label, Icons.cancel_outlined, AppColors.textSecondary),
+          StatusLabel(status.label, Icons.cancel_rounded, AppColors.textSecondary),
       };
 }
 
@@ -133,13 +133,13 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpace.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.textSecondary, size: 48),
-            const SizedBox(height: 24),
+            _EmptyPicture(icon),
+            const SizedBox(height: AppSpace.l),
             Text(title, style: AppText.title, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(subtitle, style: AppText.body, textAlign: TextAlign.center),
@@ -152,6 +152,40 @@ class EmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A card with the icon of what is missing, on a circle in the parlour's pale
+/// colour. Only decoration, so screen readers skip it.
+class _EmptyPicture extends StatelessWidget {
+  final IconData icon;
+  const _EmptyPicture(this.icon);
+
+  Widget _card(BuildContext context, {Widget? child}) => Container(
+        width: 56,
+        height: 64,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: child,
+      );
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: 112,
+          height: 112,
+          decoration: BoxDecoration(color: context.brandTint, shape: BoxShape.circle),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Transform.rotate(angle: -0.2, child: _card(context)),
+              _card(context, child: Icon(icon, color: context.brandColor, size: 32)),
+            ],
+          ),
+        ),
+      );
 }
 
 class ConfirmDialog extends StatelessWidget {

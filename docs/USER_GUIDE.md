@@ -27,9 +27,9 @@ If the app closes before you save, the bill isn't lost. Tap **Unfinished bill** 
 
 To have your usual payment method already chosen, set **Default Payment Method** in **Settings**.
 
-You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as pending.
+You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as still to pay.
 
-To share a bill later, open it and tap the share icon. Choose a message or a PDF receipt.
+To share a bill later, open it and tap the share icon. Choose a message or a PDF.
 
 ## Find anything
 
@@ -214,7 +214,7 @@ Chose the wrong file? Tap **Undo Last Restore** on the same screen.
 
 ## The PIN
 
-To turn it on, tap **More**, then **Settings**, and switch on **App PIN Lock**. Choose 4 digits and enter them twice. The app then asks for the PIN every time you open it.
+To turn it on, tap **More**, then **Settings**, and switch on **PIN Lock**. Choose 4 digits and enter them twice. The app then asks for the PIN every time you open it.
 
 - After 5 wrong tries you have to wait before trying again. The wait gets longer each time.
 - To turn the PIN off, use the same switch. You need the current PIN.

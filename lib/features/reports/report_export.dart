@@ -80,11 +80,11 @@ Future<List<ReportSheet>> loadReportSheets(
           ['Figure', period, before.datesLabel],
           [
             for (final (label, key) in const [
-              ('Gross billed', 'gross_sales'),
+              ('Billed before discounts', 'gross_sales'),
               ('Discounts', 'total_discounts'),
               ('Net sales', 'net_sales'),
               ('Collected', 'collected'),
-              ('Pending', 'pending'),
+              ('Still to pay', 'pending'),
               ('Written off', 'written_off'),
               ('Expenses', 'total_expenses'),
               ('Profit (collected − expenses)', 'profit'),
@@ -113,7 +113,7 @@ Future<List<ReportSheet>> loadReportSheets(
         _money(row['revenue']),
         _money(row['avg_price']),
       ];
-      const columns = ['Visits', 'Quantity', 'Revenue', 'Average price'];
+      const columns = ['Visits', 'Quantity', 'Sales', 'Average price'];
       return [
         ReportSheet(
           'Categories',
@@ -150,7 +150,7 @@ Future<List<ReportSheet>> loadReportSheets(
         ReportSheet(
           'Customers',
           period,
-          ['Customer', 'Visits', 'Billed', 'Collected', 'Pending', 'Written off', 'Last visit'],
+          ['Customer', 'Visits', 'Billed', 'Collected', 'Still to pay', 'Written off', 'Last visit'],
           [
             for (final row in await reports.getTopCustomers(
               start,
@@ -235,9 +235,9 @@ Future<List<ReportSheet>> loadReportSheets(
           ['Status', 'Appointments'],
           [
             for (final (label, key) in const [
-              ('Pending', 'pending_count'),
+              ('Still to come', 'pending_count'),
               ('Completed', 'completed_count'),
-              ('Not attended', 'not_attended_count'),
+              ('Missed', 'not_attended_count'),
               ('Cancelled', 'cancelled_count'),
               ('Total', 'total_appointments'),
             ])
@@ -274,7 +274,7 @@ Future<List<ReportSheet>> loadReportSheets(
         ReportSheet(
           'Package sales',
           period,
-          ['Package', 'Times used', 'Normal value', 'Revenue', 'Discount'],
+          ['Package', 'Times used', 'Normal value', 'Sales', 'Discount'],
           [
             for (final row in await packages.getPackageSalesReport(startDate: start, endDate: end))
               [

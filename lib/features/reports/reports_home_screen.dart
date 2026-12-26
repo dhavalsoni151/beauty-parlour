@@ -179,7 +179,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
         title: const Text('Reports'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.file_download_outlined),
+            icon: const Icon(Icons.file_download_rounded),
             tooltip: 'Export to Excel',
             onPressed: isLoading || loadFailed || _isExporting ? null : _export,
           ),

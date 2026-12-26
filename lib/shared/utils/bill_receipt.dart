@@ -42,7 +42,7 @@ String billMessage(Visit visit, String parlourName) {
     'Total: ${money(visit.finalTotal)}',
     if (visit.pendingAmount > 0) ...[
       if (visit.totalPaid > 0) 'Paid: ${money(visit.totalPaid)}',
-      'Pending: ${money(visit.pendingAmount)}',
+      'Still to pay: ${money(visit.pendingAmount)}',
     ],
     'See you again soon!',
   ].join('\n');
@@ -88,8 +88,8 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
 
   final headStyle = pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold);
   return pdf.build(
-    title: 'RECEIPT',
-    documentTitle: 'Receipt ${visit.id}',
+    title: 'BILL',
+    documentTitle: 'Bill ${visit.id}',
     content: [
       pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,

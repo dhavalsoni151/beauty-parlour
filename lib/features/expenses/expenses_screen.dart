@@ -75,12 +75,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 final total = provider.totalExpenses;
 
                 if (expenses.isEmpty) {
-                  return EmptyState(
+                  return const EmptyState(
                     title: 'No Expenses',
                     subtitle: 'None in this period',
                     icon: Icons.receipt_rounded,
-                    actionLabel: 'Add Expense',
-                    onAction: () => context.push('/expense/new').then((_) => _reload()),
                   );
                 }
                 final days = <String, List<Expense>>{};

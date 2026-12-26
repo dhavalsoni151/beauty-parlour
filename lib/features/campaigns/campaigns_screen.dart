@@ -108,7 +108,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
                 const SizedBox(height: 12),
                 TextField(
                   decoration: const InputDecoration(
-                      hintText: 'Search by name or phone...',
+                      hintText: 'Search by name or phone',
                       prefixIcon: Icon(Icons.search_rounded)),
                   onChanged: (v) => setState(() => _query = v),
                 ),

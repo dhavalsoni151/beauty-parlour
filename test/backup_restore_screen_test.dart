@@ -84,8 +84,8 @@ void main() {
     expect(find.textContaining('1 customers and 0 visits'), findsOneWidget);
 
     await tester.tap(find.text('Undo Restore'));
-    await settle(tester, until: find.text('Restore Report'));
-    expect(find.text('Restore Report'), findsOneWidget);
+    await settle(tester, until: find.text('What Was Restored'));
+    expect(find.text('What Was Restored'), findsOneWidget);
     await tester.tap(find.text('OK'));
     await settle(tester);
 

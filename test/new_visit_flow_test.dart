@@ -34,7 +34,7 @@ void main() {
     expect(find.text('Partly paid, ₹590 still to pay'), findsOneWidget);
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
-    expect(find.text('Visit Saved!'), findsOneWidget);
+    expect(find.text('Bill Saved'), findsOneWidget);
 
     final visit = await savedVisit(tester);
     expect(

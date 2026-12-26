@@ -117,7 +117,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
               onChanged: (_) => setState(() {}),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Required';
-                if (double.tryParse(v) == null) return 'Invalid';
+                if (double.tryParse(v) == null) return 'Enter a number';
                 return null;
               },
             ),
@@ -187,7 +187,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
         if (categories.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('Please add a service category first from Settings.',
+            child: Text('Add a category first, under Services.',
               style: AppText.body),
           );
         }
@@ -319,7 +319,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       return;
     }
     if (_expiryDate.isBefore(_startDate)) {
-      showMessage(context, 'Expiry date must be on/after the start date');
+      showMessage(context, 'The expiry date cannot be before the start date');
       return;
     }
     setState(() => _isSaving = true);

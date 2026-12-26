@@ -53,6 +53,22 @@ Billing rules stay the same.
 | Warning | `#8A4B00` | 6.5:1 on the background |
 | Done | `#1E6B34` | 6.6:1 on white |
 
+### Words and icons
+
+| Meaning | Say |
+| --- | --- |
+| A customer coming to the parlour | Visit |
+| What they are charged, including the PDF and the message | Bill |
+| Money owed | Still to pay. The list of these bills is Pending Payments |
+| State of a bill | Paid, Partly paid, Not paid, Written off, Cancelled |
+| State of an appointment | Booked, Completed, Missed, Cancelled |
+| An appointment, where space is short | Booking |
+
+* Titles and buttons start each main word with a capital. Row names, messages and helper texts are plain sentences. No exclamation marks in the app itself.
+* The stored values, such as `PENDING` and `NOT_ATTENDED`, stay as they are.
+* Icons are Flutter's own rounded ones, whose names end in `_rounded`. `test/design_test.dart` checks this.
+* An empty screen uses `EmptyState`: a small picture, a title and a sentence. It has no button of its own when the screen already has a fixed one.
+
 ### Large text, small phones and tablets
 
 * Every screen must work at 200% text on a phone 320 wide. When `context.hasLargeText` is true, things that sit side by side go under each other: use `ButtonRow` for buttons and `BesideOrBelow` for anything else.

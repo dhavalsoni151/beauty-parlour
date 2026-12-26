@@ -32,14 +32,14 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
               child: const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 40),
             ),
             const SizedBox(height: 16),
-            const Text('Visit Saved!', style: AppText.title),
+            const Text('Bill Saved', style: AppText.title),
             const SizedBox(height: 12),
             ValueRow('Customer', customer.name),
             ValueRow('Total', AppFormatters.formatCurrency(visit.finalTotal)),
             ValueRow('Paid', AppFormatters.formatCurrency(visit.totalPaid)),
             if (visit.pendingAmount > 0)
               ValueRow(
-                'Pending',
+                'Still to pay',
                 AppFormatters.formatCurrency(visit.pendingAmount),
                 color: AppColors.error,
               ),

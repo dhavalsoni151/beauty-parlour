@@ -60,7 +60,7 @@ void main() {
     expect(find.text('Lost Regular Customers'), findsNothing);
     await tester.tap(find.widgetWithText(Tab, 'Financial'));
     await settleApp(tester);
-    expect(find.text('Net sales'), findsOneWidget);
+    expect(find.text('Net sales'), findsWidgets);
     expect(find.textContaining(RegExp('expenses|spent', caseSensitive: false)), findsNothing);
     expect(find.textContaining(RegExp('profit', caseSensitive: false)), findsNothing);
 

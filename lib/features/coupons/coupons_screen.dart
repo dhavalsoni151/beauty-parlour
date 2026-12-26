@@ -40,7 +40,7 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
   Future<void> _delete(Coupon coupon) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete coupon?',
+      title: 'Delete Coupon?',
       message: '${coupon.code} will be removed.',
       confirmLabel: 'Delete',
       confirmColor: AppColors.error,

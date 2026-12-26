@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 14.7 (Readability & screen sizes), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
-**Next Action:** Task 14.8 (Wording & icons), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
+**Last Completed:** Task 14.8 (Wording & icons), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
+**Next Action:** Task 13.2 (Setup steps: logo, theme and billing), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
 
 ---
 
@@ -69,7 +69,7 @@ All of these are already built. The prompts are for checking and improving them,
 ##### Feature 5: Visits & Billing — built
 * Create a bill in three steps: customer, services, payment. Discounts, coupons, part payments, several payment methods on one bill and write-offs are supported.
 * A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
-* Share a bill at any time as a message or a PDF receipt.
+* Share a bill at any time as a message or a PDF.
 * New visits can't be in the future. Totals never go below zero. Old bills keep their original names and prices.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 5 (Visits & Billing) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
@@ -310,7 +310,7 @@ A task is only ✅ DONE when:
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/6 tasks |
-| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 7/9 tasks |
+| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–14 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 

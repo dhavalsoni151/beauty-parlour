@@ -144,10 +144,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _QuickAction(Icons.call_outlined, 'Call', _call),
-              _QuickAction(Icons.chat_outlined, 'WhatsApp', _openWhatsApp),
+              _QuickAction(Icons.call_rounded, 'Call', _call),
+              _QuickAction(Icons.chat_rounded, 'WhatsApp', _openWhatsApp),
               if (context.shows(AppFeature.appointments))
-                _QuickAction(Icons.event_outlined, 'Book',
+                _QuickAction(Icons.event_rounded, 'Book',
                     () => _open('/appointment/new?customerId=$id')),
               if (lastVisit != null)
                 _QuickAction(Icons.replay_rounded, 'Repeat',

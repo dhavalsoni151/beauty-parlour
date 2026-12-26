@@ -231,8 +231,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(
-                  labelText: 'Do not show customers contacted within (days)',
-                  helperText: 'Hide customers reminded in the last X days (0 = off)',
+                  labelText: 'Hide customers reminded in the last',
+                  helperText: 'Enter 0 to always show everyone',
                   suffixText: 'Days',
                 ),
               ),
@@ -498,7 +498,7 @@ class _CustomerCardState extends State<_CustomerCard> {
             children: [
               TextButton.icon(
                 onPressed: widget.onWhatsApp,
-                icon: const Icon(Icons.chat_outlined, size: 18),
+                icon: const Icon(Icons.chat_rounded, size: 18),
                 label: const Text('WhatsApp'),
               ),
               if (context.shows(AppFeature.appointments))

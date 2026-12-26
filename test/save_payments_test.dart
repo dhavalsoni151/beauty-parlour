@@ -256,9 +256,9 @@ void main() {
     await tester.runAsync(() async =>
         (await AppDatabase.instance.database).execute('DROP TABLE expenses'));
     await tester.tap(find.text('Save Bill'));
-    await settle(tester, until: find.text('Visit Saved!'));
+    await settle(tester, until: find.text('Bill Saved'));
 
-    expect(find.text('Visit Saved!'), findsOneWidget);
+    expect(find.text('Bill Saved'), findsOneWidget);
     expect(find.textContaining('Error saving visit'), findsNothing);
     await tester.runAsync(() async {
       expect(await _count('visits'), 1);

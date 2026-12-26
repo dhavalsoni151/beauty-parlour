@@ -395,7 +395,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     if (later.isEmpty) return [appointment];
     if (!mounted) return null;
     final all =
-        await askIncludeLater(context, title: 'Change repeat bookings?', later: later.length);
+        await askIncludeLater(context, title: 'Change Repeat Bookings?', later: later.length);
     if (all == null) return null;
     // Later ones move by as many days as this one.
     final days = DateUtils.dateOnly(_appointmentDate)

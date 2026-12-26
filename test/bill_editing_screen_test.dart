@@ -67,7 +67,7 @@ void main() {
       await ServiceDao().insert(Service(
           categoryId: categoryId, name: 'Cut', defaultPrice: 1000, createdDate: billDate));
     });
-    await tester.tap(find.byTooltip('Edit visit'));
+    await tester.tap(find.byTooltip('Edit bill'));
     await settle(tester, until: find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await settle(tester);
@@ -110,14 +110,14 @@ void main() {
     }))!;
     await openBill(tester, id);
 
-    await tester.tap(find.byTooltip('Edit visit'));
+    await tester.tap(find.byTooltip('Edit bill'));
     await settle(tester);
     expect(find.text(VisitDao.writtenOffMessage), findsOneWidget);
     expect(find.byType(NewVisitScreen), findsNothing);
 
     await tester.tap(find.text('Reverse Write-Off'));
     await settle(tester);
-    expect(find.text('₹600 will be pending on this bill again.'), findsOneWidget);
+    expect(find.text('This bill will have ₹600 still to pay again.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await settle(tester);
     expect((await stored(tester, id)).paymentStatus, PaymentStatus.writtenOff);

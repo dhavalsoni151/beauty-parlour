@@ -41,7 +41,7 @@ class AppointmentsTab extends StatelessWidget {
         BarList([
           bar('Completed', 'completed_count'),
           bar('Still to come', 'pending_count'),
-          bar('Not attended', 'not_attended_count'),
+          bar('Missed', 'not_attended_count'),
           bar('Cancelled', 'cancelled_count'),
         ]),
         const SizedBox(height: AppSpace.l),

@@ -469,7 +469,7 @@ class _AppointmentCard extends StatelessWidget {
                   child: ListTile(
                     dense: true,
                     leading: Icon(Icons.check_circle_rounded),
-                    title: Text('Mark Completed'),
+                    title: Text('Mark as Completed'),
                   ),
                 ),
                 PopupMenuItem(
@@ -477,7 +477,7 @@ class _AppointmentCard extends StatelessWidget {
                   child: ListTile(
                     dense: true,
                     leading: Icon(Icons.person_off_rounded),
-                    title: Text('Mark Not Attended'),
+                    title: Text('Mark as Missed'),
                   ),
                 ),
                 PopupMenuItem(
@@ -528,15 +528,15 @@ class _AppointmentCard extends StatelessWidget {
       } else if (value == 'notAttended') {
         final id = appointment.id!;
         await provider.markNotAttended(id);
-        messenger.say('Marked as not attended', undo: () => provider.undoNotAttended(id));
+        messenger.say('Marked as missed', undo: () => provider.undoNotAttended(id));
       } else if (value == 'cancel') {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
         final all = later.isNotEmpty
-            ? await askIncludeLater(context, title: 'Cancel appointment?', later: later.length)
+            ? await askIncludeLater(context, title: 'Cancel Appointment?', later: later.length)
             : await ConfirmDialog.show(
                 context,
-                title: 'Cancel appointment?',
+                title: 'Cancel Appointment?',
                 message: 'This appointment will be marked as cancelled.',
                 confirmLabel: 'Cancel Appointment',
                 confirmColor: AppColors.error,
@@ -554,11 +554,11 @@ class _AppointmentCard extends StatelessWidget {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
         final all = later.isNotEmpty
-            ? await askIncludeLater(context, title: 'Delete appointment?', later: later.length)
+            ? await askIncludeLater(context, title: 'Delete Appointment?', later: later.length)
             : await ConfirmDialog.show(
                 context,
-                title: 'Delete appointment?',
-                message: 'This only works for appointments not linked to a visit.',
+                title: 'Delete Appointment?',
+                message: 'This only works for appointments without a bill.',
                 confirmLabel: 'Delete',
                 confirmColor: AppColors.error,
               )

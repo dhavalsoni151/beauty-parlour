@@ -162,7 +162,7 @@ class _MonthlyAnniversaryRemindersCardState
               Expanded(child: Text(c.customer.name, style: AppText.row)),
               TextButton.icon(
                 onPressed: () => _sendReminder(c),
-                icon: const Icon(Icons.chat_outlined, size: 18),
+                icon: const Icon(Icons.chat_rounded, size: 18),
                 label: const Text('WhatsApp'),
               ),
             ],

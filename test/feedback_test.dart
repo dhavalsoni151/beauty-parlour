@@ -170,7 +170,7 @@ void main() {
           (await tester.runAsync(() => AppointmentDao().getAll()))!.single.status;
       await openScreen(tester, const AppointmentScreen(appointmentId: 1));
       await tap(tester, find.byType(PopupMenuButton<String>));
-      await tap(tester, find.text('Mark Not Attended'));
+      await tap(tester, find.text('Mark as Missed'));
       expect(await status(), AppointmentStatus.notAttended);
       await tap(tester, find.text('Undo'));
       expect(await status(), AppointmentStatus.pending);

@@ -3,11 +3,11 @@ enum PaymentStatus { paid, partiallyPaid, pending, writtenOff, cancelled }
 extension PaymentStatusX on PaymentStatus {
   String get label {
     switch (this) {
-      case PaymentStatus.paid: return 'PAID';
-      case PaymentStatus.partiallyPaid: return 'PARTIALLY PAID';
-      case PaymentStatus.pending: return 'PENDING';
-      case PaymentStatus.writtenOff: return 'WRITTEN OFF';
-      case PaymentStatus.cancelled: return 'CANCELLED';
+      case PaymentStatus.paid: return 'Paid';
+      case PaymentStatus.partiallyPaid: return 'Partly paid';
+      case PaymentStatus.pending: return 'Not paid';
+      case PaymentStatus.writtenOff: return 'Written off';
+      case PaymentStatus.cancelled: return 'Cancelled';
     }
   }
 

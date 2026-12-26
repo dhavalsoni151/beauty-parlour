@@ -56,7 +56,7 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
           if (visits.isEmpty) {
             return const EmptyState(
               title: 'No Pending Payments',
-              subtitle: 'All payments are up to date!',
+              subtitle: 'Every bill is paid.',
               icon: Icons.check_circle_rounded,
             );
           }

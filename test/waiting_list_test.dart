@@ -150,7 +150,7 @@ void main() {
     await _tap(tester, 'Cancel Appointment');
     await _tap(tester, 'Cancel Appointment');
     expect(find.text('Someone Is Waiting'), findsNothing);
-    expect(find.text('CANCELLED'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
   });
 
   testWidgets('a customer is added to the list from the screen', (tester) async {
