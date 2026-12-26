@@ -1,0 +1,78 @@
+# Architecture
+
+The app has three layers. Screens talk to providers, providers talk to DAOs, and DAOs talk to SQLite.
+
+```mermaid
+flowchart TD
+    UI["Screens (lib/features)"] --> P["Providers (lib/core/providers)"]
+    P --> D["DAOs (lib/core/database/daos)"]
+    D --> DB[("SQLite: beauty_parlour.db")]
+    P --> N["NotificationService"]
+    UI --> B["BackupService"]
+    B --> DB
+```
+
+`BackupRestoreScreen` is the exception: it calls `BackupService` directly, then reloads the providers.
+
+## Folders
+
+| Path | Contents |
+| --- | --- |
+| `lib/main.dart` | Startup, provider registration, loading and error screens |
+| `lib/app.dart` | All routes, the app theme and the PIN lock gate |
+| `lib/core/database/` | Schema, migrations, DAOs and backup |
+| `lib/core/models/` | Data classes with `fromMap` / `toMap` |
+| `lib/core/providers/` | App state, using `ChangeNotifier` |
+| `lib/core/services/` | Local notifications |
+| `lib/core/theme/`, `lib/core/utils/` | Colours and theme; currency, date and date-range helpers |
+| `lib/features/<name>/` | Screens, one folder per feature |
+| `lib/shared/` | Shared widgets, the bottom navigation and WhatsApp sharing |
+
+Import the data layer through `lib/core/database/database.dart`, which exports every DAO.
+
+## Startup
+
+1. `main()` registers the providers above the app, so they exist for its whole lifetime.
+2. `_StartupRoot` opens the database (running any migration), then sets up notifications.
+3. Settings load, followed by customers, categories, services, visits, expenses and packages.
+4. The splash screen shows for two seconds, then the dashboard opens.
+
+If startup fails, the user sees the error and a Retry button.
+
+## State
+
+| Provider | Responsibility |
+| --- | --- |
+| `SettingsProvider` | Parlour details, payment QR image and PIN |
+| `AppLockProvider` | Whether the app is locked now (memory only) |
+| `CustomerProvider` | Customers and search |
+| `CategoryProvider`, `ServiceProvider` | Service catalogue (both in `category_provider.dart`) |
+| `PackageProvider` | Packages and their validity |
+| `VisitProvider` | Visits, payments, write-offs and report queries |
+| `AppointmentProvider` | Appointments and their notifications |
+| `ExpenseProvider` | Expenses |
+| `DashboardProvider` | Home screen figures |
+| `ReminderProvider` | Reminder search, selection and message template |
+
+## Navigation
+
+Routes use `go_router` and are all defined in `lib/app.dart`.
+
+- **With bottom navigation:** `/`, `/customers`, `/reports`, `/appointments`
+- **Full screen:** everything else, such as `/new-visit`, `/visit/:id` and `/settings`
+
+`/new-visit` handles three cases through query parameters:
+
+| Parameter | Effect |
+| --- | --- |
+| `customerId` | Starts a visit with that customer selected |
+| `fromAppointmentId` | Completes an appointment, with its services filled in |
+| `editVisitId` | Edits an existing bill |
+
+## Conventions that matter
+
+- **Bills are snapshots.** Visit lines store their own names and prices. Never rebuild an old bill from the current catalogue.
+- **Date ranges exclude the end.** Report queries use `>= start AND < endExclusive`; get both from `DateRange`.
+- **Report totals are calculated in SQL,** not by looping over rows in Dart.
+- **DAOs throw friendly errors.** Catch `DuplicateException` and `InUseException` and show their message.
+- **Multi-row writes belong in a transaction.** See `VisitDao.insertVisit`.

@@ -1,17 +1,503 @@
-# beauty_parlour
+### Priyanka Beauty Parlour
+**Last Updated:** 2026-12-26
+**Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
+**Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
+**Active Phase:** Phase 1 — Data Safety & Billing Fixes (not started)
+**Last Completed:** Project analysis and documentation
+**Next Action:** Start Subtask 1.1.1 (set up database tests). All decisions for Phase 1 are made.
 
-A new Flutter project.
+---
 
-## Getting Started
+#### 1. Project Overview
+* **Description:** An offline Android app for running a beauty parlour. It replaces paper records with one place for customers, appointments, bills, packages, expenses and reports.
+* **Target Audience:** The owner and staff of Priyanka Beauty Parlour.
+* **Primary Goal:** Record every visit and payment accurately, and show what was earned, what is owed and which customers to invite back.
 
-This project is a starting point for a Flutter application.
+**Detailed docs:** [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md)
 
-A few resources to get you started if this is your first Flutter project:
+#### 2. Tech Stack & Platforms
+* **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
+* **Framework / Language:** Flutter (3.44.2 in CI) / Dart 3.12 or later
+* **State Management:** Provider (`ChangeNotifier`)
+* **Database / Storage:** SQLite through `sqflite`, schema version 7
+* **Key Packages / APIs:**
+  * Navigation and charts: `go_router`, `fl_chart`
+  * Files and sharing: `path_provider`, `file_picker`, `share_plus`
+  * Notifications: `flutter_local_notifications`, `timezone`
+  * Other: `intl`, `path`, `crypto`, `cupertino_icons`
+  * Installed but unused: `excel` (kept for Task 10.1), `uuid` (removed in Task 2.2)
+* **Architecture Mode:** Offline and local only (confirmed decision). There is no server, login or cloud sync.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+#### 3. Commands & Verification
+* **Install dependencies:** `flutter pub get`
+* **Code generation:** Not used
+* **Run app:** `flutter run`
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 6 warnings and 165 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
+* **Test:** `flutter test` (baseline: 17 passing)
+* **Build:** `flutter build apk --release`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+#### 4. Core Features (MVP)
+All of these are already built. The prompts are for checking and improving them, not rebuilding them. Full rules are in [docs/FEATURES.md](docs/FEATURES.md).
+
+##### Feature 1: Customers — built
+* Add, edit and search customers, and see their visits, balances and reminder history.
+* Birthdays appear in reports. Inactive customers are hidden from searches and reminders.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 1 (Customers) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 2: Service Catalogue — built
+* Organise services as Category → Service Type → Service, and mark favourites.
+* Duplicate names are rejected. Services used in past visits can be deactivated but not deleted.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 2 (Service Catalogue) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 3: Packages — built
+* Sell a bundle of services at a special price for a limited period.
+* A package must be active, contain services and be valid on the visit date. One package per visit.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 3 (Packages) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 4: Appointments — built
+* Book services for a date and time, with a reminder 15, 30 or 60 minutes before.
+* A clash shows a warning but still saves. Completing an appointment opens a pre-filled visit.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 4 (Appointments) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 5: Visits & Billing — built
+* Create a bill in three steps: customer, services, payment. Discounts, part payments and write-offs are supported.
+* New visits can't be in the future. Totals never go below zero. Old bills keep their original names and prices.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 5 (Visits & Billing) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 6: Expenses — built
+* Record, edit and delete expenses by category and payment method.
+* Expenses reduce the profit shown in reports.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 6 (Expenses) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 7: Dashboard & Reports — built
+* See today's and this month's figures, plus seven reports: Financial, Services, Customers, Expenses, Birthdays, Appointments and Packages.
+* Collected money is currently grouped by visit date (see Q3).
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 7 (Dashboard & Reports) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 8: Customer Reminders — built
+* Find customers who haven't visited recently, then review and share a message.
+* Nothing is sent automatically. Recently contacted customers are hidden for 15 days by default.
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 8 (Customer Reminders) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+##### Feature 9: Settings, PIN & Backup — built
+* Set parlour details and a payment QR image, lock the app with a 4-digit PIN, and back up or restore all data as JSON.
+* Restoring replaces all data. **Create a new backup first; see the restore bug in Section 12.**
+* **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 9 (Settings, PIN & Backup) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
+
+#### 5. Out of Scope (Do Not Build in v1)
+*Proposed list; please confirm (Q4). "v1" means the first release, Phases 1–5.*
+* User accounts, online login, cloud sync, Google Drive backup or use on several phones (decided: offline only, Q9)
+* iOS, web or desktop versions
+* Online payment processing (the app shows a QR code and records payments, but can't confirm them)
+* Automatic WhatsApp or SMS sending
+* Several branches, or staff accounts with different permissions
+
+#### 6. Data Models / Schema
+The database has 16 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
+
+Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money is `REAL`, and flags are `0` or `1`.
+
+##### Customer (`customers`)
+* id, name (required), phone, birth_date, notes, is_active (default 1), created_date
+* **Relationships:** Has many visits, appointments and reminders
+
+##### Service catalogue (`categories`, `service_types`, `services`)
+* Shared: id, name (required), description, is_active (default 1), display_order (default 0), created_date, updated_date
+* service_types also has: category_id (required)
+* services also has: category_id (required), service_type_id (optional), default_price (required), is_favorite (default 0)
+* **Relationships:** A category has many service types and services. A service type has many services.
+
+##### Package (`packages`, `package_services`)
+* packages: id, name, package_price, start_date, expiry_date (all required), description, is_active, created_date, updated_date
+* package_services: package_id, service_id, name snapshots, normal_price, package_service_amount, quantity
+* **Relationships:** A package has many package services
+
+##### Appointment (`appointments`, `appointment_services`)
+* appointments: id, customer_id, appointment_date, start_time (all required), end_time, status (default `PENDING`), reminder_minutes_before, notes, visit_id, package snapshot fields, created_date, updated_date
+* appointment_services: appointment_id, service_id, name snapshots, price, quantity, total
+* **Relationships:** Belongs to a customer, has many services, and links to one visit when completed
+
+##### Visit (`visits`, `visit_services`)
+* visits: id, customer_id, visit_date, subtotal, final_total (all required), discount_type (default `FIXED`), discount_value, discount_amount, total_paid, pending_amount, payment_status (default `PENDING`), notes, package snapshot fields, created_date, updated_date
+* visit_services: visit_id, service_id, name snapshots, price, quantity, total, is_package_item
+* **Relationships:** Belongs to a customer; has many services, payments and write-offs
+
+##### Payment and write-off (`payments`, `write_offs`)
+* payments: id, visit_id, payment_date, amount, payment_method (default `CASH`), notes, created_date
+* write_offs: id, visit_id, write_off_date, amount, reason, notes, created_date
+* **Relationships:** Each belongs to one visit
+
+##### Expense (`expense_categories`, `expenses`)
+* expense_categories: id, name, is_active, created_date
+* expenses: id, expense_category_id, expense_date, description, amount (all required), payment_method, notes, created_date, updated_date
+* **Relationships:** An expense category has many expenses
+
+##### Reminder (`reminders`) and setting (`settings`)
+* reminders: id, customer_id, reminder_date, status (default `SUGGESTED`), reason, last_visit_id, days_since_visit, created_date
+* settings: key (text primary key), value
+
+#### 7. UI / UX & Navigation
+* **Primary Navigation:** Bottom bar with Home, Customers, New Visit, Reports and More
+* **Screens:**
+  1. Home: today's and this month's figures, charts, upcoming appointments, customers to remind
+  2. Customers: list and search, profile, add/edit form
+  3. New Visit: three-step billing, also used to edit a bill
+  4. Visit Detail: the bill, receive payment, write off, edit
+  5. Reports: seven tabs with a date filter
+  6. Appointments: list, filters, add/edit form
+  7. Services: categories, service types and services
+  8. Packages: list, add/edit form, sharing
+  9. Expenses: list, add/edit form, categories
+  10. Pending Payments: unpaid bills, receive or write off
+  11. Reminders: customer search, message template, sharing
+  12. Settings, PIN Setup, PIN Lock, and Backup & Restore
+* **Design Guidelines:**
+  * **Theme:** Light only. A basic dark theme exists but is switched off.
+  * **Primary Colour:** `#E91E8C` | **Secondary:** `#9C27B0` | **Accent:** `#FFB300`
+  * **Background:** `#F8F0F5` | **Text:** `#1A1A2E`
+  * **Typography:** Roboto, Material 3
+  * **UX Rules:** Use colours from `AppColors` and shared widgets from `lib/shared/widgets/`. Use full screens for add/edit forms, confirm destructive actions, and show amounts in ₹ with Indian number formatting.
+
+#### 8. Folder Structure & Architecture
+```text
+lib/
+├── main.dart          # Startup and provider registration
+├── app.dart           # Routes, theme and PIN lock gate
+├── core/
+│   ├── database/      # Schema, migrations, DAOs, backup
+│   ├── models/        # Data models
+│   ├── providers/     # State management
+│   ├── services/      # Local notifications
+│   ├── theme/         # Colours and theme
+│   └── utils/         # Formatting and date ranges
+├── features/          # Screens, one folder per feature
+└── shared/            # Reusable widgets and sharing helpers
+test/                  # Automated tests
+docs/                  # Detailed documentation
+```
+* **Pattern:** Feature-first screens over a shared core. Data flows Screen → Provider → DAO → SQLite.
+
+#### 9. Git Branching Policy & Workflow
+> **Current state:** only `dev` and `main` exist. `qa`, `uat` and `prod` are created in Task 2.1. Until then, work stops at `dev`, and the APK build still runs from `main`.
+
+```text
+Normal Flow:   feature/*  ─┐
+               bugfix/*   ─┴─► dev ─► qa ─► uat ─► prod
+
+Hotfix Flow:   prod ─► hotfix/* ─► prod (tag release)
+                                     └─► back-merge to uat, qa, dev
+```
+
+##### Permanent Branches (Protected — PR Only, No Direct Pushes)
+| Branch | Purpose | Merges From |
+| ------ | ------ | ------ |
+| prod | Live production releases (tagged vX.Y.Z) | uat, hotfix/* |
+| uat | User acceptance / client sign-off | qa, prod (hotfix back-merge) |
+| qa | Testing & QA verification | dev, prod (hotfix back-merge) |
+| dev | Active integration branch | feature/*, bugfix/*, prod (hotfix back-merge) |
+
+##### Temporary Branches & Naming Convention
+* **Features:** `feature/<task-id>-<short-name>` — branched from `dev`, merged into `dev`
+  * Example: `feature/2.1-branches-and-ci`
+* **Bug Fixes:** `bugfix/<task-id>-<short-name>` — branched from `dev` (or the affected lower branch), merged into `dev`
+  * Example: `bugfix/1.1-safe-restore`
+* **Hotfixes (Urgent Prod Only):** `hotfix/<short-name>` — branched from `prod`, merged into `prod`, then back-merged into `uat` → `qa` → `dev`
+  * Example: `hotfix/crash-on-startup`
+
+##### Promotion & Commit Rules
+* **Standard promotion order:** `feature/*` or `bugfix/*` → `dev` → `qa` → `uat` → `prod` (no skipping stages).
+* **Commit format (Conventional Commits):**
+  * `feat(scope): short summary`
+  * `fix(scope): short summary`
+  * `hotfix(scope): short summary`
+  * `chore(scope):` / `docs(scope):` / `test(scope):`
+* **Release tagging:** Tag `prod` after each production merge (e.g., `v1.0.0`, `v1.0.1`).
+* **Delete merged temporary branches** after PR approval and merge.
+
+##### AI Git Guardrails
+* Always create or work on a `feature/*`, `bugfix/*`, or `hotfix/*` branch—never commit directly to `dev`, `qa`, `uat`, or `prod`.
+* Never force-push (`git push --force`) or delete permanent branches.
+* Run verification commands (Section 3) before suggesting a PR merge.
+* Remind the user to **back-merge** after any `hotfix/*` reaches `prod`.
+
+#### 10. Rules & Guardrails for AI
+##### Coding Rules
+* Do not install new external packages without confirmation.
+* Keep code modular; avoid giant single-file components.
+* Always handle **loading**, **empty**, and **error** states gracefully.
+* **Privacy / Data rule:** Customer data stays on the device unless the user exports or shares it. Never commit backups, signing keys or real customer data.
+* **Offline rule:** Every feature must work without internet. Don't add servers, logins, cloud storage or analytics. Opening another app, such as WhatsApp, to share something is fine.
+* **Billing rule:** Never rebuild an old bill from current names or prices. Save related money changes in one database transaction.
+* **Schema rule:** Every schema change needs a version increase, a migration and backup support. Follow [docs/DATABASE.md](docs/DATABASE.md#changing-the-schema).
+* **Naming convention:** camelCase variables, PascalCase classes, snake_case files and database columns
+* **Localization:** English only, with ₹ and Indian number formatting
+
+##### Progress Tracking Rules
+* Before starting work, mark the active Task and Subtask as 🔄 IN PROGRESS.
+* Work on **one Task or Subtask at a time** unless instructed otherwise.
+* After implementing code, mark the Subtask as 🧪 REVIEW until verified, then ✅ DONE (change `[ ]` to `[x]`).
+* When all subtasks under a task are ✅ DONE, update the parent Task status, the **Quick Status Overview** table, and the top handoff block (`Active Phase`, `Last Completed`, `Next Action`).
+* If stuck or missing a requirement, mark the item ⛔ BLOCKED and add a note directly below it:
+  * `> Blocker: [Short reason / decision needed]`
+
+##### Definition of Done (DoD)
+A task is only ✅ DONE when:
+* Code is on a compliant branch (Section 9), compiles, and passes lint/analyze with no new issues.
+* Tests pass, and each bug fix has a test that would have caught the bug.
+* Empty, loading, and error states are handled.
+* Data persists correctly across restarts (if applicable).
+* `README.md` status, checkboxes, and top handoff block are updated, along with any affected file in `docs/`. For Phases 6–11, statuses are kept in `docs/FEATURE_PLAN.md`.
+
+---
+
+#### 11. Development Roadmap & Progress Tracker
+> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–11 add new features.
+
+##### Status Legend
+* ⬜ TODO — Not started yet
+* 🔄 IN PROGRESS — Currently being worked on
+* 🧪 REVIEW — Code written, awaiting testing/verification
+* ✅ DONE — Completed and verified
+* ⛔ BLOCKED — Waiting on a decision, asset, or fix
+
+##### Quick Status Overview
+| Phase | Name | Status | Progress |
+| ------ | ------ | ------ | ------ |
+| Phase 1 | Data Safety & Billing Fixes | ⬜ TODO | 0/4 tasks |
+| Phase 2 | Project Setup & Release Pipeline | ⬜ TODO | 0/2 tasks |
+| Phase 3 | Security & Data Integrity | ⬜ TODO | 0/3 tasks |
+| Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
+| Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
+| Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
+| Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/7 tasks |
+| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
+| Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
+| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
+| Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
+
+Phases 1–5 are below. Tasks for Phases 6–11 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
+
+##### Task Plan at a Glance
+Size is relative effort: S = small, M = medium, L = large.
+
+| Task | Name | Priority | Size | Depends on |
+| ------ | ------ | ------ | ------ | ------ |
+| 1.1 | Safe backup & restore | High | L | — |
+| 1.2 | Correct bill editing | High | L | 1.1.1 |
+| 1.3 | Correct amounts and discounts | High | M | 1.1.1 |
+| 1.4 | Save payments safely | High | M | 1.1.1 |
+| 2.1 | Branches & CI | High | M | — |
+| 2.2 | Signing & repository cleanup | High | M | 2.1 |
+| 3.1 | Stronger PIN lock | Medium | M | 1.1 |
+| 3.2 | Database integrity | Medium | L | 1.1.1 |
+| 3.3 | Money collected by date | Medium | S | 1.4, Q3 |
+| 4.1 | Fix mistakes in bills | High | M | 1.2, 1.4, Q7 |
+| 4.2 | Customer management | Medium | S | — |
+| 4.3 | Clear error handling | Medium | M | — |
+| 4.4 | Appointment notifications | Medium | S | — |
+| 5.1 | Refactor large screens | Medium | L | 1.2 |
+| 5.2 | QA & release | High | M | Phases 1–4 and Task 5.1 |
+
+---
+
+##### Phase 1: Data Safety & Billing Fixes — ⬜ TODO
+Fix the bugs that can lose data or show wrong balances first.
+
+**Phase AI Prompt:** "Read README.md. Execute Phase 1 task by task in order (1.1 → 1.4) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 1 statuses and the top handoff block."
+
+* **Task 1.1: Safe backup & restore** — ⬜ TODO
+  **Task Prompt:** "Complete Task 1.1 (subtasks 1.1.1–1.1.5) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 1.1.1: Set up database tests
+    * *Prompt:* "Propose a way to run DAO tests on a computer (sqflite_common_ffi as a dev dependency) and get approval before installing it. Add one passing DAO test. Update 1.1.1 status."
+  * [ ] ⬜ TODO 1.1.2: Reject invalid backup files before clearing data
+    * *Prompt:* "In BackupService.importData, check that the file is a real backup and not from a newer schema version before deleting anything. Show a clear error. Test wrong JSON, an empty object, an old backup and a current backup. Update 1.1.2 status."
+  * [ ] ⬜ TODO 1.1.3: Save a safety backup before every restore
+    * *Prompt:* "Export current data to a local file before restoring, stop if that fails, and tell the user where it is. Update 1.1.3 status."
+  * [ ] ⬜ TODO 1.1.4: Refresh everything after a restore
+    * *Prompt:* "Reload settings and packages, cancel old appointment notifications and schedule restored ones. Update 1.1.4 status."
+  * [ ] ⬜ TODO 1.1.5: Remind the user to back up
+    * *Prompt:* "Store the last backup date, show it on the backup screen, and prompt when it is more than 7 days old. Advise keeping a copy somewhere other than the phone. Update 1.1.5 status."
+
+* **Task 1.2: Correct bill editing** *(Depends on: 1.1.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 1.2 (subtasks 1.2.1–1.2.4) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 1.2.1: Reverse a write-off
+    * *Prompt:* "Let the user reverse a write-off with confirmation. In one transaction, restore the balance and mark the write-off as reversed instead of deleting it, and leave reversed write-offs out of all report totals. Include a migration, backup support and tests. Update 1.2.1 status."
+  * [ ] ⬜ TODO 1.2.2: Block editing a written-off bill
+    * *Prompt:* "Stop the edit with a message that says to reverse the write-off first. An amount must never be both pending and written off. Add a test. Update 1.2.2 status."
+  * [ ] ⬜ TODO 1.2.3: Block reducing a bill below the amount paid
+    * *Prompt:* "Stop the save with a message showing the amount already paid, so total_paid always matches the payments table. Add a test. Update 1.2.3 status."
+  * [ ] ⬜ TODO 1.2.4: Keep visit notes when editing
+    * *Prompt:* "Carry existing notes through _saveVisit when editing. Add a test. Update 1.2.4 status."
+
+* **Task 1.3: Correct amounts and discounts** *(Depends on: 1.1.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 1.3 (subtasks 1.3.1–1.3.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 1.3.1: Limit discounts to the bill total
+    * *Prompt:* "Stop percentage discounts above 100% and never store a discount larger than the subtotal. Reject malformed numbers. Add tests. Update 1.3.1 status."
+  * [ ] ⬜ TODO 1.3.2: Use whole rupees
+    * *Prompt:* "Accept whole rupees only for prices, fixed discounts and payments, and round the final total to the nearest rupee, so a fully paid bill never keeps a small hidden balance. Don't change saved bills; make sure old balances with paise can still be cleared. Add tests. Update 1.3.2 status."
+
+* **Task 1.4: Save payments safely** *(Depends on: 1.1.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 1.4 (subtasks 1.4.1–1.4.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 1.4.1: Record a payment in one transaction
+    * *Prompt:* "Insert the payment and update the visit balance in one transaction, working out the balance from stored data. Test that a failure changes nothing. Update 1.4.1 status."
+  * [ ] ⬜ TODO 1.4.2: Record a write-off in one transaction
+    * *Prompt:* "Insert the write-off and update the visit in one transaction. Test that a failure changes nothing. Update 1.4.2 status."
+  * [ ] ⬜ TODO 1.4.3: Save a visit and complete its appointment together
+    * *Prompt:* "Save the visit and mark its appointment completed in one transaction, so a failure can't leave a saved visit that gets entered twice. Add a test. Update 1.4.3 status."
+
+---
+
+##### Phase 2: Project Setup & Release Pipeline — ⬜ TODO
+Put the branch policy, automatic checks and release signing in place.
+
+**Phase AI Prompt:** "Read README.md. Execute Phase 2 task by task in order (2.1 → 2.2) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 2 statuses and the top handoff block."
+
+* **Task 2.1: Branches & CI** — ⬜ TODO
+  **Task Prompt:** "Complete Task 2.1 (subtasks 2.1.1–2.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 2.1.1: Create and protect qa, uat and prod
+    * *Prompt:* "Propose the exact branch and protection steps, including what happens to main, and wait for approval before changing GitHub. Update 2.1.1 status."
+  * [ ] ⬜ TODO 2.1.2: Run checks on every pull request
+    * *Prompt:* "Add a workflow that runs flutter analyze and flutter test on pull requests. Fail on errors, warnings and failed tests. Update 2.1.2 status."
+  * [ ] ⬜ TODO 2.1.3: Build release APKs from prod
+    * *Prompt:* "Change the APK workflow to run from prod and stop it if analysis or tests fail. Update 2.1.3 status."
+
+* **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 2.2 (subtasks 2.2.1–2.2.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 2.2.1: Set up a permanent release key
+    * *Prompt:* "Configure signing from secrets, never committing the key. Write the steps for moving existing phones: back up, uninstall, install, restore. Requires Task 1.1 to be done. Update 2.2.1 status."
+  * [ ] ⬜ TODO 2.2.2: Remove leftover files and packages
+    * *Prompt:* "List the project zip, Notes.txt, the unused uuid package and Firebase leftovers for approval, then remove them and refresh pubspec.lock. Keep excel; Task 10.1 uses it. Update 2.2.2 status."
+
+---
+
+##### Phase 3: Security & Data Integrity — ⬜ TODO
+Protect customer data and make figures dependable.
+
+**Phase AI Prompt:** "Read README.md. Execute Phase 3 task by task in order (3.1 → 3.3) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 3 statuses and the top handoff block."
+
+* **Task 3.1: Stronger PIN lock** *(Depends on: 1.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 3.1 (subtasks 3.1.1–3.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 3.1.1: Improve PIN storage and limit attempts
+    * *Prompt:* "Use a salted, slow hash and add a delay after repeated wrong PINs. Keep existing PINs working. Ask before adding a package. Update 3.1.1 status."
+  * [ ] ⬜ TODO 3.1.2: Keep the PIN out of backups
+    * *Prompt:* "Exclude pin_hash and pin_enabled from exports, and keep the device's current PIN when restoring. Update 3.1.2 status."
+  * [ ] ⬜ TODO 3.1.3: Reduce other data exposure
+    * *Prompt:* "Apply the decision from Q8 on Android's automatic backup, hide app content in the recent apps view, and remove old backup files from app storage. Update 3.1.3 status."
+
+* **Task 3.2: Database integrity** *(Depends on: 1.1.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 3.2 (subtasks 3.2.1–3.2.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 3.2.1: Turn on foreign keys
+    * *Prompt:* "Check existing data for broken links first, then enable foreign keys. Test deletes, restore and upgrades. Update 3.2.1 status."
+  * [ ] ⬜ TODO 3.2.2: Stop hiding migration errors
+    * *Prompt:* "Ignore only expected errors such as a column that already exists, and report the rest. Test an upgrade from an older schema. Update 3.2.2 status."
+  * [ ] ⬜ TODO 3.2.3: Complete the delete checks
+    * *Prompt:* "Block deleting services and service types that are used in packages or appointments, as well as past visits. Add tests. Update 3.2.3 status."
+
+* **Task 3.3: Money collected by date** *(Depends on: 1.4, Q3)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 3.3 (subtask 3.3.1) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 3.3.1: Apply the agreed reporting rule
+    * *Prompt:* "Apply the decision from Q3 to the dashboard, financial report and payment breakdown so they all agree. Add tests. Update 3.3.1 status."
+
+---
+
+##### Phase 4: Everyday Workflow Gaps — ⬜ TODO
+Fill the gaps staff are likely to meet in daily use.
+
+**Phase AI Prompt:** "Read README.md. Execute Phase 4 task by task in order (4.1 → 4.4) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 4 statuses and the top handoff block."
+
+* **Task 4.1: Fix mistakes in bills** *(Depends on: 1.2, 1.4, Q7)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 4.1 (subtasks 4.1.1–4.1.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 4.1.1: Cancel a visit or correct a payment
+    * *Prompt:* "Apply the decision from Q7. Keep a record of the change and make every report agree. Add tests. Update 4.1.1 status."
+  * [ ] ⬜ TODO 4.1.2: Show write-offs on the bill
+    * *Prompt:* "Load and show the write-off amount, date and reason on the visit detail screen. Update 4.1.2 status."
+
+* **Task 4.2: Customer management** — ⬜ TODO
+  **Task Prompt:** "Complete Task 4.2 (subtasks 4.2.1–4.2.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 4.2.1: View and reactivate inactive customers
+    * *Prompt:* "Add an inactive filter to the customer list and a reactivate action. There is no way to undo deactivation today. Update 4.2.1 status."
+  * [ ] ⬜ TODO 4.2.2: Warn about duplicate phone numbers
+    * *Prompt:* "When a phone number already belongs to a customer, warn and offer to open that customer. Let the user continue. Update 4.2.2 status."
+
+* **Task 4.3: Clear error handling** — ⬜ TODO
+  **Task Prompt:** "Complete Task 4.3 (subtasks 4.3.1–4.3.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 4.3.1: Stop screens loading forever after an error
+    * *Prompt:* "Make every provider clear its loading state on failure and expose the error. Show a message with Retry. Update 4.3.1 status."
+  * [ ] ⬜ TODO 4.3.2: Show an error when saving fails
+    * *Prompt:* "Check every form's save action and show a clear message on failure without losing what was typed. Update 4.3.2 status."
+
+* **Task 4.4: Appointment notifications** — ⬜ TODO
+  **Task Prompt:** "Complete Task 4.4 (subtask 4.4.1) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 4.4.1: Open the appointment from its notification
+    * *Prompt:* "Handle notification taps, including when the app is closed or PIN locked. Update 4.4.1 status."
+
+---
+
+##### Phase 5: Testing, Polish & Release — ⬜ TODO
+Make the code easier to maintain, then release.
+
+**Phase AI Prompt:** "Read README.md. Execute Phase 5 task by task in order (5.1 → 5.2) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 5 statuses and the top handoff block."
+
+* **Task 5.1: Refactor large screens** *(Depends on: 1.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 5.1 (subtasks 5.1.1–5.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 5.1.1: Move billing calculations out of the UI
+    * *Prompt:* "Extract totals, discount, balance and status rules from new_visit_screen.dart into a tested class with no change in behaviour. Update 5.1.1 status."
+  * [ ] ⬜ TODO 5.1.2: Split the billing and reports screens
+    * *Prompt:* "Break new_visit_screen.dart and reports_home_screen.dart into smaller widgets with no change in behaviour. Update 5.1.2 status."
+  * [ ] ⬜ TODO 5.1.3: Clear analyzer issues
+    * *Prompt:* "Fix the warnings and replace deprecated calls in small groups, running tests after each group. Update 5.1.3 status."
+
+* **Task 5.2: QA & release** *(Depends on: Phases 1–4 and Task 5.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 5.2 (subtasks 5.2.1–5.2.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
+  * [ ] ⬜ TODO 5.2.1: Test the main flows on a phone
+    * *Prompt:* "Check create, edit, payment, restart, backup, restore and notifications on a real Android phone. Log problems in Section 12. Update 5.2.1 status."
+  * [ ] ⬜ TODO 5.2.2: Build and tag the release
+    * *Prompt:* "Check the version, icon and app name, build the signed APK, promote it per Section 9 and tag prod. Update 5.2.2 status."
+  * [ ] ⬜ TODO 5.2.3: Write a short user guide
+    * *Prompt:* "Write a plain-language guide for parlour staff covering billing, backup, restore and the PIN. Update 5.2.3 status."
+
+---
+
+#### 12. Open Questions & Known Issues
+##### Questions
+* [x] **Q1:** When a written-off bill is edited, what should happen? **Answer: block it until the write-off is reversed.** Reversing is added in Subtask 1.2.1.
+* [x] **Q2:** When a bill is reduced below the amount already paid, what should happen? **Answer: block it with a message.**
+* [ ] **Q3:** Should collected money and profit count on the day of payment or the day of the visit? *Suggested: day of payment. It is day of visit now.*
+* [ ] **Q4:** Is the out-of-scope list in Section 5 correct?
+* [ ] **Q5:** Once `prod` exists, should `main` be kept, renamed or removed? *Suggested: remove it after releases build from `prod`.*
+* [x] **Q6:** Should bills use whole rupees or allow paise? **Answer: whole rupees only, rounding the final total.**
+* [ ] **Q7:** How should a wrong visit or payment be corrected? *Suggested: cancel it with a reason instead of deleting it, so there is a record.* Neither is possible today.
+* [ ] **Q8:** May Android's automatic backup copy the app's data to the user's Google account? It isn't switched off today. *Suggested: switch it off for privacy once backup reminders (1.1.5) are in place.*
+* [x] **Q9:** May the app use the cloud for Google Drive backup or several phones? **Answer: no. The app stays offline only for now.**
+* [ ] **Q10:** Does the parlour sell products or have staff? *This decides whether Tasks 10.5–10.8 are worth building.*
+* [ ] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? *Suggested: as collected when received, and as sales when the service is given.*
+* [ ] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers?
+* [ ] **Q13:** Is the parlour GST registered? *If not, skip Task 7.7.*
+
+##### Known issues
+Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+* [ ] **Known Issue:** Restoring an unrelated JSON file erases all data and reports success (Task 1.1)
+* [ ] **Known Issue:** Editing a written-off visit counts the amount as pending again (Task 1.2)
+* [ ] **Known Issue:** Reducing a bill below the amount paid makes totals and payments disagree (Task 1.2)
+* [ ] **Known Issue:** A percentage discount above 100% is accepted (Task 1.3)
+* [ ] **Known Issue:** Visits and payments can't be cancelled or corrected, and deactivated customers can't be restored (Tasks 4.1, 4.2)
+* [ ] **Known Issue:** Release APKs use the debug key, so updates may not install over each other (Task 2.2)
+* [ ] **Known Issue:** The PIN is easy to recover from a backup file (Task 3.1)
+
+#### 13. Decision Log & Changelog
+| Date | Update / Decision | Reason |
+| ------ | ------ | ------ |
+| 2026-09-24 | Firebase login and Firestore removed; app is local only | Recorded in Git history (commit `6283735`) |
+| 2026-12-26 | README rewritten as the project specification and tracker; detailed docs added in `docs/` | Baseline for planning |
+| 2026-12-26 | Roadmap expanded after a second code review | Plan all known work before starting |
+| 2026-12-26 | New features planned as Phases 6–11 in `docs/FEATURE_PLAN.md` | Keep the README focused on the first release |
+| 2026-12-26 | App stays offline only for now; Google Drive backup and use on several phones deferred | Owner decision (Q9) |
+| 2026-12-26 | Written-off bills can't be edited until the write-off is reversed (Q1) | An amount must never be both pending and written off |
+| 2026-12-26 | Bills can't be reduced below the amount paid (Q2) | Keeps bill totals and payments matching |
+| 2026-12-26 | Bills use whole rupees only (Q6) | Avoids small hidden balances |
+| 2026-12-26 | Backup reminders and write-off reversal moved into Phase 1 | Offline-only data needs regular backups, and Q1 needs reversal |
+| 2026-12-26 | Branch policy set to `dev` → `qa` → `uat` → `prod` | Defined in the project template |
+
+---
+
+**AI Prompt to Resume:** "Read README.md. Check Active Phase and Next Action, follow Section 9 (Git Policy) and Section 10 (Rules & DoD), complete the next subtask, run verification commands from Section 3, and update the status."
