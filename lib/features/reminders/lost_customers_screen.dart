@@ -108,7 +108,7 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
           if ((c.phone ?? '').isEmpty) 'No phone number',
           if (waiting) 'Message sent on ${AppFormatters.formatDate(sent)}',
         ].join('\n')),
-        onTap: () => context.push('/customer/${c.id}'),
+        onTap: () => context.push('/customer/${c.id}/profile'),
         trailing: TextButton(
           onPressed: () => _send(c),
           child: Text(waiting ? 'Send Again' : 'Send'),
