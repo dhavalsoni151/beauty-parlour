@@ -8,6 +8,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'appointment_calendar.dart';
+
+enum _View { list, day, week }
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({super.key});
@@ -23,6 +26,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     DateTime.now().day,
   );
   AppointmentStatus? _statusFilter;
+  _View _view = _View.list;
+
+  /// The days on show: Monday to Sunday in the week view, otherwise one.
+  List<DateTime> get _days {
+    final d = _selectedDate;
+    if (_view != _View.week) return [d];
+    return [for (var i = 1; i <= 7; i++) DateTime(d.year, d.month, d.day - d.weekday + i)];
+  }
 
   @override
   void initState() {
@@ -32,12 +43,27 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   Future<void> _loadAppointments() async {
     await context.read<AppointmentProvider>().loadAppointments(
-          date: _selectedDate,
+          startDate: isoDate(_days.first),
+          endDate: isoDate(DateUtils.addDaysToDate(_days.last, 1)),
           status: _statusFilter,
         );
     if (mounted) {
       await context.read<AppointmentProvider>().loadUpcomingAppointments();
     }
+  }
+
+  /// Goes back or on by one day or week.
+  Future<void> _move(int direction) async {
+    setState(() => _selectedDate =
+        DateUtils.addDaysToDate(_selectedDate, direction * (_view == _View.week ? 7 : 1)));
+    await _loadAppointments();
+  }
+
+  Future<void> _book(DateTime day, [int? minutes]) async {
+    _selectedDate = day;
+    await context.push('/appointment/new?date=${isoDate(day)}'
+        '${minutes == null ? '' : '&time=$minutes'}');
+    if (mounted) await _loadAppointments();
   }
 
   Future<void> _pickDate() async {
@@ -58,10 +84,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Appointments')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await context.push('/appointment/new');
-          if (mounted) await _loadAppointments();
-        },
+        onPressed: () => _book(_selectedDate),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add Appointment'),
       ),
@@ -80,15 +103,24 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               children: [
                 _DateFilterCard(
                   selectedDate: _selectedDate,
-                  onPrevious: () async {
-                    setState(() => _selectedDate = _selectedDate.subtract(const Duration(days: 1)));
-                    await _loadAppointments();
-                  },
-                  onNext: () async {
-                    setState(() => _selectedDate = _selectedDate.add(const Duration(days: 1)));
-                    await _loadAppointments();
-                  },
+                  lastDate: _view == _View.week ? _days.last : null,
+                  firstDate: _days.first,
+                  onPrevious: () => _move(-1),
+                  onNext: () => _move(1),
                   onPickDate: _pickDate,
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<_View>(
+                  segments: const [
+                    ButtonSegment(value: _View.list, label: Text('List')),
+                    ButtonSegment(value: _View.day, label: Text('Day')),
+                    ButtonSegment(value: _View.week, label: Text('Week')),
+                  ],
+                  selected: {_view},
+                  onSelectionChanged: (choice) {
+                    setState(() => _view = choice.first);
+                    _loadAppointments();
+                  },
                 ),
                 const SizedBox(height: 12),
                 _StatusFilterChips(
@@ -103,6 +135,22 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   const LinearProgressIndicator(color: AppColors.primary)
                 else if (provider.loadFailed)
                   LoadError(onRetry: provider.retry)
+                else if (_view != _View.list)
+                  AppointmentCalendar(
+                    days: _days,
+                    focusDay: _selectedDate,
+                    // Cancelled ones would hide free time, unless asked for.
+                    appointments: [
+                      for (final a in provider.appointments)
+                        if (_statusFilter != null || a.status != AppointmentStatus.cancelled) a,
+                    ],
+                    onOpen: (a) async {
+                      _selectedDate = DateTime.parse(a.appointmentDate);
+                      await context.push('/appointment/${a.id}');
+                      if (mounted) await _loadAppointments();
+                    },
+                    onBook: _book,
+                  )
                 else if (grouped.isEmpty)
                   const SizedBox(
                     height: 360,
@@ -204,12 +252,18 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
 
 class _DateFilterCard extends StatelessWidget {
   final DateTime selectedDate;
+  final DateTime firstDate;
+
+  /// Set when several days are on show.
+  final DateTime? lastDate;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onPickDate;
 
   const _DateFilterCard({
     required this.selectedDate,
+    required this.firstDate,
+    this.lastDate,
     required this.onPrevious,
     required this.onNext,
     required this.onPickDate,
@@ -228,6 +282,7 @@ class _DateFilterCard extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
+            tooltip: 'Previous',
             onPressed: onPrevious,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
@@ -240,7 +295,11 @@ class _DateFilterCard extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      isToday ? 'Today' : AppFormatters.formatDayMonth(selectedDate),
+                      lastDate != null
+                          ? 'Week'
+                          : isToday
+                              ? 'Today'
+                              : AppFormatters.formatDayMonth(selectedDate),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textHint,
@@ -249,7 +308,9 @@ class _DateFilterCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      AppFormatters.formatDate(selectedDate),
+                      lastDate == null
+                          ? AppFormatters.formatDate(selectedDate)
+                          : '${AppFormatters.formatDayMonth(firstDate)} - ${AppFormatters.formatDate(lastDate!)}',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -262,6 +323,7 @@ class _DateFilterCard extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: 'Next',
             onPressed: onNext,
             icon: const Icon(Icons.chevron_right_rounded),
           ),

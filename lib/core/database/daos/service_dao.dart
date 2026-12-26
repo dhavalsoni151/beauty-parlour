@@ -3,6 +3,14 @@ import '../../models/customer_models.dart';
 import 'db_exceptions.dart';
 
 class ServiceDao {
+  /// Minutes taken by each service that has a duration, by service id.
+  Future<Map<int, int>> getDurations() async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('services',
+        columns: ['id', 'duration_minutes'], where: 'duration_minutes > 0');
+    return {for (final r in rows) r['id'] as int: r['duration_minutes'] as int};
+  }
+
   Future<List<Service>> getServices({
     int? categoryId,
     int? serviceTypeId,

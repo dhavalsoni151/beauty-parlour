@@ -193,30 +193,14 @@ class AppointmentDao {
     });
   }
 
-  Future<bool> isSlotTaken(DateTime date, String startTime, {int? excludeId}) async {
-    final db = await AppDatabase.instance.database;
-    final wheres = <String>[
-      'appointment_date = ?',
-      'start_time = ?',
-      'status = ?',
-    ];
-    final args = <dynamic>[
-      _dateOnly(date),
-      startTime,
-      AppointmentStatus.pending.dbValue,
-    ];
-    if (excludeId != null) {
-      wheres.add('id != ?');
-      args.add(excludeId);
-    }
-    final count = Sqflite.firstIntValue(await db.query(
-          'appointments',
-          columns: ['COUNT(*)'],
-          where: wheres.join(' AND '),
-          whereArgs: args,
-        )) ??
-        0;
-    return count > 0;
+  /// Pending appointments that share some time with [appointment], leaving out
+  /// the saved copy of itself.
+  Future<List<Appointment>> getOverlapping(Appointment appointment) async {
+    final sameDay = await getAll(
+      date: DateTime.parse(appointment.appointmentDate),
+      status: AppointmentStatus.pending,
+    );
+    return sameDay.where((a) => a.id != appointment.id && a.overlaps(appointment)).toList();
   }
 
   String _dateOnly(DateTime value) =>

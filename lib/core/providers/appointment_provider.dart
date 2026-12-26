@@ -227,9 +227,8 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     return items;
   }
 
-  Future<bool> isSlotTaken(DateTime date, String startTime, {int? excludeId}) {
-    return _appointmentDao.isSlotTaken(date, startTime, excludeId: excludeId);
-  }
+  Future<List<Appointment>> getOverlapping(Appointment appointment) =>
+      _appointmentDao.getOverlapping(appointment);
 
   Future<Map<String, dynamic>> getAppointmentStats(DateRange range) {
     return _reportDao.getAppointmentStats(

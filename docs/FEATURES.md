@@ -9,6 +9,7 @@ Services sit under Category → Service Type → Service. The service type is op
 - Active category names must be unique. Service names must be unique within their category and type. Both checks ignore case.
 - A category, service or package that is in use can't be deleted; deactivate it instead. "In use" includes past visits, appointments and packages.
 - Favourite services appear first when billing.
+- A service can have a **Time Taken** in minutes, used for appointment end times.
 - A service can have a **Return After** number of days, for when a customer usually needs it again. It is used for reminders.
 
 ## Packages
@@ -33,7 +34,10 @@ A package bundles services at a special price between a start date and an expiry
 Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 
 - An appointment needs a customer and at least one service.
-- Booking a start time that is already taken shows a warning but still saves.
+- The end time is worked out from the **Time Taken** of the services, times their quantity. Services without one add nothing. If none has one, there is no end time, and the appointment counts as 30 minutes long. Times never run past the end of the day.
+- Changing a service's time taken doesn't change saved appointments. Saving an appointment again works out its end time again.
+- If a pending appointment overlaps another pending one, the app lists the clashes and asks before saving. One may start the moment another ends. The number of staff isn't considered yet.
+- The **Day** and **Week** views show 08:00 to 21:00, and more when an appointment falls outside that. Overlapping appointments sit side by side. Tapping a free time books that half hour. Cancelled appointments appear only when filtering by them.
 - Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
 - "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.

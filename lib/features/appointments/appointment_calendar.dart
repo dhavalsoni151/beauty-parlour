@@ -1,0 +1,248 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/models/appointment_models.dart';
+import '../../core/theme/app_theme.dart';
+
+/// A date as stored on appointments, such as `2026-01-15`.
+String isoDate(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
+
+/// Places appointments that share some time side by side. Gives each one its
+/// column and how many columns its group needs.
+Map<Appointment, (int column, int columns)> placeAppointments(List<Appointment> appointments) {
+  final sorted = [...appointments]..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
+  final placed = <Appointment, (int, int)>{};
+  var group = <Appointment, int>{};
+  var columnEnds = <int>[];
+
+  void closeGroup() {
+    group.forEach((a, column) => placed[a] = (column, columnEnds.length));
+    group = {};
+    columnEnds = [];
+  }
+
+  for (final a in sorted) {
+    if (columnEnds.isNotEmpty && a.startMinutes >= columnEnds.reduce(max)) closeGroup();
+    var column = columnEnds.indexWhere((end) => end <= a.startMinutes);
+    if (column == -1) {
+      column = columnEnds.length;
+      columnEnds.add(0);
+    }
+    columnEnds[column] = a.endMinutes;
+    group[a] = column;
+  }
+  closeGroup();
+  return placed;
+}
+
+/// One or more days side by side, with the hours down the left. It shows 8:00
+/// to 21:00, and more when an appointment falls outside that.
+class AppointmentCalendar extends StatefulWidget {
+  final List<DateTime> days;
+
+  /// The day to scroll to when they do not all fit.
+  final DateTime focusDay;
+  final List<Appointment> appointments;
+  final ValueChanged<Appointment> onOpen;
+
+  /// Called with the day and the minutes after midnight of a tapped free time.
+  final void Function(DateTime day, int minutes) onBook;
+
+  const AppointmentCalendar({
+    super.key,
+    required this.days,
+    required this.focusDay,
+    required this.appointments,
+    required this.onOpen,
+    required this.onBook,
+  });
+
+  static const double hourHeight = 64;
+
+  @override
+  State<AppointmentCalendar> createState() => _AppointmentCalendarState();
+}
+
+class _AppointmentCalendarState extends State<AppointmentCalendar> {
+  static const double hourHeight = AppointmentCalendar.hourHeight;
+  static const double _hoursWidth = 44;
+  static const double _minDayWidth = 92;
+  static const double _headerHeight = 32;
+
+  late final _scroll = ScrollController(
+      initialScrollOffset: max(0, widget.days.indexOf(widget.focusDay)) * _minDayWidth);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppointmentCalendar(:days, :appointments) = widget;
+    final firstHour = appointments.fold(8, (h, a) => min(h, a.startMinutes ~/ 60));
+    final lastHour = min(24, appointments.fold(21, (h, a) => max(h, (a.endMinutes / 60).ceil())));
+    final height = (lastHour - firstHour) * hourHeight;
+    final several = days.length > 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Tap a free time to book it.',
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: several ? _headerHeight : 0),
+              child: SizedBox(
+                width: _hoursWidth,
+                height: height,
+                child: Stack(
+                  children: [
+                    for (var h = firstHour; h < lastHour; h++)
+                      Positioned(
+                        top: (h - firstHour) * hourHeight,
+                        child: Text(
+                          Appointment.timeOf(h * 60),
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(builder: (context, constraints) {
+                final width = max(_minDayWidth, constraints.maxWidth / days.length);
+                return SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final day in days)
+                        Column(
+                          children: [
+                            if (several)
+                              SizedBox(
+                                height: _headerHeight,
+                                child: Text(
+                                  DateFormat('EEE d').format(day),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: DateUtils.isSameDay(day, DateTime.now())
+                                        ? AppColors.primary
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            _day(day, width, height, firstHour, lastHour),
+                          ],
+                        ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _day(DateTime day, double width, double height, int firstHour, int lastHour) {
+    final date = isoDate(day);
+    final placed = placeAppointments(
+        widget.appointments.where((a) => a.appointmentDate == date).toList());
+    return SizedBox(
+      key: ValueKey(date),
+      width: width,
+      height: height,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (tap) => widget.onBook(
+                day,
+                // The half hour that was tapped.
+                firstHour * 60 + (tap.localPosition.dy / hourHeight * 2).floor() * 30,
+              ),
+              child: Column(
+                children: [
+                  for (var h = firstHour; h < lastHour; h++)
+                    Container(
+                      height: hourHeight,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        border: Border(
+                          top: BorderSide(color: AppColors.divider),
+                          left: BorderSide(color: AppColors.divider),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          for (final MapEntry(key: a, value: (column, columns)) in placed.entries)
+            Positioned(
+              top: (a.startMinutes / 60 - firstHour) * hourHeight,
+              left: width / columns * column,
+              width: width / columns,
+              // Short ones stay large enough to tap.
+              height: max(24, (a.endMinutes - a.startMinutes) / 60 * hourHeight),
+              child: _block(a),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _block(Appointment a) {
+    final color = switch (a.status) {
+      AppointmentStatus.pending => AppColors.primary,
+      AppointmentStatus.completed => AppColors.success,
+      AppointmentStatus.notAttended => AppColors.error,
+      AppointmentStatus.cancelled => AppColors.textHint,
+    };
+    final name = a.customerName ?? 'Customer';
+    return Padding(
+      padding: const EdgeInsets.all(1),
+      child: Material(
+        color: Color.alphaBlend(color.withValues(alpha: 0.15), Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: BorderSide(color: color),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => widget.onOpen(a),
+          child: Semantics(
+            label: '$name, ${a.startTime}, ${a.serviceNameSnapshot}, ${a.status.label}',
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                '$name\n${a.startTime} ${a.serviceNameSnapshot}',
+                overflow: TextOverflow.fade,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

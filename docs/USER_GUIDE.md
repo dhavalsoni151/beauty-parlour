@@ -47,6 +47,12 @@ A red mark on a past day means the cash was different, or a payment or expense w
 
 When adding a customer under **Customers**, tap **Choose from Contacts** to fill in their name and number. To reach a customer, open their profile and tap **Call** or **WhatsApp**.
 
+## Book on the calendar
+
+Under **Appointments**, choose **Day** or **Week** to see bookings by the hour. Tap a booking to open it, or a free time to book it. In the week view, swipe sideways to see all the days.
+
+To get end times, open each service under **Services**, tap edit and fill in **Time Taken**.
+
 ## Keep beauty details
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.

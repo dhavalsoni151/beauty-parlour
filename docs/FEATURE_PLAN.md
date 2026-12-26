@@ -218,13 +218,13 @@ Know customers better and run a fuller diary.
   * [x] ✅ DONE 8.3.2: Call or WhatsApp from the profile
     * *Prompt:* "Open the dialler or the customer's WhatsApp chat directly, with a clear message when there is no phone number or WhatsApp. Get approval before adding a package. Update 8.3.2 status."
 
-* **Task 8.4: Calendar & service duration** *(Depends on: 3.2)* — ⬜ TODO
+* **Task 8.4: Calendar & service duration** *(Depends on: 3.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 8.4 (subtasks 8.4.1–8.4.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 8.4.1: Add durations and end times
+  * [x] ✅ DONE 8.4.1: Add durations and end times
     * *Prompt:* "Add an optional duration to services and calculate appointment end times. Include a migration and backup support. Update 8.4.1 status."
-  * [ ] ⬜ TODO 8.4.2: Detect overlapping bookings
+  * [x] ✅ DONE 8.4.2: Detect overlapping bookings
     * *Prompt:* "Warn when times overlap, not only when start times match. Follow the number of staff if Task 10.7 is done. Add tests. Update 8.4.2 status."
-  * [ ] ⬜ TODO 8.4.3: Build day and week views
+  * [x] ✅ DONE 8.4.3: Build day and week views
     * *Prompt:* "Show appointments on a calendar, with tap to open and tap an empty time to book. Get approval before adding a package. Update 8.4.3 status."
 
 * **Task 8.5: Repeat bookings & confirmations** *(Depends on: 8.4)* — ⬜ TODO

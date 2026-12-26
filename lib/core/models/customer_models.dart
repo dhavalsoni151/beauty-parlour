@@ -274,6 +274,9 @@ class Service {
   /// Days until a customer usually needs this service again, or null if not set.
   final int? returnAfterDays;
 
+  /// Minutes this service takes, or null if not set.
+  final int? durationMinutes;
+
   // Joined fields.
   String? categoryName;
   String? serviceTypeName;
@@ -291,6 +294,7 @@ class Service {
     this.displayOrder = 0,
     this.isFavorite = false,
     this.returnAfterDays,
+    this.durationMinutes,
     this.categoryName,
     this.serviceTypeName,
   });
@@ -309,6 +313,7 @@ class Service {
       displayOrder: map['display_order'] as int? ?? 0,
       isFavorite: (map['is_favorite'] as int? ?? 0) == 1,
       returnAfterDays: map['return_after_days'] as int?,
+      durationMinutes: map['duration_minutes'] as int?,
       categoryName: map['category_name'] as String?,
       serviceTypeName: map['service_type_name'] as String?,
     );
@@ -328,6 +333,7 @@ class Service {
       'display_order': displayOrder,
       'is_favorite': isFavorite ? 1 : 0,
       'return_after_days': returnAfterDays,
+      'duration_minutes': durationMinutes,
     };
   }
 
@@ -345,6 +351,7 @@ class Service {
     int? displayOrder,
     bool? isFavorite,
     int? returnAfterDays,
+    int? durationMinutes,
     String? categoryName,
     String? serviceTypeName,
   }) {
@@ -361,6 +368,7 @@ class Service {
       displayOrder: displayOrder ?? this.displayOrder,
       isFavorite: isFavorite ?? this.isFavorite,
       returnAfterDays: returnAfterDays ?? this.returnAfterDays,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
       categoryName: categoryName ?? this.categoryName,
       serviceTypeName: serviceTypeName ?? this.serviceTypeName,
     );
