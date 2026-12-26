@@ -84,6 +84,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       _services.fold(0.0, (s, x) => s + x.normalPrice * x.quantity);
   double get _packagePrice => double.tryParse(_priceCtrl.text) ?? 0;
   double get _discount => _normalTotal - _packagePrice;
+  double get _servicesTotal => packageServicesTotal(_services);
 
   @override
   Widget build(BuildContext context) {
@@ -189,8 +190,12 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   Widget _buildServicePicker() {
     return Consumer2<CategoryProvider, ServiceProvider>(
       builder: (context, catProvider, svcProvider, _) {
-        final categories = catProvider.activeCategories;
-        final hasAnyService = svcProvider.allServices.any((s) => s.isActive);
+        // Services already in the package stay visible when they are inactive,
+        // because their amounts still count.
+        final categories = catProvider.categories
+            .where((c) => c.isActive || _services.any((s) => s.categoryId == c.id))
+            .toList();
+        final hasAnyService = svcProvider.allServices.any(_isOffered);
         if (categories.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
@@ -215,9 +220,11 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     );
   }
 
+  bool _isOffered(Service s) => s.isActive || _services.any((p) => p.serviceId == s.id);
+
   Widget _buildFavoritesSection(ServiceProvider svcProvider) {
     final favorites = svcProvider.allServices
-        .where((s) => s.isActive && s.isFavorite)
+        .where((s) => _isOffered(s) && s.isFavorite)
         .toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     if (favorites.isEmpty) return const SizedBox.shrink();
@@ -248,7 +255,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   }
 
   Widget _buildCategorySection(Category cat, ServiceProvider svcProvider) {
-    final services = svcProvider.allServices.where((s) => s.categoryId == cat.id && s.isActive).toList();
+    final services = svcProvider.allServices.where((s) => s.categoryId == cat.id && _isOffered(s)).toList();
     if (services.isEmpty) return const SizedBox.shrink();
 
     final sectionKey = 'cat_${cat.id}';
@@ -416,6 +423,13 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     });
   }
 
+  void _sharePrice() {
+    final amounts = sharePackagePrice(_packagePrice, _services);
+    for (final (i, s) in _services.toList().indexed) {
+      _updatePackageAmount(s.serviceId!, amounts[i]);
+    }
+  }
+
   Widget _summaryRow(String label, double amount, {Color? color}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -432,6 +446,12 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     );
   }
 
+  String get _mismatch {
+    final difference = _servicesTotal - _packagePrice;
+    return 'The service amounts are ${AppFormatters.formatCurrency(difference.abs())} '
+        '${difference > 0 ? 'more' : 'less'} than the package price. They must be the same.';
+  }
+
   Widget _buildSummary() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -445,6 +465,20 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
           _summaryRow('Actual Total', _normalTotal),
           _summaryRow('Package Price', _packagePrice),
           _summaryRow('Package Discount', _discount, color: AppColors.success),
+          if (_services.isNotEmpty) ...[
+            const Divider(height: 16),
+            _summaryRow('Service Amounts Total', _servicesTotal,
+                color: _servicesTotal == _packagePrice ? null : AppColors.error),
+            if (_servicesTotal != _packagePrice) ...[
+              Text(_mismatch, style: const TextStyle(fontSize: 12, color: AppColors.error)),
+              if (_packagePrice > 0 && _services.every((s) => s.quantity == 1 && s.serviceId != null))
+                TextButton.icon(
+                  onPressed: _sharePrice,
+                  icon: const Icon(Icons.call_split_rounded, size: 18),
+                  label: const Text('Share Price Between Services'),
+                ),
+            ],
+          ],
         ],
       ),
     );
@@ -455,6 +489,10 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     if (_services.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add at least one service to the package')));
+      return;
+    }
+    if (_servicesTotal != _packagePrice) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_mismatch)));
       return;
     }
     if (_expiryDate.isBefore(_startDate)) {
@@ -539,6 +577,9 @@ class _PackageServiceSelectRowState extends State<_PackageServiceSelectRow> {
     super.didUpdateWidget(oldWidget);
     if (!widget.isSelected) {
       _amountCtrl.text = widget.service.defaultPrice.toStringAsFixed(0);
+    } else if ((double.tryParse(_amountCtrl.text) ?? 0) != widget.packageServiceAmount) {
+      // Changed from outside, such as by sharing the price.
+      _amountCtrl.text = widget.packageServiceAmount.toStringAsFixed(0);
     }
   }
 
