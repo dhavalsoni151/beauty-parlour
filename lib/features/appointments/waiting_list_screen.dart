@@ -1,0 +1,348 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/database/database.dart';
+import '../../core/models/appointment_models.dart';
+import '../../core/models/customer_models.dart';
+import '../../core/models/waiting_entry.dart';
+import '../../core/providers/customer_provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/customer_dialogs.dart';
+import '../../shared/widgets/load_and_save.dart';
+import 'appointment_calendar.dart' show isoDate;
+
+String _dates(WaitingEntry e) {
+  final from = AppFormatters.formatDate(DateTime.parse(e.fromDate));
+  return e.fromDate == e.toDate
+      ? from
+      : '$from to ${AppFormatters.formatDate(DateTime.parse(e.toDate))}';
+}
+
+/// Opens a new appointment filled in from [entry]. Once it is saved, the
+/// customer is no longer waiting.
+Future<void> bookWaiting(BuildContext context, WaitingEntry entry,
+    {required String date, int? minutes}) async {
+  final booked = await context.push<bool>('/appointment/new?waitingId=${entry.id}&date=$date'
+      '${minutes == null ? '' : '&time=$minutes'}');
+  if (booked != true) return;
+  try {
+    await WaitingListDao().delete(entry.id!);
+  } catch (e) {
+    debugPrint('Removing a booked customer from the waiting list failed: $e');
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('${entry.customerName} is booked but still on the waiting list. '
+            'Please remove them there.')));
+  }
+}
+
+/// Offers the times of the [freed] appointments to customers waiting for those
+/// dates. Shows nothing when no one is, or the times have passed.
+Future<void> offerFreedTimes(BuildContext context, List<Appointment> freed) async {
+  final now = DateTime.now();
+  final coming = freed
+      .where((a) => DateTime.parse('${a.appointmentDate}T${a.startTime}').isAfter(now))
+      .toList();
+  if (coming.isEmpty) return;
+  final List<(WaitingEntry, Appointment)> matches;
+  try {
+    matches = [
+      for (final e in await WaitingListDao().getAll())
+        if (e.match(coming) case final Appointment a) (e, a),
+    ];
+  } catch (e) {
+    // The appointment is already cancelled, so this is only a missed offer.
+    debugPrint('Looking for waiting customers failed: $e');
+    return;
+  }
+  if (matches.isEmpty || !context.mounted) return;
+  final chosen = await showDialog<(WaitingEntry, Appointment)>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Someone Is Waiting'),
+      content: SizedBox(
+        width: 400,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Text('Tap a customer to book them into the freed time.'),
+            for (final (entry, a) in matches)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(entry.customerName),
+                subtitle: Text('${entry.serviceNames}\n'
+                    '${AppFormatters.formatDate(DateTime.parse(a.appointmentDate))}, ${a.startTime}'),
+                onTap: () => Navigator.pop(ctx, (entry, a)),
+              ),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Not Now'))],
+    ),
+  );
+  if (chosen == null || !context.mounted) return;
+  final (entry, a) = chosen;
+  await bookWaiting(context, entry, date: a.appointmentDate, minutes: a.startMinutes);
+}
+
+class WaitingListScreen extends StatefulWidget {
+  const WaitingListScreen({super.key});
+
+  @override
+  State<WaitingListScreen> createState() => _WaitingListScreenState();
+}
+
+class _WaitingListScreenState extends State<WaitingListScreen> with LoadsData {
+  List<WaitingEntry> _entries = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() => loadData(() async => _entries = await WaitingListDao().getAll());
+
+  Future<void> _edit([WaitingEntry? entry]) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => Dialog.fullscreen(child: _WaitingForm(entry)),
+    );
+    if (saved == true && mounted) await _load();
+  }
+
+  Future<void> _book(WaitingEntry entry) async {
+    final today = isoDate(DateTime.now());
+    await bookWaiting(context, entry, date: entry.wants(today) ? today : entry.fromDate);
+    if (mounted) await _load();
+  }
+
+  Future<void> _remove(WaitingEntry entry) async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Remove from the waiting list?',
+      message: '${entry.customerName} will no longer be offered a free time.',
+      confirmLabel: 'Remove',
+      confirmColor: AppColors.error,
+    );
+    if (!confirmed || !mounted) return;
+    if (await trySave(context, () => WaitingListDao().delete(entry.id!)) && mounted) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final today = isoDate(DateTime.now());
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Waiting List')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _edit,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Add Customer'),
+      ),
+      body: whenLoaded(() => _entries.isEmpty
+          ? const EmptyState(
+              title: 'Nobody Is Waiting',
+              subtitle: 'Add a customer who wants a day that is full. '
+                  'They are suggested when an appointment is cancelled.',
+              icon: Icons.hourglass_empty_rounded,
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              children: [
+                for (final e in _entries)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      title: Text(e.customerName,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text([
+                        e.serviceNames,
+                        '${_dates(e)}${e.toDate.compareTo(today) < 0 ? ' (passed)' : ''}',
+                        if (e.notes.isNotEmpty) e.notes,
+                      ].join('\n')),
+                      onTap: () => _edit(e),
+                      trailing: PopupMenuButton<VoidCallback>(
+                        onSelected: (action) => action(),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(value: () => _book(e), child: const Text('Book')),
+                          PopupMenuItem(value: () => _edit(e), child: const Text('Edit')),
+                          PopupMenuItem(value: () => _remove(e), child: const Text('Remove')),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            )),
+    );
+  }
+}
+
+class _WaitingForm extends StatefulWidget {
+  final WaitingEntry? entry;
+  const _WaitingForm(this.entry);
+
+  @override
+  State<_WaitingForm> createState() => _WaitingFormState();
+}
+
+class _WaitingFormState extends State<_WaitingForm> with LoadsData {
+  late final _notes = TextEditingController(text: widget.entry?.notes);
+  late final Map<int, String> _chosen = {...?widget.entry?.services};
+  late int? _customerId = widget.entry?.customerId;
+  late String? _customerName = widget.entry?.customerName;
+  late DateTimeRange? _range = widget.entry == null
+      ? null
+      : DateTimeRange(
+          start: DateTime.parse(widget.entry!.fromDate), end: DateTime.parse(widget.entry!.toDate));
+  List<Customer> _customers = [];
+  Map<String, Map<int, String>> _services = {};
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final customers = context.read<CustomerProvider>();
+    // Loading tells the provider's listeners, which can't happen while building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) loadData(() => _load(customers));
+    });
+  }
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load(CustomerProvider customers) async {
+    await customers.loadCustomers();
+    customers.throwIfLoadFailed();
+    _customers = customers.allCustomers;
+    final services = <String, Map<int, String>>{};
+    for (final s in await ServiceDao().getServices()) {
+      services.putIfAbsent(s.categoryName ?? '', () => {})[s.id!] = s.name;
+    }
+    // A chosen service may have been deactivated since.
+    final known = {for (final group in services.values) ...group};
+    for (final MapEntry(:key, :value) in _chosen.entries) {
+      if (!known.containsKey(key)) services.putIfAbsent('No Longer Active', () => {})[key] = value;
+    }
+    _services = services;
+  }
+
+  Future<void> _pickDates() async {
+    final now = DateUtils.dateOnly(DateTime.now());
+    final start = _range?.start;
+    final picked = await showDateRangePicker(
+      context: context,
+      initialDateRange: _range,
+      firstDate: start != null && start.isBefore(now) ? start : now,
+      lastDate: DateTime(now.year + 2),
+    );
+    if (picked != null && mounted) setState(() => _range = picked);
+  }
+
+  Future<void> _save() async {
+    final missing = _customerId == null
+        ? 'Please choose a customer.'
+        : _chosen.isEmpty
+            ? 'Please choose at least one service.'
+            : _range == null
+                ? 'Please choose the dates that suit them.'
+                : null;
+    if (missing != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(missing)));
+      return;
+    }
+    setState(() => _isSaving = true);
+    final saved = await trySave(context, () async {
+      await WaitingListDao().save(WaitingEntry(
+        id: widget.entry?.id,
+        customerId: _customerId!,
+        fromDate: isoDate(_range!.start),
+        toDate: isoDate(_range!.end),
+        notes: _notes.text.trim(),
+        createdDate: widget.entry?.createdDate ?? DateTime.now().toIso8601String(),
+        services: _chosen,
+      ));
+    });
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(widget.entry == null ? 'Add to Waiting List' : 'Edit Waiting')),
+      body: whenLoaded(() => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              ListTile(
+                tileColor: Colors.white,
+                leading: const Icon(Icons.person_rounded),
+                title: const Text('Customer'),
+                subtitle: Text(_customerName ?? 'Choose a customer'),
+                onTap: () async {
+                  final c = await showChooseCustomerDialog(context, _customers,
+                      title: 'Choose Customer');
+                  if (c == null || !mounted) return;
+                  setState(() {
+                    _customerId = c.id;
+                    _customerName = c.name;
+                  });
+                },
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                tileColor: Colors.white,
+                leading: const Icon(Icons.date_range_rounded),
+                title: const Text('Preferred Dates'),
+                subtitle: Text(_range == null
+                    ? 'Choose the first and last date'
+                    : '${AppFormatters.formatDate(_range!.start)} to '
+                        '${AppFormatters.formatDate(_range!.end)}'),
+                onTap: _pickDates,
+              ),
+              const SizedBox(height: 16),
+              if (_services.isEmpty) const Text('Add a service first, under Services.'),
+              for (final MapEntry(key: category, value: services) in _services.entries) ...[
+                Text(category, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final MapEntry(key: id, value: name) in services.entries)
+                      FilterChip(
+                        label: Text(name),
+                        selected: _chosen.containsKey(id),
+                        onSelected: (on) =>
+                            setState(() => on ? _chosen[id] = name : _chosen.remove(id)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextField(
+                controller: _notes,
+                minLines: 2,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                    labelText: 'Notes (Optional)', hintText: 'Such as mornings only'),
+              ),
+            ],
+          )),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: ElevatedButton(
+          onPressed: _isSaving || isLoading || loadFailed ? null : _save,
+          child: Text(_isSaving ? 'Saving...' : 'Save'),
+        ),
+      ),
+    );
+  }
+}

@@ -12,6 +12,7 @@ import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
 import 'appointment_calendar.dart';
 import 'appointment_dialogs.dart';
+import 'waiting_list_screen.dart';
 
 enum _View { list, day, week }
 
@@ -88,6 +89,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       appBar: AppBar(
         title: const Text('Appointments'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.hourglass_empty_rounded),
+            tooltip: 'Waiting list',
+            onPressed: () async {
+              await context.push('/waiting-list');
+              if (mounted) await _loadAppointments();
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.edit_note_rounded),
             tooltip: 'Edit appointment message',
@@ -630,6 +639,7 @@ class _AppointmentCard extends StatelessWidget {
           appointment.id!,
           if (all) ...later.map((a) => a.id!),
         ]);
+        if (context.mounted) await offerFreedTimes(context, [appointment, if (all) ...later]);
       } else if (value == 'delete') {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
@@ -649,6 +659,7 @@ class _AppointmentCard extends StatelessWidget {
           appointment.id!,
           if (all) ...later.map((a) => a.id!),
         ]);
+        if (context.mounted) await offerFreedTimes(context, [appointment, if (all) ...later]);
       }
       await onActionComplete();
     }, failure: 'The appointment could not be updated. Please try again.');

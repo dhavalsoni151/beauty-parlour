@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 17;
+  static const int schemaVersion = 18;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,7 +75,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV17(db);
+    await _createTablesV18(db);
     await _createIndexesV7(db);
   }
 
@@ -99,6 +99,36 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV18(DatabaseExecutor db) async {
+    await _createTablesV17(db);
+    await _createWaitingList(db);
+  }
+
+  /// Customers waiting for a free time between two dates. A wanted service may
+  /// be deleted later, so its id has no foreign key.
+  Future<void> _createWaitingList(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS waiting_list (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER NOT NULL,
+        from_date TEXT NOT NULL,
+        to_date TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        created_date TEXT NOT NULL,
+        FOREIGN KEY (customer_id) REFERENCES customers(id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS waiting_list_services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        waiting_id INTEGER NOT NULL,
+        service_id INTEGER NOT NULL,
+        service_name_snapshot TEXT NOT NULL,
+        FOREIGN KEY (waiting_id) REFERENCES waiting_list(id)
+      )
+    ''');
+  }
 
   Future<void> _createTablesV17(DatabaseExecutor db) async {
     await _createTablesV16(db);
@@ -674,6 +704,9 @@ class AppDatabase {
     }
     if (oldVersion < 17) {
       await _addColumn(db, 'appointments', _series);
+    }
+    if (oldVersion < 18) {
+      await _createWaitingList(db);
     }
   }
 

@@ -23,6 +23,7 @@ import 'features/expenses/expense_form_screen.dart';
 import 'features/expenses/expense_categories_screen.dart';
 import 'features/reports/reports_home_screen.dart';
 import 'features/appointments/appointments_screen.dart';
+import 'features/appointments/waiting_list_screen.dart';
 import 'features/appointments/appointment_form_screen.dart';
 import 'features/packages/packages_screen.dart';
 import 'features/packages/package_form_screen.dart';
@@ -86,6 +87,7 @@ final GoRouter _router = GoRouter(
         final time = int.tryParse(s.uri.queryParameters['time'] ?? '');
         return AppointmentFormScreen(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
+          waitingId: int.tryParse(s.uri.queryParameters['waitingId'] ?? ''),
           initialDate: DateTime.tryParse(s.uri.queryParameters['date'] ?? ''),
           initialTime: time == null
               ? null
@@ -148,6 +150,11 @@ final GoRouter _router = GoRouter(
       path: '/pending-payments',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PendingPaymentsScreen(),
+    ),
+    GoRoute(
+      path: '/waiting-list',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const WaitingListScreen(),
     ),
     GoRoute(
       path: '/cash-closing',

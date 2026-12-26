@@ -234,11 +234,11 @@ Know customers better and run a fuller diary.
   * [x] ✅ DONE 8.5.2: Share a confirmation
     * *Prompt:* "Prepare an editable message with date, time and services after booking or rescheduling. Update 8.5.2 status."
 
-* **Task 8.6: Waiting list & no-shows** *(Depends on: 8.4)* — ⬜ TODO
+* **Task 8.6: Waiting list & no-shows** *(Depends on: 8.4)* — ✅ DONE
   **Task Prompt:** "Complete Task 8.6 (subtasks 8.6.1–8.6.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 8.6.1: Add a waiting list
+  * [x] ✅ DONE 8.6.1: Add a waiting list
     * *Prompt:* "Record the customer, services and preferred dates, with a migration and backup support. Suggest matches when an appointment is cancelled. Update 8.6.1 status."
-  * [ ] ⬜ TODO 8.6.2: Show no-show history
+  * [x] ✅ DONE 8.6.2: Show no-show history
     * *Prompt:* "Show how many appointments the customer missed on their profile and when booking. Update 8.6.2 status."
 
 ---
