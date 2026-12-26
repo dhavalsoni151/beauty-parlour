@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
+import '../../core/services/backup_files.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
@@ -245,11 +245,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       final data = await BackupService().exportAllData();
       final json = const JsonEncoder.withIndent('  ').convert(data);
       final now = DateTime.now();
-      final fileName = 'beauty_parlour_backup_${now.year}${now.month.toString().padLeft(2,'0')}${now.day.toString().padLeft(2,'0')}_${now.hour.toString().padLeft(2,'0')}${now.minute.toString().padLeft(2,'0')}.json';
-
-      final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsString(json);
+      final file = await BackupFiles().write(now, json);
+      final fileName = file.uri.pathSegments.last;
 
       // Share file
       final result = await Share.shareXFiles([XFile(file.path)], subject: 'Beauty Parlour Backup', text: 'Backup created on ${now.day}/${now.month}/${now.year}');

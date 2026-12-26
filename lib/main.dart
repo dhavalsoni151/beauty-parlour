@@ -14,6 +14,7 @@ import 'core/providers/app_lock_provider.dart';
 import 'core/providers/dashboard_provider.dart';
 import 'core/providers/package_provider.dart';
 import 'core/providers/reminder_provider.dart';
+import 'core/services/backup_files.dart';
 import 'core/services/notification_service.dart';
 
 void main() async {
@@ -58,6 +59,8 @@ class _StartupRootState extends State<_StartupRoot> {
   Future<void> _initializeLocal(BuildContext context) async {
     await AppDatabase.instance.database;
     await NotificationService.instance.initialize();
+    unawaited(BackupFiles().deleteOld().catchError(
+        (Object e) => debugPrint('Removing old backup files failed: $e')));
     if (!context.mounted) return;
     await context.read<SettingsProvider>().loadSettings();
     if (!context.mounted) return;

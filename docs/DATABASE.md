@@ -89,6 +89,7 @@ Restoring **replaces all data**, in this order:
 
 Files with `schemaVersion` 2 or higher, or a service types list, are loaded directly. Older files are converted.
 
-- Backups are not encrypted. They contain customer details and the PIN hash, so store them privately.
+- Backups are not encrypted. They contain customer details, so store them privately. PIN settings (`BackupService.deviceOnlySettings`) are left out, and a restore keeps the phone's own PIN.
+- The files written for sharing are deleted when the app next starts, once they are an hour old. Android's automatic backup to a Google account is switched off.
 - The payment QR image is not included; only its file path is.
 - The home screen asks for a backup when the last one is more than 7 days old. **Later** hides this for a day.

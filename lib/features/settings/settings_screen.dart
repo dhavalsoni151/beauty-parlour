@@ -324,6 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<bool?> _promptCurrentPin(BuildContext context, SettingsProvider settings) async {
     String value = '';
     String? error;
+    var isChecking = false;
     return showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -339,17 +340,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               PinPad(
                 value: value,
-                onChanged: (v) {
+                onChanged: (v) async {
+                  if (isChecking) return;
                   setDialogState(() {
                     value = v;
                     error = null;
                   });
                   if (v.length == kPinLength) {
-                    if (settings.verifyPin(v)) {
+                    isChecking = true;
+                    String? message;
+                    try {
+                      message = await settings.checkPin(v);
+                    } catch (_) {
+                      message = 'The PIN could not be checked. Please try again.';
+                    }
+                    isChecking = false;
+                    if (!ctx.mounted) return;
+                    if (message == null) {
                       Navigator.pop(ctx, true);
                     } else {
                       setDialogState(() {
-                        error = 'Incorrect PIN';
+                        error = message;
                         value = '';
                       });
                     }

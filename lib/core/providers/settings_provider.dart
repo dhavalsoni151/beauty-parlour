@@ -1,7 +1,6 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
+import '../utils/pin_hash.dart';
 
 class SettingsProvider extends ChangeNotifier {
   final _settingsDao = SettingsDao();
@@ -70,28 +69,81 @@ class SettingsProvider extends ChangeNotifier {
   bool get isPinEnabled => _settings['pin_enabled'] == 'true' && hasPin;
   bool get hasPin => (_settings['pin_hash'] ?? '').isNotEmpty;
 
-  String _hashPin(String pin) => sha256.convert(utf8.encode(pin)).toString();
+  /// Wrong PINs allowed before each further attempt has to wait.
+  static const int freeAttempts = 5;
+  static const Duration _longestWait = Duration(minutes: 15);
 
   /// Sets (or changes) the app-unlock PIN and enables the lock.
   Future<void> setPin(String pin) async {
-    final hash = _hashPin(pin);
-    await _settingsDao.setSetting('pin_hash', hash);
-    await _settingsDao.setSetting('pin_enabled', 'true');
-    _settings['pin_hash'] = hash;
-    _settings['pin_enabled'] = 'true';
+    await _save('pin_hash', await hashPin(pin));
+    await _save('pin_enabled', 'true');
+    await _clearFailedAttempts();
     notifyListeners();
   }
 
   /// Disables the PIN lock (forgets the stored PIN entirely).
   Future<void> disablePin() async {
-    await _settingsDao.setSetting('pin_enabled', 'false');
-    await _settingsDao.deleteSetting('pin_hash');
-    _settings['pin_enabled'] = 'false';
-    _settings.remove('pin_hash');
+    await _save('pin_enabled', 'false');
+    await _remove('pin_hash');
+    await _clearFailedAttempts();
     notifyListeners();
   }
 
-  bool verifyPin(String pin) => hasPin && _hashPin(pin) == _settings['pin_hash'];
+  /// Returns null if [pin] is correct, otherwise a message to show.
+  ///
+  /// After [freeAttempts] wrong PINs, each further one doubles the wait, from
+  /// 30 seconds up to 15 minutes. This is stored, so closing the app doesn't
+  /// reset it.
+  Future<String?> checkPin(String pin, {DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    final stored = _settings['pin_hash'] ?? '';
+    if (stored.isEmpty) return 'No PIN is set.';
+
+    final until = DateTime.tryParse(_settings['pin_locked_until'] ?? '');
+    if (until != null && at.isBefore(until)) {
+      final left = until.difference(at);
+      // A longer wait than we ever set means the phone's clock was moved back.
+      if (left <= _longestWait) return _waitMessage(left);
+    }
+
+    // Counted before checking, so closing the app mid-check is no way round it.
+    final attempts = (int.tryParse(_settings['pin_failed_attempts'] ?? '') ?? 0) + 1;
+    await _save('pin_failed_attempts', '$attempts');
+    if (await pinMatches(pin, stored)) {
+      if (isOldPinHash(stored)) await _save('pin_hash', await hashPin(pin));
+      await _clearFailedAttempts();
+      return null;
+    }
+    if (attempts < freeAttempts) return 'Incorrect PIN. Try again.';
+
+    final doublings = (attempts - freeAttempts).clamp(0, 5);
+    final wait = Duration(seconds: 30 * (1 << doublings));
+    final limited = wait > _longestWait ? _longestWait : wait;
+    await _save('pin_locked_until', at.add(limited).toIso8601String());
+    return _waitMessage(limited);
+  }
+
+  String _waitMessage(Duration wait) {
+    final time = wait.inSeconds <= 60
+        ? '${wait.inSeconds + (wait.inMilliseconds % 1000 > 0 ? 1 : 0)} seconds'
+        : '${(wait.inSeconds / 60).ceil()} minutes';
+    return 'Too many wrong PINs. Try again in $time.';
+  }
+
+  Future<void> _clearFailedAttempts() async {
+    await _remove('pin_failed_attempts');
+    await _remove('pin_locked_until');
+  }
+
+  Future<void> _save(String key, String value) async {
+    await _settingsDao.setSetting(key, value);
+    _settings[key] = value;
+  }
+
+  Future<void> _remove(String key) async {
+    await _settingsDao.deleteSetting(key);
+    _settings.remove(key);
+  }
 
   Future<void> loadSettings() async {
     _settings = await _settingsDao.getSettings();

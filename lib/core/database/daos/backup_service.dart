@@ -38,6 +38,15 @@ class BackupService {
     'reminders',
   ];
 
+  /// Settings that belong to this phone's lock. They are never written to a
+  /// backup and a restore never changes them.
+  static const Set<String> deviceOnlySettings = {
+    'pin_hash',
+    'pin_enabled',
+    'pin_failed_attempts',
+    'pin_locked_until',
+  };
+
   /// Tables present in every backup format this app has produced. A file
   /// without them is not one of our backups.
   static const List<String> _requiredTables = [
@@ -124,8 +133,14 @@ class BackupService {
     for (final table in _tables) {
       data[table] = await db.query(table);
     }
+    data['settings'] = _withoutDeviceSettings(data['settings']);
     return data;
   }
+
+  List<Map<String, dynamic>> _withoutDeviceSettings(Object? rows) => _rows(rows)
+      .map(_map)
+      .where((r) => !deviceOnlySettings.contains(r['key']))
+      .toList();
 
   bool _isNewSchema(Map<String, dynamic> data) {
     final v = data['schemaVersion'];
@@ -145,6 +160,8 @@ class BackupService {
   }) async {
     final summary = validate(data);
     final exportedAt = summary.exportedAt;
+    // Backups made by older versions still contain the PIN.
+    data = {...data, 'settings': _withoutDeviceSettings(data['settings'])};
     if (!fromSafetyCopy && exportedAt != null) {
       // The restored data is, by definition, backed up as of its export date.
       data = {
@@ -163,7 +180,12 @@ class BackupService {
   Future<void> _clearAll(Transaction txn) async {
     // Children first.
     for (final table in _tables.reversed) {
-      await txn.delete(table);
+      if (table == 'settings') {
+        final kept = deviceOnlySettings.map((k) => "'$k'").join(', ');
+        await txn.delete(table, where: 'key NOT IN ($kept)');
+      } else {
+        await txn.delete(table);
+      }
     }
   }
 

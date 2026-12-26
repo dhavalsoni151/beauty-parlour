@@ -65,6 +65,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/backup_reminder_test.dart` | When the backup reminder appears |
 | `test/bill_math_test.dart` | Discounts, rounding, clearing balances and amount fields |
 | `test/save_payments_test.dart` | Payments, write-offs and appointment visits saving completely or not at all |
+| `test/pin_lock_test.dart` | PIN storage, waiting after wrong PINs, and keeping the PIN out of backups |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 
@@ -102,7 +103,7 @@ Phones with a debug-signed app can't be updated in place, and **uninstalling del
 2. Open the file on another device and check that it isn't empty.
 3. Uninstall the old app and install the new one.
 4. Restore the backup, then check the customers and recent bills.
-5. Set the PIN and upload the payment QR code again if they are missing.
+5. Set the PIN again (backups don't include it) and upload the payment QR code.
 
 ### Google Play
 

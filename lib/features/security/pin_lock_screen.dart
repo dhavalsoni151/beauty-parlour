@@ -18,8 +18,10 @@ class PinLockScreen extends StatefulWidget {
 class _PinLockScreenState extends State<PinLockScreen> {
   String _value = '';
   String? _error;
+  bool _isChecking = false;
 
-  void _onChanged(String v) {
+  Future<void> _onChanged(String v) async {
+    if (_isChecking) return;
     setState(() {
       _value = v;
       _error = null;
@@ -27,14 +29,21 @@ class _PinLockScreenState extends State<PinLockScreen> {
     if (v.length != kPinLength) return;
 
     final settings = context.read<SettingsProvider>();
-    if (settings.verifyPin(v)) {
-      context.read<AppLockProvider>().unlock();
-    } else {
-      setState(() {
-        _error = 'Incorrect PIN. Try again.';
-        _value = '';
-      });
+    final appLock = context.read<AppLockProvider>();
+    setState(() => _isChecking = true);
+    String? error;
+    try {
+      error = await settings.checkPin(v);
+    } catch (_) {
+      error = 'The PIN could not be checked. Please try again.';
     }
+    if (error == null) appLock.unlock();
+    if (!mounted) return;
+    setState(() {
+      _isChecking = false;
+      _error = error;
+      _value = '';
+    });
   }
 
   @override
