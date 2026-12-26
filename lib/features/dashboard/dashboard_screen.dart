@@ -17,6 +17,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../settings/backup_reminder_card.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'birthdays_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -223,6 +224,9 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
 
           // Same-date-last-month ("monthly anniversary") reminders
           const _MonthlyAnniversaryRemindersCard(),
+          const SizedBox(height: 20),
+
+          const BirthdaysCard(),
           const SizedBox(height: 20),
 
           // Sales trend chart
@@ -780,7 +784,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
           ),
           const SizedBox(height: 8),
           if (loadFailed)
-            _RetryRow(onRetry: retryLoad)
+            RetryRow(onRetry: retryLoad)
           else Row(
             children: [
               Expanded(child: _reminderBucket('Due / Eligible', '$c25', AppColors.secondary)),
@@ -881,7 +885,7 @@ class _MonthlyAnniversaryRemindersCardState
           ),
           const SizedBox(height: 8),
           if (loadFailed)
-            _RetryRow(onRetry: retryLoad)
+            RetryRow(onRetry: retryLoad)
           else if (isLoading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
@@ -965,7 +969,7 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               if (provider.loadFailed)
-                _RetryRow(onRetry: provider.retry)
+                RetryRow(onRetry: provider.retry)
               else if (items.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
@@ -1026,16 +1030,3 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
 }
 
 /// A failed load inside a home screen card.
-class _RetryRow extends StatelessWidget {
-  final VoidCallback onRetry;
-  const _RetryRow({required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          const Expanded(
-              child: Text('Could not load.', style: TextStyle(color: AppColors.textSecondary))),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
-        ],
-      );
-}

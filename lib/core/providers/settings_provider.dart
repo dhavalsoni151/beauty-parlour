@@ -35,6 +35,18 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Added to birthday messages; empty when there is no offer.
+  String get birthdayOffer => _settings['birthday_offer'] ?? '';
+
+  /// Days after the birthday the offer can still be used, or null for no limit.
+  int? get birthdayOfferDays => int.tryParse(_settings['birthday_offer_days'] ?? '');
+
+  Future<void> setBirthdayOffer(String offer, int? days) async {
+    await _save('birthday_offer', offer.trim());
+    await _save('birthday_offer_days', days?.toString() ?? '');
+    notifyListeners();
+  }
+
   // ── Payment scanner (QR code) image ──────────────────────────────────────
 
   /// Local file path of the uploaded payment scanner (UPI QR code) image, so

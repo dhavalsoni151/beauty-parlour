@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/message_template.dart';
 import '../../core/providers/settings_provider.dart';
 import 'load_and_save.dart';
 
-/// Lets the user reword [template].
+/// Lets the user reword [template], and set the offer in birthday messages.
 Future<void> showMessageTemplateDialog(BuildContext context, MessageTemplate template) =>
     showDialog<void>(context: context, builder: (_) => _MessageTemplateDialog(template));
 
@@ -18,12 +19,19 @@ class _MessageTemplateDialog extends StatefulWidget {
 }
 
 class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
-  late final _text = TextEditingController(
-      text: context.read<SettingsProvider>().messageTemplate(widget.template));
+  late final _settings = context.read<SettingsProvider>();
+  late final _text = TextEditingController(text: _settings.messageTemplate(widget.template));
+  late final _offer = TextEditingController(text: _settings.birthdayOffer);
+  late final _offerDays =
+      TextEditingController(text: _settings.birthdayOfferDays?.toString() ?? '');
+
+  bool get _hasOffer => widget.template == MessageTemplate.birthday;
 
   @override
   void dispose() {
     _text.dispose();
+    _offer.dispose();
+    _offerDays.dispose();
     super.dispose();
   }
 
@@ -38,6 +46,30 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (_hasOffer) ...[
+                TextField(
+                  controller: _offer,
+                  decoration: const InputDecoration(
+                    labelText: 'Offer (optional)',
+                    hintText: '20% off any facial',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _offerDays,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Offer valid for (optional)',
+                    helperText: 'Counted from the birthday',
+                    suffixText: 'days',
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               TextField(
                 controller: _text,
                 minLines: 6,
@@ -65,7 +97,10 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
         DialogSaveButton(
           label: 'Save',
           onSave: () async {
-            await context.read<SettingsProvider>().setMessageTemplate(template, _text.text);
+            await _settings.setMessageTemplate(template, _text.text);
+            if (_hasOffer) {
+              await _settings.setBirthdayOffer(_offer.text, int.tryParse(_offerDays.text));
+            }
             return true;
           },
         ),

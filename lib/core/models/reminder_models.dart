@@ -51,7 +51,8 @@ extension ReminderStatusX on ReminderStatus {
 /// What a customer was contacted about.
 enum ReminderType {
   comeBack('COME_BACK'),
-  payment('PAYMENT');
+  payment('PAYMENT'),
+  birthday('BIRTHDAY');
 
   const ReminderType(this.dbValue);
   final String dbValue;
