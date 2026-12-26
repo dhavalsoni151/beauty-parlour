@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 5 — Testing, Polish & Release
-**Last Completed:** Task 5.1 (Refactor large screens), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Subtask 5.2.3 (User guide). Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner
+**Last Completed:** Subtask 5.2.3 (User guide), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 12.1 (Brand settings) in docs/FEATURE_PLAN.md. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -13,7 +13,7 @@
 * **Target Audience:** The owner and staff of Priyanka Beauty Parlour today; other beauty parlours once Phases 12 and 13 are done.
 * **Primary Goal:** Record every visit and payment accurately, and show what was earned, what is owed and which customers to invite back.
 
-**Detailed docs:** [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md)
+**Detailed docs:** [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md)
 
 #### 2. Tech Stack & Platforms
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
@@ -456,13 +456,13 @@ Make the code easier to maintain, then release.
   * [x] ✅ DONE 5.1.3: Clear analyzer issues
     * *Prompt:* "Fix the warnings and replace deprecated calls in small groups, running tests after each group. Update 5.1.3 status."
 
-* **Task 5.2: QA & release** *(Depends on: Phases 1–4 and Task 5.1)* — ⬜ TODO
+* **Task 5.2: QA & release** *(Depends on: Phases 1–4 and Task 5.1)* — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 5.2 (subtasks 5.2.1–5.2.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
   * [ ] ⬜ TODO 5.2.1: Test the main flows on a phone
     * *Prompt:* "Check create, edit, payment, restart, backup, restore and notifications on a real Android phone. Log problems in Section 12. Update 5.2.1 status."
   * [ ] ⬜ TODO 5.2.2: Build and tag the release
     * *Prompt:* "Check the version, icon and app name, build the signed APK, promote it per Section 9 and tag prod. Update 5.2.2 status."
-  * [ ] ⬜ TODO 5.2.3: Write a short user guide
+  * [x] ✅ DONE 5.2.3: Write a short user guide
     * *Prompt:* "Write a plain-language guide for parlour staff covering billing, backup, restore and the PIN. Update 5.2.3 status."
 
 ---

@@ -1,0 +1,79 @@
+# User guide
+
+For the people who use the app at the parlour. It covers bills, payments, backups and the PIN.
+
+**The app keeps everything on this phone only.** If the phone is lost or broken, your last backup is all you have. Please make one every day.
+
+## Make a bill
+
+1. Tap **New Visit** at the bottom of the screen.
+2. Choose the customer, or tap **New Customer**.
+3. Tap each service. To charge a different price, change the number beside it.
+4. To use a package, tap the gift icon at the top and choose the package.
+5. Enter a discount if you are giving one. Tap **₹** for an amount or **%** for a percentage.
+6. Tap **Proceed to Payment**.
+7. Check the date, choose how the customer is paying, and enter the amount. Tap **Full** if they are paying everything.
+8. Tap **Save Bill**.
+
+You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as pending.
+
+## Receive money owed
+
+1. Tap **More**, then **Pending**.
+2. Find the bill and tap **Receive**.
+3. Enter the amount and how it was paid, then save.
+
+**The app does not check that money has arrived.** For UPI, look at your payment app before you save.
+
+If a customer will never pay, open the bill and tap **Write Off**. You can undo this with **Reverse Write-Off**.
+
+## Correct a mistake
+
+| What is wrong | What to do |
+| --- | --- |
+| A service, price or discount | Open the bill and tap the pencil at the top |
+| The amount or method of a payment | Open the bill, tap the menu beside the payment, then **Correct payment** |
+| A payment that never happened | Open the bill, tap the menu beside the payment, then **Cancel payment** |
+| The whole bill | Open the bill and tap **Cancel This Bill** |
+
+Cancelling a bill can't be undone. A cancelled bill stays in the customer's history but isn't counted in any total.
+
+If the app won't let you change a bill, the message tells you why. For example, a bill can't be made smaller than the amount already paid. Correct the payment first.
+
+## Make a backup
+
+1. Tap **More**, then **Backup**.
+2. Tap **Create Backup**.
+3. Choose where to send it, such as Google Drive or your own WhatsApp.
+4. Open Google Drive or WhatsApp and check that the file is there.
+
+Do this at the end of every day. The home screen reminds you when the last backup is more than 7 days old.
+
+**The backup file contains your customers' names, phone numbers and bills, and it isn't locked with a password.** Send it only to yourself.
+
+## Bring back a backup
+
+Do this on a new phone, or if your data is lost. **It replaces everything now in the app.** Anything added after the backup was made will be gone.
+
+1. Save the backup file on the phone.
+2. Tap **More**, then **Backup**, then **Restore from Backup**.
+3. Choose the file. Check what it contains before you confirm.
+
+Chose the wrong file? Tap **Undo Last Restore** on the same screen.
+
+**Don't uninstall the app to fix a problem.** That deletes all your data. Make a backup first.
+
+## The PIN
+
+To turn it on, tap **More**, then **Settings**, and switch on **App PIN Lock**. Choose 4 digits and enter them twice. The app then asks for the PIN every time you open it.
+
+- After 5 wrong tries you have to wait before trying again. The wait gets longer each time.
+- To turn the PIN off, use the same switch. You need the current PIN.
+
+**There is no way to recover a forgotten PIN.** You would have to uninstall the app, which deletes everything, and then restore a backup. Write the PIN down somewhere safe, away from the phone.
+
+## If something goes wrong
+
+- **"Could Not Load"**: tap **Retry**. Your data has not been changed.
+- **"Could not be saved"**: what you typed is still there. Try again. If it keeps failing, check that the phone has free storage.
+- **Appointment reminders don't appear**: open the phone's settings and allow notifications for the app.
