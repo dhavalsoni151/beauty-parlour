@@ -17,6 +17,7 @@ import '../../core/models/visit_models.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/providers/package_provider.dart';
+import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../packages/package_picker_sheet.dart';
@@ -147,8 +148,12 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
       _selectedCustomer = customer;
       _visitDate = DateTime.tryParse(visit.visitDate) ?? DateTime.now();
       _discountType = visit.discountType;
-      _discountValue = visit.discountValue;
-      _discountCtrl.text = visit.discountValue == 0 ? '' : _formatNumber(visit.discountValue);
+      _discountValue = limitDiscountValue(visit.discountType, visit.discountValue, visit.subtotal);
+      _discountCtrl.text = _discountValue == 0
+          ? ''
+          : visit.discountType == DiscountType.percent
+              ? _formatNumber(_discountValue)
+              : _discountValue.toStringAsFixed(0);
       _paidAmount = visit.totalPaid;
       _paidCtrl.text = visit.totalPaid == 0 ? '' : _formatNumber(visit.totalPaid);
       _billItems
@@ -237,7 +242,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
                 categoryName: vs.categoryNameSnapshot,
                 serviceTypeName: vs.serviceTypeNameSnapshot,
               ),
-              price: vs.price,
+              price: vs.isPackageItem ? vs.price : vs.price.roundToDouble(),
               quantity: vs.quantity,
               packageId: vs.isPackageItem ? vs.packageId : null,
               normalPrice: vs.isPackageItem ? (vs.normalPriceSnapshot ?? vs.price) : null,
@@ -283,15 +288,16 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
 
   double get _subtotal => _billItems.fold(0, (s, i) => s + i.total);
 
-  double get _discountAmount {
-    if (_discountValue <= 0) return 0;
-    if (_discountType == DiscountType.percent) {
-      return (_discountValue / 100) * _subtotal;
-    }
-    return _discountValue.clamp(0, _subtotal);
-  }
+  ({double discount, double total}) get _totals => billTotals(
+        subtotal: _subtotal,
+        type: _discountType,
+        value: _discountValue,
+        alreadyPaid: _isEditing ? _paidAmount : 0,
+      );
 
-  double get _finalTotal => (_subtotal - _discountAmount).clamp(0, double.infinity);
+  double get _discountAmount => _totals.discount;
+
+  double get _finalTotal => _totals.total;
 
   double get _pendingAmount => (_finalTotal - _paidAmount).clamp(0, double.infinity);
 
@@ -885,7 +891,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
           _billItems.removeAt(idx);
         }
       } else {
-        _billItems.add(_BillItem(service: svc, price: svc.defaultPrice));
+        _billItems.add(_BillItem(service: svc, price: svc.defaultPrice.roundToDouble()));
       }
     });
   }
@@ -1054,8 +1060,14 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
                   height: 36,
                   child: TextField(
                     controller: _discountCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                    keyboardType: TextInputType.numberWithOptions(
+                        decimal: _discountType == DiscountType.percent),
+                    inputFormatters: [
+                      if (_discountType == DiscountType.percent)
+                        percentInputFormatter
+                      else
+                        FilteringTextInputFormatter.digitsOnly,
+                    ],
                     decoration: InputDecoration(
                       hintText: _discountType == DiscountType.percent ? '0%' : '₹0',
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1063,7 +1075,13 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
                     ),
                     onChanged: (v) {
                       final val = double.tryParse(v) ?? 0;
-                      setState(() => _discountValue = val);
+                      setState(() => _discountValue =
+                          limitDiscountValue(_discountType, val, _subtotal));
+                      if (_discountType == DiscountType.fixed && val > _subtotal) {
+                        _discountCtrl.text = _subtotal.toStringAsFixed(0);
+                        _discountCtrl.selection =
+                            TextSelection.collapsed(offset: _discountCtrl.text.length);
+                      }
                     },
                   ),
                 ),
@@ -1441,7 +1459,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
         visitDate: dateStr,
         subtotal: _subtotal,
         discountType: _discountType,
-        discountValue: _discountValue,
+        // The bill may have become smaller since the discount was entered.
+        discountValue: limitDiscountValue(_discountType, _discountValue, _subtotal),
         discountAmount: _discountAmount,
         finalTotal: _finalTotal,
         totalPaid: paid,

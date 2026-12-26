@@ -35,8 +35,8 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 | Figure | Calculation |
 | --- | --- |
 | Subtotal | Sum of price × quantity |
-| Discount | A fixed amount (up to the subtotal) or a percentage |
-| Final total | Subtotal − discount, never below 0 |
+| Discount | A fixed amount up to the subtotal, or a percentage up to 100% |
+| Final total | Subtotal − discount, rounded to the nearest rupee. The stored discount is adjusted to match |
 | Pending | Final total − paid, never below 0 |
 
 | Status | Meaning |
@@ -52,7 +52,9 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 - A written-off bill can't be edited until the write-off is reversed.
 - A bill's total can't be reduced below the amount already paid.
 - Editing a visit replaces its services and discount, and keeps its notes. Payments are added with **Receive** on the bill, not by editing.
-- Displayed amounts are rounded to whole rupees.
+- Prices, fixed discounts and payments are entered in whole rupees. Percentages can have two decimals.
+- Bills saved before this rule can contain paise and are not changed. Paying the suggested amount clears them exactly, and editing one that is fully paid keeps it fully paid.
+- Displayed amounts are rounded to whole rupees, except the balance shown when receiving a payment.
 
 ## Reports and dashboard
 

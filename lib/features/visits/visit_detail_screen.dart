@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/visit_models.dart';
+import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 
@@ -201,7 +202,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           if (v.discountAmount > 0) ...[
             const SizedBox(height: 4),
             Row(children: [
-              Expanded(child: Text('Discount (${v.discountType == DiscountType.percent ? "${v.discountValue.toInt()}%" : "fixed"})',
+              Expanded(child: Text('Discount (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
                 style: const TextStyle(color: AppColors.success, fontSize: 13))),
               Text('- ${AppFormatters.formatCurrency(v.discountAmount)}',
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.success)),
@@ -344,7 +345,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   }
 
   Future<void> _showPaymentDialog(Visit v) async {
-    final amtCtrl = TextEditingController(text: v.pendingAmount.toStringAsFixed(0));
+    final amtCtrl = TextEditingController(text: amountToClear(v.pendingAmount).toStringAsFixed(0));
     PaymentMethod method = PaymentMethod.cash;
     final formKey = GlobalKey<FormState>();
 
@@ -358,7 +359,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Pending: ${AppFormatters.formatCurrency(v.pendingAmount)}',
+                Text('Pending: ${AppFormatters.formatCurrencyExact(v.pendingAmount)}',
                   style: const TextStyle(fontSize: 14, color: AppColors.error, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -366,11 +367,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                   decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (v) {
-                    final val = double.tryParse(v ?? '');
-                    if (val == null || val <= 0) return 'Enter valid amount';
-                    return null;
-                  },
+                  validator: validatePayment,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<PaymentMethod>(
@@ -388,9 +385,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             ElevatedButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
-                final amount = double.parse(amtCtrl.text).clamp(0.0, v.pendingAmount);
+                final (:amount, pending: newPending) =
+                    applyPayment(double.parse(amtCtrl.text), v.pendingAmount);
                 final newTotalPaid = v.totalPaid + amount;
-                final newPending = (v.finalTotal - newTotalPaid).clamp(0.0, double.infinity);
                 final payment = Payment(
                   visitId: v.id!,
                   paymentDate: DateTime.now().toIso8601String(),

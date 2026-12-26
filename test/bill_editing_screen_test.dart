@@ -57,7 +57,8 @@ void main() {
   Future<Visit> stored(WidgetTester tester, int id) async =>
       (await tester.runAsync(() => VisitDao().get(id)))!;
 
-  Future<void> openPaymentStep(WidgetTester tester, {String? discount}) async {
+  Future<void> openPaymentStep(WidgetTester tester,
+      {String? discount, bool percent = false}) async {
     // The services step only shows the bill when the parlour has a service.
     await tester.runAsync(() async {
       final categoryId = await CategoryDao()
@@ -69,7 +70,12 @@ void main() {
     final proceed = find.text('Proceed to Payment →');
     await settle(tester, until: proceed);
     if (discount != null) {
-      await tester.enterText(find.widgetWithText(TextField, '₹0'), discount);
+      if (percent) {
+        await tester.tap(find.text('%'));
+        await tester.pump();
+      }
+      await tester.enterText(
+          find.widgetWithText(TextField, percent ? '0%' : '₹0'), discount);
       await tester.pump();
     }
     await tester.tap(proceed);
@@ -134,4 +140,56 @@ void main() {
     expect(find.text('Reverse Write-Off'), findsNothing);
     expect((await stored(tester, id)).pendingAmount, 600);
   });
+
+  testWidgets('a percentage discount is saved with a whole-rupee total', (tester) async {
+    final id = (await tester.runAsync(() => addBill(total: 333)))!;
+    await openBill(tester, id);
+    await openPaymentStep(tester, discount: '10', percent: true);
+    await tester.tap(find.text('Update Bill'));
+    await settle(tester, until: find.text('Bill #$id'));
+
+    final visit = await stored(tester, id);
+    expect([visit.discountValue, visit.discountAmount, visit.finalTotal, visit.pendingAmount],
+        [10, 33, 300, 300]);
+  });
+
+  testWidgets('a discount above the bill is reduced to the bill', (tester) async {
+    final id = (await tester.runAsync(addBill))!;
+    await openBill(tester, id);
+    await openPaymentStep(tester, discount: '5000');
+    await tester.tap(find.text('Update Bill'));
+    await settle(tester, until: find.text('Bill #$id'));
+
+    final visit = await stored(tester, id);
+    expect([visit.discountValue, visit.discountAmount, visit.finalTotal], [1000, 1000, 0]);
+  });
+
+  testWidgets('editing an old bill paid with paise saves and stays settled', (tester) async {
+    final id = (await tester.runAsync(() => addBill(total: 299.4, paid: 299.4)))!;
+    await openBill(tester, id);
+    await openPaymentStep(tester);
+    await tester.tap(find.text('Update Bill'));
+    await settle(tester, until: find.text('Bill #$id'));
+
+    expect(find.text('Bill #$id'), findsOneWidget);
+    final visit = await stored(tester, id);
+    expect([visit.finalTotal, visit.pendingAmount, visit.paymentStatus],
+        [299.4, 0, PaymentStatus.paid]);
+  });
+
+  for (final paid in [100.0, 299.0]) {
+    testWidgets('an old balance of ₹${(299.4 - paid).toStringAsFixed(2)} can be cleared',
+        (tester) async {
+      final id = (await tester.runAsync(() => addBill(total: 299.4, paid: paid)))!;
+      await openBill(tester, id);
+      await tester.tap(find.text('Receive Payment'));
+      await settle(tester);
+      await tester.tap(find.text('Confirm'));
+      await settle(tester, until: find.text('Bill #$id'));
+
+      final visit = await stored(tester, id);
+      expect([visit.pendingAmount, visit.paymentStatus], [0, PaymentStatus.paid]);
+      expect(visit.totalPaid, closeTo(299.4, 1e-9));
+    });
+  }
 }

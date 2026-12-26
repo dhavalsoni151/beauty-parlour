@@ -16,6 +16,12 @@ class AppFormatters {
     return _currencyFormatter.format(amount);
   }
 
+  /// Shows paise when there are any, for balances left on older bills.
+  static String formatCurrencyExact(double amount) =>
+      amount == amount.roundToDouble()
+          ? formatCurrency(amount)
+          : '₹${amount.toStringAsFixed(2)}';
+
   static String formatDate(DateTime date) {
     return _dateFormatter.format(date);
   }

@@ -53,7 +53,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
         _existing = pkg;
         _nameCtrl.text = pkg.name;
         _descCtrl.text = pkg.description ?? '';
-        _priceCtrl.text = _formatNumber(pkg.packagePrice);
+        _priceCtrl.text = pkg.packagePrice.toStringAsFixed(0);
         _startDate = DateTime.tryParse(pkg.startDate) ?? DateTime.now();
         _expiryDate = DateTime.tryParse(pkg.expiryDate) ?? DateTime.now();
         _isActive = pkg.isActive;
@@ -62,9 +62,6 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
     }
     if (mounted) setState(() => _isLoading = false);
   }
-
-  String _formatNumber(double value) =>
-      value == value.roundToDouble() ? value.toInt().toString() : value.toString();
 
   @override
   void dispose() {
@@ -107,8 +104,8 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
             TextFormField(
               controller: _priceCtrl,
               decoration: const InputDecoration(labelText: 'Package Price (₹) *', prefixText: '₹ '),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => setState(() {}),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Required';
@@ -382,7 +379,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> {
           serviceTypeNameSnapshot: svc.serviceTypeName,
           serviceNameSnapshot: svc.name,
           normalPrice: svc.defaultPrice,
-          packageServiceAmount: svc.defaultPrice,
+          packageServiceAmount: svc.defaultPrice.roundToDouble(),
         ));
       }
     });
@@ -518,23 +515,20 @@ class _PackageServiceSelectRow extends StatefulWidget {
 class _PackageServiceSelectRowState extends State<_PackageServiceSelectRow> {
   late TextEditingController _amountCtrl;
 
-  String _formatNumber(double value) =>
-      value == value.roundToDouble() ? value.toInt().toString() : value.toString();
-
   @override
   void initState() {
     super.initState();
     _amountCtrl = TextEditingController(
         text: widget.isSelected
-            ? _formatNumber(widget.packageServiceAmount)
-            : _formatNumber(widget.service.defaultPrice));
+            ? widget.packageServiceAmount.toStringAsFixed(0)
+            : widget.service.defaultPrice.toStringAsFixed(0));
   }
 
   @override
   void didUpdateWidget(covariant _PackageServiceSelectRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.isSelected) {
-      _amountCtrl.text = _formatNumber(widget.service.defaultPrice);
+      _amountCtrl.text = widget.service.defaultPrice.toStringAsFixed(0);
     }
   }
 
@@ -593,8 +587,8 @@ class _PackageServiceSelectRowState extends State<_PackageServiceSelectRow> {
                 height: 32,
                 child: TextField(
                   controller: _amountCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   textAlign: TextAlign.right,
                   decoration: const InputDecoration(
                     prefixText: '₹',
