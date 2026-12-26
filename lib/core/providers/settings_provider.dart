@@ -4,6 +4,7 @@ import '../database/database.dart';
 import '../models/app_feature.dart';
 import '../models/brand.dart';
 import '../models/message_template.dart';
+import '../models/setup_step.dart';
 import '../models/visit_models.dart';
 import '../utils/pin_hash.dart';
 
@@ -40,6 +41,27 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> setWidgetShowsNames(bool show) =>
       updateSetting('widget_show_names', '$show');
+
+  // ── Set-up of a new install ──────────────────────────────────────────────
+
+  static const _setupKey = 'setup_step';
+
+  SetupStep get savedSetupStep =>
+      SetupStep.values.asNameMap()[_settings[_setupKey]] ?? SetupStep.welcome;
+
+  /// Null saves that the set-up is finished.
+  Future<void> saveSetupStep(SetupStep? step) =>
+      updateSetting(_setupKey, step?.name ?? SetupStep.done);
+
+  /// The step to start or go on with, or null when there is nothing to set up:
+  /// it was finished, or the app was in use before, here or in a backup.
+  Future<SetupStep?> pendingSetup() async {
+    final saved = _settings[_setupKey];
+    if (saved == SetupStep.done) return null;
+    final hasName = (_settings['parlour_name'] ?? '').isNotEmpty;
+    if (saved == null && hasName) return null;
+    return await BackupService().hasRecords() ? null : savedSetupStep;
+  }
 
   // ── Features ─────────────────────────────────────────────────────────────
 

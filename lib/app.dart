@@ -36,6 +36,7 @@ import 'features/reminders/reminders_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/backup_restore_screen.dart';
 import 'shared/widgets/main_scaffold.dart';
+import 'features/setup/setup_screen.dart';
 import 'features/splash/splash_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -61,6 +62,11 @@ final GoRouter _router = GoRouter(
       path: '/splash',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/setup',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const SetupScreen(),
     ),
     // Full-screen routes (no bottom nav)
     GoRoute(

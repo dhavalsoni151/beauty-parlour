@@ -477,29 +477,29 @@ Turn the app into a product that any beauty parlour can use under its own name, 
 
 ---
 
-## Phase 13: Parlour Onboarding — ⬜ TODO
+## Phase 13: Parlour Onboarding — 🔄 IN PROGRESS
 Take a new parlour from first open to first bill in about ten minutes.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 13 task by task (13.1 → 13.6) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 13.1: First-run flow** *(Depends on: 12.1)* — ⬜ TODO
+* **Task 13.1: First-run flow** *(Depends on: 12.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 13.1 (subtasks 13.1.1–13.1.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 13.1.1: Decide when onboarding shows
+  * [x] ✅ DONE 13.1.1: Decide when onboarding shows
     * *Prompt:* "Show it only on a new, empty install. Existing installs and restored backups must skip it. Save completion in settings and add tests for each case. Update 13.1.1 status."
-  * [ ] ⬜ TODO 13.1.2: Build the step framework
+  * [x] ✅ DONE 13.1.2: Build the step framework
     * *Prompt:* "Add progress, Back, Skip for optional steps, and resume after the app closes. Handle the PIN lock and splash screen correctly. Update 13.1.2 status."
-  * [ ] ⬜ TODO 13.1.3: Offer restore at the start
+  * [x] ✅ DONE 13.1.3: Offer restore at the start
     * *Prompt:* "Let the user choose 'Set up a new parlour' or 'I have a backup', using the safe restore from Task 1.1. Update 13.1.3 status."
 
-* **Task 13.2: Setup steps** *(Depends on: 13.1, 12.3)* — ⬜ TODO
+* **Task 13.2: Setup steps** *(Depends on: 13.1, 12.3)* — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 13.2 (subtasks 13.2.1–13.2.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 13.2.1: Parlour details
+  * [x] ✅ DONE 13.2.1: Parlour details
     * *Prompt:* "Collect the parlour name (required), owner, phone and address, with validation. Update 13.2.1 status."
   * [ ] ⬜ TODO 13.2.2: Logo and theme
     * *Prompt:* "Reuse the Branding screen's parts with a live preview. Allow skipping. Update 13.2.2 status."
   * [ ] ⬜ TODO 13.2.3: Billing preferences
     * *Prompt:* "Set default payment method, UPI ID and QR image, and currency where those features exist. Update 13.2.3 status."
-  * [ ] ⬜ TODO 13.2.4: Security and backup
+  * [x] ✅ DONE 13.2.4: Security and backup
     * *Prompt:* "Offer a PIN, warn that it can't be recovered, and explain that data is only on this phone so backups matter. Update 13.2.4 status."
   * [ ] ⬜ TODO 13.2.5: Licence step
     * *Prompt:* "Start a trial or enter the licence key given by the admin, if Task 12.8 is done. Show no prices or purchase links. Update 13.2.5 status."

@@ -94,6 +94,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/home_widget_test.dart` | The home screen widget's queries, and hiding names |
 | `test/message_footer_test.dart` | Contact details at the end of shared messages |
 | `test/feature_switches_test.dart` | Hiding features a parlour doesn't use |
+| `test/setup_test.dart` | Setting up a new install, and when it is skipped |
 | `test/search_test.dart` | Searching everything, and its speed with a large history |
 | `test/links_test.dart` | Every link in the code leads to a route |
 | `test/demand_insights_test.dart` | Busy days and hours, and lost regular customers |
