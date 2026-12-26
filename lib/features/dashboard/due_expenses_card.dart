@@ -13,7 +13,9 @@ import '../expenses/recurring_expense_dialogs.dart';
 /// Home screen card that asks about recurring expenses as they fall due. It
 /// takes no space when there are none.
 class DueExpensesCard extends StatefulWidget {
-  const DueExpensesCard({super.key});
+  /// The list is loaded again whenever this is another object.
+  final Object? loadedWith;
+  const DueExpensesCard({super.key, this.loadedWith});
 
   @override
   State<DueExpensesCard> createState() => _DueExpensesCardState();
@@ -28,6 +30,12 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
     _load();
   }
 
+  @override
+  void didUpdateWidget(DueExpensesCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.loadedWith, widget.loadedWith)) _load();
+  }
+
   Future<void> _load() =>
       loadData(() async => _due = await RecurringExpenseDao().getAll(dueBy: DateTime.now()));
 
@@ -38,7 +46,9 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
       final similar = await RecurringExpenseDao().findSimilar(item);
       if (mounted) added = await showAddDueExpenseDialog(context, item, similar: similar);
     }, failure: 'Something went wrong. Please try again.');
-    if (added) await dashboard.loadDashboard(); // also rebuilds this card
+    if (!added || !mounted) return;
+    await _load();
+    await dashboard.loadDashboard();
   }
 
   Future<void> _skip(RecurringExpense item) async {

@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'report_widgets.dart';
+import 'sales_target_card.dart';
+import 'sales_trend_chart.dart';
 import '../../shared/widgets/design.dart';
 
 class FinancialTab extends StatelessWidget {
@@ -15,6 +17,12 @@ class FinancialTab extends StatelessWidget {
   final String previousDates;
   final List<Map<String, dynamic>> paymentBreakdown;
 
+  /// Net sales for each day of the period.
+  final List<Map<String, dynamic>> salesTrend;
+
+  /// Whether [summary] is about this month, which the sales target is for.
+  final bool isThisMonth;
+
   /// Whether the parlour records expenses. Without them there is no profit.
   final bool showExpenses;
 
@@ -24,6 +32,8 @@ class FinancialTab extends StatelessWidget {
     required this.previous,
     required this.previousDates,
     required this.paymentBreakdown,
+    required this.salesTrend,
+    required this.isThisMonth,
     this.showExpenses = true,
   });
 
@@ -41,6 +51,10 @@ class FinancialTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (isThisMonth) ...[
+          SalesTargetCard(sales: netSales),
+          const SizedBox(height: 16),
+        ],
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -82,6 +96,10 @@ class FinancialTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (salesTrend.length > 1) ...[
+          SalesTrendChart(data: salesTrend),
+          const SizedBox(height: 16),
+        ],
         _Comparison(
           current: summary,
           previous: previous,

@@ -1,72 +1,66 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
+import '../models/birthday.dart';
+import '../models/reminder_models.dart';
 import '../utils/formatters.dart';
 import 'load_state.dart';
 
+/// What the home screen shows: today's figures and what needs attention.
 class DashboardProvider extends ChangeNotifier with LoadState {
-  final _reportDao = ReportDao();
-  final _packageDao = PackageDao();
-
-  Map<String, dynamic> _normalizeTopService(Map<String, dynamic> row) {
-    return {
-      ...row,
-      'transactions': (row['transactions'] as num? ?? 0).toInt(),
-      'visits': (row['visits'] as num? ?? 0).toInt(),
-      'quantity': (row['quantity'] as num? ?? 0).toInt(),
-      'revenue': (row['revenue'] as num? ?? 0).toDouble(),
-      'avg_price': (row['avg_price'] as num? ?? 0).toDouble(),
-    };
-  }
-
   Map<String, dynamic> _todayStats = {};
-  Map<String, dynamic> _monthStats = {};
-  List<Map<String, dynamic>> _salesTrend = [];
-  List<Map<String, dynamic>> _topServices = [];
-  List<Map<String, dynamic>> _paymentBreakdown = [];
-  Map<String, dynamic> _monthPackageStats = {};
+  int _pendingBills = 0;
+  double _pendingTotal = 0;
+  int _dueCount = 0;
+  int _birthdayCount = 0;
+  int _monthlyCount = 0;
+  int _toContact = 0;
 
   Map<String, dynamic> get todayStats => _todayStats;
-  Map<String, dynamic> get monthStats => _monthStats;
-  List<Map<String, dynamic>> get salesTrend => _salesTrend;
-  List<Map<String, dynamic>> get topServices => _topServices;
-  List<Map<String, dynamic>> get paymentBreakdown => _paymentBreakdown;
+  bool get hasLoaded => _todayStats.isNotEmpty;
 
-  /// Packages sold, package revenue/discount for the current month, plus
-  /// how many packages are currently active and expiring within 7 days.
-  Map<String, dynamic> get monthPackageStats => _monthPackageStats;
+  /// Bills of any date that are not fully paid.
+  int get pendingBills => _pendingBills;
+  double get pendingTotal => _pendingTotal;
+
+  /// Customers the Reminders screen lists.
+  int get dueCount => _dueCount;
+
+  /// Birthdays today and in the next few days, not greeted yet.
+  int get birthdayCount => _birthdayCount;
+
+  /// Customers whose last visit was on this date a month ago.
+  int get monthlyCount => _monthlyCount;
+
+  /// The customers in the three counts above, each counted once.
+  int get toContact => _toContact;
 
   Future<void> loadDashboard() => load('dashboard', _fetch);
 
   Future<void> _fetch() async {
     final today = DateRange.today();
-    final month = DateRange.thisMonth();
-
-    _todayStats = await _reportDao.getDashboardStats(
+    final stats = await ReportDao().getDashboardStats(
       today.start.toIso8601String(),
       today.endExclusive.toIso8601String(),
     );
-    _monthStats = await _reportDao.getDashboardStats(
-      month.start.toIso8601String(),
-      month.endExclusive.toIso8601String(),
+    final (bills, owed) = await VisitDao().getPendingTotal();
+
+    final reminders = ReminderDao();
+    final due = await reminders.findDueNow();
+    final monthly = await reminders.findMonthlyAnniversaryCandidates();
+    final birthdays = Birthday.upcoming(
+      await CustomerDao().getAll(),
+      await reminders.lastSent(ReminderType.birthday),
+      now: DateTime.now(),
     );
-    _salesTrend = await _reportDao.getDailySalesTrend(
-      month.start.toIso8601String(),
-      month.endExclusive.toIso8601String(),
-    );
-    _topServices = (await _reportDao.getTopServices(
-      month.start.toIso8601String(),
-      month.endExclusive.toIso8601String(),
-      limit: 5,
-    ))
-        .map(_normalizeTopService)
-        .toList();
-    _paymentBreakdown = await _reportDao.getPaymentMethodBreakdown(
-      month.start.toIso8601String(),
-      month.endExclusive.toIso8601String(),
-    );
-    _monthPackageStats = await _packageDao.getDashboardStats(
-      month.start.toIso8601String(),
-      month.endExclusive.toIso8601String(),
-    );
+    _pendingBills = bills;
+    _pendingTotal = owed;
+    _dueCount = due.length;
+    _monthlyCount = monthly.length;
+    _birthdayCount = birthdays.length;
+    _toContact = {
+      for (final c in [...due, ...monthly]) c.customer.id,
+      for (final b in birthdays) b.customer.id!,
+    }.length;
+    _todayStats = stats;
   }
 }

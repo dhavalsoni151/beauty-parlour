@@ -155,7 +155,15 @@ Expenses such as rent can repeat every week, month or year. The home screen list
 
 ## Reports and dashboard
 
-**Sales target.** One target applies to every month until it is changed. The home screen compares it with this month's net sales and shows how much a day is still needed, counting today.
+**Home screen.** It shows the money collected today, then what needs attention, then today's appointments:
+
+- *Pending payments* counts every bill that isn't fully paid, of any date.
+- *Customers to contact* counts customers who are due for a visit, came on this date last month or have a birthday soon. Someone in two of these groups counts once.
+- An appointment stays on the list after its time has passed, until it is completed, cancelled or marked as not attended. When there are none today, the next three are shown.
+
+**Navigation.** The bottom bar has Home, Bookings, New Visit, Customers and More. Reports is in More, and takes the place of Bookings when appointments are hidden. Back on these screens returns to Home first.
+
+**Sales target.** One target applies to every month until it is changed. The Financial report for this month compares it with net sales and shows how much a day is still needed, counting today.
 
 | Figure | Meaning |
 | --- | --- |
@@ -186,7 +194,7 @@ The box at the top of the home screen searches customers, bills and services tog
 
 Finds active customers who are due for another visit. There are two rules:
 
-- **A service with a return time**: the customer is due once that many days have passed since they last had that service, even if they visited for something else since. The service is named on the list, on the home screen and in the message.
+- **A service with a return time**: the customer is due once that many days have passed since they last had that service, even if they visited for something else since. The service is named on the list, under Customers to contact and in the message.
 - **The general rule**, for customers who have never had such a service: their latest visit is older than a chosen number of days.
 
 Details:
@@ -195,7 +203,7 @@ Details:
 - Results can be filtered by category and package use. The days and amount don't apply to services with a return time. Customers who have never visited have a separate list.
 - Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
 - Payment reminders, birthday and festival messages and review requests count as contact too.
-- The home screen also highlights customers whose latest visit was exactly one month ago.
+- Customers to contact, on the home screen, also lists customers whose latest visit was exactly one month ago.
 
 The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`. The message for a due service has its own wording, with `{customer_name}`, `{due_services}`, `{last_visit_date}` and `{parlour_name}`.
 
@@ -216,7 +224,7 @@ The pencil at the top of the screen changes the standard wording. It supports `{
 
 ### Birthday messages
 
-The home screen lists active customers whose birthday is today or in the next 7 days. **Greet** prepares a message to edit and share, and the customer leaves the list once it has been shared. They come back for their next birthday.
+Customers to contact, on the home screen, lists active customers whose birthday is today or in the next 7 days. **Greet** prepares a message to edit and share, and the customer leaves the list once it has been shared. They come back for their next birthday.
 
 - A birthday on 29 February is shown on 28 February in other years.
 - The pencil on the card sets the wording and an optional offer, such as "20% off any facial", which can be valid for a number of days from the birthday.

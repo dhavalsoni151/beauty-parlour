@@ -208,6 +208,17 @@ class VisitDao {
     return rows.map((r) => Visit.fromMap(r)).toList();
   }
 
+  /// How many bills [getPendingVisits] returns, and what is still owed on them.
+  Future<(int, double)> getPendingTotal() async {
+    final db = await AppDatabase.instance.database;
+    final row = (await db.rawQuery('''
+      SELECT COUNT(*) AS bills, COALESCE(SUM(pending_amount), 0) AS total
+      FROM visits
+      WHERE payment_status IN ('PENDING', 'PARTIALLY_PAID')
+    ''')).first;
+    return ((row['bills'] as num).toInt(), (row['total'] as num).toDouble());
+  }
+
   Future<List<VisitService>> getVisitServices(int visitId) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.query('visit_services',

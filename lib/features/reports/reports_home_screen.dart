@@ -49,6 +49,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
 
   Map<String, dynamic> _summary = {};
   Map<String, dynamic> _previous = {};
+  List<Map<String, dynamic>> _salesTrend = [];
   bool _isExporting = false;
   List<Map<String, dynamic>> _topServices = [];
   List<Map<String, dynamic>> _topCategories = [];
@@ -106,6 +107,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       before.start.toIso8601String(),
       before.endExclusive.toIso8601String(),
     );
+    _salesTrend = await _reportDao.getDailySalesTrend(_startDate, _endDate);
     _topServices = await _reportDao.getTopServices(
       _startDate,
       _endDate,
@@ -226,6 +228,8 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       previous: _previous,
       previousDates: _currentRange.previous.datesLabel,
       paymentBreakdown: _paymentBreakdown,
+      salesTrend: _salesTrend,
+      isThisMonth: _currentRange.label == 'This Month',
       showExpenses: context.shows(AppFeature.expenses),
     ),
     ReportKind.services => ServicesTab(

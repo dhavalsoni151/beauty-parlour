@@ -5,136 +5,73 @@ import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import 'design.dart';
 
+/// The screens in the bottom bar. New Visit is between the second and third.
+enum _Tab {
+  home('Home', Icons.home_rounded, '/'),
+  appointments('Bookings', Icons.event_rounded, '/appointments'),
+  reports('Reports', Icons.bar_chart_rounded, '/reports'),
+  customers('Customers', Icons.people_rounded, '/customers');
+
+  const _Tab(this.label, this.icon, this.route);
+  final String label;
+  final IconData icon;
+  final String route;
+}
+
+/// The bottom bar around the main screens. Reports is in the More menu, unless
+/// appointments are switched off and leave room for it.
 class MainScaffold extends StatelessWidget {
   final Widget child;
   const MainScaffold({super.key, required this.child});
 
-  int _locationToIndex(String location) {
-    if (location.startsWith('/customers')) return 1;
-    if (location.startsWith('/reports')) return 3;
-    return 0;
-  }
-
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final currentIndex = _locationToIndex(location);
+    final second = context.shows(AppFeature.appointments) ? _Tab.appointments : _Tab.reports;
+    final isHome = location == _Tab.home.route;
 
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.divider)),
-        ),
-        child: SafeArea(
-          child: SizedBox(
-            height: 72,
+    Widget item(_Tab tab) => _NavItem(
+          icon: tab.icon,
+          label: tab.label,
+          selected: location == tab.route,
+          onTap: () => context.go(tab.route),
+        );
+
+    // Back on another tab returns to Home first, and only then leaves the app.
+    return PopScope(
+      canPop: isHome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(_Tab.home.route);
+      },
+      child: Scaffold(
+        body: child,
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.divider)),
+          ),
+          child: SafeArea(
             child: Row(
               children: [
-                _NavItem(icon: Icons.home_rounded, label: 'Home', index: 0,
-                  selected: currentIndex == 0, onTap: () => context.go('/')),
-                _NavItem(icon: Icons.people_rounded, label: 'Customers', index: 1,
-                  selected: currentIndex == 1, onTap: () => context.go('/customers')),
-                // New Visit FAB-style center button
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => context.push('/new-visit'),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: context.brandColor,
-                            borderRadius: BorderRadius.circular(AppRadius.medium),
-                          ),
-                          child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
-                        ),
-                        const SizedBox(height: 4),
-                        Text('New Visit',
-                          style: AppText.labelStrong.copyWith(color: context.brandColor)),
-                      ],
-                    ),
-                  ),
+                item(_Tab.home),
+                item(second),
+                _NavItem(
+                  icon: Icons.add_rounded,
+                  label: 'New Visit',
+                  isMain: true,
+                  onTap: () => context.push('/new-visit'),
                 ),
-                _NavItem(icon: Icons.bar_chart_rounded, label: 'Reports', index: 3,
-                  selected: currentIndex == 3, onTap: () => context.go('/reports')),
-                _MoreNavItem(),
+                item(_Tab.customers),
+                _NavItem(
+                  icon: Icons.menu_rounded,
+                  label: 'More',
+                  // Reports was opened from this menu.
+                  selected: location == _Tab.reports.route && second != _Tab.reports,
+                  onTap: () => _showMoreMenu(context),
+                ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final int index;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.index,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: selected ? context.brandTint : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-              child: Icon(icon,
-                size: 24,
-                color: selected ? context.brandColor : AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(label,
-              style: AppText.label.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.normal, color: selected ? context.brandColor : AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MoreNavItem extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => _showMoreMenu(context),
-        behavior: HitTestBehavior.opaque,
-        child: const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Icon(Icons.grid_view_rounded, size: 24, color: AppColors.textSecondary),
-            ),
-            SizedBox(height: 4),
-            Text('More', style: AppText.label),
-          ],
         ),
       ),
     );
@@ -166,7 +103,20 @@ class _MoreNavItem extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text('More', style: AppText.title),
+            Row(
+              children: [
+                const Expanded(child: Text('More', style: AppText.title)),
+                if (sheet.shows(AppFeature.expenses))
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(sheet);
+                      context.push('/expense/new');
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                    label: const Text('Add Expense'),
+                  ),
+              ],
+            ),
             const SizedBox(height: 16),
             _buildMenuGrid(sheet),
           ],
@@ -183,7 +133,7 @@ class _MoreNavItem extends StatelessWidget {
       if (context.shows(AppFeature.coupons))
         ('Coupons', Icons.local_offer_rounded, '/coupons'),
       if (context.shows(AppFeature.appointments))
-        ('Appointments', Icons.event_rounded, '/appointments'),
+        (_Tab.reports.label, _Tab.reports.icon, _Tab.reports.route),
       if (context.shows(AppFeature.reminders))
         ('Reminders', Icons.notifications_active_rounded, '/reminders'),
       if (context.shows(AppFeature.expenses))
@@ -213,7 +163,8 @@ class _MoreNavItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       onTap: () {
         Navigator.pop(context);
-        context.push(route);
+        // Reports is one of the main screens, so it keeps the bottom bar.
+        route == _Tab.reports.route ? context.go(route) : context.push(route);
       },
       children: [
         Icon(icon, color: AppColors.textPrimary, size: 24),
@@ -224,6 +175,69 @@ class _MoreNavItem extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+
+  /// The main action, filled with the brand colour.
+  final bool isMain;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    this.selected = false,
+    this.isMain = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected || isMain ? context.brandColor : AppColors.textSecondary;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkResponse(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 52,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: isMain
+                        ? color
+                        : selected
+                            ? context.brandTint
+                            : null,
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                  ),
+                  child: Icon(icon, size: 24, color: isMain ? Colors.white : color),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                // Five labels share the width, so large text is made to fit.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: (selected || isMain ? AppText.labelStrong : AppText.label)
+                        .copyWith(color: color),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

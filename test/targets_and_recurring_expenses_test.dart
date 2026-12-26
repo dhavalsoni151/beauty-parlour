@@ -5,7 +5,7 @@ import 'package:beauty_parlour/core/models/recurring_expense.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/core/utils/formatters.dart';
 import 'package:beauty_parlour/features/dashboard/due_expenses_card.dart';
-import 'package:beauty_parlour/features/dashboard/sales_target_card.dart';
+import 'package:beauty_parlour/features/reports/sales_target_card.dart';
 import 'package:beauty_parlour/features/expenses/recurring_expenses_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

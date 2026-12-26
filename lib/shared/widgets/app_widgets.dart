@@ -89,9 +89,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(title,
-          style: AppText.heading),
-        const Spacer(),
+        Expanded(child: Text(title, style: AppText.heading)),
         if (action != null)
           TextButton(
             onPressed: onAction,

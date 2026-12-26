@@ -227,17 +227,10 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     await _reloadCurrentLists();
   }
 
-  Future<void> loadUpcomingAppointments({int limit = 5}) =>
+  Future<void> loadUpcomingAppointments() =>
       load('upcoming appointments', () async {
-        _upcomingAppointments = await _appointmentDao.getUpcoming(limit: limit);
+        _upcomingAppointments = await _appointmentDao.getUpcoming();
       });
-
-  Future<List<Appointment>> getUpcomingAppointments({int limit = 5}) async {
-    final items = await _appointmentDao.getUpcoming(limit: limit);
-    _upcomingAppointments = items;
-    notifyListeners();
-    return items;
-  }
 
   Future<List<Appointment>> getOverlapping(List<Appointment> appointments) =>
       _appointmentDao.getOverlapping(appointments);
@@ -257,9 +250,7 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
       customerId: _lastCustomerId,
       status: _lastStatusFilter,
     );
-    await loadUpcomingAppointments(limit: _upcomingAppointments.isEmpty
-        ? 5
-        : _upcomingAppointments.length);
+    await loadUpcomingAppointments();
   }
 
   DateTime _appointmentDateTime(Appointment appointment) {

@@ -1,5 +1,6 @@
 import '../app_database.dart';
 import 'bill_state.dart';
+import 'settings_dao.dart';
 import '../../models/lost_customer.dart';
 import '../../models/reminder_models.dart';
 import '../../models/visit_models.dart';
@@ -193,6 +194,21 @@ class ReminderDao {
     }
     return due;
   }
+
+  /// The filters the Reminders screen starts with.
+  static const defaultDays = 25;
+  static const defaultAmount = 300.0;
+
+  /// For how many days a customer who was contacted is left out.
+  Future<int> suppressWithinDays() async =>
+      int.tryParse(await SettingsDao().getSetting('reminder_suppress_days') ?? '') ?? 15;
+
+  /// The customers the Reminders screen lists before any filter is changed.
+  Future<List<ReminderCandidate>> findDueNow() async => findCandidates(
+        minDaysSinceVisit: defaultDays,
+        minAmount: defaultAmount,
+        suppressContactedWithinDays: await suppressWithinDays(),
+      );
 
   /// Finds customers whose latest completed visit was exactly one calendar
   /// month before today (e.g. visited on the 15th last month, today is the
