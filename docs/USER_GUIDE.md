@@ -29,6 +29,13 @@ To remind a customer, tap **Remind** under one of their bills. The message cover
 
 If a customer will never pay, open the bill and tap **Write Off**. You can undo this with **Reverse Write-Off**.
 
+## Remind customers to come back
+
+1. Tap **View Reminders** on the home screen. The list shows who is due and, where it applies, for which service.
+2. Tap **WhatsApp** under a name, check the message, then send it.
+
+To be told when a service is due again, open the service under **Services**, tap edit and fill in **Return After**, such as 30 days for a facial.
+
 ## Greet customers on their birthday
 
 The **Birthdays** card on the home screen shows birthdays today and in the next 7 days. Tap **Greet**, check the message, then share it. The pencil on the card changes the wording and the offer.

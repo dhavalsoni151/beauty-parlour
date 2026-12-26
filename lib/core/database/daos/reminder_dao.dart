@@ -16,7 +16,28 @@ import '../../models/visit_models.dart';
 /// are completed. So "latest visit" here means the customer's latest actual
 /// completed visit — a cancelled/uncompleted appointment never counts.
 class ReminderDao {
+  /// Stands for no category filter in a query. Real ids start at 1.
+  static const _anyCategory = 0;
+
+  /// Each service with a return time that a customer has had, and when they last
+  /// had it. Services no longer offered don't count.
+  static final _timedServices = '''
+    SELECT v.customer_id, s.name, st.name AS type_name, s.category_id,
+           MAX(date(v.visit_date)) AS last_date,
+           date(MAX(date(v.visit_date)), '+' || s.return_after_days || ' days') AS due_date
+    FROM visit_services vs
+    JOIN visits v ON v.id = vs.visit_id
+    JOIN services s ON s.id = vs.service_id
+    LEFT JOIN service_types st ON st.id = s.service_type_id
+    WHERE s.return_after_days > 0 AND s.is_active = 1 AND ${notCancelled('v')}
+    GROUP BY v.customer_id, s.id
+  ''';
+
   /// Finds customers eligible for a reminder.
+  ///
+  /// A customer who has had a service with a return time is due once that time
+  /// has passed since they last had it, whatever they visited for since then.
+  /// The days and amount below apply only to everyone else.
   ///
   /// When [includeNeverVisited] is false (default) this returns customers whose
   /// latest visit is strictly older than `today - minDaysSinceVisit` and whose
@@ -24,9 +45,10 @@ class ReminderDao {
   /// true it returns customers with NO visits at all (the other filters are
   /// then ignored).
   ///
-  /// [categoryId] further restricts to customers whose latest visit included a
-  /// service in that category. [packageUsed] (true/false) restricts to latest
-  /// visits that did / did not use a package.
+  /// [categoryId] further restricts to customers with a due service in that
+  /// category, or under the general rule whose latest visit included one.
+  /// [packageUsed] (true/false) restricts to latest visits that did / did not
+  /// use a package.
   ///
   /// [suppressContactedWithinDays] hides customers who already have a reminder
   /// recorded within that many days (null/<=0 disables suppression).
@@ -64,6 +86,7 @@ class ReminderDao {
       // The minimum-amount filter applies to the LATEST visit's final total —
       // it filters results but never decides whether a visit "counts".
       select = '''
+        WITH timed AS ($_timedServices)
         SELECT c.id AS customer_id, c.name AS customer_name, c.phone AS customer_phone,
                lv.id AS last_visit_id, lv.visit_date AS last_visit_date, lv.final_total AS final_total,
                lv.package_id AS package_id, lv.package_name_snapshot AS package_name_snapshot,
@@ -78,21 +101,22 @@ class ReminderDao {
           LIMIT 1
         )
         WHERE c.is_active = 1
-          AND date(lv.visit_date) < date('now', 'localtime', ?)
+          AND (
+            c.id IN (SELECT customer_id FROM timed
+              WHERE due_date <= date('now', 'localtime') AND (?1 = 0 OR category_id = ?1))
+            OR (
+              c.id NOT IN (SELECT customer_id FROM timed)
+              AND date(lv.visit_date) < date('now', 'localtime', ?2)
+              AND lv.final_total >= ?3
+              AND (?1 = 0 OR EXISTS (SELECT 1 FROM visit_services vs
+                WHERE vs.visit_id = lv.id AND vs.category_id = ?1))
+            )
+          )
       ''';
-      args.add('-${minDaysSinceVisit.clamp(0, 100000)} days');
+      args.addAll([categoryId ?? _anyCategory, '-${minDaysSinceVisit.clamp(0, 100000)} days', minAmount]);
 
-      if (minAmount > 0) {
-        select += ' AND lv.final_total >= ?';
-        args.add(minAmount);
-      }
       if (packageUsed != null) {
         select += packageUsed ? ' AND lv.package_id IS NOT NULL' : ' AND lv.package_id IS NULL';
-      }
-      if (categoryId != null) {
-        select +=
-            ' AND EXISTS (SELECT 1 FROM visit_services vs WHERE vs.visit_id = lv.id AND vs.category_id = ?)';
-        args.add(categoryId);
       }
     }
 
@@ -109,6 +133,7 @@ class ReminderDao {
     }
 
     final rows = await db.rawQuery(select, args);
+    final due = includeNeverVisited ? const <int, List<DueService>>{} : await _dueServices(categoryId);
 
     // Compute days-since in Dart (per returned row only — already filtered).
     final today = _today();
@@ -134,6 +159,7 @@ class ReminderDao {
         lastVisitDate: lastVisitDate,
         lastVisitAmount: (r['final_total'] as num?)?.toDouble(),
         daysSinceVisit: daysSince,
+        dueServices: due[r['customer_id']] ?? const [],
         packageId: r['package_id'] as int?,
         packageName: r['package_name_snapshot'] as String?,
         packageNormalTotal: (r['package_normal_total'] as num?)?.toDouble(),
@@ -146,6 +172,24 @@ class ReminderDao {
 
     _sort(candidates, sort);
     return candidates;
+  }
+
+  Future<Map<int, List<DueService>>> _dueServices(int? categoryId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT * FROM ($_timedServices)
+      WHERE due_date <= date('now', 'localtime') AND (?1 = 0 OR category_id = ?1)
+      ORDER BY due_date, name
+    ''', [categoryId ?? _anyCategory]);
+    final due = <int, List<DueService>>{};
+    for (final r in rows) {
+      // "Full Arms" alone means little, so it becomes "Rica Wax Full Arms".
+      final name = r['name'] as String;
+      final type = r['type_name'] as String? ?? '';
+      due.putIfAbsent(r['customer_id'] as int, () => []).add(DueService(
+          name.contains(type) ? name : '$type $name', DateTime.parse(r['last_date'] as String)));
+    }
+    return due;
   }
 
   /// Finds customers whose latest completed visit was exactly one calendar

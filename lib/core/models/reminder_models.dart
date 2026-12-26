@@ -120,6 +120,13 @@ class Reminder {
   }
 }
 
+/// A service whose return time has passed since the customer last had it.
+class DueService {
+  final String name;
+  final DateTime lastDate;
+  const DueService(this.name, this.lastDate);
+}
+
 /// A customer eligible for a "haven't visited in X days" reminder, derived
 /// entirely from the customer's *latest* completed visit (see ReminderDao).
 ///
@@ -141,6 +148,9 @@ class ReminderCandidate {
 
   final List<VisitService> services;
 
+  /// Longest overdue first. Empty when the customer is here for the general rule.
+  final List<DueService> dueServices;
+
   /// Package snapshot from the latest visit (null when no package was used).
   final int? packageId;
   final String? packageName;
@@ -152,6 +162,13 @@ class ReminderCandidate {
   final double? visitTotalPaid;
   final double? visitPendingAmount;
 
+  /// "Facial", or "Facial, Hair Colour and Waxing".
+  String get dueServiceNames {
+    final names = dueServices.map((s) => s.name).toSet().toList();
+    if (names.length < 2) return names.join();
+    return '${names.take(names.length - 1).join(', ')} and ${names.last}';
+  }
+
   bool get hasVisit => lastVisitId != null;
   bool get hasPackage => packageId != null;
 
@@ -162,6 +179,7 @@ class ReminderCandidate {
     this.lastVisitAmount,
     this.daysSinceVisit,
     this.services = const [],
+    this.dueServices = const [],
     this.packageId,
     this.packageName,
     this.packageNormalTotal,
@@ -179,6 +197,7 @@ class ReminderCandidate {
       lastVisitAmount: lastVisitAmount,
       daysSinceVisit: daysSinceVisit,
       services: services,
+      dueServices: dueServices,
       packageId: packageId,
       packageName: packageName,
       packageNormalTotal: packageNormalTotal,

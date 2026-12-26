@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 6.4 (Birthday offers), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 6.5 (Service-based reminders), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 6.5 (Service-based reminders), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 7.1 (Split payment & default method), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 12
+* **Database / Storage:** SQLite through `sqflite`, schema version 13
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 70 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (217 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 71 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (228 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -77,7 +77,7 @@ All of these are already built. The prompts are for checking and improving them,
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 7 (Dashboard & Reports) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
 ##### Feature 8: Customer Reminders — built
-* Find customers who haven't visited recently, then review and share a message.
+* Find customers who are due for a service again or haven't visited recently, then review and share a message.
 * Nothing is sent automatically. Recently contacted customers are hidden for 15 days by default.
 * Remind a customer about everything they owe from Pending Payments, and greet customers on their birthday with an optional offer. The parlour can change the wording.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 8 (Customer Reminders) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
@@ -107,7 +107,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 ##### Service catalogue (`categories`, `service_types`, `services`)
 * Shared: id, name (required), description, is_active (default 1), display_order (default 0), created_date, updated_date
 * service_types also has: category_id (required)
-* services also has: category_id (required), service_type_id (optional), default_price (required), is_favorite (default 0)
+* services also has: category_id (required), service_type_id (optional), default_price (required), is_favorite (default 0), return_after_days (optional)
 * **Relationships:** A category has many service types and services. A service type has many services.
 
 ##### Package (`packages`, `package_services`)
@@ -275,7 +275,7 @@ A task is only ✅ DONE when:
 | Phase 3 | Security & Data Integrity | ✅ DONE | 3/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ✅ DONE | 4/4 tasks |
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
-| Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
+| Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |

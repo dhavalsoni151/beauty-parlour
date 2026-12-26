@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 12;
+  static const int schemaVersion = 13;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,8 +75,16 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV12(db);
+    await _createTablesV13(db);
     await _createIndexesV7(db);
+  }
+
+  /// Days until a customer usually needs the service again, if set.
+  static const _returnAfter = 'return_after_days INTEGER';
+
+  Future<void> _createTablesV13(DatabaseExecutor db) async {
+    await _createTablesV12(db);
+    await _addColumn(db, 'services', _returnAfter);
   }
 
   /// A reminder can be about something other than coming back, such as money
@@ -592,6 +600,9 @@ class AppDatabase {
     }
     if (oldVersion < 12) {
       await _addColumn(db, 'reminders', _reminderType);
+    }
+    if (oldVersion < 13) {
+      await _addColumn(db, 'services', _returnAfter);
     }
   }
 
