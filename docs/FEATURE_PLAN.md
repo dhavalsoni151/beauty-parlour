@@ -283,16 +283,16 @@ Bring customers back and win new ones.
 
 ---
 
-## Phase 10: Business & Reports — ⬜ TODO
+## Phase 10: Business & Reports — 🔄 IN PROGRESS
 Understand and grow the business.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 10 task by task (10.1 → 10.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 10.1: Report comparison & export** *(Depends on: 3.3)* — ⬜ TODO
+* **Task 10.1: Report comparison & export** *(Depends on: 3.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.1 (subtasks 10.1.1–10.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.1.1: Compare periods
+  * [x] ✅ DONE 10.1.1: Compare periods
     * *Prompt:* "Show this period against the previous one for sales, collected money and expenses. Handle a previous value of zero. Update 10.1.1 status."
-  * [ ] ⬜ TODO 10.1.2: Export reports to Excel
+  * [x] ✅ DONE 10.1.2: Export reports to Excel
     * *Prompt:* "Export the selected report and period using the excel package that is already installed. Update 10.1.2 status."
 
 * **Task 10.2: Customer & demand insights** — ⬜ TODO

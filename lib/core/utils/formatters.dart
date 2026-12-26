@@ -3,6 +3,12 @@ import 'package:intl/intl.dart';
 /// A date without a time as stored, such as `2026-01-15`.
 String isoDate(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
 
+/// The first and last day of the month of [day] as `MM-dd`, for birthdays.
+(String, String) monthDays(DateTime day) => (
+      DateFormat('MM-dd').format(DateTime(day.year, day.month, 1)),
+      DateFormat('MM-dd').format(DateTime(day.year, day.month + 1, 0)),
+    );
+
 class AppFormatters {
   static final _currencyFormatter = NumberFormat.currency(
     locale: 'en_IN',
@@ -76,6 +82,46 @@ class DateRange {
   /// the final day are still included).
   DateTime get endExclusive =>
       DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
+
+  /// The dates it covers, such as `01-Dec-2026 to 26-Dec-2026`.
+  String get datesLabel {
+    final first = AppFormatters.formatDate(start);
+    final last = AppFormatters.formatDate(end);
+    return first == last ? first : '$first to $last';
+  }
+
+  /// The period to compare this one with. A month or year so far is compared
+  /// with the same days of the one before, and a full month with a full month.
+  /// Other periods are compared with as many days just before them.
+  DateRange get previous {
+    final months = switch (label) {
+      'This Month' || 'Last Month' => 1,
+      'This Year' => 12,
+      _ => 0,
+    };
+    if (months == 0) {
+      // A week so far is compared with the same weekdays of the week before.
+      final days = label == 'This Week'
+          ? 7
+          : DateTime.utc(end.year, end.month, end.day)
+                    .difference(DateTime.utc(start.year, start.month, start.day))
+                    .inDays +
+                1;
+      return DateRange(
+        start: DateTime(start.year, start.month, start.day - days),
+        end: DateTime(end.year, end.month, end.day - days),
+        label: 'Previous',
+      );
+    }
+    final lastDay = DateTime(end.year, end.month - months + 1, 0).day;
+    final isMonthEnd = DateTime(end.year, end.month, end.day + 1).day == 1;
+    return DateRange(
+      start: DateTime(start.year, start.month - months, 1),
+      end: DateTime(end.year, end.month - months,
+          isMonthEnd || end.day > lastDay ? lastDay : end.day),
+      label: 'Previous',
+    );
+  }
 
   static DateRange today() {
     final now = DateTime.now();

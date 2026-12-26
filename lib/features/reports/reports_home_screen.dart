@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/database/database.dart';
 import '../../core/models/package_models.dart';
 import '../../core/providers/appointment_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -13,6 +15,7 @@ import 'customers_tab.dart';
 import 'expenses_tab.dart';
 import 'financial_tab.dart';
 import 'packages_tab.dart';
+import 'report_export.dart';
 import 'services_tab.dart';
 
 /// All figures on this screen come from SQL aggregation in [ReportDao]
@@ -39,6 +42,8 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   String _customerSort = 'revenue';
 
   Map<String, dynamic> _summary = {};
+  Map<String, dynamic> _previous = {};
+  bool _isExporting = false;
   List<Map<String, dynamic>> _topServices = [];
   List<Map<String, dynamic>> _topCategories = [];
   List<Map<String, dynamic>> _topCustomers = [];
@@ -55,7 +60,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 7, vsync: this);
+    _tabController = TabController(length: ReportKind.values.length, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadReports();
     });
@@ -72,6 +77,11 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   Future<void> _fetch() async {
     final appointments = context.read<AppointmentProvider>();
     _summary = await _reportDao.getDashboardStats(_startDate, _endDate);
+    final before = _currentRange.previous;
+    _previous = await _reportDao.getDashboardStats(
+      before.start.toIso8601String(),
+      before.endExclusive.toIso8601String(),
+    );
     _topServices = await _reportDao.getTopServices(
       _startDate,
       _endDate,
@@ -84,11 +94,8 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     _paymentBreakdown = await _reportDao.getPaymentMethodBreakdown(_startDate, _endDate);
     _expenseByCategory = await _reportDao.getExpenseByCategory(_startDate, _endDate);
 
-    final now = DateTime.now();
-    final mmdd1 = '${now.month.toString().padLeft(2, '0')}-01';
-    final lastDay = DateTime(now.year, now.month + 1, 0).day;
-    final mmdd2 = '${now.month.toString().padLeft(2, '0')}-${lastDay.toString().padLeft(2, '0')}';
-    _birthdays = await _reportDao.getBirthdaysInRange(mmdd1, mmdd2);
+    final (from, to) = monthDays(DateTime.now());
+    _birthdays = await _reportDao.getBirthdaysInRange(from, to);
     _appointmentStats = await appointments.getAppointmentStats(
       _currentRange,
     );
@@ -106,27 +113,58 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     );
   }
 
+  /// Shares the open report for the chosen period as an Excel file.
+  Future<void> _export() async {
+    if (_isExporting) return;
+    setState(() => _isExporting = true);
+    final kind = ReportKind.values[_tabController.index];
+    final range = _currentRange;
+    final parlour = context.read<SettingsProvider>().brand.name;
+    await trySave(context, () async {
+      final sheets = await loadReportSheets(
+        kind,
+        range,
+        serviceSort: _serviceSort,
+        customerSort: _customerSort,
+      );
+      final title = '$parlour: ${kind.label} report';
+      const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(buildReportExcel(title, sheets), mimeType: type)],
+          fileNameOverrides: [
+            // Birthdays are always those of the current month.
+            kind == ReportKind.birthdays
+                ? 'Birthdays-${isoDate(DateTime.now())}.xlsx'
+                : '${kind.label}-${isoDate(range.start)}-to-${isoDate(range.end)}.xlsx',
+          ],
+          subject: title,
+        ),
+      );
+    }, failure: 'The report could not be exported. Please try again.');
+    if (mounted) setState(() => _isExporting = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Reports'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.file_download_outlined),
+            tooltip: 'Export to Excel',
+            onPressed: isLoading || loadFailed || _isExporting ? null : _export,
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textHint,
           indicatorColor: AppColors.primary,
-          tabs: const [
-            Tab(text: 'Financial'),
-            Tab(text: 'Services'),
-            Tab(text: 'Customers'),
-            Tab(text: 'Expenses'),
-            Tab(text: 'Birthdays'),
-            Tab(text: 'Appointments'),
-            Tab(text: 'Packages'),
-          ],
+          tabs: [for (final kind in ReportKind.values) Tab(text: kind.label)],
         ),
       ),
       body: Column(
@@ -151,7 +189,12 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
                 : TabBarView(
                     controller: _tabController,
                     children: [
-                      FinancialTab(summary: _summary, paymentBreakdown: _paymentBreakdown),
+                      FinancialTab(
+                        summary: _summary,
+                        previous: _previous,
+                        previousDates: _currentRange.previous.datesLabel,
+                        paymentBreakdown: _paymentBreakdown,
+                      ),
                       ServicesTab(
                         topServices: _topServices,
                         topCategories: _topCategories,
