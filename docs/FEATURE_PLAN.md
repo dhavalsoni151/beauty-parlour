@@ -211,11 +211,11 @@ Know customers better and run a fuller diary.
   * [ ] ⬜ TODO 8.2.3: Compare photos
     * *Prompt:* "Show before and after side by side on the customer profile. Update 8.2.3 status."
 
-* **Task 8.3: Contacts & quick actions** *(Depends on: 4.2)* — ⬜ TODO
+* **Task 8.3: Contacts & quick actions** *(Depends on: 4.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 8.3 (subtasks 8.3.1–8.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 8.3.1: Import from phone contacts
+  * [x] ✅ DONE 8.3.1: Import from phone contacts
     * *Prompt:* "Let the user pick a contact to fill in the name and phone, and use the duplicate check. Avoid asking for full contacts access if possible. Get approval before adding a package. Update 8.3.1 status."
-  * [ ] ⬜ TODO 8.3.2: Call or WhatsApp from the profile
+  * [x] ✅ DONE 8.3.2: Call or WhatsApp from the profile
     * *Prompt:* "Open the dialler or the customer's WhatsApp chat directly, with a clear message when there is no phone number or WhatsApp. Get approval before adding a package. Update 8.3.2 status."
 
 * **Task 8.4: Calendar & service duration** *(Depends on: 3.2)* — ⬜ TODO

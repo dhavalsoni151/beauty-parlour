@@ -43,6 +43,8 @@ If startup fails, the user sees the error and a Retry button.
 
 Tapping an appointment notification sets `NotificationService.tappedAppointment`. `_AppLockGate` opens that appointment once the splash screen is gone and the PIN has been entered.
 
+`PhoneService` opens the contact picker, dialler and WhatsApp through a method channel handled in `MainActivity.kt`.
+
 ## State
 
 | Provider | Responsibility |

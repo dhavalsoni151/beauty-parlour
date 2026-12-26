@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
@@ -77,6 +78,15 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   String? _textOf(TextEditingController controller) {
     final text = controller.text.trim();
     return text.isEmpty ? null : text;
+  }
+
+  Future<void> _pickContact() async {
+    await trySave(context, () async {
+      final contact = await PhoneService().pickContact();
+      if (contact == null || !mounted) return;
+      if (contact.name.isNotEmpty) _nameCtrl.text = contact.name;
+      _phoneCtrl.text = contact.phone;
+    }, failure: 'The contact could not be read. Please type the details.');
   }
 
   Future<void> _chooseReferrer() async {
@@ -166,6 +176,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (!isEditing) ...[
+              OutlinedButton.icon(
+                onPressed: _pickContact,
+                icon: const Icon(Icons.contacts_rounded, size: 18),
+                label: const Text('Choose from Contacts'),
+              ),
+              const SizedBox(height: 12),
+            ],
             _buildCard([
               _buildField(
                 controller: _nameCtrl,

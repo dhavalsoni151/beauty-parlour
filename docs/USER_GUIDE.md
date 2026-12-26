@@ -43,6 +43,10 @@ If a customer will never pay, open the bill and tap **Write Off**. You can undo 
 
 A red mark on a past day means the cash was different, or a payment or expense was changed after closing. Tap the day to check it.
 
+## Add or contact a customer
+
+When adding a customer under **Customers**, tap **Choose from Contacts** to fill in their name and number. To reach a customer, open their profile and tap **Call** or **WhatsApp**.
+
 ## Keep beauty details
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.
