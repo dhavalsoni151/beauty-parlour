@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/database/database.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
@@ -18,8 +20,11 @@ class VisitDetailScreen extends StatefulWidget {
 
 class _VisitDetailScreenState extends State<VisitDetailScreen> {
   Visit? _visit;
-  List<WriteOff> _writeOffs = [];
+  List<WriteOff> _writeOffs = []; // still applying; reversed ones are left out
   bool _isLoading = true;
+
+  bool get _isWrittenOff =>
+      _writeOffs.isNotEmpty || _visit?.paymentStatus == PaymentStatus.writtenOff;
 
   @override
   void initState() {
@@ -29,10 +34,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
   Future<void> _loadVisit() async {
     setState(() => _isLoading = true);
-    _visit = await context.read<VisitProvider>().getVisit(widget.visitId);
-    if (_visit != null) {
-      // load write-offs
-    }
+    final provider = context.read<VisitProvider>();
+    _visit = await provider.getVisit(widget.visitId);
+    _writeOffs = await provider.getActiveWriteOffs(widget.visitId);
     if (mounted) setState(() => _isLoading = false);
   }
 
@@ -49,6 +53,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         actions: [
           IconButton(
             onPressed: () async {
+              if (_isWrittenOff) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text(VisitDao.writtenOffMessage)));
+                return;
+              }
               final updated = await context.push<bool>('/new-visit?editVisitId=${v.id}');
               if (updated == true) _loadVisit();
             },
@@ -84,6 +93,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           // Actions for pending
           if (v.paymentStatus == PaymentStatus.pending || v.paymentStatus == PaymentStatus.partiallyPaid)
             _buildPendingActions(v),
+          if (_isWrittenOff) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _confirmReverseWriteOff(v),
+                icon: const Icon(Icons.undo_rounded),
+                label: const Text('Reverse Write-Off'),
+              ),
+            ),
+          ],
           const SizedBox(height: 80),
         ],
       ),
@@ -387,6 +407,39 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmReverseWriteOff(Visit v) async {
+    final balance = (v.finalTotal - v.totalPaid).clamp(0.0, double.infinity);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reverse Write-Off?'),
+        content: Text(balance > 0
+            ? '${AppFormatters.formatCurrency(balance)} will be pending on this bill again.'
+            : 'This bill is fully paid, so nothing will be pending.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reverse')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final dashboard = context.read<DashboardProvider>();
+    String message;
+    try {
+      await context.read<VisitProvider>().reverseWriteOff(v.id!);
+      await dashboard.loadDashboard();
+      message = 'Write-off reversed';
+    } on BillException catch (e) {
+      message = e.message;
+    } catch (_) {
+      message = 'The write-off could not be reversed. Please try again.';
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) await _loadVisit();
   }
 
   Future<void> _showWriteOffDialog(Visit v) async {

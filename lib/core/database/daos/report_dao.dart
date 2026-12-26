@@ -42,6 +42,7 @@ class ReportDao {
       FROM write_offs w
       JOIN visits v ON v.id = w.visit_id
       WHERE v.visit_date >= ? AND v.visit_date < ?
+        AND w.reversed_date IS NULL
     ''', [startDate, endDate])).first;
 
     final expenses = (await db.rawQuery('''
@@ -286,6 +287,7 @@ class ReportDao {
         FROM write_offs w
         JOIN visits v2 ON v2.id = w.visit_id
         WHERE v2.visit_date >= ? AND v2.visit_date < ?
+          AND w.reversed_date IS NULL
         GROUP BY v2.customer_id
       ) woq ON woq.cid = c.id
       WHERE v.visit_date >= ? AND v.visit_date < ?

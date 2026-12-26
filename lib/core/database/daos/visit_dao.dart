@@ -1,5 +1,11 @@
+import 'dart:math' as math;
+
+import 'package:sqflite/sqflite.dart';
+
 import '../app_database.dart';
 import '../../models/visit_models.dart';
+import '../../utils/formatters.dart';
+import 'db_exceptions.dart';
 
 class VisitDao {
   /// Saves a full visit (visit + visit_services + payments) atomically.
@@ -30,15 +36,35 @@ class VisitDao {
   }
 
   /// Updates an existing visit's details and replaces its service lines.
-  /// Used for editing a visit (including one already paid/written off) —
-  /// since it writes to the same `visits`/`visit_services` rows the reports
+  /// Since it writes to the same `visits`/`visit_services` rows the reports
   /// and dashboard read from, every aggregate automatically reflects the edit.
+  ///
+  /// Throws [BillException] and changes nothing if the balance was written off,
+  /// or if the new total is below what the customer has already paid. The paid
+  /// amount, balance and status are worked out here from the stored payments,
+  /// not taken from [visit].
   Future<void> updateVisit(Visit visit, List<VisitService> services) async {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
+      final paid = await _paidOnEditableBill(txn, visit.id!);
+      // Totals can carry tiny rounding errors from percentage discounts.
+      const tolerance = 0.005;
+      if (visit.finalTotal < paid - tolerance) {
+        throw BillException(
+            '${AppFormatters.formatCurrency(paid)} has already been paid on this '
+            'bill, so its total cannot be less than that.');
+      }
+      final balance = visit.finalTotal - paid;
+      final pending = balance > tolerance ? balance : 0.0;
       await txn.update(
         'visits',
-        {...visit.toMap(), 'updated_date': DateTime.now().toIso8601String()},
+        {
+          ...visit.toMap(),
+          'total_paid': paid,
+          'pending_amount': pending,
+          'payment_status': PaymentStatusX.fromAmounts(paid, pending).dbValue,
+          'updated_date': DateTime.now().toIso8601String(),
+        },
         where: 'id = ?',
         whereArgs: [visit.id],
       );
@@ -52,6 +78,34 @@ class VisitDao {
       }
     });
   }
+
+  /// The amount already paid on a bill, or a [BillException] if the bill can't
+  /// be edited.
+  Future<double> _paidOnEditableBill(DatabaseExecutor db, int visitId) async {
+    final rows = await db.rawQuery('''
+      SELECT v.total_paid, v.payment_status,
+        (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+          WHERE p.visit_id = v.id) AS payments_total,
+        EXISTS (SELECT 1 FROM write_offs w
+          WHERE w.visit_id = v.id AND w.reversed_date IS NULL) AS written_off
+      FROM visits v
+      WHERE v.id = ?
+    ''', [visitId]);
+    if (rows.isEmpty) throw const BillException('This bill no longer exists.');
+    final row = rows.first;
+    if (row['written_off'] == 1 ||
+        row['payment_status'] == PaymentStatus.writtenOff.dbValue) {
+      throw const BillException(writtenOffMessage);
+    }
+    // An older version could lower total_paid below the recorded payments, and
+    // imported bills may have a paid total without payment rows. The larger
+    // figure is the correct one in both cases.
+    return math.max((row['total_paid'] as num? ?? 0).toDouble(),
+        (row['payments_total'] as num).toDouble());
+  }
+
+  static const writtenOffMessage =
+      'This balance was written off. Reverse the write-off before editing the bill.';
 
   Future<Visit?> get(int id) async {
     final db = await AppDatabase.instance.database;

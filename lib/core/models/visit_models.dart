@@ -10,6 +10,13 @@ extension PaymentStatusX on PaymentStatus {
     }
   }
 
+  /// Status of a bill whose balance has not been written off.
+  static PaymentStatus fromAmounts(double totalPaid, double pending) {
+    if (pending <= 0) return PaymentStatus.paid;
+    if (totalPaid > 0) return PaymentStatus.partiallyPaid;
+    return PaymentStatus.pending;
+  }
+
   static PaymentStatus fromString(String s) {
     switch (s.toUpperCase()) {
       case 'PAID': return PaymentStatus.paid;
@@ -358,6 +365,9 @@ class WriteOff {
   final String reason;
   final String? notes;
 
+  /// When this write-off was reversed; null while it still applies.
+  final String? reversedDate;
+
   const WriteOff({
     this.id,
     required this.visitId,
@@ -365,6 +375,7 @@ class WriteOff {
     required this.writeOffDate,
     required this.reason,
     this.notes,
+    this.reversedDate,
   });
 
   factory WriteOff.fromMap(Map<String, dynamic> map) {
@@ -375,6 +386,7 @@ class WriteOff {
       writeOffDate: map['write_off_date'] as String,
       reason: map['reason'] as String? ?? '',
       notes: map['notes'] as String?,
+      reversedDate: map['reversed_date'] as String?,
     );
   }
 
@@ -386,6 +398,7 @@ class WriteOff {
       'write_off_date': writeOffDate,
       'reason': reason,
       'notes': notes,
+      'reversed_date': reversedDate,
     };
   }
 }

@@ -8,12 +8,12 @@ Reviewed against `dev` at commit `4f0b0bb` on 26 December 2026. Remove an entry 
 
 | Issue | Effect | Where | Evidence |
 | --- | --- | --- | --- |
-| Editing a written-off visit reopens its balance | The amount counts as both pending and written off | `new_visit_screen.dart`, `_paymentStatus` | Reproduced |
-| A bill can be edited to below the amount paid | The visit's paid total no longer matches its payments | `new_visit_screen.dart`, `_saveVisit` | Reproduced |
 | Release builds use the debug key | CI builds may not install over each other, forcing an uninstall that deletes data | `android/app/build.gradle.kts` | Code review |
 | The PIN is easy to recover | It is an unsalted hash of 4 digits, included in backups, with no limit on attempts | `settings_provider.dart` | Code review |
 
 The restore bug is fixed by Task 1.1. Phones still running an older version can lose all data if the wrong file is restored, so back up first and check the file.
+
+Task 1.2 stops bills being edited while written off or reduced below the amount paid. Bills already affected by an older version still show wrong amounts until they are corrected: use **Reverse Write-Off** if a bill is both pending and written off, or edit the bill if its paid amount is too low.
 
 ## Medium priority
 
@@ -28,11 +28,10 @@ The restore bug is fixed by Task 1.1. Phones still running an older version can 
 | A visit and its appointment are saved separately | If the second step fails, the visit may be entered twice | `new_visit_screen.dart`, `_saveVisit` |
 | Services used only in packages or appointments can be deleted | Those records point to a missing service | `service_dao.dart` |
 | Most providers don't handle load errors | A screen can stay on its loading spinner | `lib/core/providers/` |
-| Editing a visit clears its notes | Notes on imported visits are lost | `new_visit_screen.dart`, `_saveVisit` |
 
 ## Missing actions
 
-- A visit or payment can't be cancelled or corrected, and a write-off can't be reversed.
+- A visit or payment can't be cancelled or corrected.
 - A deactivated customer can't be reactivated.
 - The bill screen doesn't show write-off details.
 - Tapping an appointment notification doesn't open the appointment.
