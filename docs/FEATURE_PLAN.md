@@ -82,7 +82,7 @@ Size is relative effort: S = small, M = medium, L = large.
 
 ---
 
-## Phase 6: Quick Wins — ⬜ TODO
+## Phase 6: Quick Wins — 🔄 IN PROGRESS
 Small features that save time on every bill or bring in money.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 6 task by task (6.1 → 6.5) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
@@ -101,9 +101,9 @@ Small features that save time on every bill or bring in money.
   * [ ] ⬜ TODO 6.2.2: Send from Pending Payments
     * *Prompt:* "Add a remind action per customer, combining all their unpaid bills. Preview before sharing, and record when they were last reminded. Update 6.2.2 status."
 
-* **Task 6.3: Repeat last visit** *(Depends on: 1.2)* — ⬜ TODO
+* **Task 6.3: Repeat last visit** *(Depends on: 1.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 6.3 (subtask 6.3.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 6.3.1: Fill a new bill from the last visit
+  * [x] ✅ DONE 6.3.1: Fill a new bill from the last visit
     * *Prompt:* "Add 'Repeat last visit' to the customer profile and New Visit. Use current prices, skip inactive services with a message, and don't copy discounts, packages or payments. Add tests. Update 6.3.1 status."
 
 * **Task 6.4: Birthday offers** — ⬜ TODO

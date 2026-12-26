@@ -54,6 +54,17 @@ class VisitDao {
     });
   }
 
+  /// The customer's most recent visit that wasn't cancelled, with its services.
+  Future<Visit?> getLastVisit(int customerId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT v.id FROM visits v
+      WHERE v.customer_id = ? AND ${notCancelled('v')}
+      ORDER BY v.visit_date DESC, v.id DESC LIMIT 1
+    ''', [customerId]);
+    return rows.isEmpty ? null : get(rows.first['id'] as int);
+  }
+
   /// Updates an existing visit's details and replaces its service lines.
   /// Since it writes to the same `visits`/`visit_services` rows the reports
   /// and dashboard read from, every aggregate automatically reflects the edit.

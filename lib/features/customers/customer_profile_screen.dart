@@ -143,6 +143,20 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                     const SizedBox(height: 20),
                   ],
 
+                  if (_visits.any((v) => v.paymentStatus != PaymentStatus.cancelled)) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => context
+                            .push('/new-visit?customerId=${widget.customerId}&repeat=true')
+                            .then((_) => _loadData()),
+                        icon: const Icon(Icons.replay_rounded, size: 18),
+                        label: const Text('Repeat Last Visit'),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+
                   // Visit history
                   SectionHeader(title: 'Visit History (${_visits.length})'),
                   const SizedBox(height: 12),

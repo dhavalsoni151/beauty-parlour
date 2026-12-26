@@ -67,6 +67,7 @@ final GoRouter _router = GoRouter(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
           fromAppointmentId: fromAppointmentId != null ? int.tryParse(fromAppointmentId) : null,
           editVisitId: editVisitId != null ? int.tryParse(editVisitId) : null,
+          repeatLastVisit: s.uri.queryParameters['repeat'] == 'true',
         );
       },
     ),

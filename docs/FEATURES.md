@@ -37,6 +37,8 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 
 Creating a visit has three steps: customer, services, payment. New visits can't be dated in the future.
 
+**Repeat Last Visit**, on the customer's profile and in New Visit, adds the services of their latest visit that wasn't cancelled. It uses today's prices and names any service that is no longer offered. The discount, package and payments aren't copied: services from a package are added on their own at their normal price.
+
 | Figure | Calculation |
 | --- | --- |
 | Subtotal | Sum of price × quantity |
