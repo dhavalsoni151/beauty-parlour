@@ -70,7 +70,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
               builder: (context, provider, _) {
                 // While refreshing, the list stays.
                 if (provider.isLoading && provider.customers.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const LoadingRows();
                 }
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final customers = provider.customers;

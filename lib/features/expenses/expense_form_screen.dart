@@ -72,7 +72,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(widget.expenseId != null ? 'Edit Expense' : 'Add Expense')),
-      bottomNavigationBar: isLoading || loadFailed
+      bottomNavigationBar: !isReady
           ? null
           : BottomActionBar(
               button: ElevatedButton(
@@ -180,6 +180,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
       );
       final provider = context.read<ExpenseProvider>();
       final dashboard = context.read<DashboardProvider>();
+      final messenger = ScaffoldMessenger.of(context);
       final saved = await trySave(
           context,
           () => _existing != null
@@ -187,6 +188,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
               : provider.addExpense(expense),
           failure: 'The expense could not be saved. Please try again.');
       if (!saved) return;
+      messenger.say(_existing != null
+          ? 'Expense saved'
+          : '${AppFormatters.formatCurrencyExact(expense.amount)} expense added');
+      feelSaved();
       await dashboard.loadDashboard();
       if (mounted) context.pop();
     } finally {

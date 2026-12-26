@@ -22,11 +22,12 @@ class WaitingListDao {
       (await getAll()).where((e) => e.id == id).firstOrNull;
 
   /// Adds [entry], or replaces the saved one with the same id.
-  Future<void> save(WaitingEntry entry) async {
+  /// With [isRemoved], puts back one that was deleted.
+  Future<void> save(WaitingEntry entry, {bool isRemoved = false}) async {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       var id = entry.id;
-      if (id == null) {
+      if (id == null || isRemoved) {
         id = await txn.insert('waiting_list', entry.toMap());
       } else {
         await txn.update('waiting_list', entry.toMap(), where: 'id = ?', whereArgs: [id]);

@@ -46,9 +46,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
       setState(() => _isSaving = false);
       return;
     }
-    messenger.showSnackBar(
-      SnackBar(content: Text('Added $added ${added == 1 ? 'service' : 'services'}')),
-    );
+    messenger.say('Added $added ${added == 1 ? 'service' : 'services'}');
     Navigator.pop(context, true);
     await Future.wait([categories.loadCategories(), services.loadServices()]);
   }

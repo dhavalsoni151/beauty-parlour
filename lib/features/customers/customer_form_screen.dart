@@ -260,7 +260,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
           ],
         ),
       )),
-      bottomNavigationBar: isLoading || loadFailed
+      bottomNavigationBar: !isReady
           ? null
           : BottomActionBar(
               button: ElevatedButton(

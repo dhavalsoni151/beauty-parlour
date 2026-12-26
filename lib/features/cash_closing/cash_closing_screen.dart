@@ -56,7 +56,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
 
   void _open(DateTime date) {
     _date = date;
-    loadData(_load);
+    loadData(_load, keepOld: false);
   }
 
   Future<void> _pickDate() async {
@@ -91,8 +91,8 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (!saved) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${AppFormatters.formatDate(_date)} closed')));
+    feelSaved();
+    showMessage(context, '${AppFormatters.formatDate(_date)} closed');
     await loadData(_load);
   }
 
@@ -100,7 +100,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Cash Closing')),
-        bottomNavigationBar: isLoading || loadFailed
+        bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
                 label: 'Cash expected',

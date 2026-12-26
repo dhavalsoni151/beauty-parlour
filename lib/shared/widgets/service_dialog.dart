@@ -20,9 +20,7 @@ Future<void> showServiceDialog(
   final catProvider = context.read<CategoryProvider>();
   final cats = catProvider.activeCategories;
   if (cats.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Please add a service category first from Settings')),
-    );
+    showMessage(context, 'Please add a service category first from Settings');
     return;
   }
 

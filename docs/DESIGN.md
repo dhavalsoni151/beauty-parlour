@@ -53,6 +53,14 @@ Billing rules stay the same.
 | Warning | `#8A4B00` | 6.5:1 on the background |
 | Done | `#1E6B34` | 6.6:1 on white |
 
+### Loading, messages and motion
+
+* While something loads for the first time, show `LoadingRows`. When it is refreshed, keep the old content until the new has arrived. `LoadsData` does both.
+* Say what happened with `showMessage` or `messenger.say`, in one short sentence. A new message replaces the one before it.
+* If nothing is lost, do it at once and offer **Undo**: hiding a customer or service, removing someone from the waiting list, or marking an appointment as missed. Ask first when it can't be undone, and always when it changes money already recorded.
+* Motion takes 150 to 200 milliseconds and only shows where something came from. Flutter shortens it to almost nothing when animations are off on the phone.
+* `feelSaved()` gives one gentle vibration after a bill, payment, expense or cash closing is saved. Use it for nothing else.
+
 ## Review of the current screens
 
 Reviewed on 27 December 2026 by showing 21 screens at 360 × 780 with made-up data, and by reading the code. No parlour staff were involved; that is Task 14.9. Problems are ranked by their effect on daily work.

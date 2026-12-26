@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_widgets.dart';
+import 'design.dart';
 
 /// Shown in place of data that could not be loaded.
 class LoadError extends StatelessWidget {
@@ -34,16 +36,74 @@ class RetryRow extends StatelessWidget {
       );
 }
 
+/// Grey rows where a list is about to appear. Nothing shows during the first
+/// moment, so quick loading doesn't flicker.
+class LoadingRows extends StatelessWidget {
+  final int count;
+  const LoadingRows({super.key, this.count = 6});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Loading',
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 400),
+          curve: const Interval(0.5, 1),
+          builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
+          child: ListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSpace.l),
+            children: [
+              AppCard(divided: true, children: [
+                for (var i = 0; i < count; i++)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpace.l),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _bar(i.isEven ? 0.5 : 0.65),
+                        const SizedBox(height: AppSpace.s),
+                        _bar(i.isEven ? 0.35 : 0.25),
+                      ],
+                    ),
+                  ),
+              ]),
+            ],
+          ),
+        ),
+      );
+
+  Widget _bar(double width) => FractionallySizedBox(
+        widthFactor: width,
+        child: Container(
+          height: 12,
+          decoration: BoxDecoration(
+            color: AppColors.fill,
+            borderRadius: BorderRadius.circular(AppRadius.small),
+          ),
+        ),
+      );
+}
+
 /// Loading and failure state for a screen that loads its own data.
 mixin LoadsData<T extends StatefulWidget> on State<T> {
   bool isLoading = true;
   bool loadFailed = false;
+  bool _hasLoaded = false;
+
+  /// Whether there is something to show. It stays true while refreshing, so
+  /// the old content stays on the screen until the new has arrived.
+  bool get isReady => !loadFailed && (_hasLoaded || !isLoading);
+
   late Future<void> Function() _fetch;
 
   /// Runs [fetch], then rebuilds. A failure is shown by [whenLoaded], and its
-  /// Retry button runs [fetch] again.
-  Future<void> loadData(Future<void> Function() fetch) async {
+  /// Retry button runs [fetch] again. With [keepOld] false, what was shown is
+  /// for something else, such as another day, and is hidden meanwhile.
+  Future<void> loadData(Future<void> Function() fetch, {bool keepOld = true}) async {
     _fetch = fetch;
+    if (!keepOld) _hasLoaded = false;
     setState(() {
       isLoading = true;
       loadFailed = false;
@@ -60,18 +120,64 @@ mixin LoadsData<T extends StatefulWidget> on State<T> {
     setState(() {
       isLoading = false;
       loadFailed = failed;
+      _hasLoaded = !failed;
     });
   }
 
   void retryLoad() => loadData(_fetch);
 
-  /// The loading indicator, the error with Retry, or what [builder] returns.
+  /// Placeholder rows, the error with Retry, or what [builder] returns.
   Widget whenLoaded(Widget Function() builder) {
-    if (isLoading) return const Center(child: CircularProgressIndicator());
-    if (loadFailed) return LoadError(onRetry: retryLoad);
-    return builder();
+    final (state, child) = loadFailed
+        ? ('failed', LoadError(onRetry: retryLoad))
+        : !isReady
+            ? ('loading', const LoadingRows())
+            : ('ready', builder());
+    // Only a change of state fades, not each rebuild. Flutter shortens every
+    // animation to almost nothing when the phone's animations are off.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 150),
+      // What was there goes at once: two copies of a form can't be shown.
+      layoutBuilder: (current, _) => current ?? const SizedBox.shrink(),
+      child: KeyedSubtree(key: ValueKey(state), child: child),
+    );
   }
 }
+
+/// The app's short messages. A new one replaces the one before it, so they
+/// never queue up.
+extension ShortMessages on ScaffoldMessengerState {
+  /// Shows [text]. With [undo], a button takes back what was just done.
+  void say(String text, {Future<void> Function()? undo}) {
+    clearSnackBars();
+    showSnackBar(SnackBar(
+      content: Text(text),
+      persist: false,
+      duration: Duration(seconds: undo == null ? 4 : 7),
+      action: undo == null
+          ? null
+          : SnackBarAction(
+              label: 'Undo',
+              textColor: Colors.white,
+              onPressed: () async {
+                try {
+                  await undo();
+                } catch (e) {
+                  debugPrint('Undo failed: $e');
+                  if (mounted) say('That could not be undone. Please try again.');
+                }
+              },
+            ),
+    ));
+  }
+}
+
+void showMessage(BuildContext context, String text, {Future<void> Function()? undo}) =>
+    ScaffoldMessenger.of(context).say(text, undo: undo);
+
+/// A gentle vibration once something important is saved, such as a payment.
+/// The phone's own touch vibration setting decides whether it is felt.
+void feelSaved() => HapticFeedback.mediumImpact();
 
 /// Runs [save] and returns whether it worked. A failure is shown to the user:
 /// the exact reason if there is one meant for them, otherwise [failure].
@@ -98,7 +204,7 @@ Future<bool> trySave(
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      showMessage(context, message);
     }
     return false;
   }

@@ -106,7 +106,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             child: Consumer<ServiceProvider>(
               builder: (context, provider, _) {
                 if (provider.isLoading && provider.allServices.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const LoadingRows();
                 }
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final services = provider.services;

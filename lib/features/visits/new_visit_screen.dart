@@ -256,7 +256,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   }
 
   void _showMessage(String message) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      showMessage(context, message);
 
   Future<void> _save() async {
     // Repeated taps, or coming back after saving, must not add a second visit.
@@ -320,6 +320,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       // The visit is saved from here on. A failed refresh must not be reported
       // as a failed save, or the user would enter the visit again.
       _isSaved = true;
+      feelSaved();
       UnfinishedBill.current.value = null; // the DAO cleared it
       if (!mounted) return;
       await _refreshOtherScreens();
@@ -396,7 +397,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           title: Text(const ['New Visit', 'Services', 'Payment'][_step]),
-          leading: BackButton(onPressed: isLoading || loadFailed ? null : _back),
+          leading: BackButton(onPressed: isReady ? _back : null),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.l),
@@ -408,7 +409,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
           ],
           bottom: _isEditing ? null : _Progress(_step),
         ),
-        bottomNavigationBar: isLoading || loadFailed || customer == null
+        bottomNavigationBar: !isReady || customer == null
             ? null
             : switch (_step) {
                 1 => ServicesBar(bill: _bill, onProceed: () => _goTo(2)),
@@ -481,7 +482,8 @@ class _Progress extends StatelessWidget implements PreferredSizeWidget {
           for (var i = 0; i < 3; i++) ...[
             if (i > 0) const SizedBox(width: AppSpace.xs),
             Expanded(
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
                 height: 4,
                 decoration: BoxDecoration(
                   color: i <= step ? context.brandColor : AppColors.divider,

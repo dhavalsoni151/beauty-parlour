@@ -148,8 +148,8 @@ class _MonthlyAnniversaryRemindersCardState
       const Text('Came on This Date Last Month', style: AppText.heading),
       if (loadFailed)
         RetryRow(onRetry: retryLoad)
-      else if (isLoading)
-        const Center(child: CircularProgressIndicator())
+      else if (!isReady)
+        const LoadingRows(count: 2)
       else if (_candidates.isEmpty)
         const Padding(
           padding: EdgeInsets.only(top: AppSpace.s),

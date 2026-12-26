@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import 'upi_payment_code.dart';
+import 'load_and_save.dart';
 
 /// Asks for a payment on [visit] and records it. Returns once the bill may have
 /// changed, so the caller can reload it; false means the user cancelled.
@@ -65,9 +66,10 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
   await _save(messenger, 'The payment could not be saved. Please try again.', () async {
     final recorded =
         await provider.receivePayment(visit.id!, double.parse(amountText), method);
-    return recorded == 0
-        ? 'This bill is already fully paid. No payment was added.'
-        : null;
+    if (recorded == 0) return 'This bill is already fully paid. No payment was added.';
+    feelSaved();
+    return '${AppFormatters.formatCurrencyExact(recorded)} received from '
+        '${visit.customerName ?? 'the customer'}';
   });
   return true;
 }
@@ -88,7 +90,7 @@ Future<bool> showWriteOffDialog(BuildContext context, Visit visit) async {
 
   await _save(messenger, 'The write-off could not be saved. Please try again.', () async {
     await provider.writeOffVisit(visit.id!, reason);
-    return null;
+    return '${AppFormatters.formatCurrencyExact(visit.pendingAmount)} written off';
   });
   return true;
 }
@@ -317,8 +319,8 @@ void _confirm(BuildContext dialog) {
 
 /// Runs [action] and shows the message it returns, or the reason it failed.
 Future<void> _save(ScaffoldMessengerState messenger, String failure,
-    Future<String?> Function() action) async {
-  String? message;
+    Future<String> Function() action) async {
+  String message;
   try {
     message = await action();
   } on BillException catch (e) {
@@ -327,7 +329,5 @@ Future<void> _save(ScaffoldMessengerState messenger, String failure,
     debugPrint('Saving a bill change failed: $e');
     message = failure;
   }
-  if (message != null) {
-    messenger.showSnackBar(SnackBar(content: Text(message)));
-  }
+  messenger.say(message);
 }

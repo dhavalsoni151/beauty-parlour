@@ -84,7 +84,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
                 ],
               ],
             )),
-      floatingActionButton: isLoading || loadFailed || _category?.isActive != true
+      floatingActionButton: !isReady || _category?.isActive != true
           ? null
           : FloatingActionButton.extended(
               onPressed: _addService,
@@ -121,8 +121,14 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
                     onTap: () => _addService(type), child: const Text('Add Service')),
                 PopupMenuItem(onTap: () => _showTypeDialog(type), child: const Text('Edit Type')),
                 PopupMenuItem(
-                    onTap: () => _changeType(
-                        (provider) => trySave(context, () => provider.toggleServiceTypeActive(type))),
+                    onTap: () => _changeType((provider) => switchActive(context,
+                        name: type.name,
+                        isActive: type.isActive,
+                        toggle: () => provider.toggleServiceTypeActive(type),
+                        undo: () async {
+                          await provider.toggleServiceTypeActive(type.copyWith(isActive: false));
+                          if (mounted) await _load();
+                        })),
                     child: Text(type.isActive ? 'Deactivate Type' : 'Activate Type')),
                 PopupMenuItem(
                     onTap: () => _changeType((provider) => confirmDelete(context,

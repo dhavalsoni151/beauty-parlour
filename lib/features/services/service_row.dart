@@ -14,6 +14,25 @@ import '../../shared/widgets/service_dialog.dart';
 const inactiveLabel =
     StatusLabel('Inactive', Icons.visibility_off_rounded, AppColors.textSecondary);
 
+/// Runs [toggle] and says so. [undo] is offered when it was switched off, by
+/// mistake perhaps. [isActive] is how it was before.
+Future<bool> switchActive(
+  BuildContext context, {
+  required String name,
+  required bool isActive,
+  required Future<void> Function() toggle,
+  required Future<void> Function() undo,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final done = await trySave(context, toggle);
+  if (done) {
+    isActive
+        ? messenger.say('"$name" is no longer offered', undo: undo)
+        : messenger.say('"$name" is offered again');
+  }
+  return done;
+}
+
 /// Asks, then runs [delete] and says it is done. [what] is such as "service".
 Future<bool> confirmDelete(
   BuildContext context, {
@@ -32,7 +51,7 @@ Future<bool> confirmDelete(
   final messenger = ScaffoldMessenger.of(context);
   final deleted = await trySave(context, delete,
       failure: 'The $what could not be deleted. Please try again.');
-  if (deleted) messenger.showSnackBar(SnackBar(content: Text('"$name" deleted')));
+  if (deleted) messenger.say('"$name" deleted');
   return deleted;
 }
 
@@ -93,7 +112,11 @@ class ServiceRow extends StatelessWidget {
                   itemBuilder: (_) => [
                     PopupMenuItem(onTap: edit, child: const Text('Edit')),
                     PopupMenuItem(
-                      onTap: () => trySave(context, () => provider.toggleActive(s)),
+                      onTap: () => switchActive(context,
+                          name: s.name,
+                          isActive: s.isActive,
+                          toggle: () => provider.toggleActive(s),
+                          undo: () => provider.toggleActive(s.copyWith(isActive: false))),
                       child: Text(s.isActive ? 'Deactivate' : 'Activate'),
                     ),
                     PopupMenuItem(

@@ -92,6 +92,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/waiting_list_test.dart` | Waiting list, offering freed times, and missed appointments |
 | `test/home_test.dart` | The home screen's figures and appointments, the bottom bar and Back |
 | `test/screen_layout_test.dart` | Customer balances, sending reminders in turn, services by type, expenses and the sales chart |
+| `test/feedback_test.dart` | Placeholders while loading, short messages, Undo and reduced motion |
 | `test/more_menu_test.dart` | The More menu on a short screen |
 | `test/campaign_and_review_test.dart` | Festival messages and review requests |
 | `test/price_list_test.dart` | The PDF price list |

@@ -49,7 +49,7 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final visits = provider.pendingVisits;
           if (visits.isEmpty && provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingRows();
           }
           final totalPending = visits.fold(0.0, (s, v) => s + v.pendingAmount);
 

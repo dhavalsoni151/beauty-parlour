@@ -119,10 +119,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               if (home.loadFailed)
                 LoadError(onRetry: home.retry)
               else if (!home.hasLoaded)
-                const Padding(
-                  padding: EdgeInsets.all(AppSpace.xl),
-                  child: Center(child: CircularProgressIndicator()),
-                )
+                const LoadingRows()
               else
                 ..._content(home),
             ],

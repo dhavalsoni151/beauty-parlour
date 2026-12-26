@@ -508,33 +508,21 @@ class _AppointmentCard extends StatelessWidget {
 
   Future<void> _handleAction(BuildContext context, String value) async {
     final provider = context.read<AppointmentProvider>();
+    final messenger = ScaffoldMessenger.of(context);
     await trySave(context, () async {
       if (value == 'edit') {
         await context.push('/appointment/${appointment.id}/edit');
       } else if (value == 'confirm') {
         await sendConfirmation(context, [appointment]);
       } else if (value == 'complete') {
-        final confirmed = await ConfirmDialog.show(
-          context,
-          title: 'Mark appointment completed?',
-          message: 'You will review and confirm the visit details before it is saved.',
-          confirmLabel: 'Continue',
-          confirmColor: AppColors.success,
-        );
-        if (!confirmed) return;
+        // Nothing changes until the bill is saved.
         if (context.mounted) {
           context.push('/new-visit?fromAppointmentId=${appointment.id}');
         }
       } else if (value == 'notAttended') {
-        final confirmed = await ConfirmDialog.show(
-          context,
-          title: 'Mark not attended?',
-          message: 'This appointment will be marked as not attended.',
-          confirmLabel: 'Mark Not Attended',
-          confirmColor: AppColors.warning,
-        );
-        if (!confirmed) return;
-        await provider.markNotAttended(appointment.id!);
+        final id = appointment.id!;
+        await provider.markNotAttended(id);
+        messenger.say('Marked as not attended', undo: () => provider.undoNotAttended(id));
       } else if (value == 'cancel') {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
@@ -554,6 +542,7 @@ class _AppointmentCard extends StatelessWidget {
           appointment.id!,
           if (all) ...later.map((a) => a.id!),
         ]);
+        messenger.say(all ? '${later.length + 1} appointments cancelled' : 'Appointment cancelled');
         if (context.mounted) await offerFreedTimes(context, [appointment, if (all) ...later]);
       } else if (value == 'delete') {
         final later = await provider.getLaterInSeries(appointment);
@@ -574,6 +563,7 @@ class _AppointmentCard extends StatelessWidget {
           appointment.id!,
           if (all) ...later.map((a) => a.id!),
         ]);
+        messenger.say(all ? '${later.length + 1} appointments deleted' : 'Appointment deleted');
         if (context.mounted) await offerFreedTimes(context, [appointment, if (all) ...later]);
       }
       await onActionComplete();
