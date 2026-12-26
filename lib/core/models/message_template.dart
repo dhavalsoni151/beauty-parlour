@@ -13,6 +13,20 @@ If you have already paid, please ignore this message.
 
 Thank you,
 {parlour_name}''',
+  ),
+  birthday(
+    title: 'Birthday message',
+    settingKey: 'birthday_message_template',
+    variables: ['customer_name', 'offer', 'offer_expiry', 'parlour_name'],
+    standardText: '''Happy Birthday, {customer_name}! 🎂
+
+Wishing you a wonderful day and a beautiful year ahead.
+
+🎁 Your birthday gift: {offer}
+Valid until {offer_expiry}
+
+With love,
+{parlour_name}''',
   );
 
   const MessageTemplate({

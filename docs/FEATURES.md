@@ -88,7 +88,7 @@ Finds active customers whose latest visit is older than a chosen number of days.
 - Defaults: more than 25 days ago, with a latest bill of at least ₹300.
 - Results can be filtered by category and package use. Customers who have never visited have a separate list.
 - Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
-- A payment reminder counts as contact too.
+- Payment reminders and birthday messages count as contact too.
 - The home screen also highlights customers whose latest visit was exactly one month ago.
 
 The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`.
@@ -98,6 +98,15 @@ The message template supports `{customer_name}`, `{days_since_visit}`, `{last_vi
 **Remind** on Pending Payments prepares one message for everything the customer owes, over all their unpaid bills. It can be edited before sharing. The date is recorded once it has been shared, and shown on the list and the customer's profile.
 
 The pencil at the top of the screen changes the standard wording. It supports `{customer_name}`, `{amount_due}`, `{visit_date}` and `{parlour_name}`. With several bills, `{visit_date}` lists every date.
+
+### Birthday messages
+
+The home screen lists active customers whose birthday is today or in the next 7 days. **Greet** prepares a message to edit and share, and the customer leaves the list once it has been shared. They come back for their next birthday.
+
+- A birthday on 29 February is shown on 28 February in other years.
+- The pencil on the card sets the wording and an optional offer, such as "20% off any facial", which can be valid for a number of days from the birthday.
+- The wording supports `{customer_name}`, `{offer}`, `{offer_expiry}` and `{parlour_name}`. Lines with `{offer}` or `{offer_expiry}` are left out when there is nothing to show.
+- The app doesn't apply the offer to a bill. Enter it as a discount.
 
 ### Sending
 

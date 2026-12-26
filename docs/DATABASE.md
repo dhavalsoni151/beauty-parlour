@@ -52,7 +52,7 @@ Things to know:
 
 ### Settings keys
 
-`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`
+`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `birthday_message_template`, `birthday_offer`, `birthday_offer_days`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`
 
 ## Schema history
 

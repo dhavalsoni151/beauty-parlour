@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/theme/app_theme.dart';
 import 'app_widgets.dart';
 
 /// Shown in place of data that could not be loaded.
@@ -15,6 +16,21 @@ class LoadError extends StatelessWidget {
         icon: Icons.error_outline_rounded,
         actionLabel: 'Retry',
         onAction: onRetry,
+      );
+}
+
+/// The same for one card among others.
+class RetryRow extends StatelessWidget {
+  final VoidCallback onRetry;
+  const RetryRow({super.key, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          const Expanded(
+              child: Text('Could not load.', style: TextStyle(color: AppColors.textSecondary))),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
       );
 }
 

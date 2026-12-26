@@ -106,11 +106,11 @@ Small features that save time on every bill or bring in money.
   * [x] ✅ DONE 6.3.1: Fill a new bill from the last visit
     * *Prompt:* "Add 'Repeat last visit' to the customer profile and New Visit. Use current prices, skip inactive services with a message, and don't copy discounts, packages or payments. Add tests. Update 6.3.1 status."
 
-* **Task 6.4: Birthday offers** — ⬜ TODO
+* **Task 6.4: Birthday offers** — ✅ DONE
   **Task Prompt:** "Complete Task 6.4 (subtasks 6.4.1–6.4.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 6.4.1: Create the birthday message
+  * [x] ✅ DONE 6.4.1: Create the birthday message
     * *Prompt:* "Add an editable template with an optional offer and expiry date. Update 6.4.1 status."
-  * [ ] ⬜ TODO 6.4.2: Prompt on the home screen
+  * [x] ✅ DONE 6.4.2: Prompt on the home screen
     * *Prompt:* "Show today's and upcoming birthdays with a share action, and hide customers already greeted this year. Handle 29 February and birthdays around New Year. Update 6.4.2 status."
 
 * **Task 6.5: Service-based reminders** *(Depends on: 3.2)* — ⬜ TODO
