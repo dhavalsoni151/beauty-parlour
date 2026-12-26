@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/database/database.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/appointment_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/bill_math.dart';
@@ -18,7 +19,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
   final provider = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
   var amountText = amountToClear(visit.pendingAmount).toStringAsFixed(0);
-  var method = PaymentMethod.cash;
+  var method = context.read<SettingsProvider>().defaultPaymentMethod;
   final formKey = GlobalKey<FormState>();
 
   final confirmed = await showDialog<bool>(

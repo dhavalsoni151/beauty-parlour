@@ -60,11 +60,18 @@ class BillLine {
   );
 }
 
+/// Money received for a new bill in one way.
+class BillPayment {
+  PaymentMethod method;
+  double amount = 0;
+  BillPayment(this.method);
+}
+
 /// A bill while it is being made or edited, and the rules for its amounts.
 /// It knows nothing about the screen or the database.
 class BillDraft {
   /// The saved bill being edited, or null for a new one. Payments already on it
-  /// are kept, so [paid] doesn't change.
+  /// are kept, so [paid] doesn't change and [payments] is empty.
   final Visit? editing;
   final List<BillLine> lines;
 
@@ -73,16 +80,18 @@ class BillDraft {
   Package? package;
   DiscountType discountType = DiscountType.fixed;
   double discountValue = 0;
-  double paid = 0;
 
-  BillDraft() : editing = null, lines = [];
+  /// How a new bill is paid, with each method at most once.
+  final List<BillPayment> payments;
+
+  BillDraft() : editing = null, lines = [], payments = [BillPayment(PaymentMethod.cash)];
 
   BillDraft.edit(Visit visit)
     : editing = visit,
       lines = [for (final s in visit.services) BillLine._saved(s, price: s.price)],
       discountType = visit.discountType,
       discountValue = limitDiscountValue(visit.discountType, visit.discountValue, visit.subtotal),
-      paid = visit.totalPaid {
+      payments = [] {
     if (visit.hasPackage) {
       package = _savedPackage(
         visit.packageId,
@@ -96,6 +105,7 @@ class BillDraft {
   /// A new bill for the [services] booked in [appointment].
   BillDraft.fromAppointment(Appointment appointment, List<VisitService> services)
     : editing = null,
+      payments = [BillPayment(PaymentMethod.cash)],
       lines = [
         for (final s in services)
           BillLine._saved(s, price: s.isPackageItem ? s.price : s.price.roundToDouble()),
@@ -228,6 +238,7 @@ class BillDraft {
 
   double get discountAmount => _totals.discount;
   double get total => _totals.total;
+  double get paid => editing?.totalPaid ?? payments.fold(0, (sum, p) => sum + p.amount);
   double get pending => (total - paid).clamp(0, double.infinity);
 
   PaymentStatus get status {
@@ -243,9 +254,47 @@ class BillDraft {
   void setDiscount(double value) =>
       discountValue = limitDiscountValue(discountType, value, subtotal);
 
-  void setPaid(double value) => paid = value.clamp(0.0, total);
+  // ─── Payments ─────────────────────────────────────────────────
+
+  /// The most [payment] can be, given the others.
+  double limitFor(BillPayment payment) =>
+      (total - paid + payment.amount).clamp(0, double.infinity);
+
+  void setPaid(BillPayment payment, double value) =>
+      payment.amount = value.clamp(0.0, limitFor(payment));
+
+  /// The methods [payment] can use: those no other payment has.
+  List<PaymentMethod> methodsFor(BillPayment payment) => [
+    for (final m in PaymentMethodX.all)
+      if (!payments.any((p) => p != payment && p.method == m)) m,
+  ];
+
+  bool get canSplit =>
+      !isEditing && paid > 0 && pending > 0 && payments.length < PaymentMethodX.all.length;
+
+  /// Adds a payment for the rest of the bill, in a method not used yet.
+  void split() => payments.add(
+    BillPayment(PaymentMethodX.all.firstWhere((m) => !payments.any((p) => p.method == m))),
+  );
 
   // ─── Saving ───────────────────────────────────────────────────
+
+  /// The payments to save with a new bill. Like [toVisit], they are limited to
+  /// the total, so together they always match its paid amount.
+  List<Payment> toPayments(String paymentDate) {
+    final saved = <Payment>[];
+    var left = total;
+    for (final p in payments) {
+      final amount = p.amount.clamp(0.0, left);
+      left -= amount;
+      if (amount > 0) {
+        saved.add(
+          Payment(visitId: 0, paymentDate: paymentDate, amount: amount, paymentMethod: p.method),
+        );
+      }
+    }
+    return saved;
+  }
 
   /// The bill to save. [validPackage] is [package] as checked just before
   /// saving. The bill may have become smaller since the discount or payment was

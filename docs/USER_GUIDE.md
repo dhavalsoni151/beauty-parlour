@@ -13,7 +13,10 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 5. Enter a discount if you are giving one. Tap **₹** for an amount or **%** for a percentage.
 6. Tap **Proceed to Payment**.
 7. Check the date, choose how the customer is paying, and enter the amount. Tap **Full** if they are paying everything.
+   - If they pay in two ways, such as part cash and part UPI, enter the first amount, tap **Add Another Payment Method**, then enter the second or tap **Rest**.
 8. Tap **Save Bill**.
+
+To have your usual payment method already chosen, set **Default Payment Method** in **Settings**.
 
 You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as pending.
 

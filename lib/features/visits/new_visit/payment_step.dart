@@ -13,18 +13,16 @@ import '../bill_draft.dart';
 import 'step_header.dart';
 
 /// Step 3 of a new visit: the date, how it is paid, and saving.
-class PaymentStep extends StatefulWidget {
+class PaymentStep extends StatelessWidget {
   final BillDraft bill;
   final Customer customer;
   final DateTime visitDate;
-  final PaymentMethod method;
   final bool isSaving;
   final bool isSaved;
 
   /// Called after [bill] was changed.
   final VoidCallback onChanged;
   final ValueChanged<DateTime> onDateChanged;
-  final ValueChanged<PaymentMethod> onMethodChanged;
   final VoidCallback onSave;
 
   const PaymentStep({
@@ -32,38 +30,15 @@ class PaymentStep extends StatefulWidget {
     required this.bill,
     required this.customer,
     required this.visitDate,
-    required this.method,
     required this.isSaving,
     required this.isSaved,
     required this.onChanged,
     required this.onDateChanged,
-    required this.onMethodChanged,
     required this.onSave,
   });
 
   @override
-  State<PaymentStep> createState() => _PaymentStepState();
-}
-
-class _PaymentStepState extends State<PaymentStep> {
-  late final _paidCtrl = TextEditingController(
-    text: widget.bill.paid == 0 ? '' : widget.bill.paid.toStringAsFixed(0),
-  );
-
-  @override
-  void dispose() {
-    _paidCtrl.dispose();
-    super.dispose();
-  }
-
-  void _setPaid(double amount) {
-    widget.bill.setPaid(amount);
-    widget.onChanged();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final bill = widget.bill;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -74,8 +49,8 @@ class _PaymentStepState extends State<PaymentStep> {
             child: Column(
               children: [
                 _VisitDate(
-                  date: widget.visitDate,
-                  onChanged: widget.isSaved ? null : widget.onDateChanged,
+                  date: visitDate,
+                  onChanged: isSaved ? null : onDateChanged,
                 ),
                 const SizedBox(height: 16),
                 // Bill recap
@@ -96,7 +71,7 @@ class _PaymentStepState extends State<PaymentStep> {
                             ),
                           ),
                           Text(
-                            widget.customer.name,
+                            customer.name,
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -172,105 +147,29 @@ class _PaymentStepState extends State<PaymentStep> {
                 ),
                 const SizedBox(height: 20),
 
-                // Payment method
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Payment Method',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _PaymentMethodSelector(
-                  selected: widget.method,
-                  onChanged: bill.isEditing ? null : widget.onMethodChanged,
-                ),
-                const SizedBox(height: 20),
-
-                // Scanner (QR) option — shown when the customer wants to pay
-                // by scanning the parlour's UPI/payment QR code.
-                if (widget.method == PaymentMethod.upi) const _ScannerCard(),
-
-                // Paid amount
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Amount Paid',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
                 if (bill.isEditing)
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.divider),
+                  _PaidAlready(bill.paid)
+                else ...[
+                  for (final payment in bill.payments)
+                    _PaymentEntry(
+                      key: ObjectKey(payment),
+                      bill: bill,
+                      payment: payment,
+                      onChanged: onChanged,
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.info_outline_rounded,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Amount paid (${AppFormatters.formatCurrency(bill.paid)}) is unchanged here — use "Receive" on the bill to record new payments.',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _paidCtrl,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          decoration: const InputDecoration(
-                            prefixText: '₹ ',
-                            hintText: '0',
-                            labelText: 'Amount Paid',
-                          ),
-                          onChanged: (v) {
-                            final val = double.tryParse(v) ?? 0;
-                            _setPaid(val);
-                            if (val > bill.total) {
-                              _paidCtrl.text = bill.total.toStringAsFixed(0);
-                              _paidCtrl.selection = TextSelection.collapsed(
-                                offset: _paidCtrl.text.length,
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      ElevatedButton(
+                  if (bill.canSplit)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
                         onPressed: () {
-                          _setPaid(bill.total);
-                          _paidCtrl.text = bill.total.toStringAsFixed(0);
+                          bill.split();
+                          onChanged();
                         },
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        ),
-                        child: const Text('Full'),
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Add Another Payment Method'),
                       ),
-                    ],
-                  ),
+                    ),
+                ],
                 const SizedBox(height: 20),
 
                 // Pending info
@@ -321,15 +220,15 @@ class _PaymentStepState extends State<PaymentStep> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: (widget.isSaving || widget.isSaved) ? null : widget.onSave,
-                    child: widget.isSaving
+                    onPressed: (isSaving || isSaved) ? null : onSave,
+                    child: isSaving
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
                         : Text(
-                            widget.isSaved
+                            isSaved
                                 ? 'Bill Saved'
                                 : (bill.isEditing ? 'Update Bill' : 'Save Bill'),
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -340,6 +239,157 @@ class _PaymentStepState extends State<PaymentStep> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Shown while editing, when the payments can't be changed.
+class _PaidAlready extends StatelessWidget {
+  final double paid;
+  const _PaidAlready(this.paid);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textSecondary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Amount paid (${AppFormatters.formatCurrency(paid)}) is unchanged here — use "Receive" on the bill to record new payments.',
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The method and amount of one payment.
+class _PaymentEntry extends StatefulWidget {
+  final BillDraft bill;
+  final BillPayment payment;
+  final VoidCallback onChanged;
+  const _PaymentEntry({
+    super.key,
+    required this.bill,
+    required this.payment,
+    required this.onChanged,
+  });
+
+  @override
+  State<_PaymentEntry> createState() => _PaymentEntryState();
+}
+
+class _PaymentEntryState extends State<_PaymentEntry> {
+  final _amountCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    super.dispose();
+  }
+
+  void _setAmount(double amount) {
+    widget.bill.setPaid(widget.payment, amount);
+    widget.onChanged();
+  }
+
+  void _showAmount() {
+    final text = widget.payment.amount.toStringAsFixed(0);
+    _amountCtrl.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bill = widget.bill;
+    final payment = widget.payment;
+    final isFirst = payment == bill.payments.first;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                isFirst ? 'Payment Method' : 'Another Payment Method',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            if (!isFirst)
+              IconButton(
+                onPressed: () {
+                  bill.payments.remove(payment);
+                  widget.onChanged();
+                },
+                icon: const Icon(Icons.close_rounded, size: 20),
+                tooltip: 'Remove This Payment',
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _PaymentMethodSelector(
+          methods: bill.methodsFor(payment),
+          selected: payment.method,
+          onChanged: (method) {
+            payment.method = method;
+            widget.onChanged();
+          },
+        ),
+        const SizedBox(height: 16),
+        // Lets the customer pay by scanning the parlour's QR code.
+        if (payment.method == PaymentMethod.upi) const _ScannerCard(),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _amountCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  prefixText: '₹ ',
+                  hintText: '0',
+                  labelText: bill.payments.length == 1
+                      ? 'Amount Paid'
+                      : '${payment.method.label} Amount',
+                ),
+                onChanged: (v) {
+                  final value = double.tryParse(v) ?? 0;
+                  _setAmount(value);
+                  if (value > payment.amount) _showAmount();
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: () {
+                _setAmount(bill.limitFor(payment));
+                _showAmount();
+              },
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+              child: Text(isFirst ? 'Full' : 'Rest'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
       ],
     );
   }
@@ -461,20 +511,25 @@ class _VisitDate extends StatelessWidget {
 }
 
 class _PaymentMethodSelector extends StatelessWidget {
+  final List<PaymentMethod> methods;
   final PaymentMethod selected;
-  final ValueChanged<PaymentMethod>? onChanged;
+  final ValueChanged<PaymentMethod> onChanged;
 
-  const _PaymentMethodSelector({required this.selected, required this.onChanged});
+  const _PaymentMethodSelector({
+    required this.methods,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: PaymentMethodX.all.map((m) {
+      children: methods.map((m) {
         final isSelected = m == selected;
         return GestureDetector(
-          onTap: onChanged == null ? null : () => onChanged!(m),
+          onTap: () => onChanged(m),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),

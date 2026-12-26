@@ -1,5 +1,6 @@
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
+import 'package:beauty_parlour/features/settings/settings_screen.dart';
 import 'package:beauty_parlour/features/visits/new_visit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,76 @@ void main() {
     expect([for (final s in visit.services) (s.serviceNameSnapshot, s.categoryNameSnapshot, s.price)],
         [('Cut', 'Hair', 200.0), ('Colour', 'Hair', 900.0)]);
     expect([for (final p in visit.payments) (p.amount, p.paymentMethod)], [(400, PaymentMethod.upi)]);
+  });
+
+  testWidgets('a bill paid part in cash and part by UPI', (tester) async {
+    await openNewVisit(tester);
+    await tester.tap(find.text('Asha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Colour').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Proceed to Payment →'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Another Payment Method'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Amount Paid'), '300');
+    await tester.pump();
+
+    // Added, removed and added again.
+    await tester.tap(find.text('Add Another Payment Method'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'UPI Amount'), '900');
+    await tester.pump();
+    expect(find.widgetWithText(TextField, '500'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove This Payment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pending: ₹500'), findsOneWidget);
+    await tester.tap(find.text('Add Another Payment Method'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rest'));
+    await tester.pump();
+    await tester.tap(find.text('Save Bill'));
+    await settleApp(tester);
+
+    final visit = await savedVisit(tester);
+    expect([visit.totalPaid, visit.pendingAmount, visit.paymentStatus], [800, 0, PaymentStatus.paid]);
+    expect({for (final p in visit.payments) p.paymentMethod: p.amount},
+        {PaymentMethod.cash: 300, PaymentMethod.upi: 500});
+  });
+
+  testWidgets('the default payment method is set in Settings and used for a bill', (tester) async {
+    await tester.runAsync(addParlourData);
+    await openScreen(
+        tester,
+        Builder(
+            builder: (context) => TextButton(
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute<void>(builder: (_) => const NewVisitScreen())),
+                onLongPress: () => Navigator.push(context,
+                    MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+                child: const Text('Open'))));
+    await tester.longPress(find.text('Open'));
+    await settleApp(tester);
+    await tester.tap(find.text('Cash'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Card').last);
+    await settleApp(tester);
+    expect((await tester.runAsync(SettingsDao().getSettings))!['default_payment_method'], 'CARD');
+    await tester.pageBack();
+    await settleApp(tester);
+
+    await tester.tap(find.text('Open'));
+    await settleApp(tester);
+    await tester.tap(find.text('Asha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cut'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Proceed to Payment →'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Full'));
+    await tester.pump();
+    await tester.tap(find.text('Save Bill'));
+    await settleApp(tester);
+    expect((await savedVisit(tester)).payments.single.paymentMethod, PaymentMethod.card);
   });
 
   testWidgets('a bill with a package and another service', (tester) async {

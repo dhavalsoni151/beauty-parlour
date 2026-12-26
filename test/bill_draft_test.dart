@@ -36,6 +36,10 @@ Visit _save(BillDraft bill, {Package? package}) {
   return visit;
 }
 
+extension on BillDraft {
+  void pay(double amount) => setPaid(payments.first, amount);
+}
+
 void main() {
   test('services are added at their price in whole rupees, and removed', () {
     final bill = BillDraft()..toggle(_service(1, 199.5));
@@ -60,9 +64,9 @@ void main() {
       ..toggle(_service(1, 1000))
       ..toggle(_service(2, 500));
     expect(bill.status, PaymentStatus.pending);
-    bill.setPaid(600);
+    bill.pay(600);
     expect([bill.pending, bill.status], [900, PaymentStatus.partiallyPaid]);
-    bill.setPaid(9999);
+    bill.pay(9999);
     expect([bill.paid, bill.pending, bill.status], [1500, 0, PaymentStatus.paid]);
   });
 
@@ -70,7 +74,7 @@ void main() {
     final bill = BillDraft()
       ..toggle(_service(1, 1000))
       ..toggle(_service(2, 500))
-      ..setPaid(1500);
+      ..pay(1500);
     bill.toggle(_service(1, 1000));
     expect(_save(bill).totalPaid, 500);
 
@@ -81,6 +85,39 @@ void main() {
       ..toggle(_service(1, 1000));
     final visit = _save(discounted);
     expect([visit.discountValue, visit.discountAmount, visit.finalTotal], [500, 500, 0]);
+  });
+
+  test('several payments never exceed the bill, and use each method once', () {
+    final bill = BillDraft()..toggle(_service(1, 1000));
+    expect(bill.canSplit, isFalse);
+    bill.pay(400);
+    expect(bill.canSplit, isTrue);
+    bill.split();
+    final second = bill.payments.last;
+    expect(second.method, PaymentMethod.upi);
+    expect(bill.methodsFor(second), isNot(contains(PaymentMethod.cash)));
+    expect(bill.methodsFor(bill.payments.first), isNot(contains(PaymentMethod.upi)));
+    bill.setPaid(second, 9999);
+    expect([second.amount, bill.paid, bill.status], [600, 1000, PaymentStatus.paid]);
+    expect(bill.canSplit, isFalse);
+    bill.pay(500);
+    expect(bill.payments.first.amount, 400);
+  });
+
+  test('several payments still match a bill that became smaller', () {
+    final bill = BillDraft()
+      ..toggle(_service(1, 1000))
+      ..toggle(_service(2, 500))
+      ..pay(300)
+      ..split();
+    bill.setPaid(bill.payments.last, 1200);
+    bill.toggle(_service(1, 1000));
+    List<double> amounts() => [for (final p in bill.toPayments(_date)) p.amount];
+    expect(amounts(), [300, 200]);
+    expect(_save(bill).totalPaid, 500);
+    bill.setDiscount(300);
+    expect(amounts(), [200]);
+    expect(_save(bill).totalPaid, 200);
   });
 
   test('another package replaces the first, and leaves other services', () {
@@ -100,7 +137,7 @@ void main() {
   test('editing keeps the notes, the payment and the package as saved', () {
     final bill = BillDraft()
       ..applyPackage(_package())
-      ..setPaid(100);
+      ..pay(100);
     final map = _save(bill, package: bill.package).toMap()
       ..['id'] = 5
       ..['notes'] = 'Bring photo';

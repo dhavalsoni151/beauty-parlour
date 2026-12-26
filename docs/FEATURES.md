@@ -55,7 +55,8 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 | `WRITTEN_OFF` | The remaining balance was cancelled, with a reason |
 | `CANCELLED` | The whole bill was entered by mistake; it is kept but never counted |
 
-- Payment methods are cash, UPI, card, bank transfer and other.
+- Payment methods are cash, UPI, card, bank transfer and other. The default one from Settings is already chosen when making a bill or receiving a payment.
+- A new bill can be paid with several methods, such as part cash and part UPI. Each method is used once, is saved as its own payment together with the bill, and can be corrected or cancelled on its own. Together they can't exceed the total.
 - A write-off clears the pending balance and is never counted as money collected.
 - A write-off can be reversed from the bill. The balance becomes pending again, and the write-off is kept as a record but left out of reports.
 - A payment or write-off and the bill's new balance are saved together. The balance is worked out from the stored bill and its payments, not from the screen.
@@ -120,7 +121,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 ## Settings and PIN lock
 
-- Settings hold the parlour name, owner, phone, address and a payment QR image shown while billing.
+- Settings hold the parlour name, owner, phone, address, the default payment method (cash until changed) and a payment QR image shown while billing.
 - A new install has neutral branding: "My Beauty Parlour" and a plain icon. Phones that used the app before branding was added keep the Priyanka Beauty Parlour name, logo and colours, and so do backups made then.
 - The optional PIN has 4 digits. It is requested when the app starts and whenever it returns from the background.
 - After 5 wrong PINs, each further attempt has to wait: 30 seconds at first, doubling up to 15 minutes. Closing the app doesn't reset this.
