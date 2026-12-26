@@ -1,13 +1,94 @@
 package com.beautyparlour.beauty_parlour
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 /// Hides customer and money details in the recent apps view. Screenshots taken
 /// while using the app still work.
+///
+/// Also opens the contact picker, dialler and WhatsApp for PhoneService.
 class MainActivity : FlutterActivity() {
+    private var pendingContact: MethodChannel.Result? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "beauty_parlour/phone")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "pickContact" -> pickContact(result)
+                    "dial" -> result.success(
+                        open(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", call.arguments as String, null)))
+                    )
+                    "openWhatsApp" -> result.success(openWhatsApp(call.arguments as String))
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun open(intent: Intent): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
+    }
+
+    /// WhatsApp, or else WhatsApp Business.
+    private fun openWhatsApp(phone: String): Boolean =
+        listOf("com.whatsapp", "com.whatsapp.w4b").any { app ->
+            open(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")).setPackage(app))
+        }
+
+    @Suppress("DEPRECATION") // FlutterActivity has no newer way to get a result.
+    private fun pickContact(result: MethodChannel.Result) {
+        // A second tap while the picker opens must not lose the first answer.
+        pendingContact?.success(null)
+        pendingContact = result
+        try {
+            startActivityForResult(Intent(Intent.ACTION_PICK, Phone.CONTENT_URI), PICK_CONTACT)
+        } catch (e: ActivityNotFoundException) {
+            pendingContact = null
+            result.error("unavailable", "No contacts app", null)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != PICK_CONTACT) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val result = pendingContact ?: return
+        pendingContact = null
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            result.success(null)
+            return
+        }
+        // The picker lets the app read this one contact.
+        try {
+            val columns = arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER)
+            contentResolver.query(uri, columns, null, null, null).use { row ->
+                if (row != null && row.moveToFirst()) {
+                    result.success(mapOf("name" to row.getString(0), "phone" to row.getString(1)))
+                } else {
+                    result.error("unreadable", "The contact could not be read", null)
+                }
+            }
+        } catch (e: RuntimeException) {
+            result.error("unreadable", e.message, null)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -29,5 +110,9 @@ class MainActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+    }
+
+    private companion object {
+        const val PICK_CONTACT = 4711
     }
 }

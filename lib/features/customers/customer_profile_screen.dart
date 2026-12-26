@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/visit_provider.dart';
@@ -136,6 +137,26 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                     _buildInactiveNotice(),
                     const SizedBox(height: 16),
                   ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _call,
+                          icon: const Icon(Icons.call_rounded, size: 18),
+                          label: const Text('Call'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _openWhatsApp,
+                          icon: const Icon(Icons.chat_rounded, size: 18),
+                          label: const Text('WhatsApp'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   // Stats row
                   _buildStatsRow(totalVisits, totalBilled, totalPaid, totalPending, lastVisit),
                   const SizedBox(height: 20),
@@ -193,6 +214,38 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         ],
       ),
     );
+  }
+
+  Future<void> _call() => _contact((phone) async =>
+      await PhoneService().dial(phone) ? null : 'This device cannot make calls.');
+
+  Future<void> _openWhatsApp() => _contact((phone) async {
+        final number = PhoneService.whatsAppNumber(phone);
+        if (number == null) {
+          return '$phone is not a full phone number. Edit the customer to correct it.';
+        }
+        return await PhoneService().openWhatsApp(number)
+            ? null
+            : 'WhatsApp is not installed on this phone.';
+      });
+
+  /// Runs [open] with the customer's phone number, and shows the message it
+  /// returns when it didn't work.
+  Future<void> _contact(Future<String?> Function(String phone) open) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final phone = _customer!.phone ?? '';
+    String? problem;
+    if (phone.isEmpty) {
+      problem = '${_customer!.name} has no phone number. Edit the customer to add one.';
+    } else {
+      try {
+        problem = await open(phone);
+      } catch (e) {
+        debugPrint('Contacting a customer failed: $e');
+        problem = 'That did not work. Please try again.';
+      }
+    }
+    if (problem != null) messenger.showSnackBar(SnackBar(content: Text(problem)));
   }
 
   List<(String, String)> get _details => [

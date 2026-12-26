@@ -23,6 +23,8 @@ A package bundles services at a special price between a start date and an expiry
 
 - A customer can be deactivated but not deleted. Inactive customers are hidden from lists, choices and reminders, and their history is kept. The **Inactive** filter on the customer list shows them, and **Reactivate** on their profile brings them back.
 - When a new or changed phone number already belongs to another customer, the app warns and offers to open or use that customer. The user can save anyway. Spaces, dashes and country codes are ignored.
+- **Choose from Contacts** fills in a new customer's name and phone number. The phone's own picker is used, so the app needs no contacts permission and sees only the chosen contact.
+- **Call** on the profile opens the dialler with the number; the user starts the call. **WhatsApp** opens the chat, in WhatsApp or WhatsApp Business. A number without a country code is taken as Indian.
 - Allergies, skin type, hair colour formula and preferences are optional and shown on the profile. Allergies are also shown in red while choosing services for a bill.
 - A customer can have one referrer, who can't be themselves. The Customers report lists the top referrers, counting customers added in the chosen period. The app doesn't give a reward.
 
