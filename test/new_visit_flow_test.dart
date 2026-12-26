@@ -1,5 +1,6 @@
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
+import 'package:beauty_parlour/features/visits/new_visit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -144,5 +145,84 @@ void main() {
     await add('Waxing');
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Waxing'), findsOneWidget);
+  });
+
+  group('repeating the last visit', () {
+    /// Bills Cut twice, Facial and a package's Colour to Asha, with a discount.
+    /// Older and cancelled visits are entered after it, and Facial is no longer
+    /// offered.
+    Future<void> addEarlierVisits() async {
+      await addParlourData();
+      VisitService line(int id, String name, {int quantity = 1, bool package = false}) =>
+          VisitService(
+              visitId: 0,
+              serviceId: id,
+              categoryNameSnapshot: '',
+              serviceNameSnapshot: name,
+              price: 10,
+              quantity: quantity,
+              total: 10.0 * quantity,
+              isPackageItem: package);
+      Future<int> visit(String date, List<VisitService> lines) => VisitDao().insertVisit(
+          Visit(
+              customerId: 1,
+              visitDate: date,
+              subtotal: 50,
+              discountType: DiscountType.fixed,
+              discountValue: 5,
+              discountAmount: 5,
+              finalTotal: 45,
+              totalPaid: 0,
+              pendingAmount: 45,
+              paymentStatus: PaymentStatus.pending,
+              createdDate: date),
+          lines,
+          const []);
+      await visit('2026-02-01', [
+        line(1, 'Cut', quantity: 2),
+        line(2, 'Colour', package: true),
+        line(3, 'Facial'),
+      ]);
+      await visit('2026-01-01', [line(3, 'Facial')]);
+      await VisitDao().cancelVisit(await visit('2026-03-01', [line(3, 'Facial')]), 'Mistake');
+      final facial = (await ServiceDao().get(3))!;
+      await ServiceDao().update(facial.copyWith(isActive: false));
+    }
+
+    Future<void> expectRepeated(WidgetTester tester) async {
+      expect(find.text('Left out because no longer offered: Facial'), findsOneWidget);
+      expect(find.text('Repeat Last Visit'), findsNothing);
+      await tester.tap(find.text('Proceed to Payment →'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Bill'));
+      await settleApp(tester);
+      final visit = await tester.runAsync(() => VisitDao().get(4));
+      expect([for (final s in visit!.services) (s.serviceNameSnapshot, s.price, s.quantity)],
+          [('Cut', 200.0, 2), ('Colour', 800.0, 1)]);
+      expect([visit.finalTotal, visit.discountAmount, visit.totalPaid, visit.hasPackage],
+          [1200, 0, 0, false]);
+    }
+
+    testWidgets('uses the current prices and leaves out the rest', (tester) async {
+      await tester.runAsync(addEarlierVisits);
+      await openScreen(tester, const NewVisitScreen());
+      await tester.tap(find.text('Bina'));
+      await settleApp(tester);
+      expect(find.text('Repeat Last Visit'), findsNothing);
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Asha'));
+      await settleApp(tester);
+      await tester.tap(find.text('Repeat Last Visit'));
+      await tester.pump();
+      await expectRepeated(tester);
+    });
+
+    testWidgets('can start from the profile', (tester) async {
+      await tester.runAsync(addEarlierVisits);
+      await openScreen(
+          tester, const NewVisitScreen(preselectedCustomerId: 1, repeatLastVisit: true));
+      await expectRepeated(tester);
+    });
   });
 }

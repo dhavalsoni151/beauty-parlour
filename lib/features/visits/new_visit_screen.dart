@@ -29,11 +29,15 @@ class NewVisitScreen extends StatefulWidget {
   /// Set when completing an appointment, so the visit is linked to it.
   final int? fromAppointmentId;
   final int? editVisitId;
+
+  /// Fills the bill from the customer's last visit.
+  final bool repeatLastVisit;
   const NewVisitScreen({
     super.key,
     this.preselectedCustomerId,
     this.fromAppointmentId,
     this.editVisitId,
+    this.repeatLastVisit = false,
   });
 
   @override
@@ -44,6 +48,9 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   int _step = 0; // 0 = customer, 1 = services, 2 = payment
   BillDraft _bill = BillDraft();
   Customer? _customer;
+
+  /// The customer's last visit, which a new bill can repeat.
+  Visit? _lastVisit;
   Appointment? _appointment;
   DateTime _visitDate = DateTime.now();
   PaymentMethod _method = PaymentMethod.cash;
@@ -93,7 +100,37 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       _step = _customer != null ? 1 : 0;
     } else if (widget.preselectedCustomerId != null) {
       _customer = await customers.getCustomer(widget.preselectedCustomerId!);
-      if (_customer != null) _step = 1;
+      if (_customer != null) {
+        _step = 1;
+        await _findLastVisit(_customer!);
+        if (mounted && widget.repeatLastVisit) _repeatLastVisit();
+      }
+    }
+  }
+
+  Future<void> _findLastVisit(Customer customer) async {
+    Visit? last;
+    try {
+      last = await context.read<VisitProvider>().getLastVisit(customer.id!);
+    } catch (e) {
+      debugPrint('Finding the last visit failed: $e'); // the shortcut is left out
+    }
+    if (mounted && _customer?.id == customer.id) setState(() => _lastVisit = last);
+  }
+
+  void _repeatLastVisit() {
+    final last = _lastVisit;
+    if (last == null) return;
+    final categories = context.read<CategoryProvider>().activeCategories.map((c) => c.id).toSet();
+    final offered = context
+        .read<ServiceProvider>()
+        .allServices
+        .where((s) => s.isActive && categories.contains(s.categoryId))
+        .toList();
+    final missing = _bill.repeat(last, offered);
+    setState(() {});
+    if (missing.isNotEmpty) {
+      _showMessage('Left out because no longer offered: ${missing.join(', ')}');
     }
   }
 
@@ -237,10 +274,14 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             index: _step,
             children: [
               CustomerStep(
-                onSelected: (chosen) => setState(() {
-                  _customer = chosen;
-                  _step = 1;
-                }),
+                onSelected: (chosen) {
+                  setState(() {
+                    _customer = chosen;
+                    _lastVisit = null;
+                    _step = 1;
+                  });
+                  if (!_isEditing && _appointment == null) _findLastVisit(chosen);
+                },
               ),
               if (customer != null) ...[
                 ServicesStep(
@@ -248,6 +289,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   customer: customer,
                   visitDate: _visitDate,
                   onChanged: _rebuild,
+                  onRepeatLastVisit: _lastVisit == null ? null : _repeatLastVisit,
                   onChangeCustomer: () => setState(() {
                     _step = 0;
                     _customer = null;

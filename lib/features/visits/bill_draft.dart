@@ -155,6 +155,27 @@ class BillDraft {
     }
   }
 
+  /// Adds the services of an earlier visit at today's prices. Its discount,
+  /// package and payments are not copied; services that came with a package are
+  /// added on their own. Returns the names of those not in [offered], which are
+  /// left out.
+  List<String> repeat(Visit last, List<Service> offered) {
+    final missing = <String>[];
+    for (final old in last.services) {
+      final service = offered.where((s) => s.id == old.serviceId).firstOrNull;
+      if (service == null) {
+        missing.add(old.serviceNameSnapshot);
+      } else if (lineFor(service) == null) {
+        lines.add(BillLine(
+          service: service,
+          price: service.defaultPrice.roundToDouble(),
+          quantity: old.quantity,
+        ));
+      }
+    }
+    return missing;
+  }
+
   void removePackage() {
     lines.removeWhere((l) => l.isPackageItem);
     package = null;

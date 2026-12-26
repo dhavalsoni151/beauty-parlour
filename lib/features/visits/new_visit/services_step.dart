@@ -26,6 +26,9 @@ class ServicesStep extends StatelessWidget {
   final VoidCallback onChangeCustomer;
   final VoidCallback onProceed;
 
+  /// Null when there is no earlier visit to repeat.
+  final VoidCallback? onRepeatLastVisit;
+
   const ServicesStep({
     super.key,
     required this.bill,
@@ -34,6 +37,7 @@ class ServicesStep extends StatelessWidget {
     required this.onChanged,
     required this.onChangeCustomer,
     required this.onProceed,
+    this.onRepeatLastVisit,
   });
 
   /// Opens the package picker for the current visit date, re-validates the
@@ -145,6 +149,17 @@ class ServicesStep extends StatelessWidget {
                     )
                   : CustomScrollView(
                       slivers: [
+                        if (onRepeatLastVisit != null && bill.lines.isEmpty)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                              child: OutlinedButton.icon(
+                                onPressed: onRepeatLastVisit,
+                                icon: const Icon(Icons.replay_rounded, size: 18),
+                                label: const Text('Repeat Last Visit'),
+                              ),
+                            ),
+                          ),
                         SliverToBoxAdapter(
                           child: ServicePicker(
                             categories: catProvider.activeCategories,
