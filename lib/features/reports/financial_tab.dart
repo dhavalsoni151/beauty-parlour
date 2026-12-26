@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import 'report_widgets.dart';
 
 class FinancialTab extends StatelessWidget {
   final Map<String, dynamic> summary;
+
+  /// The figures of the period before, and the dates it covers.
+  final Map<String, dynamic> previous;
+  final String previousDates;
   final List<Map<String, dynamic>> paymentBreakdown;
 
-  const FinancialTab({super.key, required this.summary, required this.paymentBreakdown});
+  const FinancialTab({
+    super.key,
+    required this.summary,
+    required this.previous,
+    required this.previousDates,
+    required this.paymentBreakdown,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +79,8 @@ class FinancialTab extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        _Comparison(current: summary, previous: previous, previousDates: previousDates),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -127,7 +141,7 @@ class FinancialTab extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          _methodLabel(d['payment_method'] as String? ?? ''),
+                          PaymentMethodX.fromString(d['payment_method'] as String? ?? 'OTHER').label,
                           style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
                         ),
                       ),
@@ -145,21 +159,91 @@ class FinancialTab extends StatelessWidget {
       ],
     );
   }
+}
 
-  String _methodLabel(String m) {
-    switch (m) {
-      case 'CASH':
-        return 'Cash';
-      case 'UPI':
-        return 'UPI';
-      case 'CARD':
-        return 'Card';
-      case 'BANK_TRANSFER':
-        return 'Bank Transfer';
-      default:
-        return 'Other';
-    }
+/// Sales, collected money and expenses next to those of the period before.
+class _Comparison extends StatelessWidget {
+  final Map<String, dynamic> current;
+  final Map<String, dynamic> previous;
+  final String previousDates;
+  const _Comparison({required this.current, required this.previous, required this.previousDates});
+
+  @override
+  Widget build(BuildContext context) => ReportCard(
+    radius: 16,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Compared With Previous Period',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(previousDates, style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+          const SizedBox(height: 8),
+          for (final (label, key, moreIsGood) in const [
+            ('Net Sales', 'net_sales', true),
+            ('Collected', 'collected', true),
+            ('Expenses', 'total_expenses', false),
+          ])
+            _row(
+              label,
+              (current[key] as num? ?? 0).toDouble(),
+              (previous[key] as num? ?? 0).toDouble(),
+              moreIsGood,
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _row(String label, double now, double before, bool moreIsGood) {
+    final color = now == before
+        ? AppColors.textSecondary
+        : (now > before) == moreIsGood
+        ? AppColors.success
+        : AppColors.error;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                Text(
+                  '${AppFormatters.formatCurrency(now)}, was ${AppFormatters.formatCurrency(before)}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            changeLabel(now, before),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+/// How [now] differs from [before], such as `▲ 25%`. There is no percentage of
+/// zero, so the amount is given instead.
+String changeLabel(double now, double before) {
+  if (now == before) return 'No change';
+  final arrow = now > before ? '▲' : '▼';
+  if (before <= 0) return '$arrow ${AppFormatters.formatCurrency((now - before).abs())}';
+  final percent = (now - before).abs() / before * 100;
+  return '$arrow ${percent < 1 ? 'under 1' : percent.round()}%';
 }
 
 class _PLRow extends StatelessWidget {

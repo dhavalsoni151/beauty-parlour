@@ -93,6 +93,13 @@ The **Birthdays** card on the home screen shows birthdays today and in the next 
 1. In **Settings**, tap **Google Review Link** and paste the link from your Google Business Profile.
 2. After saving a visit, tap **Ask for a Review**. The app offers this once for each customer.
 
+## Compare months and export a report
+
+1. Open **Reports** and choose a period. The **Financial** report shows how sales, collected money and expenses changed from the period before.
+2. To get an Excel file, open the report you want and tap the download icon at the top. Choose where to send it.
+
+The file can contain customers' names and phone numbers, so send it only to someone you trust.
+
 ## Correct a mistake
 
 | What is wrong | What to do |

@@ -1,0 +1,257 @@
+import 'dart:typed_data';
+
+import 'package:excel/excel.dart';
+
+import '../../core/database/database.dart';
+import '../../core/models/visit_models.dart';
+import '../../core/utils/formatters.dart';
+
+/// The reports, in the order of their tabs.
+enum ReportKind {
+  financial('Financial'),
+  services('Services'),
+  customers('Customers'),
+  expenses('Expenses'),
+  birthdays('Birthdays'),
+  appointments('Appointments'),
+  packages('Packages');
+
+  final String label;
+  const ReportKind(this.label);
+}
+
+/// One sheet of an exported report. A cell is text, a whole number, an amount
+/// of money (double), a date or empty.
+class ReportSheet {
+  final String name;
+
+  /// What the figures cover. Some lists don't follow the chosen period.
+  final String covers;
+  final List<String> columns;
+  final List<List<Object?>> rows;
+  const ReportSheet(this.name, this.covers, this.columns, this.rows);
+}
+
+double _money(Object? value) => (value as num? ?? 0).toDouble();
+int _count(Object? value) => (value as num? ?? 0).toInt();
+DateTime? _date(Object? value) => DateTime.tryParse(value as String? ?? '');
+
+/// Reads the figures of [kind] for [range]. Lists are complete, where the
+/// screen shows only the top of them.
+Future<List<ReportSheet>> loadReportSheets(
+  ReportKind kind,
+  DateRange range, {
+  String serviceSort = 'revenue',
+  String customerSort = 'revenue',
+  DateTime? now,
+}) async {
+  const all = -1; // No limit, in SQLite.
+  final reports = ReportDao();
+  final packages = PackageDao();
+  final start = range.start.toIso8601String();
+  final end = range.endExclusive.toIso8601String();
+  final period = range.datesLabel;
+  final today = now ?? DateTime.now();
+
+  switch (kind) {
+    case ReportKind.financial:
+      final before = range.previous;
+      final current = await reports.getDashboardStats(start, end);
+      final previous = await reports.getDashboardStats(
+          before.start.toIso8601String(), before.endExclusive.toIso8601String());
+      return [
+        ReportSheet('Summary', period, ['Figure', period, before.datesLabel], [
+          for (final (label, key) in const [
+            ('Gross billed', 'gross_sales'),
+            ('Discounts', 'total_discounts'),
+            ('Net sales', 'net_sales'),
+            ('Collected', 'collected'),
+            ('Pending', 'pending'),
+            ('Written off', 'written_off'),
+            ('Expenses', 'total_expenses'),
+            ('Profit (collected − expenses)', 'profit'),
+          ])
+            [label, _money(current[key]), _money(previous[key])],
+          ['Bills', _count(current['visit_count']), _count(previous['visit_count'])],
+        ]),
+        ReportSheet('Payment methods', period, ['Method', 'Collected'], [
+          for (final row in await reports.getPaymentMethodBreakdown(start, end))
+            [
+              PaymentMethodX.fromString(row['payment_method'] as String? ?? 'OTHER').label,
+              _money(row['total']),
+            ],
+        ]),
+      ];
+    case ReportKind.services:
+      List<Object?> figures(Map<String, dynamic> row) => [
+        _count(row['visits']),
+        _count(row['quantity']),
+        _money(row['revenue']),
+        _money(row['avg_price']),
+      ];
+      const columns = ['Visits', 'Quantity', 'Revenue', 'Average price'];
+      return [
+        ReportSheet('Categories', period, ['Category', ...columns], [
+          for (final row
+              in await reports.getTopCategories(start, end, sort: serviceSort, limit: all))
+            [row['name'], ...figures(row)],
+        ]),
+        ReportSheet('Services', period, ['Category', 'Service type', 'Service', ...columns], [
+          for (final row in await reports.getTopServices(start, end, sort: serviceSort, limit: all))
+            [row['category'], row['service_type'], row['name'], ...figures(row)],
+        ]),
+      ];
+    case ReportKind.customers:
+      final summary = await reports.getDashboardStats(start, end);
+      return [
+        ReportSheet('Customers', period, [
+          'Customer',
+          'Visits',
+          'Billed',
+          'Collected',
+          'Pending',
+          'Written off',
+          'Last visit',
+        ], [
+          for (final row
+              in await reports.getTopCustomers(start, end, orderBy: customerSort, limit: all))
+            [
+              row['name'],
+              _count(row['visit_count']),
+              _money(row['billed']),
+              _money(row['collected']),
+              _money(row['pending']),
+              _money(row['written_off']),
+              _date(row['last_visit']),
+            ],
+        ]),
+        ReportSheet('New and returning', period, ['Figure', 'Customers'], [
+          ['New customers', _count(summary['new_customers'])],
+          ['Returning customers', _count(summary['returning_customers'])],
+        ]),
+        ReportSheet('Referrers', period, ['Referred by', 'New customers'], [
+          for (final row in await reports.getTopReferrers(start, end, limit: all))
+            [row['name'], _count(row['referred'])],
+        ]),
+      ];
+    case ReportKind.expenses:
+      return [
+        ReportSheet('Expenses', period, ['Category', 'Amount'], [
+          for (final row in await reports.getExpenseByCategory(start, end))
+            [row['name'], _money(row['total'])],
+        ]),
+      ];
+    case ReportKind.birthdays:
+      final (from, to) = monthDays(today);
+      return [
+        ReportSheet('Birthdays', AppFormatters.formatMonthYear(today), [
+          'Customer',
+          'Phone',
+          'Birthday',
+        ], [
+          for (final row in await reports.getBirthdaysInRange(from, to))
+            [
+              row['name'],
+              row['phone'],
+              AppFormatters.formatBirthDate(row['birth_date'] as String?),
+            ],
+        ]),
+      ];
+    case ReportKind.appointments:
+      final stats = await reports.getAppointmentStats(start, end);
+      return [
+        ReportSheet('Appointments', period, ['Status', 'Appointments'], [
+          for (final (label, key) in const [
+            ('Pending', 'pending_count'),
+            ('Completed', 'completed_count'),
+            ('Not attended', 'not_attended_count'),
+            ('Cancelled', 'cancelled_count'),
+            ('Total', 'total_appointments'),
+          ])
+            [label, _count(stats[key])],
+        ]),
+      ];
+    case ReportKind.packages:
+      final expiry = await packages.getExpiryReport(isoDate(today));
+      return [
+        ReportSheet('Package sales', period, [
+          'Package',
+          'Times used',
+          'Normal value',
+          'Revenue',
+          'Discount',
+        ], [
+          for (final row in await packages.getPackageSalesReport(startDate: start, endDate: end))
+            [
+              row['package_name'],
+              _count(row['times_used']),
+              _money(row['normal_value']),
+              _money(row['revenue']),
+              _money(row['discount']),
+            ],
+        ]),
+        ReportSheet('Package expiry', 'On ${AppFormatters.formatDate(today)}', [
+          'Package',
+          'Status',
+          'Expires',
+        ], [
+          for (final (key, label) in const [
+            ('expiringSoon', 'Expiring soon'),
+            ('expired', 'Expired'),
+          ])
+            for (final package in expiry[key]!) [package.name, label, _date(package.expiryDate)],
+        ]),
+        ReportSheet('Package usage', 'All dates', ['Customer', 'Package', 'Date', 'Amount'], [
+          for (final row in await packages.getPackageUsageReport())
+            [
+              row['customer_name'],
+              row['package_name'],
+              _date(row['visit_date']),
+              _money(row['amount']),
+            ],
+        ]),
+      ];
+  }
+}
+
+/// Writes [sheets] as an Excel file, each under a [title] and what it covers.
+Uint8List buildReportExcel(String title, List<ReportSheet> sheets) {
+  final excel = Excel.createExcel();
+  excel.rename(excel.getDefaultSheet()!, sheets.first.name);
+  final bold = CellStyle(bold: true);
+  for (final content in sheets) {
+    final sheet = excel[content.name];
+    var row = 0;
+    void write(List<Object?> cells, {CellStyle? style}) {
+      for (final (column, cell) in cells.indexed) {
+        final (value, format) = switch (cell) {
+          null => (null, null),
+          int() => (IntCellValue(cell), NumFormat.standard_1),
+          double() => (
+            DoubleCellValue(double.parse(cell.toStringAsFixed(2))),
+            NumFormat.standard_4,
+          ),
+          DateTime() => (DateCellValue.fromDateTime(cell), NumFormat.standard_15),
+          _ => (TextCellValue('$cell'), null),
+        };
+        if (value == null) continue;
+        sheet.updateCell(
+          CellIndex.indexByColumnRow(columnIndex: column, rowIndex: row),
+          value,
+          cellStyle: format == null ? style : CellStyle(numberFormat: format),
+        );
+      }
+      row++;
+    }
+
+    write([title], style: bold);
+    write([content.covers]);
+    row++;
+    write(content.columns, style: bold);
+    content.rows.forEach(write);
+    for (var column = 0; column < content.columns.length; column++) {
+      sheet.setColumnWidth(column, column == 0 ? 32 : 24);
+    }
+  }
+  return Uint8List.fromList(excel.encode()!);
+}

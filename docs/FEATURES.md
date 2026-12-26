@@ -118,6 +118,10 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 
 **Collected and profit use the payment date.** If a customer pays today for last month's visit, the money counts today. Sales, pending and written-off amounts stay with the visit date, so collected plus pending may not equal net sales for a period. The Customers report is about each customer's visits in the period, so its collected amount is what has been paid for those visits.
 
+**Comparison.** The Financial report shows net sales, collected money and expenses next to those of the period before. This month and this year so far are compared with the same days of the one before, and this week with the same weekdays of last week. Other periods are compared with as many days just before them. When the earlier figure is zero, the change is shown as an amount instead of a percentage.
+
+**Export.** The open report can be shared as an Excel file for the chosen period, with one sheet per list. Exported lists are complete, while the screen shows only the top services and customers. Birthdays are always those of the current month, and package usage covers all dates. The file isn't protected by a password and can contain customers' names and phone numbers.
+
 ## Customer reminders
 
 Finds active customers who are due for another visit. There are two rules:

@@ -89,6 +89,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/more_menu_test.dart` | The More menu on a short screen |
 | `test/campaign_and_review_test.dart` | Festival messages and review requests |
 | `test/price_list_test.dart` | The PDF price list |
+| `test/report_export_test.dart` | Comparing periods and exporting reports to Excel |
 | `test/coupon_test.dart` | Coupon rules when applying, saving and editing a bill |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
