@@ -1,12 +1,12 @@
 import 'package:beauty_parlour/app.dart';
 import 'package:beauty_parlour/core/providers/app_lock_provider.dart';
 import 'package:beauty_parlour/core/providers/appointment_provider.dart';
+import 'package:beauty_parlour/core/providers/category_provider.dart';
 import 'package:beauty_parlour/core/providers/customer_provider.dart';
 import 'package:beauty_parlour/core/providers/dashboard_provider.dart';
 import 'package:beauty_parlour/core/providers/expense_provider.dart';
 import 'package:beauty_parlour/core/providers/package_provider.dart';
 import 'package:beauty_parlour/core/providers/reminder_provider.dart';
-import 'package:beauty_parlour/core/providers/service_provider.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/providers/visit_provider.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +26,7 @@ Future<void> openWholeApp(WidgetTester tester, SettingsProvider settings,
     ChangeNotifierProvider.value(value: settings),
     ChangeNotifierProvider.value(value: lock ?? AppLockProvider()),
     ChangeNotifierProvider(create: (_) => CustomerProvider()),
+    ChangeNotifierProvider(create: (_) => CategoryProvider()),
     ChangeNotifierProvider(create: (_) => ExpenseProvider()),
     ChangeNotifierProvider(create: (_) => ServiceProvider()),
     ChangeNotifierProvider(create: (_) => VisitProvider()),

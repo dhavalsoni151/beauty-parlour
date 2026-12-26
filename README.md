@@ -187,7 +187,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
   * **Primary Colour:** `#E91E8C` | **Secondary:** `#9C27B0` | **Accent:** `#FFB300`
   * **Background:** `#F8F0F5` | **Text:** `#1A1A2E`
   * **Typography:** Roboto, Material 3
-  * **Planned redesign:** Phase 14 in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) replaces these guidelines once approved
+  * **Planned redesign:** Phase 14 in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) replaces these guidelines once the mock-ups in [docs/DESIGN.md](docs/DESIGN.md) are approved
   * **UX Rules:** Use colours from `AppColors` and shared widgets from `lib/shared/widgets/`. Use full screens for add/edit forms, confirm destructive actions, and show amounts in ₹ with Indian number formatting.
 
 #### 8. Folder Structure & Architecture
@@ -311,7 +311,7 @@ A task is only ✅ DONE when:
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/6 tasks |
-| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
+| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 0/9 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–14 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
@@ -517,7 +517,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
-* [ ] **Q20:** What style should the app have? *Suggested: clean and calm, with white space, clear numbers and the brand colour used only for main actions.* Links to apps you like would help.
+* [x] **Q20:** What style should the app have? **Answer: clean and calm, with white space, clear numbers and the brand colour used only for main actions.**
 * [x] **Q21:** When a package's service amounts don't add up to its package price, what should happen? **Provisional answer: the package can't be saved until they match, and one button shares the price between the services. The owner can change this.**
 
 ##### Known issues
@@ -549,6 +549,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | Backup reminders and write-off reversal moved into Phase 1 | Offline-only data needs regular backups, and Q1 needs reversal |
 | 2026-12-26 | All tasks are finished on `dev` before anything moves to `qa`, `uat`, `prod` or `main` | Owner decision |
 | 2026-12-26 | Branch policy set to `dev` → `qa` → `uat` → `prod` | Defined in the project template |
+| 2026-12-27 | The app's style is clean and calm (Q20) | Owner decision |
 
 ---
 
