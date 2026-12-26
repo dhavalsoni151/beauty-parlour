@@ -227,11 +227,11 @@ Know customers better and run a fuller diary.
   * [x] ✅ DONE 8.4.3: Build day and week views
     * *Prompt:* "Show appointments on a calendar, with tap to open and tap an empty time to book. Get approval before adding a package. Update 8.4.3 status."
 
-* **Task 8.5: Repeat bookings & confirmations** *(Depends on: 8.4)* — ⬜ TODO
+* **Task 8.5: Repeat bookings & confirmations** *(Depends on: 8.4)* — ✅ DONE
   **Task Prompt:** "Complete Task 8.5 (subtasks 8.5.1–8.5.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 8.5.1: Create repeat bookings
+  * [x] ✅ DONE 8.5.1: Create repeat bookings
     * *Prompt:* "Book every few weeks for a set number of times, warning about clashes. Let the user change one booking or all future ones. Update 8.5.1 status."
-  * [ ] ⬜ TODO 8.5.2: Share a confirmation
+  * [x] ✅ DONE 8.5.2: Share a confirmation
     * *Prompt:* "Prepare an editable message with date, time and services after booking or rescheduling. Update 8.5.2 status."
 
 * **Task 8.6: Waiting list & no-shows** *(Depends on: 8.4)* — ⬜ TODO

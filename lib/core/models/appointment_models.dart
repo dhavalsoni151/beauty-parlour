@@ -195,6 +195,9 @@ class Appointment {
   final double? packagePrice;
   final double? packageDiscount;
 
+  /// Shared by appointments booked together as a repeat; null for others.
+  final int? seriesId;
+
   String? customerName;
   String? customerPhone;
 
@@ -224,6 +227,7 @@ class Appointment {
     this.packageNormalTotal,
     this.packagePrice,
     this.packageDiscount,
+    this.seriesId,
     this.customerName,
     this.customerPhone,
     List<AppointmentService>? services,
@@ -285,6 +289,7 @@ class Appointment {
       packageNormalTotal: (map['package_normal_total'] as num?)?.toDouble(),
       packagePrice: (map['package_price'] as num?)?.toDouble(),
       packageDiscount: (map['package_discount'] as num?)?.toDouble(),
+      seriesId: map['series_id'] as int?,
       customerName: map['customer_name'] as String?,
       customerPhone: map['customer_phone'] as String?,
     );
@@ -312,6 +317,7 @@ class Appointment {
       'package_normal_total': packageNormalTotal,
       'package_price': packagePrice,
       'package_discount': packageDiscount,
+      'series_id': seriesId,
     };
   }
 
@@ -336,6 +342,7 @@ class Appointment {
     double? packageNormalTotal,
     double? packagePrice,
     double? packageDiscount,
+    int? seriesId,
     String? customerName,
     String? customerPhone,
     List<AppointmentService>? services,
@@ -362,6 +369,7 @@ class Appointment {
       packageNormalTotal: packageNormalTotal ?? this.packageNormalTotal,
       packagePrice: packagePrice ?? this.packagePrice,
       packageDiscount: packageDiscount ?? this.packageDiscount,
+      seriesId: seriesId ?? this.seriesId,
       customerName: customerName ?? this.customerName,
       customerPhone: customerPhone ?? this.customerPhone,
       services: services ?? this.services,

@@ -38,6 +38,9 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 - Changing a service's time taken doesn't change saved appointments. Saving an appointment again works out its end time again.
 - If a pending appointment overlaps another pending one, the app lists the clashes and asks before saving. One may start the moment another ends. The number of staff isn't considered yet.
 - The **Day** and **Week** views show 08:00 to 21:00, and more when an appointment falls outside that. Overlapping appointments sit side by side. Tapping a free time books that half hour. Cancelled appointments appear only when filtering by them.
+- A new appointment can **Repeat** every 1, 2, 3, 4, 6, 8 or 12 weeks, 2 to 12 times. All of them are saved together, after one warning listing any clashes. A package must be valid up to the last date.
+- Editing, cancelling or deleting a repeat booking asks whether to include the later ones. Only later ones that are still pending are changed. They move by the same number of days and take the same time, services, notes and reminder. Completed and missed ones never change.
+- After booking or moving a coming appointment, the app offers an editable confirmation with the date, time and services. The user sends it; nothing is sent by itself. **Send Confirmation** in an appointment's menu offers it again, and the wording can be changed from the Appointments screen.
 - Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
 - "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.
