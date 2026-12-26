@@ -34,7 +34,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 7;
+  static const int schemaVersion = 8;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -71,8 +71,18 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV7(db);
+    await _createTablesV8(db);
     await _createIndexesV7(db);
+  }
+
+  static const _addWriteOffReversedDate =
+      'ALTER TABLE write_offs ADD COLUMN reversed_date TEXT';
+
+  /// Write-offs can be reversed. A reversed one is kept as a record, with the
+  /// date in `reversed_date`, and is left out of every report total.
+  Future<void> _createTablesV8(DatabaseExecutor db) async {
+    await _createTablesV7(db);
+    await db.execute(_addWriteOffReversedDate);
   }
 
   /// Customer Reminders module: `reminders` records each marketing/reminder
@@ -539,6 +549,18 @@ class AppDatabase {
     if (oldVersion < 7) {
       await _upgradeV6toV7(db);
     }
+    if (oldVersion < 8) {
+      await _upgradeV7toV8(db);
+    }
+  }
+
+  /// Errors are not swallowed here: reports read this column, so opening with
+  /// a half-finished upgrade would break them. A failure rolls the upgrade back
+  /// and it runs again on the next launch.
+  Future<void> _upgradeV7toV8(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(write_offs)');
+    if (columns.any((c) => c['name'] == 'reversed_date')) return;
+    await db.execute(_addWriteOffReversedDate);
   }
 
   /// Adds the Customer Reminders module (`reminders` table). Purely additive —

@@ -48,7 +48,10 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 
 - Payment methods are cash, UPI, card, bank transfer and other.
 - A write-off clears the pending balance and is never counted as money collected.
-- Editing a visit replaces its services and discount. Payments are added with **Receive** on the bill, not by editing.
+- A write-off can be reversed from the bill. The balance becomes pending again, and the write-off is kept as a record but left out of reports.
+- A written-off bill can't be edited until the write-off is reversed.
+- A bill's total can't be reduced below the amount already paid.
+- Editing a visit replaces its services and discount, and keeps its notes. Payments are added with **Receive** on the bill, not by editing.
 - Displayed amounts are rounded to whole rupees.
 
 ## Reports and dashboard

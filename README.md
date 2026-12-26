@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 1 — Data Safety & Billing Fixes
-**Last Completed:** Task 1.1 (Safe backup & restore), merged into `dev`; still to be tried on a real phone
-**Next Action:** Task 1.2 (Correct bill editing)
+**Last Completed:** Task 1.2 (Correct bill editing), merged into `dev`; Tasks 1.1 and 1.2 still to be tried on a real phone
+**Next Action:** Task 1.3 (Correct amounts and discounts)
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.44.2 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 7
+* **Database / Storage:** SQLite through `sqflite`, schema version 8
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 6 warnings and 168 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
-* **Test:** `flutter test` (40 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 5 warnings and 168 info notes on Flutter 3.50.1, so it exits with a failure today. Add no new issues.
+* **Test:** `flutter test` (56 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -125,7 +125,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 
 ##### Payment and write-off (`payments`, `write_offs`)
 * payments: id, visit_id, payment_date, amount, payment_method (default `CASH`), notes, created_date
-* write_offs: id, visit_id, write_off_date, amount, reason, notes, created_date
+* write_offs: id, visit_id, write_off_date, amount, reason, notes, created_date, reversed_date (empty while the write-off applies)
 * **Relationships:** Each belongs to one visit
 
 ##### Expense (`expense_categories`, `expenses`)
@@ -267,7 +267,7 @@ A task is only ✅ DONE when:
 ##### Quick Status Overview
 | Phase | Name | Status | Progress |
 | ------ | ------ | ------ | ------ |
-| Phase 1 | Data Safety & Billing Fixes | 🔄 IN PROGRESS | 1/4 tasks |
+| Phase 1 | Data Safety & Billing Fixes | 🔄 IN PROGRESS | 2/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | ⬜ TODO | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ⬜ TODO | 0/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
@@ -325,15 +325,15 @@ Fix the bugs that can lose data or show wrong balances first.
   * [x] ✅ DONE 1.1.5: Remind the user to back up
     * *Prompt:* "Store the last backup date, show it on the backup screen, and prompt when it is more than 7 days old. Advise keeping a copy somewhere other than the phone. Update 1.1.5 status."
 
-* **Task 1.2: Correct bill editing** *(Depends on: 1.1.1)* — ⬜ TODO
+* **Task 1.2: Correct bill editing** *(Depends on: 1.1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 1.2 (subtasks 1.2.1–1.2.4) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 1.2.1: Reverse a write-off
+  * [x] ✅ DONE 1.2.1: Reverse a write-off
     * *Prompt:* "Let the user reverse a write-off with confirmation. In one transaction, restore the balance and mark the write-off as reversed instead of deleting it, and leave reversed write-offs out of all report totals. Include a migration, backup support and tests. Update 1.2.1 status."
-  * [ ] ⬜ TODO 1.2.2: Block editing a written-off bill
+  * [x] ✅ DONE 1.2.2: Block editing a written-off bill
     * *Prompt:* "Stop the edit with a message that says to reverse the write-off first. An amount must never be both pending and written off. Add a test. Update 1.2.2 status."
-  * [ ] ⬜ TODO 1.2.3: Block reducing a bill below the amount paid
+  * [x] ✅ DONE 1.2.3: Block reducing a bill below the amount paid
     * *Prompt:* "Stop the save with a message showing the amount already paid, so total_paid always matches the payments table. Add a test. Update 1.2.3 status."
-  * [ ] ⬜ TODO 1.2.4: Keep visit notes when editing
+  * [x] ✅ DONE 1.2.4: Keep visit notes when editing
     * *Prompt:* "Carry existing notes through _saveVisit when editing. Add a test. Update 1.2.4 status."
 
 * **Task 1.3: Correct amounts and discounts** *(Depends on: 1.1.1)* — ⬜ TODO
@@ -491,8 +491,8 @@ Make the code easier to maintain, then release.
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 * [x] **Known Issue:** Restoring an unrelated JSON file erases all data and reports success (fixed in Task 1.1)
-* [ ] **Known Issue:** Editing a written-off visit counts the amount as pending again (Task 1.2)
-* [ ] **Known Issue:** Reducing a bill below the amount paid makes totals and payments disagree (Task 1.2)
+* [x] **Known Issue:** Editing a written-off visit counts the amount as pending again (fixed in Task 1.2)
+* [x] **Known Issue:** Reducing a bill below the amount paid makes totals and payments disagree (fixed in Task 1.2)
 * [ ] **Known Issue:** A percentage discount above 100% is accepted (Task 1.3)
 * [ ] **Known Issue:** Visits and payments can't be cancelled or corrected, and deactivated customers can't be restored (Tasks 4.1, 4.2)
 * [ ] **Known Issue:** Release APKs use the debug key, so updates may not install over each other (Task 2.2)

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/database/database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/category_provider.dart';
@@ -1446,6 +1447,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
         totalPaid: paid,
         pendingAmount: pending,
         paymentStatus: _paymentStatus,
+        notes: _editingVisit?.notes,
         createdDate: createdStr,
         packageId: _selectedPackage?.id,
         packageNameSnapshot: packageNameSnapshot,
@@ -1500,6 +1502,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
       }
       setState(() { _savedVisitId = visitId; _isSaving = false; });
       _showSuccessDialog(visitId, paid, pending);
+    } on BillException catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
       setState(() => _isSaving = false);
       if (mounted) {

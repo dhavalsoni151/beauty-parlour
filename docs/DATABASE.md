@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **7**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **8**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -35,7 +35,7 @@ SQLite foreign keys are declared but **not enforced**, because the app doesn't t
 | `appointments`, `appointment_services` | Bookings and their services |
 | `visits` | Bill totals, discount, balance and status |
 | `visit_services` | Bill lines |
-| `payments`, `write_offs` | Money received and balances cancelled |
+| `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals |
 | `expense_categories`, `expenses` | Spending |
 | `reminders` | Log of reminder actions |
 
@@ -67,11 +67,11 @@ Things to know:
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV8`, calling `_createTablesV7` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add `_upgradeV7toV8` and call it from `_onUpgrade` when `oldVersion < 8`.
+2. Add `_createTablesV9`, calling `_createTablesV8` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add `_upgradeV8toV9` and call it from `_onUpgrade` when `oldVersion < 9`. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 7.
+6. Test both a new install and an upgrade from version 8. `test/bill_editing_test.dart` has an example.
 
 ## Backup and restore
 

@@ -51,8 +51,8 @@ class VisitProvider extends ChangeNotifier {
   }
 
   /// Edits an existing visit's services/discount/notes. Payments already
-  /// recorded are left untouched; `totalPaid`/`pendingAmount`/`paymentStatus`
-  /// on [visit] should already reflect the new final total vs. paid-so-far.
+  /// recorded are left untouched. Throws [BillException] if the edit isn't
+  /// allowed (see [VisitDao.updateVisit]).
   Future<void> updateVisit(Visit visit, List<VisitService> services) async {
     await _visitDao.updateVisit(visit, services);
     await loadVisits();
@@ -63,7 +63,7 @@ class VisitProvider extends ChangeNotifier {
   Future<void> recordPayment(
       int visitId, Payment payment, double newTotalPaid, double newPending) async {
     await _paymentDao.insert(payment);
-    final status = _calculateStatus(newTotalPaid, newPending);
+    final status = PaymentStatusX.fromAmounts(newTotalPaid, newPending);
     await _visitDao.updateVisitPayment(
         visitId, newTotalPaid, newPending, status.dbValue);
     await loadVisits();
@@ -85,10 +85,17 @@ class VisitProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  PaymentStatus _calculateStatus(double totalPaid, double pending) {
-    if (pending <= 0) return PaymentStatus.paid;
-    if (totalPaid > 0) return PaymentStatus.partiallyPaid;
-    return PaymentStatus.pending;
+  /// Write-offs that still apply to a visit (reversed ones are left out).
+  Future<List<WriteOff>> getActiveWriteOffs(int visitId) async {
+    final all = await _writeOffDao.getForVisit(visitId);
+    return all.where((w) => w.reversedDate == null).toList();
+  }
+
+  /// Puts a written-off balance back on the bill.
+  Future<void> reverseWriteOff(int visitId) async {
+    await _writeOffDao.reverseForVisit(visitId);
+    await loadVisits();
+    await loadPendingVisits();
   }
 
   // ── Report passthroughs (used by dashboards/report screens) ────────────────

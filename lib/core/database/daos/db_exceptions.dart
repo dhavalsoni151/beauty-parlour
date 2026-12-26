@@ -18,6 +18,15 @@ class InUseException implements Exception {
   String toString() => message;
 }
 
+/// Thrown when a change to a bill would break its totals. [message] is safe to
+/// show to the user.
+class BillException implements Exception {
+  final String message;
+  const BillException(this.message);
+  @override
+  String toString() => message;
+}
+
 /// Thrown when a backup file cannot be restored. [message] is safe to show to
 /// the user.
 class BackupException implements Exception {
