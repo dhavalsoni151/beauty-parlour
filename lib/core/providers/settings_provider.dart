@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import '../database/database.dart';
@@ -7,16 +10,19 @@ import '../models/message_template.dart';
 import '../models/setup_step.dart';
 import '../models/visit_models.dart';
 import '../theme/brand_colours.dart';
+import '../utils/fit_image.dart';
 import '../utils/pin_hash.dart';
 
 class SettingsProvider extends ChangeNotifier {
   final _settingsDao = SettingsDao();
+  final _imageDao = ImageDao();
+  Map<String, Uint8List> _images = {};
   Map<String, String> _settings = {};
   bool _isLoaded = false;
 
   bool get isLoaded => _isLoaded;
 
-  Brand get brand => Brand.fromSettings(_settings);
+  Brand get brand => Brand.fromSettings(_settings, logo: _images[ImageDao.logo]);
   String get parlourName => brand.name;
   String get ownerName => _settings['owner_name'] ?? '';
   String get phone => _settings['phone'] ?? '';
@@ -116,23 +122,39 @@ class SettingsProvider extends ChangeNotifier {
 
   // ── Payment scanner (QR code) image ──────────────────────────────────────
 
-  /// Local file path of the uploaded payment scanner (UPI QR code) image, so
-  /// it can be shown to customers when they choose to pay by scanning it.
-  String? get scannerImagePath {
-    final path = _settings['scanner_image_path'];
-    return (path == null || path.isEmpty) ? null : path;
-  }
+  /// The uploaded image of the parlour's own QR code, shown to customers when
+  /// no UPI ID is set.
+  Uint8List? get paymentCodeImage => _images[ImageDao.paymentCode];
 
-  Future<void> setScannerImage(String path) async {
-    await _settingsDao.setSetting('scanner_image_path', path);
-    _settings['scanner_image_path'] = path;
+  Future<void> setPaymentCodeImage(Uint8List bytes) async {
+    final image = await fitImage(bytes, maxSide: 800);
+    await _imageDao.save(ImageDao.paymentCode, image);
+    _images[ImageDao.paymentCode] = image;
+    await _remove(_oldPaymentCodeKey);
     notifyListeners();
   }
 
-  Future<void> clearScannerImage() async {
-    await _settingsDao.deleteSetting('scanner_image_path');
-    _settings.remove('scanner_image_path');
+  Future<void> clearPaymentCodeImage() async {
+    await _imageDao.delete(ImageDao.paymentCode);
+    _images.remove(ImageDao.paymentCode);
+    await _remove(_oldPaymentCodeKey);
     notifyListeners();
+  }
+
+  /// Before schema version 21 the image was a file that backups left out. This
+  /// copies it into the database. The file stays, for restoring a backup that
+  /// was made earlier on this phone.
+  static const _oldPaymentCodeKey = 'scanner_image_path';
+
+  Future<void> _adoptPaymentCodeFile() async {
+    final path = _settings[_oldPaymentCodeKey] ?? '';
+    if (path.isEmpty || paymentCodeImage != null) return;
+    try {
+      final file = File(path);
+      if (await file.exists()) await setPaymentCodeImage(await file.readAsBytes());
+    } catch (e) {
+      debugPrint('Copying the payment QR image failed: $e'); // tried again next time
+    }
   }
 
   // ── Backup reminder ──────────────────────────────────────────────────────
@@ -244,13 +266,29 @@ class SettingsProvider extends ChangeNotifier {
     _settings.remove(key);
   }
 
-  Future<void> setBrandColour(Color color) =>
-      updateSetting('brand_primary', BrandColour.codeOf(color));
+  /// Saves the name, tagline, logo and colour of [brand].
+  Future<void> saveBranding(Brand brand) async {
+    final logo = brand.logo;
+    if (logo != null) {
+      await _imageDao.save(ImageDao.logo, logo);
+      _images[ImageDao.logo] = logo;
+    } else {
+      await _imageDao.delete(ImageDao.logo);
+      _images.remove(ImageDao.logo);
+    }
+    if (brand.logoAsset == null) await _remove('brand_logo');
+    await _save('parlour_name', brand.name);
+    await _save('brand_tagline', brand.tagline);
+    await _save('brand_primary', BrandColour.codeOf(Color(brand.primary)));
+    notifyListeners();
+  }
 
   Future<void> loadSettings() async {
     _settings = await _settingsDao.getSettings();
+    _images = await _imageDao.getAll();
     _isLoaded = true;
     notifyListeners();
+    await _adoptPaymentCodeFile();
   }
 
   Future<void> updateSetting(String key, String value) async {

@@ -43,54 +43,27 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final brand = context.watch<SettingsProvider>().brand;
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: context.brandColor,
-        ),
-        child: SafeArea(
-          child: Center(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Your logo
-                Container(
-                  width: 120,
-                  height: 120,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppRadius.large),
-                  ),
-                  child: BrandLogo(brand: brand, iconSize: 56),
+                SizedBox(
+                  width: 96,
+                  height: 96,
+                  child: BrandLogo(brand: brand, iconSize: 72),
                 ),
-
                 const SizedBox(height: 24),
-
-                Text(
-                  brand.name,
-                  textAlign: TextAlign.center,
-                  style: AppText.amount.copyWith(color: Colors.white),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  brand.tagline,
-                  style: AppText.body.copyWith(color: Colors.white.withValues(alpha: 0.85)),
-                ),
-
+                Text(brand.name, textAlign: TextAlign.center, style: AppText.amount),
+                if (brand.tagline.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(brand.tagline, textAlign: TextAlign.center, style: AppText.body),
+                ],
                 const SizedBox(height: 40),
-
-                const SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Colors.white,
-                    ),
-                  ),
+                const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               ],
             ),

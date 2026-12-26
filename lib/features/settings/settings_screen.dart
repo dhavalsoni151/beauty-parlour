@@ -2,9 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
-import 'package:file_picker/file_picker.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/brand.dart';
 import '../../core/models/visit_models.dart';
@@ -12,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../security/pin_pad.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'branding_screen.dart';
 import 'message_footer_dialog.dart';
 import 'review_link_dialog.dart';
 import 'upi_id_dialog.dart';
@@ -119,8 +117,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildCard([
               _buildMenuTile(
                 Icons.palette_rounded, 'Branding',
-                'The colour of buttons, links and printed documents',
-                AppColors.textSecondary, () => context.push('/branding')),
+                'Your name, logo and colour',
+                AppColors.textSecondary, () async {
+                  await context.push('/branding');
+                  // The name can be changed there too.
+                  if (context.mounted) {
+                    _parlourNameCtrl.text = context.read<SettingsProvider>().parlourName;
+                  }
+                }),
             ]),
             const SizedBox(height: 16),
 
@@ -194,18 +198,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: AppText.label,
                 ),
                 const SizedBox(height: 12),
-                if (settings.scannerImagePath != null &&
-                    File(settings.scannerImagePath!).existsSync())
+                if (settings.paymentCodeImage != null)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.medium),
-                    child: Image.file(
-                      File(settings.scannerImagePath!),
+                    child: Image.memory(
+                      settings.paymentCodeImage!,
+                      semanticLabel: 'Payment QR code',
                       height: 180,
                       fit: BoxFit.contain,
                     ),
                   ),
-                if (settings.scannerImagePath != null &&
-                    File(settings.scannerImagePath!).existsSync())
+                if (settings.paymentCodeImage != null)
                   const SizedBox(height: 12),
                 Row(
                   children: [
@@ -213,15 +216,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: OutlinedButton.icon(
                         onPressed: () => _uploadScannerImage(settings),
                         icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                        label: Text(settings.scannerImagePath == null
+                        label: Text(settings.paymentCodeImage == null
                             ? 'Upload Scanner Image'
                             : 'Replace Image'),
                       ),
                     ),
-                    if (settings.scannerImagePath != null) ...[
+                    if (settings.paymentCodeImage != null) ...[
                       const SizedBox(width: 8),
                       IconButton(
-                        onPressed: () => settings.clearScannerImage(),
+                        onPressed: () => trySave(
+                            context, settings.clearPaymentCodeImage,
+                            failure: 'The image could not be removed. Please try again.'),
                         icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
                         tooltip: 'Remove',
                       ),
@@ -422,36 +427,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _uploadScannerImage(SettingsProvider settings) async {
-    try {
-      final result = await FilePicker.pickFile(type: FileType.image);
-      if (result == null || result.path == null) return;
-
-      final sourceFile = File(result.path!);
-      final dir = await getApplicationDocumentsDirectory();
-      final ext = result.name.contains('.') ? result.name.split('.').last : 'png';
-      final destPath = '${dir.path}/payment_scanner.$ext';
-
-      final previousPath = settings.scannerImagePath;
-      await sourceFile.copy(destPath);
-      await settings.setScannerImage(destPath);
-
-      // Remove the old image, which may have a different extension, only now
-      // that the new one is in place.
-      if (previousPath != null && previousPath != destPath) {
-        final previousFile = File(previousPath);
-        if (await previousFile.exists()) await previousFile.delete();
-      }
-
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Scanner image uploaded')));
-      }
-    } catch (e) {
-      debugPrint('Uploading the scanner image failed: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('The image could not be uploaded. Please try again.')));
-      }
+    var uploaded = false;
+    await trySave(context, () async {
+      final bytes = await pickImageFile();
+      if (bytes == null) return;
+      await settings.setPaymentCodeImage(bytes);
+      uploaded = true;
+    }, failure: 'The image could not be uploaded. Please try again.');
+    if (uploaded && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Scanner image uploaded')));
     }
   }
 

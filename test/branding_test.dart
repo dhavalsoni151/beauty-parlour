@@ -27,6 +27,14 @@ void main() {
     GoRouter.of(tester.element(find.byType(MainScaffold))).push('/branding');
     await settleApp(tester);
 
+    Future<void> show(Finder finder) async {
+      await tester.scrollUntilVisible(finder, 200,
+          scrollable: find.descendant(
+              of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
+      await tester.pumpAndSettle();
+    }
+
+    await show(find.text('Teal'));
     await tester.tap(find.text('Teal'));
     await tester.pumpAndSettle();
     expect(shown(), before);
@@ -37,13 +45,17 @@ void main() {
     // One of the parlour's own that is too light, and a code with a mistake.
     GoRouter.of(tester.element(find.byType(MainScaffold))).push('/branding');
     await settleApp(tester);
+    await show(find.text('Your Own'));
     await tester.tap(find.text('Your Own'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'FFD1E');
+    final code = find.widgetWithText(TextField, 'Colour Code');
+    await show(code);
+    await tester.enterText(code, 'FFD1E');
     await tester.pumpAndSettle();
     expect(find.textContaining('Enter 6 letters'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'FFD1E3');
+    await tester.enterText(code, 'FFD1E3');
     await tester.pumpAndSettle();
+    await show(find.textContaining('uses a darker shade'));
     expect(find.textContaining('uses a darker shade'), findsOneWidget);
     await tester.tap(find.text('Save Branding'));
     await settleApp(tester);
