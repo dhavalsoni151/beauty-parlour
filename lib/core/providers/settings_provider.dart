@@ -32,6 +32,13 @@ class SettingsProvider extends ChangeNotifier {
     return target > 0 ? target : null;
   }
 
+  /// Whether the home screen widget shows customers' names. Anyone near the
+  /// phone can read them. The widget reads this setting from the database.
+  bool get widgetShowsNames => _settings['widget_show_names'] == 'true';
+
+  Future<void> setWidgetShowsNames(bool show) =>
+      updateSetting('widget_show_names', '$show');
+
   // ── Messages ─────────────────────────────────────────────────────────────
 
   String messageTemplate(MessageTemplate template) =>

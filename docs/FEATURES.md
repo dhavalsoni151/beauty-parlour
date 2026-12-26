@@ -48,6 +48,14 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 - "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.
 
+### Home screen widget
+
+An Android widget lists today's appointments that aren't completed, missed or cancelled: the time and services of the first four, and how many more there are. Tapping it opens the app.
+
+- Customers' names are left out, because anyone near the phone can read them. **Names on the Home Screen Widget** in Settings turns them on. The choice stays on this phone and isn't part of a backup.
+- It updates when the user leaves the app, and about every half hour. The date is shown, so an old list is easy to notice.
+- It is written in Kotlin (`TodayWidget.kt`) and reads the app's database directly, so it works while the app is closed.
+
 ## Visits and billing
 
 Creating a visit has three steps: customer, services, payment. New visits can't be dated in the future.

@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 11.1 (Search everything), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 11.3 (Home screen widget), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 11.3 (Home screen widget), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
+**Next Action:** Task 12.4 (Branded messages & documents), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -34,7 +34,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 104 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (317 passing)
+* **Test:** `flutter test` (319 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -60,6 +60,7 @@ All of these are already built. The prompts are for checking and improving them,
 ##### Feature 4: Appointments — built
 * Book services for a date and time, with a reminder 15, 30 or 60 minutes before.
 * See bookings as a list or on a day or week calendar, and tap a free time to book it.
+* See today's appointments on an Android home screen widget, without customers' names unless turned on.
 * Keep a waiting list, and see who is waiting when an appointment is cancelled.
 * Repeat a booking every few weeks, and send the customer a confirmation.
 * The end time comes from how long the services take. An overlap asks before saving. Completing an appointment opens a pre-filled visit.
@@ -307,7 +308,7 @@ A task is only ✅ DONE when:
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/9 tasks |
-| Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/5 tasks |
+| Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |

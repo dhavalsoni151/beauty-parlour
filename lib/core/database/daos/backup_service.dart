@@ -45,13 +45,14 @@ class BackupService {
     'coupons',
   ];
 
-  /// Settings that belong to this phone's lock. They are never written to a
-  /// backup and a restore never changes them.
+  /// Settings that belong to this phone's lock and privacy. They are never
+  /// written to a backup and a restore never changes them.
   static const Set<String> deviceOnlySettings = {
     'pin_hash',
     'pin_enabled',
     'pin_failed_attempts',
     'pin_locked_until',
+    'widget_show_names',
   };
 
   /// Tables present in every backup format this app has produced. A file
