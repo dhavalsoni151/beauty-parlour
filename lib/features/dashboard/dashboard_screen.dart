@@ -202,6 +202,20 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Looks like a search box; typing starts on the search screen.
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.textSecondary,
+              side: const BorderSide(color: AppColors.divider),
+              minimumSize: const Size.fromHeight(48),
+              alignment: Alignment.centerLeft,
+            ),
+            onPressed: () => context.push('/search'),
+            icon: const Icon(Icons.search_rounded, size: 20),
+            label: const Text('Search customers, bills and services'),
+          ),
+          const SizedBox(height: 16),
           const BackupReminderCard(),
           const DueExpensesCard(),
 

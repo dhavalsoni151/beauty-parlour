@@ -22,6 +22,10 @@ You can then share the bill, open it, or start the next one. If the customer pai
 
 To share a bill later, open it and tap the share icon. Choose a message or a PDF receipt.
 
+## Find anything
+
+Tap the search box at the top of the home screen. Type a name, a phone number, a bill number or a service, then tap a result to open it.
+
 ## Receive money owed
 
 1. Tap **More**, then **Pending**.

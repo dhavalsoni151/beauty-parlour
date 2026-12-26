@@ -23,6 +23,7 @@ import 'features/expenses/recurring_expenses_screen.dart';
 import 'features/expenses/expense_form_screen.dart';
 import 'features/expenses/expense_categories_screen.dart';
 import 'features/reports/reports_home_screen.dart';
+import 'features/search/search_screen.dart';
 import 'features/appointments/appointments_screen.dart';
 import 'features/appointments/waiting_list_screen.dart';
 import 'features/appointments/appointment_form_screen.dart';
@@ -128,6 +129,11 @@ final GoRouter _router = GoRouter(
       path: '/customer/:id/profile',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => CustomerProfileScreen(customerId: int.parse(s.pathParameters['id']!)),
+    ),
+    GoRoute(
+      path: '/search',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const SearchScreen(),
     ),
     GoRoute(
       path: '/categories',
