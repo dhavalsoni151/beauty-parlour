@@ -20,6 +20,7 @@ import '../../core/providers/package_provider.dart';
 import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/customer_dialogs.dart';
 import '../packages/package_picker_sheet.dart';
 
 class _BillItem {
@@ -443,56 +444,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
   }
 
   Future<void> _createNewCustomer() async {
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final created = await showDialog<Customer>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('New Customer'),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name *'),
-                autofocus: true,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: phoneCtrl,
-                decoration: const InputDecoration(labelText: 'Phone (Optional)'),
-                keyboardType: TextInputType.phone,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
-              final now = DateTime.now().toIso8601String();
-              final customer = Customer(
-                name: nameCtrl.text.trim(),
-                phone: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
-                createdDate: now,
-              );
-              final id = await context.read<CustomerProvider>().addCustomer(customer);
-              final saved = customer.copyWith(id: id);
-              Navigator.pop(ctx, saved);
-            },
-            child: const Text('Create'),
-          ),
-        ],
-      ),
-    );
-
-    if (created != null) {
+    final created = await showNewCustomerDialog(context);
+    if (created != null && mounted) {
       setState(() {
         _selectedCustomer = created;
         _step = 1;

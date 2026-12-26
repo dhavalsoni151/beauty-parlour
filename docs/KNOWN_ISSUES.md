@@ -23,7 +23,6 @@ Task 1.2 stops bills being edited while written off or reduced below the amount 
 
 ## Missing actions
 
-- A deactivated customer can't be reactivated.
 - Tapping an appointment notification doesn't open the appointment.
 
 ## Cleanup

@@ -6,21 +6,33 @@ class CustomerProvider extends ChangeNotifier {
   final _customerDao = CustomerDao();
   final _reportDao = ReportDao();
 
-  List<Customer> _customers = [];
+  List<Customer> _customers = []; // active and inactive
+  bool _showInactive = false;
   List<Customer> _filteredCustomers = [];
   bool _isLoading = false;
   String _searchQuery = '';
 
+  /// What the customer list shows: active or inactive customers that match the
+  /// search.
   List<Customer> get customers => _filteredCustomers;
-  List<Customer> get allCustomers => _customers;
+  bool get showInactive => _showInactive;
+
+  /// Every active customer, for choosing one on another screen.
+  List<Customer> get allCustomers => _customers.where((c) => c.isActive).toList();
   bool get isLoading => _isLoading;
 
-  Future<void> loadCustomers({bool activeOnly = true}) async {
+  Future<void> loadCustomers() async {
     _isLoading = true;
     notifyListeners();
-    _customers = await _customerDao.getAll(activeOnly: activeOnly);
+    _customers = await _customerDao.getAll(activeOnly: false);
     _applyFilter();
     _isLoading = false;
+    notifyListeners();
+  }
+
+  void setShowInactive(bool value) {
+    _showInactive = value;
+    _applyFilter();
     notifyListeners();
   }
 
@@ -31,16 +43,12 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   void _applyFilter() {
-    if (_searchQuery.isEmpty) {
-      _filteredCustomers = List.from(_customers);
-    } else {
-      final q = _searchQuery.toLowerCase();
-      _filteredCustomers = _customers
-          .where((c) =>
-              c.name.toLowerCase().contains(q) ||
-              (c.phone?.contains(q) ?? false))
-          .toList();
-    }
+    final q = _searchQuery.toLowerCase();
+    _filteredCustomers = _customers
+        .where((c) =>
+            c.isActive != _showInactive &&
+            (c.name.toLowerCase().contains(q) || (c.phone?.contains(q) ?? false)))
+        .toList();
   }
 
   Future<Customer?> getCustomer(int id) async {
@@ -48,7 +56,7 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   Future<List<Customer>> searchCustomers(String query) async {
-    if (query.isEmpty) return _customers;
+    if (query.isEmpty) return allCustomers;
     return _customerDao.search(query);
   }
 
@@ -63,13 +71,18 @@ class CustomerProvider extends ChangeNotifier {
     await loadCustomers();
   }
 
-  Future<void> deactivateCustomer(int id) async {
+  /// Hides a customer from lists, or brings them back. Their history is kept.
+  Future<void> setActive(int id, bool isActive) async {
     final customer = await _customerDao.get(id);
     if (customer != null) {
-      await _customerDao.update(customer.copyWith(isActive: false));
+      await _customerDao.update(customer.copyWith(isActive: isActive));
       await loadCustomers();
     }
   }
+
+  /// See [CustomerDao.findByPhone].
+  Future<Customer?> findByPhone(String phone, {int? exceptId}) =>
+      _customerDao.findByPhone(phone, exceptId: exceptId);
 
   Future<Map<String, dynamic>> getCustomerStats(int id) async {
     return _reportDao.getCustomerStats(id);

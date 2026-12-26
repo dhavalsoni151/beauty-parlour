@@ -13,6 +13,7 @@ import '../../core/providers/package_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../packages/package_picker_sheet.dart';
+import '../../shared/widgets/customer_dialogs.dart';
 
 class AppointmentFormScreen extends StatefulWidget {
   final int? appointmentId;
@@ -80,7 +81,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   Future<void> _loadInitialData() async {
     final customerProvider = context.read<CustomerProvider>();
     final categoryProvider = context.read<CategoryProvider>();
-    await customerProvider.loadCustomers(activeOnly: false);
+    await customerProvider.loadCustomers();
     await categoryProvider.loadCategories();
 
     _customers = List<Customer>.from(customerProvider.allCustomers);
@@ -868,55 +869,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   }
 
   Future<void> _createNewCustomer() async {
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final created = await showDialog<Customer>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('New Customer'),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name *'),
-                autofocus: true,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: phoneCtrl,
-                decoration: const InputDecoration(labelText: 'Phone (Optional)'),
-                keyboardType: TextInputType.phone,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
-              final now = DateTime.now().toIso8601String();
-              final customer = Customer(
-                name: nameCtrl.text.trim(),
-                phone: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
-                createdDate: now,
-              );
-              final id = await context.read<CustomerProvider>().addCustomer(customer);
-              final saved = customer.copyWith(id: id);
-              Navigator.pop(ctx, saved);
-            },
-            child: const Text('Create'),
-          ),
-        ],
-      ),
-    );
-
+    final created = await showNewCustomerDialog(context);
     if (created != null && mounted) {
       setState(() {
         if (!_customers.any((c) => c.id == created.id)) {
