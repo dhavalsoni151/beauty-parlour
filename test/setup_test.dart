@@ -65,7 +65,7 @@ void main() {
     }
 
     await tap('Set Up a New Parlour');
-    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.text('Step 1 of 3'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextFormField, 'Phone Number'), '12');
     await tap('Next');
     expect(find.text('Enter the name of your parlour'), findsOneWidget);
@@ -73,15 +73,17 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Parlour Name *'), ' Glow ');
     await tester.enterText(find.widgetWithText(TextFormField, 'Phone Number'), '+91 98765-43210');
     await tap('Next');
-    expect(find.text('Step 2 of 2'), findsOneWidget);
+    expect(find.text('Step 2 of 3'), findsOneWidget);
     expect(settings.parlourName, 'Glow');
 
     // The phone's Back button returns to what was typed.
     await tester.binding.handlePopRoute();
     await settleApp(tester);
-    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.text('Step 1 of 3'), findsOneWidget);
     expect(find.text(' Glow '), findsOneWidget);
     await tap('Next');
+    await tap('Skip');
+    expect(find.text('Step 3 of 3'), findsOneWidget);
     await tap('Skip and Start');
     expect(find.byType(DashboardScreen), findsOneWidget);
     expect(await tester.runAsync(settings.pendingSetup), isNull);

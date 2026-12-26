@@ -97,6 +97,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/lock_overlay_test.dart` | The PIN lock hides the whole app, and Back can't get behind it |
 | `test/record_import_test.dart` | Importing customers and services from Excel and CSV files |
 | `test/upi_test.dart` | UPI IDs, payment links and the QR code for a bill |
+| `test/starter_services_test.dart` | Adding common services with the parlour's own prices |
 | `test/setup_test.dart` | Setting up a new install, and when it is skipped |
 | `test/search_test.dart` | Searching everything, and its speed with a large history |
 | `test/links_test.dart` | Every link in the code leads to a route |

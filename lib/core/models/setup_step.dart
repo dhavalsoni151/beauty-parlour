@@ -3,7 +3,8 @@
 enum SetupStep {
   welcome,
   details,
-  safety;
+  safety,
+  services;
 
   /// Stored once the set-up is finished.
   static const done = 'done';
