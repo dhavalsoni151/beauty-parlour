@@ -20,7 +20,10 @@ import '../../shared/widgets/design.dart';
 
 class CustomerProfileScreen extends StatefulWidget {
   final int customerId;
-  const CustomerProfileScreen({super.key, required this.customerId});
+
+  /// Called when the customer may have changed, for a list beside this.
+  final VoidCallback? onChanged;
+  const CustomerProfileScreen({super.key, required this.customerId, this.onChanged});
 
   @override
   State<CustomerProfileScreen> createState() => _CustomerProfileScreenState();
@@ -41,10 +44,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   @override
   void initState() {
     super.initState();
-    _loadData();
+    loadData(_fetch);
   }
 
-  Future<void> _loadData() => loadData(_fetch);
+  Future<void> _loadData() async {
+    await loadData(_fetch);
+    if (mounted) widget.onChanged?.call();
+  }
 
   Future<void> _fetch() async {
     final customers = context.read<CustomerProvider>();
@@ -95,6 +101,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           ),
           if (customer.isActive)
             PopupMenuButton<void>(
+              tooltip: 'More for this customer',
               itemBuilder: (_) => [
                 PopupMenuItem(onTap: () => _setActive(false), child: const Text('Deactivate Customer')),
               ],
@@ -191,21 +198,16 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         if (pending > 0)
           Padding(
             padding: const EdgeInsets.all(AppSpace.l),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Still to pay', style: AppText.body),
-                      Text(AppFormatters.formatCurrency(pending),
-                          style: AppText.title.copyWith(color: AppColors.error)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpace.m),
-                OutlinedButton(onPressed: _receive, child: const Text('Receive')),
-              ],
+            child: BesideOrBelow(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Still to pay', style: AppText.body),
+                  Text(AppFormatters.formatCurrency(pending),
+                      style: AppText.title.copyWith(color: AppColors.error)),
+                ],
+              ),
+              OutlinedButton(onPressed: _receive, child: const Text('Receive')),
             ),
           ),
         Padding(
@@ -367,9 +369,10 @@ class _QuickAction extends StatelessWidget {
                   child: Icon(icon, size: 22, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: AppSpace.xs),
-                Text(label,
-                    textAlign: TextAlign.center,
-                    style: AppText.label.copyWith(color: AppColors.textPrimary)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, style: AppText.label.copyWith(color: AppColors.textPrimary)),
+                ),
               ],
             ),
           ),

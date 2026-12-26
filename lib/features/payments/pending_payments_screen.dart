@@ -70,7 +70,7 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
               itemBuilder: (context, i) => i == 0
                   ? AppCard(children: [
                       const Text('Still to pay', style: AppText.body),
-                      Text(AppFormatters.formatCurrency(totalPending), style: AppText.amount),
+                      MainAmount(AppFormatters.formatCurrency(totalPending)),
                       Text(visits.length == 1 ? '1 bill' : '${visits.length} bills',
                           style: AppText.body),
                     ])
@@ -113,11 +113,14 @@ class _PendingCard extends StatelessWidget {
                     '${money(visit.totalPaid)} of ${money(visit.finalTotal)} paid',
                     style: AppText.label,
                   ),
+                  if (context.hasLargeText) Text(money(visit.pendingAmount), style: AppText.title),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpace.s),
-            Text(money(visit.pendingAmount), style: AppText.title),
+            if (!context.hasLargeText) ...[
+              const SizedBox(width: AppSpace.s),
+              Text(money(visit.pendingAmount), style: AppText.title),
+            ],
             PopupMenuButton<VoidCallback>(
               tooltip: 'More for this bill',
               onSelected: (action) => action(),
@@ -139,24 +142,17 @@ class _PendingCard extends StatelessWidget {
         const SizedBox(height: AppSpace.m),
         Padding(
           padding: const EdgeInsets.only(right: AppSpace.s),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _remind(context),
-                  icon: const Icon(Icons.chat_rounded, size: 18),
-                  label: const Text('Remind'),
-                ),
-              ),
-              const SizedBox(width: AppSpace.s),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => _showPaymentDialog(context),
-                  child: const Text('Receive'),
-                ),
-              ),
-            ],
-          ),
+          child: ButtonRow([
+            OutlinedButton.icon(
+              onPressed: () => _remind(context),
+              icon: const Icon(Icons.chat_rounded, size: 18),
+              label: const Text('Remind'),
+            ),
+            ElevatedButton(
+              onPressed: () => _showPaymentDialog(context),
+              child: const Text('Receive'),
+            ),
+          ]),
         ),
       ],
     );

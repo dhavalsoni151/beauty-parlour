@@ -4,6 +4,7 @@ import '../../core/database/database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'report_widgets.dart';
 
@@ -94,11 +95,11 @@ class ServicesTab extends StatelessWidget {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => _ServiceTypeDrillScreen(
+                    builder: (_) => PageWidth(_ServiceTypeDrillScreen(
                       categoryName: '${c['name']}',
                       startDate: startDate,
                       endDate: endDate,
-                    ),
+                    )),
                   ),
                 ),
               ),
@@ -186,13 +187,13 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => _ServiceListDrillScreen(
+                          builder: (_) => PageWidth(_ServiceListDrillScreen(
                             categoryName: widget.categoryName,
                             serviceTypeName: isNoType ? null : '${t['name']}',
                             serviceTypeIsNull: isNoType,
                             startDate: widget.startDate,
                             endDate: widget.endDate,
-                          ),
+                          )),
                         ),
                       );
                     },

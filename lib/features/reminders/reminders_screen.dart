@@ -47,6 +47,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         title: const Text('Reminders'),
         actions: [
           PopupMenuButton<void>(
+              tooltip: 'More',
             itemBuilder: (_) => [
               PopupMenuItem(
                   onTap: () => context.push('/lost-customers'),

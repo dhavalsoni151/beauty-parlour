@@ -64,21 +64,26 @@ extension BrandColors on BuildContext {
 
 /// Every text style. Nothing in the app is smaller than 12.
 class AppText {
+  /// Named, so that buttons and chips use it on every phone too.
+  static const font = 'Roboto';
+
   /// The one figure a screen is about.
   static const amount = TextStyle(
-      fontSize: 32, fontWeight: FontWeight.w700, height: 1.2, color: AppColors.textPrimary);
+      fontFamily: font, fontSize: 32, fontWeight: FontWeight.w700, height: 1.2, color: AppColors.textPrimary);
   static const title = TextStyle(
-      fontSize: 20, fontWeight: FontWeight.w700, height: 1.3, color: AppColors.textPrimary);
+      fontFamily: font, fontSize: 20, fontWeight: FontWeight.w700, height: 1.3, color: AppColors.textPrimary);
   static const heading = TextStyle(
-      fontSize: 16, fontWeight: FontWeight.w700, height: 1.35, color: AppColors.textPrimary);
+      fontFamily: font, fontSize: 16, fontWeight: FontWeight.w700, height: 1.35, color: AppColors.textPrimary);
 
   /// The main text of a row.
   static const row = TextStyle(
-      fontSize: 15, fontWeight: FontWeight.w500, height: 1.35, color: AppColors.textPrimary);
-  static const body = TextStyle(fontSize: 14, height: 1.4, color: AppColors.textSecondary);
-  static const label = TextStyle(fontSize: 12, height: 1.35, color: AppColors.textSecondary);
+      fontFamily: font, fontSize: 15, fontWeight: FontWeight.w500, height: 1.35, color: AppColors.textPrimary);
+  static const body = TextStyle(
+      fontFamily: font, fontSize: 14, height: 1.4, color: AppColors.textSecondary);
+  static const label = TextStyle(
+      fontFamily: font, fontSize: 12, height: 1.35, color: AppColors.textSecondary);
   static const labelStrong = TextStyle(
-      fontSize: 12, fontWeight: FontWeight.w600, height: 1.35, color: AppColors.textSecondary);
+      fontFamily: font, fontSize: 12, fontWeight: FontWeight.w600, height: 1.35, color: AppColors.textSecondary);
 }
 
 /// Corner sizes.
@@ -107,7 +112,7 @@ class AppTheme {
   static ThemeData light(Color brand) {
     final BrandPalette(color: primary, :tint) = BrandPalette.of(brand);
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.medium));
-    const buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
+    const buttonText = TextStyle(fontFamily: AppText.font, fontSize: 15, fontWeight: FontWeight.w600);
     const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
     OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.medium),
@@ -135,7 +140,7 @@ class AppTheme {
         outlineVariant: AppColors.divider,
         error: AppColors.error,
       ),
-      fontFamily: 'Roboto',
+      fontFamily: AppText.font,
       scaffoldBackgroundColor: AppColors.background,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
@@ -181,7 +186,8 @@ class AppTheme {
           foregroundColor: primary,
           minimumSize: const Size(48, 48),
           shape: shape,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: AppText.font, fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
@@ -212,6 +218,7 @@ class AppTheme {
         color: WidgetStateProperty.resolveWith(
             (s) => selected(s, tint, AppColors.surface)),
         labelStyle: TextStyle(
+          fontFamily: AppText.font,
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: WidgetStateColor.resolveWith(

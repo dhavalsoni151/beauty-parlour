@@ -153,7 +153,7 @@ class _PriceRow extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         SizedBox(
-          width: 120,
+          width: context.hasLargeText ? 104 : 120,
           child: Semantics(
             label: 'Price of $name',
             child: TextFormField(
@@ -163,7 +163,7 @@ class _PriceRow extends StatelessWidget {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(6),
               ],
-              decoration: const InputDecoration(prefixText: '₹ ', hintText: 'Price', isDense: true),
+              decoration: const InputDecoration(prefixText: '₹ ', hintText: 'Price', isDense: true, constraints: BoxConstraints(minHeight: 48)),
               textInputAction: TextInputAction.next,
               onChanged: (text) {
                 final price = double.tryParse(text) ?? 0;

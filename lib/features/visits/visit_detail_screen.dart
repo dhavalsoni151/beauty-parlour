@@ -280,6 +280,14 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     );
   }
 
+  Widget _paymentAmount(Payment p) => Text(
+        AppFormatters.formatCurrency(p.amount),
+        style: p.isCancelled
+            ? AppText.row.copyWith(
+                color: AppColors.textSecondary, decoration: TextDecoration.lineThrough)
+            : AppText.row,
+      );
+
   Widget _buildPayments(Visit v) => _record(
         title: 'Payments',
         children: [
@@ -291,6 +299,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(p.paymentMethod.label, style: AppText.row),
+                      if (context.hasLargeText) _paymentAmount(p),
                       Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
                           style: AppText.label),
                       if (p.isCancelled)
@@ -299,13 +308,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                     ],
                   ),
                 ),
-                Text(
-                  AppFormatters.formatCurrency(p.amount),
-                  style: p.isCancelled
-                      ? AppText.row.copyWith(
-                          color: AppColors.textSecondary, decoration: TextDecoration.lineThrough)
-                      : AppText.row,
-                ),
+                if (!context.hasLargeText) _paymentAmount(p),
                 if (!p.isCancelled && !v.isCancelled)
                   PopupMenuButton<Future<bool> Function(BuildContext, Payment)>(
                     tooltip: 'Change payment',

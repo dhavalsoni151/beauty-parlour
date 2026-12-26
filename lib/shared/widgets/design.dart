@@ -5,6 +5,84 @@ import '../../core/theme/app_theme.dart';
 /// The building blocks every screen uses. See docs/DESIGN.md; debug builds show
 /// them all in Settings under Design Preview.
 
+extension LargeText on BuildContext {
+  /// Whether the phone's text is so large that things side by side no longer
+  /// leave room for whole words.
+  bool get hasLargeText => MediaQuery.textScalerOf(this).scale(10) >= 14;
+}
+
+/// Buttons of equal width next to each other, or under each other when the
+/// text is large.
+class ButtonRow extends StatelessWidget {
+  final List<Widget> children;
+  const ButtonRow(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) => context.hasLargeText
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpace.s,
+          children: children,
+        )
+      : Row(
+          spacing: AppSpace.s,
+          children: [for (final child in children) Expanded(child: child)],
+        );
+}
+
+/// A figure with something beside it, which goes under it when the text is
+/// large.
+class BesideOrBelow extends StatelessWidget {
+  final Widget main;
+  final Widget other;
+  const BesideOrBelow(this.main, this.other, {super.key});
+
+  @override
+  Widget build(BuildContext context) => context.hasLargeText
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpace.xs,
+          children: [main, other],
+        )
+      : Row(
+          spacing: AppSpace.s,
+          children: [Expanded(child: main), other],
+        );
+}
+
+/// The one figure a screen is about. It shrinks to stay on one line, so no
+/// amount is ever read wrong.
+class MainAmount extends StatelessWidget {
+  final String text;
+  final Color? color;
+  const MainAmount(this.text, {super.key, this.color});
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, style: AppText.amount.copyWith(color: color)),
+        ),
+      );
+}
+
+/// Keeps a screen easy to read on a tablet or a phone on its side, where rows
+/// would otherwise stretch from edge to edge.
+class PageWidth extends StatelessWidget {
+  final Widget child;
+  const PageWidth(this.child, {super.key});
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: AppColors.background,
+        child: Center(
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: child),
+        ),
+      );
+}
+
 /// A white card with a thin line around it. With [divided], a line also
 /// separates its children, which then supply their own padding.
 class AppCard extends StatelessWidget {
@@ -13,12 +91,16 @@ class AppCard extends StatelessWidget {
   final bool divided;
   final VoidCallback? onTap;
 
+  /// The one shown beside a list.
+  final bool isSelected;
+
   const AppCard({
     super.key,
     required this.children,
     this.padding,
     this.divided = false,
     this.onTap,
+    this.isSelected = false,
   });
 
   @override
@@ -37,10 +119,10 @@ class AppCard extends StatelessWidget {
       ),
     );
     return Material(
-      color: AppColors.surface,
+      color: isSelected ? context.brandTint : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        side: const BorderSide(color: AppColors.divider),
+        side: BorderSide(color: isSelected ? context.brandColor : AppColors.divider),
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
@@ -66,7 +148,9 @@ class AppRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) {
+    final below = trailing != null && context.hasLargeText;
+    return InkWell(
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
@@ -81,10 +165,11 @@ class AppRow extends StatelessWidget {
                     children: [
                       Text(title, style: AppText.row),
                       if (subtitle != null) Text(subtitle!, style: AppText.label),
+                      if (below) trailing!,
                     ],
                   ),
                 ),
-                if (trailing != null) ...[const SizedBox(width: AppSpace.s), trailing!],
+                if (trailing != null && !below) ...[const SizedBox(width: AppSpace.s), trailing!],
                 if (onTap != null)
                   const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textSecondary),
               ],
@@ -92,6 +177,7 @@ class AppRow extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 /// A label on the left and its amount or value on the right.
@@ -106,27 +192,30 @@ class ValueRow extends StatelessWidget {
   const ValueRow(this.label, this.value, {super.key, this.color, this.isTotal = false});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Text(label, style: isTotal ? AppText.heading : AppText.body),
+  Widget build(BuildContext context) {
+    final name = Text(label, style: isTotal ? AppText.heading : AppText.body);
+    final amount = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: (isTotal ? AppText.heading : AppText.row).copyWith(color: color),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      child: context.hasLargeText
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [name, amount],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: name),
+                const SizedBox(width: AppSpace.m),
+                Expanded(flex: 2, child: amount),
+              ],
             ),
-            const SizedBox(width: AppSpace.m),
-            Expanded(
-              flex: 2,
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: (isTotal ? AppText.heading : AppText.row).copyWith(color: color),
-              ),
-            ),
-          ],
-        ),
-      );
+    );
+  }
 }
 
 /// A few small figures side by side.
@@ -139,7 +228,15 @@ class Figures extends StatelessWidget {
   const Figures(this.items, {super.key, this.colors = const {}});
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => context.hasLargeText
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, (label, value)) in items.indexed)
+              ValueRow(label, value, color: colors[i]),
+          ],
+        )
+      : Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final (i, (label, value)) in items.indexed) ...[
@@ -282,24 +379,30 @@ class BottomActionBar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
             child: value == null
                 ? SizedBox(width: double.infinity, child: button)
-                : Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (label != null) Text(label!, style: AppText.label),
-                            Text(value!, style: AppText.title),
-                          ],
-                        ),
+                : context.hasLargeText
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [_figure, const SizedBox(height: AppSpace.s), button],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: _figure),
+                          const SizedBox(width: AppSpace.m),
+                          Flexible(child: button),
+                        ],
                       ),
-                      const SizedBox(width: AppSpace.m),
-                      Flexible(child: button),
-                    ],
-                  ),
           ),
         ),
+      );
+
+  Widget get _figure => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (label != null) Text(label!, style: AppText.label),
+          Text(value!, style: AppText.title),
+        ],
       );
 }
 

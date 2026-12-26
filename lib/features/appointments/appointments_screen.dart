@@ -112,7 +112,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       ),
       body: Consumer<AppointmentProvider>(
         builder: (context, provider, _) {
-          return RefreshIndicator(
+          final page = RefreshIndicator(
             color: context.brandColor,
             onRefresh: _loadAppointments,
             child: ListView(
@@ -193,6 +193,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               ],
             ),
           );
+          // The calendar uses all the width there is.
+          return _view == _View.list ? PageWidth(page) : page;
         },
       ),
     );
@@ -330,11 +332,14 @@ class _DateFilterCard extends StatelessWidget {
                       style: AppText.labelStrong,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      lastDate == null
-                          ? AppFormatters.formatDate(selectedDate)
-                          : '${AppFormatters.formatDayMonth(firstDate)} - ${AppFormatters.formatDate(lastDate!)}',
-                      style: AppText.heading,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        lastDate == null
+                            ? AppFormatters.formatDate(selectedDate)
+                            : '${AppFormatters.formatDayMonth(firstDate)} - ${AppFormatters.formatDate(lastDate!)}',
+                        style: AppText.heading,
+                      ),
                     ),
                   ],
                 ),
@@ -447,6 +452,7 @@ class _AppointmentCard extends StatelessWidget {
             ),
           if (_canEdit)
             PopupMenuButton<String>(
+              tooltip: 'More for this appointment',
               icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
               onSelected: (value) => _handleAction(context, value),
               itemBuilder: (_) => const [

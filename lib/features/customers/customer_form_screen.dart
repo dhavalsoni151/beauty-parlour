@@ -231,6 +231,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(
+                isExpanded: true,
                 initialValue: _skinType,
                 decoration: const InputDecoration(
                     labelText: 'Skin Type', prefixIcon: Icon(Icons.face_rounded, size: 20)),

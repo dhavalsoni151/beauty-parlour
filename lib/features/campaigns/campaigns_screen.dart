@@ -93,6 +93,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
             child: Column(
               children: [
                 DropdownButtonFormField<MessageTemplate>(
+                  isExpanded: true,
                   initialValue: _campaign,
                   decoration: const InputDecoration(labelText: 'Message'),
                   items: [

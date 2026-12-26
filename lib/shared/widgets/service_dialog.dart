@@ -80,6 +80,7 @@ Future<void> showServiceDialog(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<int>(
+                    isExpanded: true,
                     initialValue: selectedCategoryId,
                     decoration: const InputDecoration(labelText: 'Category *'),
                     items: cats

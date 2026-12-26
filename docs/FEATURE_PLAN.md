@@ -595,13 +595,13 @@ Make every screen look consistent, read easily and need fewer taps.
   * [x] ✅ DONE 14.6.3: Add light motion
     * *Prompt:* "Add short, consistent transitions and gentle vibration for key actions. Respect the phone's reduced motion setting and stay smooth on low-cost phones. Update 14.6.3 status."
 
-* **Task 14.7: Readability & screen sizes** *(Depends on: 12.2, 14.2)* — ⬜ TODO
+* **Task 14.7: Readability & screen sizes** *(Depends on: 12.2, 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.7 (subtasks 14.7.1–14.7.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.7.1: Fix contrast and small text
+  * [x] ✅ DONE 14.7.1: Fix contrast and small text
     * *Prompt:* "Reach at least 4.5:1 contrast for normal text in every theme and use 12 or larger for body text. Hint text is now 2.6:1 and white on the main pink is 4.18:1. Update 14.7.1 status."
-  * [ ] ⬜ TODO 14.7.2: Support large text and screen readers
+  * [x] ✅ DONE 14.7.2: Support large text and screen readers
     * *Prompt:* "Check every screen at 200% text size, label icon buttons, and make touch targets at least 48 by 48. Update 14.7.2 status."
-  * [ ] ⬜ TODO 14.7.3: Support small phones and tablets
+  * [x] ✅ DONE 14.7.3: Support small phones and tablets
     * *Prompt:* "Test narrow phones, landscape and tablets. Use wider layouts, such as list beside details, where they help. Update 14.7.3 status."
 
 * **Task 14.8: Wording & icons** *(Depends on: 14.2)* — ⬜ TODO

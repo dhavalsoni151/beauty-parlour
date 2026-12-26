@@ -111,6 +111,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
+                    isExpanded: true,
                     initialValue: _categoryId,
                     decoration: const InputDecoration(labelText: 'Category *'),
                     items: cats.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
@@ -130,6 +131,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<PaymentMethod>(
+                    isExpanded: true,
                     initialValue: _paymentMethod,
                     decoration: const InputDecoration(labelText: 'Payment Method'),
                     items: PaymentMethodX.all.map((m) =>

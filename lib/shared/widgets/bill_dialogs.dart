@@ -294,6 +294,7 @@ class _PaymentFieldsState extends State<_PaymentFields> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<PaymentMethod>(
+            isExpanded: true,
             initialValue: _method,
             decoration: const InputDecoration(labelText: 'Payment Method'),
             items: PaymentMethodX.all

@@ -48,6 +48,7 @@ import 'features/import/import_screen.dart';
 import 'features/services/starter_services_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/splash/splash_screen.dart';
+import 'shared/widgets/design.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -60,9 +61,9 @@ final GoRouter _router = GoRouter(
       navigatorKey: _shellNavigatorKey,
       builder: (context, state, child) => MainScaffold(child: child),
       routes: [
-        GoRoute(path: '/', builder: (c, s) => const DashboardScreen()),
+        GoRoute(path: '/', builder: (c, s) => const PageWidth(DashboardScreen())),
         GoRoute(path: '/customers', builder: (c, s) => const CustomersListScreen()),
-        GoRoute(path: '/reports', builder: (c, s) => const ReportsHomeScreen()),
+        GoRoute(path: '/reports', builder: (c, s) => const PageWidth(ReportsHomeScreen())),
         GoRoute(path: '/appointments', builder: (c, s) => const AppointmentsScreen()),
       ],
     ),
@@ -76,7 +77,7 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/setup',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const SetupScreen(),
+      builder: (c, s) => const PageWidth(SetupScreen()),
     ),
     // Full-screen routes (no bottom nav)
     GoRoute(
@@ -86,29 +87,29 @@ final GoRouter _router = GoRouter(
         final customerId = s.uri.queryParameters['customerId'];
         final fromAppointmentId = s.uri.queryParameters['fromAppointmentId'];
         final editVisitId = s.uri.queryParameters['editVisitId'];
-        return NewVisitScreen(
+        return PageWidth(NewVisitScreen(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
           fromAppointmentId: fromAppointmentId != null ? int.tryParse(fromAppointmentId) : null,
           editVisitId: editVisitId != null ? int.tryParse(editVisitId) : null,
           repeatLastVisit: s.uri.queryParameters['repeat'] == 'true',
           continueUnfinished: s.uri.queryParameters['continue'] == 'true',
-        );
+        ));
       },
     ),
     GoRoute(
       path: '/reminders',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const RemindersScreen(),
+      builder: (c, s) => const PageWidth(RemindersScreen()),
     ),
     GoRoute(
       path: '/contact-customers',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const ContactCustomersScreen(),
+      builder: (c, s) => const PageWidth(ContactCustomersScreen()),
     ),
     GoRoute(
       path: '/lost-customers',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const LostCustomersScreen(),
+      builder: (c, s) => const PageWidth(LostCustomersScreen()),
     ),
     GoRoute(
       path: '/appointment/new',
@@ -117,62 +118,62 @@ final GoRouter _router = GoRouter(
         final customerId = s.uri.queryParameters['customerId'];
         // Minutes after midnight.
         final time = int.tryParse(s.uri.queryParameters['time'] ?? '');
-        return AppointmentFormScreen(
+        return PageWidth(AppointmentFormScreen(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
           waitingId: int.tryParse(s.uri.queryParameters['waitingId'] ?? ''),
           initialDate: DateTime.tryParse(s.uri.queryParameters['date'] ?? ''),
           initialTime: time == null
               ? null
               : TimeOfDay(hour: time ~/ 60, minute: time % 60),
-        );
+        ));
       },
     ),
     GoRoute(
       path: '/appointment/:id',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => AppointmentScreen(appointmentId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(AppointmentScreen(appointmentId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/appointment/:id/edit',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => AppointmentFormScreen(appointmentId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(AppointmentFormScreen(appointmentId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/customer/new',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const CustomerFormScreen(),
+      builder: (c, s) => const PageWidth(CustomerFormScreen()),
     ),
     GoRoute(
       path: '/customer/:id/edit',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => CustomerFormScreen(customerId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(CustomerFormScreen(customerId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/customer/:id/profile',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => CustomerProfileScreen(customerId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(CustomerProfileScreen(customerId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/search',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const SearchScreen(),
+      builder: (c, s) => const PageWidth(SearchScreen()),
     ),
     GoRoute(
       path: '/categories',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const CategoriesScreen(),
+      builder: (c, s) => const PageWidth(CategoriesScreen()),
     ),
     GoRoute(
       path: '/starter-services',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const StarterServicesScreen(),
+      builder: (c, s) => const PageWidth(StarterServicesScreen()),
     ),
     GoRoute(
       path: '/services',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) {
         final categoryId = s.uri.queryParameters['categoryId'];
-        return ServicesScreen(initialCategoryId: categoryId != null ? int.tryParse(categoryId) : null);
+        return PageWidth(ServicesScreen(initialCategoryId: categoryId != null ? int.tryParse(categoryId) : null));
       },
     ),
     GoRoute(
@@ -180,114 +181,114 @@ final GoRouter _router = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) {
         final categoryId = int.tryParse(s.uri.queryParameters['categoryId'] ?? '');
-        return ServiceTypesScreen(categoryId: categoryId ?? 0);
+        return PageWidth(ServiceTypesScreen(categoryId: categoryId ?? 0));
       },
     ),
     GoRoute(
       path: '/visit/:id',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => VisitDetailScreen(visitId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(VisitDetailScreen(visitId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/pending-payments',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const PendingPaymentsScreen(),
+      builder: (c, s) => const PageWidth(PendingPaymentsScreen()),
     ),
     GoRoute(
       path: '/campaigns',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const CampaignsScreen(),
+      builder: (c, s) => const PageWidth(CampaignsScreen()),
     ),
     GoRoute(
       path: '/coupons',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const CouponsScreen(),
+      builder: (c, s) => const PageWidth(CouponsScreen()),
     ),
     GoRoute(
       path: '/waiting-list',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const WaitingListScreen(),
+      builder: (c, s) => const PageWidth(WaitingListScreen()),
     ),
     GoRoute(
       path: '/cash-closing',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const CashClosingScreen(),
+      builder: (c, s) => const PageWidth(CashClosingScreen()),
     ),
     GoRoute(
       path: '/expenses',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const ExpensesScreen(),
+      builder: (c, s) => const PageWidth(ExpensesScreen()),
     ),
     GoRoute(
       path: '/expense/new',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const ExpenseFormScreen(),
+      builder: (c, s) => const PageWidth(ExpenseFormScreen()),
     ),
     GoRoute(
       path: '/expense/:id/edit',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => ExpenseFormScreen(expenseId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(ExpenseFormScreen(expenseId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/recurring-expenses',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const RecurringExpensesScreen(),
+      builder: (c, s) => const PageWidth(RecurringExpensesScreen()),
     ),
     GoRoute(
       path: '/expense-categories',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const ExpenseCategoriesScreen(),
+      builder: (c, s) => const PageWidth(ExpenseCategoriesScreen()),
     ),
     GoRoute(
       path: '/settings',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const SettingsScreen(),
+      builder: (c, s) => const PageWidth(SettingsScreen()),
     ),
     GoRoute(
       path: '/parlour-details',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const ParlourDetailsScreen(),
+      builder: (c, s) => const PageWidth(ParlourDetailsScreen()),
     ),
     GoRoute(
       path: '/branding',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const BrandingScreen(),
+      builder: (c, s) => const PageWidth(BrandingScreen()),
     ),
     if (kDebugMode)
       GoRoute(
         path: '/design-preview',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (c, s) => const DesignPreviewScreen(),
+        builder: (c, s) => const PageWidth(DesignPreviewScreen()),
       ),
     GoRoute(
       path: '/import',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const ImportScreen(),
+      builder: (c, s) => const PageWidth(ImportScreen()),
     ),
     GoRoute(
       path: '/backup-restore',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const BackupRestoreScreen(),
+      builder: (c, s) => const PageWidth(BackupRestoreScreen()),
     ),
     GoRoute(
       path: '/packages',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const PackagesScreen(),
+      builder: (c, s) => const PageWidth(PackagesScreen()),
     ),
     GoRoute(
       path: '/package/new',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const PackageFormScreen(),
+      builder: (c, s) => const PageWidth(PackageFormScreen()),
     ),
     GoRoute(
       path: '/package/:id/edit',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => PackageFormScreen(packageId: int.parse(s.pathParameters['id']!)),
+      builder: (c, s) => PageWidth(PackageFormScreen(packageId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/pin-setup',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const PinSetupScreen(),
+      builder: (c, s) => const PageWidth(PinSetupScreen()),
     ),
   ],
 );

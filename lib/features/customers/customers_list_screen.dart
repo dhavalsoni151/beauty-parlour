@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import 'customer_profile_screen.dart';
 
 class CustomersListScreen extends StatefulWidget {
   const CustomersListScreen({super.key});
@@ -17,6 +18,9 @@ class CustomersListScreen extends StatefulWidget {
 }
 
 class _CustomersListScreenState extends State<CustomersListScreen> {
+  /// The customer shown beside the list on a wide screen.
+  int? _shownId;
+
   Future<void> _loadCustomers() => context.read<CustomerProvider>().loadCustomers();
 
   @override
@@ -33,7 +37,30 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        if (box.maxWidth < 900) return PageWidth(_list());
+        return Row(
+          children: [
+            SizedBox(width: 380, child: _list(beside: true)),
+            const VerticalDivider(),
+            Expanded(
+              child: _shownId == null
+                  ? const EmptyState(
+                      title: 'Choose a Customer',
+                      subtitle: 'Their visits and balance appear here',
+                      icon: Icons.people_rounded,
+                    )
+                  : PageWidth(CustomerProfileScreen(
+                      key: ValueKey(_shownId),
+                      customerId: _shownId!,
+                      onChanged: _loadCustomers,
+                    )),
+            ),
+          ],
+        );
+      });
+
+  Widget _list({bool beside = false}) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -51,17 +78,19 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
           Consumer<CustomerProvider>(
             builder: (context, provider, _) => Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-              child: Row(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                spacing: AppSpace.s,
                 children: [
-                  for (final (label, inactive) in const [('Active', false), ('Inactive', true)]) ...[
+                  for (final (label, inactive) in const [('Active', false), ('Inactive', true)])
                     ChoiceChip(
                       label: Text(label),
                       selected: provider.showInactive == inactive,
                       onSelected: (_) => provider.setShowInactive(inactive),
                     ),
-                    const SizedBox(width: 8),
-                  ],
                 ],
+                ),
               ),
             ),
           ),
@@ -110,6 +139,8 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                         customer: customers[i],
                         summary: provider.summaryOf(customers[i].id!),
                         onReturn: _loadCustomers,
+                        isShown: beside && _shownId == customers[i].id,
+                        onTap: beside ? () => setState(() => _shownId = customers[i].id) : null,
                       ),
                     ),
                   ),
@@ -135,14 +166,26 @@ class _CustomerCard extends StatelessWidget {
 
   /// Runs when a screen opened from here closes, as it may have changed them.
   final VoidCallback onReturn;
-  const _CustomerCard({required this.customer, required this.summary, required this.onReturn});
+
+  /// Shows the customer beside the list, where there is room.
+  final VoidCallback? onTap;
+  final bool isShown;
+  const _CustomerCard({
+    required this.customer,
+    required this.summary,
+    required this.onReturn,
+    this.onTap,
+    this.isShown = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final summary = this.summary;
     return AppCard(
       padding: EdgeInsets.zero,
-      onTap: () => context.push('/customer/${customer.id}/profile').then((_) => onReturn()),
+      isSelected: isShown,
+      onTap: onTap ??
+          () => context.push('/customer/${customer.id}/profile').then((_) => onReturn()),
       children: [
         AppRow(
           leading: InitialsAvatar(customer.name),
@@ -157,13 +200,20 @@ class _CustomerCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (summary != null && summary.pending > 0)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(AppFormatters.formatCurrency(summary.pending),
-                        style: AppText.row.copyWith(color: AppColors.error)),
-                    const Text('to pay', style: AppText.label),
-                  ],
+                // Large text shrinks here instead of pushing the name away.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 96),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(AppFormatters.formatCurrency(summary.pending),
+                            style: AppText.row.copyWith(color: AppColors.error)),
+                        const Text('to pay', style: AppText.label),
+                      ],
+                    ),
+                  ),
                 ),
               if (customer.isActive)
                 IconButton(

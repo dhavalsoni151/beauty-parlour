@@ -169,6 +169,7 @@ class _WaitingListScreenState extends State<WaitingListScreen> with LoadsData {
                             children: [
                               TextButton(onPressed: () => _book(e), child: const Text('Book')),
                               PopupMenuButton<VoidCallback>(
+              tooltip: 'More for ${e.customerName}',
                                 onSelected: (action) => action(),
                                 itemBuilder: (_) => [
                                   PopupMenuItem(value: () => _edit(e), child: const Text('Edit')),

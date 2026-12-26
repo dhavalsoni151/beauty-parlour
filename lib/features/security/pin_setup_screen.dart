@@ -63,12 +63,9 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Set App PIN')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+      body: SafeArea(
+        child: PinLayout(
+          header: [
               Icon(Icons.lock_rounded, size: 48, color: context.brandColor),
               const SizedBox(height: 16),
               Text(
@@ -85,10 +82,8 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                 const SizedBox(height: 12),
                 Text(_error!, style: AppText.label.copyWith(color: AppColors.error)),
               ],
-              const SizedBox(height: 24),
-              PinPad(value: _value, onChanged: _onChanged),
-            ],
-          ),
+          ],
+          pad: PinPad(value: _value, onChanged: _onChanged),
         ),
       ),
     );

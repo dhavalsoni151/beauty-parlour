@@ -12,6 +12,7 @@ import '../../core/services/record_import.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 /// Adds customers or services from an Excel or CSV file, after a preview.
 class ImportScreen extends StatefulWidget {
@@ -132,6 +133,7 @@ class _ImportScreenState extends State<ImportScreen> {
 
   List<Widget> _steps() => [
         SegmentedButton<ImportKind>(
+          direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
           segments: [
             for (final kind in ImportKind.values)
               ButtonSegment(value: kind, label: Text(kind.label)),

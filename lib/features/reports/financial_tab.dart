@@ -165,26 +165,18 @@ class _Comparison extends StatelessWidget {
         : AppColors.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: AppText.body.copyWith(color: AppColors.textPrimary)),
-                Text(
-                  '${AppFormatters.formatCurrency(now)}, was ${AppFormatters.formatCurrency(before)}',
-                  style: AppText.label,
-                ),
-              ],
+      child: BesideOrBelow(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: AppText.body.copyWith(color: AppColors.textPrimary)),
+            Text(
+              '${AppFormatters.formatCurrency(now)}, was ${AppFormatters.formatCurrency(before)}',
+              style: AppText.label,
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            changeLabel(now, before),
-            style: AppText.row.copyWith(color: color),
-          ),
-        ],
+          ],
+        ),
+        Text(changeLabel(now, before), style: AppText.row.copyWith(color: color)),
       ),
     );
   }

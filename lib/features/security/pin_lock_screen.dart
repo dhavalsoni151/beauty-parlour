@@ -52,12 +52,8 @@ class _PinLockScreenState extends State<PinLockScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+        child: PinLayout(
+          header: [
                 Consumer<SettingsProvider>(
                   builder: (context, s, _) => s.brand.hasLogo
                       ? SizedBox.square(
@@ -78,11 +74,8 @@ class _PinLockScreenState extends State<PinLockScreen> {
                   const SizedBox(height: 12),
                   Text(_error!, style: AppText.label.copyWith(color: AppColors.error)),
                 ],
-                const SizedBox(height: 24),
-                PinPad(value: _value, onChanged: _onChanged),
-              ],
-            ),
-          ),
+          ],
+          pad: PinPad(value: _value, onChanged: _onChanged),
         ),
       ),
     );

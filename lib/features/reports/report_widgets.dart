@@ -56,10 +56,7 @@ class ReportSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: AppText.body),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(value, style: AppText.amount.copyWith(color: color)),
-            ),
+            MainAmount(value, color: color),
             if (sentence != null) Text(sentence!, style: AppText.body),
           ],
         ),
