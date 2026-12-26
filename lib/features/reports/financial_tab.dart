@@ -56,12 +56,12 @@ class FinancialTab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _PLRow('Gross Billed', grossSales, AppColors.textPrimary, isBold: true),
-              _PLRow('Discounts', -discounts, AppColors.success),
+              _PLRow('Discounts', 0 - discounts, AppColors.success),
               _PLRow('Net Sales', netSales, AppColors.textPrimary, isDivider: true, isBold: true),
               _PLRow('Collected (cash in)', collected, AppColors.success, isBold: true),
               _PLRow('Pending Receivable', pending, AppColors.error),
               _PLRow('Written Off', writtenOff, AppColors.writtenOff, isDivider: true),
-              _PLRow('Expenses', -expenses, AppColors.error, isDivider: true),
+              _PLRow('Expenses', 0 - expenses, AppColors.error, isDivider: true),
               _PLRow(
                 'Profit (collected − expenses)',
                 profit,
@@ -236,14 +236,14 @@ class _Comparison extends StatelessWidget {
   }
 }
 
-/// How [now] differs from [before], such as `▲ 25%`. There is no percentage of
+/// How [now] differs from [before], such as `+25%`. There is no percentage of
 /// zero, so the amount is given instead.
 String changeLabel(double now, double before) {
   if (now == before) return 'No change';
-  final arrow = now > before ? '▲' : '▼';
-  if (before <= 0) return '$arrow ${AppFormatters.formatCurrency((now - before).abs())}';
+  final sign = now > before ? '+' : '-';
+  if (before <= 0) return '$sign${AppFormatters.formatCurrency((now - before).abs())}';
   final percent = (now - before).abs() / before * 100;
-  return '$arrow ${percent < 1 ? 'under 1' : percent.round()}%';
+  return percent < 1 ? '${sign}under 1%' : '$sign${percent.round()}%';
 }
 
 class _PLRow extends StatelessWidget {

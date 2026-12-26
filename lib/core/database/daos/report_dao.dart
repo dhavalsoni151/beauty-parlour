@@ -405,6 +405,32 @@ class ReportDao {
     };
   }
 
+  /// Visits by day of the week, numbered as in [DateTime.weekday].
+  Future<Map<int, int>> getVisitsByWeekday(String startDate, String endDate) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT CAST(strftime('%w', visit_date) AS INTEGER) AS day, COUNT(*) AS visits
+      FROM visits
+      WHERE visit_date >= ? AND visit_date < ? AND ${notCancelled('visits')}
+      GROUP BY day
+    ''', [startDate, endDate]);
+    // SQLite counts from Sunday as 0.
+    return {for (final r in rows) (r['day'] as int) == 0 ? 7 : r['day'] as int: r['visits'] as int};
+  }
+
+  /// Appointments by the hour they start, without cancelled ones. Visit times
+  /// aren't used, as they record when a bill was entered.
+  Future<Map<int, int>> getAppointmentsByHour(String startDate, String endDate) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT CAST(SUBSTR(start_time, 1, 2) AS INTEGER) AS hour, COUNT(*) AS bookings
+      FROM appointments
+      WHERE appointment_date >= DATE(?) AND appointment_date < DATE(?) AND status <> 'CANCELLED'
+      GROUP BY hour
+    ''', [startDate, endDate]);
+    return {for (final r in rows) r['hour'] as int: r['bookings'] as int};
+  }
+
   // ── Expenses ──────────────────────────────────────────────────────────────
 
   Future<List<Map<String, dynamic>>> getExpenseByCategory(

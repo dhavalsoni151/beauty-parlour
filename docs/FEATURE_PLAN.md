@@ -295,11 +295,11 @@ Understand and grow the business.
   * [x] ✅ DONE 10.1.2: Export reports to Excel
     * *Prompt:* "Export the selected report and period using the excel package that is already installed. Update 10.1.2 status."
 
-* **Task 10.2: Customer & demand insights** — ⬜ TODO
+* **Task 10.2: Customer & demand insights** — ✅ DONE
   **Task Prompt:** "Complete Task 10.2 (subtasks 10.2.1–10.2.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.2.1: Show busiest days and hours
+  * [x] ✅ DONE 10.2.1: Show busiest days and hours
     * *Prompt:* "Use appointment start times for hours, because visit times record when a bill was entered. Show visits by day of the week. Update 10.2.1 status."
-  * [ ] ⬜ TODO 10.2.2: List lost regular customers
+  * [x] ✅ DONE 10.2.2: List lost regular customers
     * *Prompt:* "Find customers with a regular visiting pattern who have stopped coming, and link to reminders. Add tests. Update 10.2.2 status."
 
 * **Task 10.3: Targets & recurring expenses** *(Depends on: 3.3)* — ⬜ TODO

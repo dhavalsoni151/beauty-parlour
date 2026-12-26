@@ -1,7 +1,9 @@
 import '../app_database.dart';
 import 'bill_state.dart';
+import '../../models/lost_customer.dart';
 import '../../models/reminder_models.dart';
 import '../../models/visit_models.dart';
+import '../../utils/formatters.dart';
 
 /// Read/marketing queries behind the Customer Reminders screen.
 ///
@@ -253,6 +255,45 @@ class ReminderDao {
 
     _sort(candidates, sort);
     return candidates;
+  }
+
+  /// Active customers with a regular visiting pattern who have stopped coming
+  /// and have nothing booked, most recent visit first. See [LostCustomer].
+  Future<List<LostCustomer>> findLostRegulars() async {
+    final db = await AppDatabase.instance.database;
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final rows = await db.rawQuery('''
+      SELECT c.id, c.name, c.phone, GROUP_CONCAT(DISTINCT date(v.visit_date)) AS days
+      FROM customers c
+      JOIN visits v ON v.customer_id = c.id
+      WHERE c.is_active = 1 AND ${notCancelled('v')}
+        AND NOT EXISTS (SELECT 1 FROM appointments a
+          WHERE a.customer_id = c.id AND a.status = 'PENDING' AND a.appointment_date >= ?)
+      GROUP BY c.id
+      HAVING COUNT(DISTINCT date(v.visit_date)) >= ${LostCustomer.minVisitDays}
+        AND MAX(date(v.visit_date)) < ?
+    ''', [
+      isoDate(now),
+      isoDate(DateTime(now.year, now.month, now.day - LostCustomer.minDaysAway)),
+    ]);
+    final lost = <LostCustomer>[];
+    for (final row in rows) {
+      final days = [for (final d in (row['days'] as String).split(',')) DateTime.parse(d)]..sort();
+      final last = days.last;
+      final usualGap = LostCustomer.usualGapOf(days);
+      final away = today.difference(DateTime.utc(last.year, last.month, last.day)).inDays;
+      if (usualGap == null || !LostCustomer.isLost(usualGap, away)) continue;
+      lost.add(LostCustomer(
+        id: row['id'] as int,
+        name: row['name'] as String,
+        phone: row['phone'] as String?,
+        lastVisit: last,
+        visitDays: days.length,
+        usualGap: usualGap,
+      ));
+    }
+    return lost..sort((a, b) => b.lastVisit.compareTo(a.lastVisit));
   }
 
   /// Dashboard counts using the exact same business rule as [findCandidates]

@@ -100,6 +100,15 @@ The **Birthdays** card on the home screen shows birthdays today and in the next 
 
 The file can contain customers' names and phone numbers, so send it only to someone you trust.
 
+## See your busiest times
+
+Open **Reports**, then **Busy Times**. It shows which days have the most visits and which hours have the most appointments.
+
+## Win back regular customers
+
+1. Open **Reports**, then **Customers**, and tap **Lost Regular Customers**. These people came regularly and have stopped.
+2. Tap **Send** next to a name, check the message and share it.
+
 ## Correct a mistake
 
 | What is wrong | What to do |

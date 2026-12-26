@@ -36,11 +36,11 @@ void main() {
   });
 
   test('a change from zero is an amount, not a percentage', () {
-    expect(changeLabel(125, 100), '▲ 25%');
-    expect(changeLabel(50, 100), '▼ 50%');
-    expect(changeLabel(100.2, 100), '▲ under 1%');
-    expect(changeLabel(0, 100), '▼ 100%');
-    expect(changeLabel(500, 0), '▲ ₹500');
+    expect(changeLabel(125, 100), '+25%');
+    expect(changeLabel(50, 100), '-50%');
+    expect(changeLabel(100.2, 100), '+under 1%');
+    expect(changeLabel(0, 100), '-100%');
+    expect(changeLabel(500, 0), '+₹500');
     expect(changeLabel(0, 0), 'No change');
   });
 
@@ -100,7 +100,7 @@ void main() {
         () => addBill(date: DateTime.now().toIso8601String()));
     await openScreen(tester, const ReportsHomeScreen());
     expect(find.text('Compared With Previous Period'), findsOneWidget);
-    expect(find.text('▲ ₹1,000'), findsOneWidget);
+    expect(find.text('+₹1,000'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(Tab, 'Expenses'));
     await settleApp(tester);
