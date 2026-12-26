@@ -82,6 +82,7 @@ class PaymentStatusBadge extends StatelessWidget {
       case PaymentStatus.partiallyPaid: return AppColors.partiallyPaid;
       case PaymentStatus.pending: return AppColors.pending;
       case PaymentStatus.writtenOff: return AppColors.writtenOff;
+      case PaymentStatus.cancelled: return AppColors.textSecondary;
     }
   }
 

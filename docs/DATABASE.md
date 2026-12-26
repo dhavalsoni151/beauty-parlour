@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **9**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **10**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -35,9 +35,9 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `categories`, `service_types`, `services` | Service catalogue |
 | `packages`, `package_services` | Package definitions |
 | `appointments`, `appointment_services` | Bookings and their services |
-| `visits` | Bill totals, discount, balance and status |
+| `visits` | Bill totals, discount, balance and status. A cancelled visit has the status `CANCELLED`, a `cancelled_date` and a `cancel_reason` |
 | `visit_services` | Bill lines |
-| `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals |
+| `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals. So must a payment with a `cancelled_date` |
 | `expense_categories`, `expenses` | Spending |
 | `reminders` | Log of reminder actions |
 
@@ -46,6 +46,7 @@ Things to know:
 - Dates are ISO 8601 text. `visit_date` includes a time; `appointment_date` and package dates are `yyyy-MM-dd`.
 - Booleans are stored as `0` or `1`. Money is stored as `REAL`.
 - `*_snapshot` columns keep names as they were when billed.
+- A query that counts or adds up visits must leave out cancelled ones. Use `notCancelled` from `bill_state.dart`.
 - `visits.total_paid` and `pending_amount` are stored copies, so they must be updated along with `payments`.
 - `appointments.service_id` and `service_name_snapshot` date from single-service appointments. Use `appointment_services` for the full list.
 
@@ -65,17 +66,18 @@ Things to know:
 | 7 | Customer reminders |
 | 8 | Reversing write-offs |
 | 9 | Broken links repaired so foreign keys can be enforced |
+| 10 | Cancelling visits and payments |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV10`, calling `_createTablesV8` first (version 9 added no tables), and call it from `_onCreate`. Do the same for indexes.
-3. Add `_upgradeV9toV10` and call it from `_onUpgrade` when `oldVersion < 10`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV11`, calling `_createTablesV10` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 11`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 9. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from version 10. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 

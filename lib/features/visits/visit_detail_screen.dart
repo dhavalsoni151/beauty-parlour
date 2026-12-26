@@ -20,11 +20,12 @@ class VisitDetailScreen extends StatefulWidget {
 
 class _VisitDetailScreenState extends State<VisitDetailScreen> {
   Visit? _visit;
-  List<WriteOff> _writeOffs = []; // still applying; reversed ones are left out
+  List<WriteOff> _writeOffs = [];
   bool _isLoading = true;
 
   bool get _isWrittenOff =>
-      _writeOffs.isNotEmpty || _visit?.paymentStatus == PaymentStatus.writtenOff;
+      _writeOffs.any((w) => w.reversedDate == null) ||
+      _visit?.paymentStatus == PaymentStatus.writtenOff;
 
   @override
   void initState() {
@@ -36,7 +37,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     setState(() => _isLoading = true);
     final provider = context.read<VisitProvider>();
     _visit = await provider.getVisit(widget.visitId);
-    _writeOffs = await provider.getActiveWriteOffs(widget.visitId);
+    _writeOffs = await provider.getWriteOffs(widget.visitId);
     if (mounted) setState(() => _isLoading = false);
   }
 
@@ -51,7 +52,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       appBar: AppBar(
         title: Text('Bill #${v.id}'),
         actions: [
-          IconButton(
+          if (!v.isCancelled) IconButton(
             onPressed: () async {
               if (_isWrittenOff) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -66,7 +67,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ),
           if (v.pendingAmount > 0)
             TextButton.icon(
-              onPressed: () => _showPaymentDialog(v),
+              onPressed: () => _changeBill(showReceivePaymentDialog(context, v)),
               icon: const Icon(Icons.payments_rounded, size: 18),
               label: const Text('Receive'),
             ),
@@ -78,6 +79,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           // Customer & date header
           _buildHeader(v),
           const SizedBox(height: 16),
+          if (v.isCancelled) ...[
+            _buildCancelledCard(v),
+            const SizedBox(height: 12),
+          ],
           // Package summary (financial impact of the package, if any)
           if (v.hasPackage) _buildPackageCard(v),
           if (v.hasPackage) const SizedBox(height: 12),
@@ -90,10 +95,14 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           // Payment history
           if (v.payments.isNotEmpty) _buildPaymentHistory(v),
           const SizedBox(height: 12),
+          if (_writeOffs.isNotEmpty) ...[
+            _buildWriteOffs(),
+            const SizedBox(height: 12),
+          ],
           // Actions for pending
           if (v.paymentStatus == PaymentStatus.pending || v.paymentStatus == PaymentStatus.partiallyPaid)
             _buildPendingActions(v),
-          if (_isWrittenOff) ...[
+          if (_isWrittenOff && !v.isCancelled) ...[
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
@@ -102,6 +111,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                 icon: const Icon(Icons.undo_rounded),
                 label: const Text('Reverse Write-Off'),
               ),
+            ),
+          ],
+          if (!v.isCancelled) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: () => _changeBill(showCancelVisitDialog(context, v)),
+              icon: const Icon(Icons.cancel_outlined),
+              label: const Text('Cancel This Bill'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
             ),
           ],
           const SizedBox(height: 80),
@@ -142,6 +160,43 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       ),
     );
   }
+
+  Widget _buildCancelledCard(Visit v) => _RecordCard(
+        title: 'Cancelled',
+        children: [
+          if (v.cancelledDate != null)
+            _InfoRow('Date', AppFormatters.formatDateTime(DateTime.parse(v.cancelledDate!))),
+          const SizedBox(height: 6),
+          _InfoRow('Reason', v.cancelReason ?? ''),
+          const SizedBox(height: 6),
+          const Text('This bill is not counted in any total.',
+              style: TextStyle(fontSize: 12, color: AppColors.textHint)),
+        ],
+      );
+
+  Widget _buildWriteOffs() => _RecordCard(
+        title: 'Write-Off',
+        children: [
+          for (final w in _writeOffs) ...[
+            _InfoRow(
+              w.reversedDate == null ? 'Amount' : 'Amount (reversed)',
+              AppFormatters.formatCurrencyExact(w.amount),
+              valueColor: w.reversedDate == null
+                  ? AppColors.writtenOff
+                  : AppColors.textSecondary,
+            ),
+            const SizedBox(height: 6),
+            _InfoRow('Date', AppFormatters.formatDateTime(DateTime.parse(w.writeOffDate))),
+            if (w.reversedDate != null) ...[
+              const SizedBox(height: 6),
+              _InfoRow('Reversed', AppFormatters.formatDateTime(DateTime.parse(w.reversedDate!))),
+            ],
+            const SizedBox(height: 6),
+            _InfoRow('Reason', w.reason),
+            if (w != _writeOffs.last) const Divider(height: 20),
+          ],
+        ],
+      );
 
   Widget _buildServicesCard(Visit v) {
     return Container(
@@ -294,7 +349,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
-                Icon(Icons.payments_rounded, size: 16, color: AppColors.success),
+                Icon(Icons.payments_rounded, size: 16,
+                    color: p.isCancelled ? AppColors.textHint : AppColors.success),
                 const SizedBox(width: 8),
                 Expanded(child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,10 +359,25 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                     Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
                       style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                    if (p.isCancelled)
+                      Text('Cancelled: ${p.cancelReason ?? ''}',
+                        style: const TextStyle(fontSize: 11, color: AppColors.error)),
                   ],
                 )),
                 Text(AppFormatters.formatCurrency(p.amount),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.success)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
+                    color: p.isCancelled ? AppColors.textHint : AppColors.success,
+                    decoration: p.isCancelled ? TextDecoration.lineThrough : null)),
+                if (!p.isCancelled && !v.isCancelled)
+                  PopupMenuButton<Future<bool> Function(BuildContext, Payment)>(
+                    tooltip: 'Change payment',
+                    icon: const Icon(Icons.more_vert_rounded, size: 18, color: AppColors.textHint),
+                    onSelected: (show) => _changeBill(show(context, p)),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: showCorrectPaymentDialog, child: Text('Correct payment')),
+                      PopupMenuItem(value: showCancelPaymentDialog, child: Text('Cancel payment')),
+                    ],
+                  ),
               ],
             ),
           )),
@@ -321,7 +392,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () => _showPaymentDialog(v),
+            onPressed: () => _changeBill(showReceivePaymentDialog(context, v)),
             icon: const Icon(Icons.payments_rounded),
             label: const Text('Receive Payment'),
           ),
@@ -330,7 +401,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: () => _showWriteOffDialog(v),
+            onPressed: () => _changeBill(showWriteOffDialog(context, v)),
             icon: const Icon(Icons.money_off_rounded),
             label: const Text('Write Off'),
             style: OutlinedButton.styleFrom(
@@ -343,8 +414,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     );
   }
 
-  Future<void> _showPaymentDialog(Visit v) async {
-    if (await showReceivePaymentDialog(context, v) && mounted) await _loadVisit();
+  /// Reloads the bill once a dialog from bill_dialogs.dart may have changed it.
+  Future<void> _changeBill(Future<bool> dialog) async {
+    if (await dialog && mounted) await _loadVisit();
   }
 
   Future<void> _confirmReverseWriteOff(Visit v) async {
@@ -379,10 +451,30 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
     if (mounted) await _loadVisit();
   }
+}
 
-  Future<void> _showWriteOffDialog(Visit v) async {
-    if (await showWriteOffDialog(context, v) && mounted) await _loadVisit();
-  }
+class _RecordCard extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const _RecordCard({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            const SizedBox(height: 10),
+            ...children,
+          ],
+        ),
+      );
 }
 
 class _InfoRow extends StatelessWidget {
@@ -397,8 +489,10 @@ class _InfoRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))),
-        Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-          color: valueColor ?? AppColors.textPrimary)),
+        const SizedBox(width: 12),
+        Flexible(child: Text(value, textAlign: TextAlign.end,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
+            color: valueColor ?? AppColors.textPrimary))),
       ],
     );
   }

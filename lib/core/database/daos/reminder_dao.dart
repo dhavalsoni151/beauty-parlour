@@ -1,4 +1,5 @@
 import '../app_database.dart';
+import 'bill_state.dart';
 import '../../models/reminder_models.dart';
 import '../../models/visit_models.dart';
 
@@ -55,7 +56,8 @@ class ReminderDao {
                NULL AS total_paid, NULL AS pending_amount
         FROM customers c
         WHERE c.is_active = 1
-          AND NOT EXISTS (SELECT 1 FROM visits v WHERE v.customer_id = c.id)
+          AND NOT EXISTS (SELECT 1 FROM visits v
+            WHERE v.customer_id = c.id AND ${notCancelled('v')})
       ''';
     } else {
       // Latest visit per customer, resolved in SQL via a correlated subquery.
@@ -71,7 +73,7 @@ class ReminderDao {
         FROM customers c
         JOIN visits lv ON lv.id = (
           SELECT v2.id FROM visits v2
-          WHERE v2.customer_id = c.id
+          WHERE v2.customer_id = c.id AND ${notCancelled('v2')}
           ORDER BY date(v2.visit_date) DESC, v2.id DESC
           LIMIT 1
         )
@@ -164,7 +166,7 @@ class ReminderDao {
       FROM customers c
       JOIN visits lv ON lv.id = (
         SELECT v2.id FROM visits v2
-        WHERE v2.customer_id = c.id
+        WHERE v2.customer_id = c.id AND ${notCancelled('v2')}
         ORDER BY date(v2.visit_date) DESC, v2.id DESC
         LIMIT 1
       )
@@ -222,7 +224,7 @@ class ReminderDao {
         FROM customers c
         JOIN visits lv ON lv.id = (
           SELECT v2.id FROM visits v2
-          WHERE v2.customer_id = c.id
+          WHERE v2.customer_id = c.id AND ${notCancelled('v2')}
           ORDER BY date(v2.visit_date) DESC, v2.id DESC
           LIMIT 1
         )

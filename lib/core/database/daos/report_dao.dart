@@ -27,19 +27,21 @@ class ReportDao {
   ///
   /// Imported bills can have a paid total without the payments behind it. That
   /// money counts on the day of the visit, with the method "Other".
-  static const _paymentsReceived = '''
+  static final _paymentsReceived = '''
       FROM (
         SELECT p.payment_date AS paid_on, p.amount, p.payment_method
         FROM payments p
         JOIN visits v ON v.id = p.visit_id
+        WHERE p.cancelled_date IS NULL AND ${notCancelled('v')}
         UNION ALL
         SELECT visit_date, unrecorded, 'OTHER'
         FROM (
           SELECT v.visit_date, v.total_paid - (
             SELECT COALESCE(SUM(p.amount), 0) FROM payments p
-            WHERE p.visit_id = v.id
+            WHERE p.visit_id = v.id AND p.cancelled_date IS NULL
           ) AS unrecorded
           FROM visits v
+          WHERE ${notCancelled('v')}
         )
         WHERE unrecorded > ${BillState.tolerance}
       ) p
@@ -58,7 +60,7 @@ class ReportDao {
         COALESCE(SUM(final_total), 0) AS net_sales,
         COALESCE(SUM(pending_amount), 0) AS pending
       FROM visits
-      WHERE visit_date >= ? AND visit_date < ?
+      WHERE visit_date >= ? AND visit_date < ? AND ${notCancelled('visits')}
     ''', [startDate, endDate])).first;
 
     final payments = (await db.rawQuery('''
@@ -69,7 +71,7 @@ class ReportDao {
       SELECT COALESCE(SUM(w.amount), 0) AS written_off
       FROM write_offs w
       JOIN visits v ON v.id = w.visit_id
-      WHERE v.visit_date >= ? AND v.visit_date < ?
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
         AND w.reversed_date IS NULL
     ''', [startDate, endDate])).first;
 
@@ -86,9 +88,10 @@ class ReportDao {
 
     final returningCustomers = (await db.rawQuery('''
       SELECT COUNT(DISTINCT customer_id) AS count FROM visits
-      WHERE visit_date >= ? AND visit_date < ?
+      WHERE visit_date >= ? AND visit_date < ? AND ${notCancelled('visits')}
       AND customer_id IN (
-        SELECT customer_id FROM visits WHERE visit_date < ? GROUP BY customer_id
+        SELECT customer_id FROM visits
+        WHERE visit_date < ? AND ${notCancelled('visits')} GROUP BY customer_id
       )
     ''', [startDate, endDate, startDate])).first;
 
@@ -119,7 +122,7 @@ class ReportDao {
              COALESCE(SUM(final_total), 0) AS sales,
              COUNT(*) AS visits
       FROM visits
-      WHERE visit_date >= ? AND visit_date < ?
+      WHERE visit_date >= ? AND visit_date < ? AND ${notCancelled('visits')}
       GROUP BY DATE(visit_date)
       ORDER BY date ASC
     ''', [startDate, endDate]);
@@ -176,7 +179,7 @@ class ReportDao {
              THEN SUM(vs.total) * 1.0 / SUM(vs.quantity) ELSE 0 END AS avg_price
       FROM visit_services vs
       JOIN visits v ON v.id = vs.visit_id
-      WHERE v.visit_date >= ? AND v.visit_date < ?
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
       GROUP BY vs.category_name_snapshot
       ORDER BY $order DESC
       LIMIT $limit
@@ -214,7 +217,7 @@ class ReportDao {
              THEN SUM(vs.total) * 1.0 / SUM(vs.quantity) ELSE 0 END AS avg_price
       FROM visit_services vs
       JOIN visits v ON v.id = vs.visit_id
-      WHERE v.visit_date >= ? AND v.visit_date < ?
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
         AND vs.category_name_snapshot = ?
       GROUP BY name, is_no_type
       ORDER BY $order DESC
@@ -242,7 +245,11 @@ class ReportDao {
       'avg': 'avg_price',
     }, 'revenue');
 
-    final wheres = <String>['v.visit_date >= ?', 'v.visit_date < ?'];
+    final wheres = <String>[
+      'v.visit_date >= ?',
+      'v.visit_date < ?',
+      notCancelled('v'),
+    ];
     final args = <dynamic>[startDate, endDate];
     if (categoryName != null) {
       wheres.add('vs.category_name_snapshot = ?');
@@ -312,11 +319,11 @@ class ReportDao {
         SELECT v2.customer_id AS cid, SUM(w.amount) AS wo
         FROM write_offs w
         JOIN visits v2 ON v2.id = w.visit_id
-        WHERE v2.visit_date >= ? AND v2.visit_date < ?
+        WHERE v2.visit_date >= ? AND v2.visit_date < ? AND ${notCancelled('v2')}
           AND w.reversed_date IS NULL
         GROUP BY v2.customer_id
       ) woq ON woq.cid = c.id
-      WHERE v.visit_date >= ? AND v.visit_date < ?
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
       GROUP BY c.id
       ORDER BY $order DESC
       LIMIT $limit
@@ -334,7 +341,7 @@ class ReportDao {
         MAX(visit_date) AS last_visit,
         MIN(visit_date) AS first_visit
       FROM visits
-      WHERE customer_id = ?
+      WHERE customer_id = ? AND ${notCancelled('visits')}
     ''', [customerId])).first;
     return result;
   }

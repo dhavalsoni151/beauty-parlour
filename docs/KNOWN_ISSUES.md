@@ -23,9 +23,7 @@ Task 1.2 stops bills being edited while written off or reduced below the amount 
 
 ## Missing actions
 
-- A visit or payment can't be cancelled or corrected.
 - A deactivated customer can't be reactivated.
-- The bill screen doesn't show write-off details.
 - Tapping an appointment notification doesn't open the appointment.
 
 ## Cleanup
