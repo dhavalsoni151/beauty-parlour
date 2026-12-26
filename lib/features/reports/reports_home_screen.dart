@@ -276,7 +276,9 @@ class _FinancialTab extends StatelessWidget {
                   isBold: true, isLarge: true),
               const SizedBox(height: 6),
               const Text(
-                'Pending and written-off amounts are NOT counted as collected cash.',
+                'Collected money counts on the day it was paid, so it can include '
+                'older bills. Pending and written-off amounts are NOT counted as '
+                'collected cash.',
                 style: TextStyle(fontSize: 11, color: AppColors.textHint),
               ),
             ],
