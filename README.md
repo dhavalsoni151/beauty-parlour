@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 9.4 (Campaigns & review requests), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 9.5 (Shareable price list), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 9.5 (Shareable price list), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 10.1 (Report comparison & export), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 91 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (292 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 93 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (295 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -86,6 +86,7 @@ All of these are already built. The prompts are for checking and improving them,
 ##### Feature 8: Customer Reminders — built
 * Find customers who are due for a service again or haven't visited recently, then review and share a message.
 * Nothing is sent automatically. Recently contacted customers are hidden for 15 days by default.
+* Share a price list as a PDF.
 * Send festival messages one customer at a time, and ask each customer once for a Google review.
 * Remind a customer about everything they owe from Pending Payments, and greet customers on their birthday with an optional offer. The parlour can change the wording.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 8 (Customer Reminders) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
@@ -300,7 +301,7 @@ A task is only ✅ DONE when:
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
-| Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
+| Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/9 tasks |

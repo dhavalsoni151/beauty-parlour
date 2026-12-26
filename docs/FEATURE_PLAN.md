@@ -276,9 +276,9 @@ Bring customers back and win new ones.
   * [x] ✅ DONE 9.4.2: Ask for a Google review
     * *Prompt:* "Add a review link setting and a share action after a visit. Ask each customer only once. Update 9.4.2 status."
 
-* **Task 9.5: Shareable price list** — ⬜ TODO
+* **Task 9.5: Shareable price list** — ✅ DONE
   **Task Prompt:** "Complete Task 9.5 (subtask 9.5.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 9.5.1: Create the price list
+  * [x] ✅ DONE 9.5.1: Create the price list
     * *Prompt:* "Build an image or PDF of active services by category, with parlour details, and let the user choose categories. Get approval before adding a package. Update 9.5.1 status."
 
 ---

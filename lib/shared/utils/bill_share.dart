@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -7,6 +6,7 @@ import '../../core/models/visit_models.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import 'bill_receipt.dart';
+import 'brand_pdf.dart';
 import 'whatsapp_share.dart';
 
 /// Lets the user send a saved bill as a message or as a PDF receipt.
@@ -48,14 +48,7 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
       );
       return;
     }
-    final logo = brand.logoAsset;
-    final pdf = await buildReceiptPdf(
-      visit: visit,
-      brand: brand,
-      regular: await rootBundle.load('assets/fonts/Roboto-Regular.ttf'),
-      bold: await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
-      logo: logo == null ? null : (await rootBundle.load(logo)).buffer.asUint8List(),
-    );
+    final pdf = await buildReceiptPdf(await BrandPdf.load(brand), visit);
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(pdf, mimeType: 'application/pdf')],
