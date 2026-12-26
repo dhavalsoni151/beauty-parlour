@@ -231,6 +231,37 @@ class Appointment {
 
   bool get hasPackage => packageId != null;
 
+  /// How long an appointment is taken to last when its length is not known.
+  static const defaultMinutes = 30;
+
+  /// Minutes after midnight for a time such as `14:30`.
+  static int minutesOf(String time) {
+    final parts = time.split(':');
+    return (int.tryParse(parts.first) ?? 0) * 60 +
+        (parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0);
+  }
+
+  /// The opposite of [minutesOf]. Nothing runs past the end of the day.
+  static String timeOf(int minutes) {
+    final m = minutes.clamp(0, 24 * 60 - 1);
+    return '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+  }
+
+  int get startMinutes => minutesOf(startTime);
+
+  /// The end time, or [defaultMinutes] after the start when there is none.
+  int get endMinutes {
+    final end = endTime == null ? 0 : minutesOf(endTime!);
+    return end > startMinutes ? end : startMinutes + defaultMinutes;
+  }
+
+  /// Whether both are on the same day and share some time. One may start the
+  /// moment the other ends.
+  bool overlaps(Appointment other) =>
+      appointmentDate == other.appointmentDate &&
+      startMinutes < other.endMinutes &&
+      other.startMinutes < endMinutes;
+
   factory Appointment.fromMap(Map<String, dynamic> map) {
     return Appointment(
       id: map['id'] as int?,

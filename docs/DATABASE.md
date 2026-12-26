@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **15**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **16**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -74,17 +74,18 @@ Things to know:
 | 13 | When a customer usually needs a service again (`services.return_after_days`) |
 | 14 | Daily cash closings (`cash_closings`) |
 | 15 | Beauty details and referrals on customers |
+| 16 | How long a service takes (`services.duration_minutes`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV16`, calling `_createTablesV15` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 16`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV17`, calling `_createTablesV16` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 17`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 15. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from version 16. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 

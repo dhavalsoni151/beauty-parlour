@@ -82,8 +82,14 @@ final GoRouter _router = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) {
         final customerId = s.uri.queryParameters['customerId'];
+        // Minutes after midnight.
+        final time = int.tryParse(s.uri.queryParameters['time'] ?? '');
         return AppointmentFormScreen(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
+          initialDate: DateTime.tryParse(s.uri.queryParameters['date'] ?? ''),
+          initialTime: time == null
+              ? null
+              : TimeOfDay(hour: time ~/ 60, minute: time % 60),
         );
       },
     ),

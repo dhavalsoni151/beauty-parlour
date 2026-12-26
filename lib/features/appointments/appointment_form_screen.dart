@@ -23,7 +23,18 @@ class AppointmentFormScreen extends StatefulWidget {
   /// the form opens with this customer already selected.
   final int? preselectedCustomerId;
 
-  const AppointmentFormScreen({super.key, this.appointmentId, this.preselectedCustomerId});
+  /// The day and time a new appointment starts with, when booked from the
+  /// calendar.
+  final DateTime? initialDate;
+  final TimeOfDay? initialTime;
+
+  const AppointmentFormScreen({
+    super.key,
+    this.appointmentId,
+    this.preselectedCustomerId,
+    this.initialDate,
+    this.initialTime,
+  });
 
   @override
   State<AppointmentFormScreen> createState() => _AppointmentFormScreenState();
@@ -64,12 +75,17 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     DateTime.now().add(const Duration(minutes: 30)),
   );
   int? _reminderMinutesBefore = 30;
+
+  /// Minutes taken by each service that has a duration, by service id.
+  Map<int, int> _durations = {};
   bool _isSaving = false;
   Appointment? _existingAppointment;
 
   @override
   void initState() {
     super.initState();
+    _appointmentDate = widget.initialDate ?? _appointmentDate;
+    _startTime = widget.initialTime ?? _startTime;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) loadData(_loadInitialData);
     });
@@ -90,6 +106,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     customerProvider.throwIfLoadFailed();
     categoryProvider.throwIfLoadFailed();
 
+    _durations = await _serviceDao.getDurations();
     _customers = List<Customer>.from(customerProvider.allCustomers);
     _categories = List<Category>.from(categoryProvider.categories);
 
@@ -259,19 +276,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     try {
       final appointmentDate = _dateOnly(_appointmentDate);
       final startTime = _timeOnly(_startTime);
-      final slotTaken = await context.read<AppointmentProvider>().isSlotTaken(
-            _appointmentDate,
-            startTime,
-            excludeId: _existingAppointment?.id,
-          );
-      if (slotTaken && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Warning: another pending appointment already exists for this slot.'),
-          ),
-        );
-      }
-
       final firstService = _selectedServices.first;
       double? packageNormalTotal;
       double? packagePrice;
@@ -295,7 +299,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         serviceNameSnapshot: firstService.serviceName,
         appointmentDate: appointmentDate,
         startTime: startTime,
-        endTime: _existingAppointment?.endTime,
+        endTime: _endTime,
         status: _existingAppointment?.status ?? AppointmentStatus.pending,
         notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
         visitId: _existingAppointment?.visitId,
@@ -335,6 +339,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
       if (!mounted) return;
       final provider = context.read<AppointmentProvider>();
+      if (appointment.status == AppointmentStatus.pending) {
+        final others = await provider.getOverlapping(appointment);
+        if (!mounted || (others.isNotEmpty && !await _confirmOverlap(others))) return;
+      }
       if (_existingAppointment == null) {
         await provider.addAppointment(appointment, services: serviceRows);
       } else {
@@ -349,6 +357,37 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       if (mounted) setState(() => _isSaving = false);
     }
   }
+
+  Future<bool> _confirmOverlap(List<Appointment> others) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Time Already Booked'),
+          content: SingleChildScrollView(
+            child: Text([
+              'This appointment overlaps with:',
+              for (final a in others)
+                '• ${a.startTime} - ${Appointment.timeOf(a.endMinutes)} '
+                    '${a.customerName ?? ''} (${a.serviceNameSnapshot})',
+            ].join('\n')),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Go Back')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Book Anyway')),
+          ],
+        ),
+      ) ??
+      false;
+
+  /// Minutes the chosen services take together. Those without a duration add
+  /// nothing.
+  int get _totalMinutes => _selectedServices.fold(
+      0, (sum, item) => sum + (_durations[item.serviceId] ?? 0) * item.quantity);
+
+  /// When the appointment ends, or null if no chosen service has a duration.
+  String? get _endTime => _totalMinutes == 0
+      ? null
+      : Appointment.timeOf(_startTime.hour * 60 + _startTime.minute + _totalMinutes);
 
   double get _selectedServicesTotal =>
       _selectedServices.fold(0, (sum, item) => sum + item.total);
@@ -800,6 +839,16 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           label: 'Start Time',
                           value: _timeOnly(_startTime),
                           onTap: _pickTime,
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _endTime == null
+                                ? 'To see an end time, set the time taken for these services.'
+                                : 'Ends at $_endTime ($_totalMinutes minutes)',
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          ),
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<int?>(
