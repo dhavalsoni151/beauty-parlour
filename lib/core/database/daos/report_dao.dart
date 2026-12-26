@@ -1,4 +1,5 @@
 import '../app_database.dart';
+import 'bill_state.dart';
 
 /// All reporting/analytics done via SQL aggregation (COUNT / SUM / GROUP BY) —
 /// never by loading rows into Dart. Service-level grouping keys on service_id
@@ -21,6 +22,30 @@ class ReportDao {
 
   // ── Financial summary / P&L ───────────────────────────────────────────────
 
+  /// Money counts on the day it was paid, even when the visit was earlier.
+  /// Every report of money received uses this, so they agree.
+  ///
+  /// Imported bills can have a paid total without the payments behind it. That
+  /// money counts on the day of the visit, with the method "Other".
+  static const _paymentsReceived = '''
+      FROM (
+        SELECT p.payment_date AS paid_on, p.amount, p.payment_method
+        FROM payments p
+        JOIN visits v ON v.id = p.visit_id
+        UNION ALL
+        SELECT visit_date, unrecorded, 'OTHER'
+        FROM (
+          SELECT v.visit_date, v.total_paid - (
+            SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+            WHERE p.visit_id = v.id
+          ) AS unrecorded
+          FROM visits v
+        )
+        WHERE unrecorded > ${BillState.tolerance}
+      ) p
+      WHERE DATE(p.paid_on) >= DATE(?) AND DATE(p.paid_on) < DATE(?)
+  ''';
+
   Future<Map<String, dynamic>> getDashboardStats(
       String startDate, String endDate) async {
     final db = await AppDatabase.instance.database;
@@ -31,10 +56,13 @@ class ReportDao {
         COALESCE(SUM(subtotal), 0) AS gross_sales,
         COALESCE(SUM(discount_amount), 0) AS total_discounts,
         COALESCE(SUM(final_total), 0) AS net_sales,
-        COALESCE(SUM(total_paid), 0) AS collected,
         COALESCE(SUM(pending_amount), 0) AS pending
       FROM visits
       WHERE visit_date >= ? AND visit_date < ?
+    ''', [startDate, endDate])).first;
+
+    final payments = (await db.rawQuery('''
+      SELECT COALESCE(SUM(p.amount), 0) AS collected $_paymentsReceived
     ''', [startDate, endDate])).first;
 
     final writtenOff = (await db.rawQuery('''
@@ -65,7 +93,7 @@ class ReportDao {
     ''', [startDate, endDate, startDate])).first;
 
     final grossSales = (sales['gross_sales'] as num? ?? 0).toDouble();
-    final collected = (sales['collected'] as num? ?? 0).toDouble();
+    final collected = (payments['collected'] as num? ?? 0).toDouble();
     final totalExpenses = (expenses['total_expenses'] as num? ?? 0).toDouble();
 
     return {
@@ -102,9 +130,7 @@ class ReportDao {
     final db = await AppDatabase.instance.database;
     return db.rawQuery('''
       SELECT p.payment_method, COALESCE(SUM(p.amount), 0) AS total
-      FROM payments p
-      JOIN visits v ON v.id = p.visit_id
-      WHERE v.visit_date >= ? AND v.visit_date < ?
+      $_paymentsReceived
       GROUP BY p.payment_method
       ORDER BY total DESC
     ''', [startDate, endDate]);

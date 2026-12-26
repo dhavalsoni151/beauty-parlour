@@ -64,11 +64,11 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 | --- | --- |
 | Gross sales | Subtotals before discount |
 | Net sales | Final totals after discount |
-| Collected | Amount paid on visits in the period |
+| Collected | Payments received in the period |
 | Profit | Collected − expenses |
 | Returning customers | Visited in the period and also before it |
 
-**Collected is grouped by visit date, not payment date.** If a customer pays today for last month's visit, the money counts towards last month.
+**Collected and profit use the payment date.** If a customer pays today for last month's visit, the money counts today. Sales, pending and written-off amounts stay with the visit date, so collected plus pending may not equal net sales for a period. The Customers report is about each customer's visits in the period, so its collected amount is what has been paid for those visits.
 
 ## Customer reminders
 

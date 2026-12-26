@@ -2,9 +2,9 @@
 **Last Updated:** 2026-12-26
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
-**Active Phase:** Phase 3 — Security & Data Integrity
-**Last Completed:** Task 3.2 (Database integrity), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 3.3 (Money collected by date). Subtasks 2.1.1 and 2.2.2 wait for the owner
+**Active Phase:** Phase 4 — Everyday Workflow Gaps
+**Last Completed:** Task 3.3 (Money collected by date), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 4.1 (Fix mistakes in bills). Subtasks 2.1.1 and 2.2.2 wait for the owner
 
 ---
 
@@ -34,7 +34,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 163 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (109 passing)
+* **Test:** `flutter test` (112 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -72,7 +72,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 7: Dashboard & Reports — built
 * See today's and this month's figures, plus seven reports: Financial, Services, Customers, Expenses, Birthdays, Appointments and Packages.
-* Collected money is currently grouped by visit date (see Q3).
+* Collected money and profit count on the day of payment. Sales, pending and written-off amounts count on the day of the visit.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 7 (Dashboard & Reports) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
 ##### Feature 8: Customer Reminders — built
@@ -270,7 +270,7 @@ A task is only ✅ DONE when:
 | ------ | ------ | ------ | ------ |
 | Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
-| Phase 3 | Security & Data Integrity | 🔄 IN PROGRESS | 2/3 tasks |
+| Phase 3 | Security & Data Integrity | ✅ DONE | 3/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
 | Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
@@ -378,7 +378,7 @@ Put the branch policy, automatic checks and release signing in place.
 
 ---
 
-##### Phase 3: Security & Data Integrity — 🔄 IN PROGRESS
+##### Phase 3: Security & Data Integrity — ✅ DONE
 Protect customer data and make figures dependable.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 3 task by task in order (3.1 → 3.3) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 3 statuses and the top handoff block."
@@ -401,9 +401,9 @@ Protect customer data and make figures dependable.
   * [x] ✅ DONE 3.2.3: Complete the delete checks
     * *Prompt:* "Block deleting services and service types that are used in packages or appointments, as well as past visits. Add tests. Update 3.2.3 status."
 
-* **Task 3.3: Money collected by date** *(Depends on: 1.4, Q3)* — ⬜ TODO
+* **Task 3.3: Money collected by date** *(Depends on: 1.4, Q3)* — ✅ DONE
   **Task Prompt:** "Complete Task 3.3 (subtask 3.3.1) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 3.3.1: Apply the agreed reporting rule
+  * [x] ✅ DONE 3.3.1: Apply the agreed reporting rule
     * *Prompt:* "Apply the decision from Q3 to the dashboard, financial report and payment breakdown so they all agree. Add tests. Update 3.3.1 status."
 
 ---
@@ -470,7 +470,7 @@ Make the code easier to maintain, then release.
 ##### Questions
 * [x] **Q1:** When a written-off bill is edited, what should happen? **Answer: block it until the write-off is reversed.** Reversing is added in Subtask 1.2.1.
 * [x] **Q2:** When a bill is reduced below the amount already paid, what should happen? **Answer: block it with a message.**
-* [ ] **Q3:** Should collected money and profit count on the day of payment or the day of the visit? *Suggested: day of payment. It is day of visit now.*
+* [x] **Q3:** Should collected money and profit count on the day of payment or the day of the visit? **Provisional answer (the suggestion): the day of payment.**
 * [ ] **Q4:** Is the out-of-scope list in Section 5 correct?
 * [ ] **Q5:** Once `prod` exists, should `main` be kept, renamed or removed? *Suggested: remove it after releases build from `prod`.*
 * [x] **Q6:** Should bills use whole rupees or allow paise? **Answer: whole rupees only, rounding the final total.**
