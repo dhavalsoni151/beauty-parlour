@@ -281,9 +281,9 @@ class _QuickActions extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: a.$3.withOpacity(0.1),
+                  color: a.$3.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: a.$3.withOpacity(0.25)),
+                  border: Border.all(color: a.$3.withValues(alpha: 0.25)),
                 ),
                 child: Column(
                   children: [
@@ -525,7 +525,7 @@ class _SalesTrendChart extends StatelessWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.divider, strokeWidth: 1),
+                  getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.divider, strokeWidth: 1),
                 ),
                 titlesData: FlTitlesData(
                   leftTitles: AxisTitles(
@@ -538,9 +538,9 @@ class _SalesTrendChart extends StatelessWidget {
                       ),
                     ),
                   ),
-                  bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 ),
                 borderData: FlBorderData(show: false),
                 minY: 0,
@@ -555,7 +555,7 @@ class _SalesTrendChart extends StatelessWidget {
                     belowBarData: BarAreaData(
                       show: true,
                       gradient: LinearGradient(
-                        colors: [AppColors.primary.withOpacity(0.3), AppColors.primary.withOpacity(0)],
+                        colors: [AppColors.primary.withValues(alpha: 0.3), AppColors.primary.withValues(alpha: 0)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -623,7 +623,7 @@ class _TopServicesChart extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: maxRevenue > 0 ? revenue / maxRevenue : 0,
-                      backgroundColor: color.withOpacity(0.15),
+                      backgroundColor: color.withValues(alpha: 0.15),
                       valueColor: AlwaysStoppedAnimation(color),
                       minHeight: 6,
                     ),
@@ -801,7 +801,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -869,11 +869,11 @@ class _MonthlyAnniversaryRemindersCardState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(Icons.event_repeat_rounded, color: AppColors.primary),
-              const SizedBox(width: 8),
-              const Expanded(
+              Icon(Icons.event_repeat_rounded, color: AppColors.primary),
+              SizedBox(width: 8),
+              Expanded(
                 child: Text('Monthly Reminders (Same Date Last Month)',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               ),

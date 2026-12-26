@@ -69,7 +69,6 @@ class AppTheme {
         onSecondary: Colors.white,
         secondaryContainer: AppColors.secondaryContainer,
         surface: AppColors.surface,
-        background: AppColors.background,
         error: AppColors.error,
       ),
       fontFamily: 'Roboto',
@@ -93,7 +92,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: AppColors.divider, width: 1),
+          side: const BorderSide(color: AppColors.divider, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),

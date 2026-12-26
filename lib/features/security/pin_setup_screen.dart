@@ -65,7 +65,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.lock_rounded, size: 48, color: AppColors.primary),
+              const Icon(Icons.lock_rounded, size: 48, color: AppColors.primary),
               const SizedBox(height: 16),
               Text(
                 _isConfirming ? 'Confirm your PIN' : 'Create a $kPinLength-digit PIN',
@@ -73,10 +73,10 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                     fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'You will be asked for this PIN every time you open the app.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),

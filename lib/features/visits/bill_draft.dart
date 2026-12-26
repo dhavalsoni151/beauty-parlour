@@ -1,0 +1,260 @@
+import '../../core/models/appointment_models.dart';
+import '../../core/models/customer_models.dart';
+import '../../core/models/package_models.dart';
+import '../../core/models/visit_models.dart';
+import '../../core/utils/bill_math.dart';
+
+/// One service on a bill.
+class BillLine {
+  final Service service;
+  double price;
+  int quantity;
+
+  /// Set when this line came with a package. [normalPrice] then keeps the
+  /// service's own price, to show beside the package [price].
+  final int? packageId;
+  final double? normalPrice;
+
+  BillLine({
+    required this.service,
+    required this.price,
+    this.quantity = 1,
+    this.packageId,
+    this.normalPrice,
+  });
+
+  BillLine._saved(VisitService s, {required this.price})
+    : service = Service(
+        id: s.serviceId,
+        categoryId: s.categoryId ?? 0,
+        serviceTypeId: s.serviceTypeId,
+        name: s.serviceNameSnapshot,
+        defaultPrice: s.price,
+        createdDate: DateTime.now().toIso8601String(),
+        categoryName: s.categoryNameSnapshot,
+        serviceTypeName: s.serviceTypeNameSnapshot,
+      ),
+      quantity = s.quantity,
+      packageId = s.isPackageItem ? s.packageId : null,
+      normalPrice = s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null;
+
+  bool get isPackageItem => packageId != null;
+  double get total => price * quantity;
+
+  VisitService toVisitService(String createdAt) => VisitService(
+    visitId: 0,
+    serviceId: service.id,
+    // 0 stands for a category that no longer exists.
+    categoryId: service.categoryId == 0 ? null : service.categoryId,
+    serviceTypeId: service.serviceTypeId,
+    serviceNameSnapshot: service.name,
+    categoryNameSnapshot: service.categoryName ?? '',
+    serviceTypeNameSnapshot: service.serviceTypeName,
+    price: price,
+    quantity: quantity,
+    total: total,
+    createdAt: createdAt,
+    isPackageItem: isPackageItem,
+    packageId: packageId,
+    normalPriceSnapshot: normalPrice,
+  );
+}
+
+/// A bill while it is being made or edited, and the rules for its amounts.
+/// It knows nothing about the screen or the database.
+class BillDraft {
+  /// The saved bill being edited, or null for a new one. Payments already on it
+  /// are kept, so [paid] doesn't change.
+  final Visit? editing;
+  final List<BillLine> lines;
+
+  /// Only one package per bill. Its services are in [lines]; others can be added
+  /// beside them.
+  Package? package;
+  DiscountType discountType = DiscountType.fixed;
+  double discountValue = 0;
+  double paid = 0;
+
+  BillDraft() : editing = null, lines = [];
+
+  BillDraft.edit(Visit visit)
+    : editing = visit,
+      lines = [for (final s in visit.services) BillLine._saved(s, price: s.price)],
+      discountType = visit.discountType,
+      discountValue = limitDiscountValue(visit.discountType, visit.discountValue, visit.subtotal),
+      paid = visit.totalPaid {
+    if (visit.hasPackage) {
+      package = _savedPackage(
+        visit.packageId,
+        visit.packageNameSnapshot,
+        visit.packagePrice,
+        visit.createdDate,
+      );
+    }
+  }
+
+  /// A new bill for the [services] booked in [appointment].
+  BillDraft.fromAppointment(Appointment appointment, List<VisitService> services)
+    : editing = null,
+      lines = [
+        for (final s in services)
+          BillLine._saved(s, price: s.isPackageItem ? s.price : s.price.roundToDouble()),
+      ] {
+    if (appointment.hasPackage) {
+      package = _savedPackage(
+        appointment.packageId,
+        appointment.packageNameSnapshot,
+        appointment.packagePrice,
+        DateTime.now().toIso8601String(),
+      );
+    }
+  }
+
+  /// The package as it was when the bill or appointment was saved, never as it
+  /// is now, so later changes to it don't alter an old bill.
+  Package _savedPackage(int? id, String? name, double? price, String createdDate) => Package(
+    id: id,
+    name: name ?? 'Package',
+    packagePrice: price ?? 0,
+    startDate: '',
+    expiryDate: '',
+    createdDate: createdDate,
+    services: [
+      for (final line in lines.where((l) => l.packageId == id))
+        PackageService(
+          packageId: id!,
+          serviceId: line.service.id,
+          categoryId: line.service.categoryId,
+          serviceTypeId: line.service.serviceTypeId,
+          categoryNameSnapshot: line.service.categoryName ?? '',
+          serviceTypeNameSnapshot: line.service.serviceTypeName,
+          serviceNameSnapshot: line.service.name,
+          normalPrice: line.normalPrice ?? line.price,
+          packageServiceAmount: line.price,
+          quantity: line.quantity,
+        ),
+    ],
+  );
+
+  bool get isEditing => editing != null;
+
+  // ─── Services ─────────────────────────────────────────────────
+
+  BillLine? lineFor(Service service) => lines.where((l) => l.service.id == service.id).firstOrNull;
+
+  /// Adds [service], or removes it. Removing one that came with the package
+  /// removes the whole package.
+  void toggle(Service service) {
+    final line = lineFor(service);
+    if (line == null) {
+      lines.add(BillLine(service: service, price: service.defaultPrice.roundToDouble()));
+    } else if (line.isPackageItem) {
+      removePackage();
+    } else {
+      lines.remove(line);
+    }
+  }
+
+  void removePackage() {
+    lines.removeWhere((l) => l.isPackageItem);
+    package = null;
+  }
+
+  /// Puts [chosen] and its services on the bill, in place of any other package.
+  void applyPackage(Package chosen) {
+    removePackage();
+    package = chosen;
+    for (final s in chosen.services) {
+      lines.add(
+        BillLine(
+          service: Service(
+            id: s.serviceId,
+            categoryId: s.categoryId ?? 0,
+            serviceTypeId: s.serviceTypeId,
+            name: s.serviceNameSnapshot,
+            defaultPrice: s.normalPrice,
+            createdDate: DateTime.now().toIso8601String(),
+            categoryName: s.categoryNameSnapshot,
+            serviceTypeName: s.serviceTypeNameSnapshot,
+          ),
+          price: s.packageServiceAmount,
+          quantity: s.quantity,
+          packageId: chosen.id,
+          normalPrice: s.normalPrice,
+        ),
+      );
+    }
+  }
+
+  /// What the services of [package] normally cost, and what this bill charges.
+  ({double normal, double charged, double discount}) packageAmounts(Package package) {
+    final charged = lines
+        .where((l) => l.packageId == package.id)
+        .fold(0.0, (sum, l) => sum + l.total);
+    return (normal: package.normalTotal, charged: charged, discount: package.normalTotal - charged);
+  }
+
+  // ─── Amounts ──────────────────────────────────────────────────
+
+  double get subtotal => lines.fold(0, (sum, l) => sum + l.total);
+
+  ({double discount, double total}) get _totals => billTotals(
+    subtotal: subtotal,
+    type: discountType,
+    value: discountValue,
+    alreadyPaid: isEditing ? paid : 0,
+  );
+
+  double get discountAmount => _totals.discount;
+  double get total => _totals.total;
+  double get pending => (total - paid).clamp(0, double.infinity);
+
+  PaymentStatus get status {
+    if (paid >= total) return PaymentStatus.paid;
+    return paid > 0 ? PaymentStatus.partiallyPaid : PaymentStatus.pending;
+  }
+
+  void setDiscountType(DiscountType type) {
+    discountType = type;
+    discountValue = 0;
+  }
+
+  void setDiscount(double value) =>
+      discountValue = limitDiscountValue(discountType, value, subtotal);
+
+  void setPaid(double value) => paid = value.clamp(0.0, total);
+
+  // ─── Saving ───────────────────────────────────────────────────
+
+  /// The bill to save. [validPackage] is [package] as checked just before
+  /// saving. The bill may have become smaller since the discount or payment was
+  /// entered, so both are limited again.
+  Visit toVisit({
+    required int customerId,
+    required String visitDate,
+    required String createdDate,
+    Package? validPackage,
+  }) {
+    final amounts = validPackage == null ? null : packageAmounts(validPackage);
+    return Visit(
+      id: editing?.id,
+      customerId: customerId,
+      visitDate: visitDate,
+      subtotal: subtotal,
+      discountType: discountType,
+      discountValue: limitDiscountValue(discountType, discountValue, subtotal),
+      discountAmount: discountAmount,
+      finalTotal: total,
+      totalPaid: paid.clamp(0.0, total),
+      pendingAmount: pending,
+      paymentStatus: status,
+      notes: editing?.notes,
+      createdDate: createdDate,
+      packageId: package?.id,
+      packageNameSnapshot: validPackage?.name,
+      packageNormalTotal: amounts?.normal,
+      packagePrice: amounts?.charged,
+      packageDiscount: amounts?.discount,
+    );
+  }
+}

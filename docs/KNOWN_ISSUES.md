@@ -27,5 +27,5 @@ Task 1.2 stops bills being edited while written off or reduced below the amount 
 - Remove the project `.zip` and `Notes.txt` from the repository.
 - Regenerate `pubspec.lock` and the Windows plugin files, which still mention Firebase.
 - Remove the unused `uuid` dependency. `excel` is also unused, but is kept for the planned report export.
-- Split `new_visit_screen.dart` and `reports_home_screen.dart`, and move billing calculations out of the UI.
+- The analyzer's 64 notes all say that Flutter's Material widgets moved to the `material_ui` package. Moving needs the owner's approval to add it: `dart fix --apply --code=migrate_design_widgets`.
 - Replace deprecated Flutter and `share_plus` calls.

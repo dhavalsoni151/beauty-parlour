@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
@@ -9,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/service_dialog.dart';
 
 class ServicesScreen extends StatefulWidget {
   final int? initialCategoryId;
@@ -26,10 +26,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final services = context.read<ServiceProvider>();
       await context.read<CategoryProvider>().loadCategories();
-      await context.read<ServiceProvider>().loadServices();
-      if (widget.initialCategoryId != null) {
-        context.read<ServiceProvider>().filterByCategory(widget.initialCategoryId);
+      await services.loadServices();
+      if (mounted && widget.initialCategoryId != null) {
+        services.filterByCategory(widget.initialCategoryId);
       }
     });
   }
@@ -114,7 +115,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     subtitle: 'Add services to start billing customers',
                     icon: Icons.spa_rounded,
                     actionLabel: 'Add Service',
-                    onAction: () => _showServiceDialog(context),
+                    onAction: () => showServiceDialog(context),
                   );
                 }
                 return ListView.separated(
@@ -126,7 +127,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     selectionMode: _selectionMode,
                     selected: _selectedIds.contains(services[i].id),
                     onSelectToggle: () => _toggleSelected(services[i].id!),
-                    onEdit: () => _showServiceDialog(context, services[i]),
+                    onEdit: () => showServiceDialog(context, existing: services[i]),
                     onToggle: () =>
                         trySave(context, () => provider.toggleActive(services[i])),
                     onToggleFavorite: () =>
@@ -142,7 +143,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       floatingActionButton: _selectionMode
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => _showServiceDialog(context),
+              onPressed: () => showServiceDialog(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add Service'),
             ),
@@ -195,183 +196,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         checkmarkColor: Colors.white,
         side: BorderSide(color: selected ? AppColors.primary : AppColors.divider),
-      ),
-    );
-  }
-
-  static const _typesNotLoaded =
-      'The service types could not be loaded. Please try again.';
-
-  Future<void> _showServiceDialog(BuildContext context, [Service? existing]) async {
-    final catProvider = context.read<CategoryProvider>();
-    final cats = catProvider.activeCategories;
-    if (cats.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add a category first')),
-      );
-      return;
-    }
-
-    final nameCtrl = TextEditingController(text: existing?.name ?? '');
-    final priceCtrl =
-        TextEditingController(text: existing?.defaultPrice.toStringAsFixed(0) ?? '');
-    final descCtrl = TextEditingController(text: existing?.description ?? '');
-    final orderCtrl = TextEditingController(
-        text: existing != null ? existing.displayOrder.toString() : '');
-    int? selectedCategoryId = existing?.categoryId ?? cats.first.id;
-    int? selectedTypeId = existing?.serviceTypeId;
-    var types = <ServiceType>[];
-    if (selectedCategoryId != null) {
-      final loaded = await trySave(
-          context,
-          () async => types =
-              await catProvider.getServiceTypesForCategory(selectedCategoryId!),
-          failure: _typesNotLoaded);
-      if (!loaded) return;
-    }
-    final formKey = GlobalKey<FormState>();
-    final now = DateTime.now().toIso8601String();
-
-    if (!context.mounted) return;
-    await showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          // Load service types for the currently selected category.
-          Future<void> reloadTypes(int categoryId) async {
-            var loaded = <ServiceType>[];
-            await trySave(
-                ctx,
-                () async => loaded =
-                    await catProvider.getServiceTypesForCategory(categoryId),
-                failure: _typesNotLoaded);
-            // The dialog may be closed, or another category chosen since.
-            if (!ctx.mounted || selectedCategoryId != categoryId) return;
-            setDialogState(() {
-              types = loaded;
-              if (selectedTypeId != null &&
-                  !types.any((t) => t.id == selectedTypeId)) {
-                selectedTypeId = null;
-              }
-            });
-          }
-
-          return AlertDialog(
-            title: Text(existing != null ? 'Edit Service' : 'New Service'),
-            content: Form(
-              key: formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DropdownButtonFormField<int>(
-                      value: selectedCategoryId,
-                      decoration: const InputDecoration(labelText: 'Category *'),
-                      items: cats
-                          .map((c) => DropdownMenuItem<int>(
-                              value: c.id!, child: Text(c.name)))
-                          .toList(),
-                      onChanged: (v) {
-                        setDialogState(() {
-                          selectedCategoryId = v;
-                          selectedTypeId = null;
-                          types = [];
-                        });
-                        if (v != null) reloadTypes(v);
-                      },
-                      validator: (v) => v == null ? 'Required' : null,
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<int?>(
-                      value: selectedTypeId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                          labelText: 'Service Type (Optional)'),
-                      items: [
-                        const DropdownMenuItem<int?>(
-                            value: null, child: Text('None (directly under category)')),
-                        ...types.map((t) => DropdownMenuItem<int?>(
-                            value: t.id, child: Text(t.name))),
-                      ],
-                      onChanged: (v) =>
-                          setDialogState(() => selectedTypeId = v),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Service Name *'),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Required' : null,
-                      autofocus: true,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: priceCtrl,
-                      decoration: const InputDecoration(
-                          labelText: 'Default Price (₹) *', prefixText: '₹ '),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      validator: (v) {
-                        if (v == null || v.isEmpty) return 'Required';
-                        final parsed = double.tryParse(v);
-                        if (parsed == null) return 'Invalid';
-                        if (parsed < 0) return 'Must be >= 0';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: descCtrl,
-                      decoration: const InputDecoration(
-                          labelText: 'Description (Optional)'),
-                      maxLines: 2,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: orderCtrl,
-                      decoration: const InputDecoration(
-                          labelText: 'Display Order (Optional)'),
-                      keyboardType: TextInputType.number,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel')),
-              DialogSaveButton(
-                label: existing != null ? 'Save' : 'Add',
-                onSave: () async {
-                  if (!formKey.currentState!.validate()) return false;
-                  final svc = Service(
-                    id: existing?.id,
-                    categoryId: selectedCategoryId!,
-                    serviceTypeId: selectedTypeId,
-                    name: nameCtrl.text.trim(),
-                    defaultPrice: double.parse(priceCtrl.text),
-                    description: descCtrl.text.trim().isEmpty
-                        ? null
-                        : descCtrl.text.trim(),
-                    createdDate: existing?.createdDate ?? now,
-                    isActive: existing?.isActive ?? true,
-                    displayOrder: int.tryParse(orderCtrl.text.trim()) ??
-                        existing?.displayOrder ??
-                        0,
-                  );
-                  final provider = ctx.read<ServiceProvider>();
-                  if (existing != null) {
-                    await provider.updateService(svc);
-                  } else {
-                    await provider.addService(svc);
-                  }
-                  return true;
-                },
-              ),
-            ],
-          );
-        },
       ),
     );
   }

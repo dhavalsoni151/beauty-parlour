@@ -226,7 +226,7 @@ Thank you,
       status: status,
       reason: _showNeverVisited
           ? 'No visit yet'
-          : '${_daysSinceVisit}+ days since last visit',
+          : '$_daysSinceVisit+ days since last visit',
       lastVisitId: c.lastVisitId,
       daysSinceVisit: c.daysSinceVisit,
     ));

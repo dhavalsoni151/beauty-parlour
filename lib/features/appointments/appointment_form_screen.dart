@@ -84,6 +84,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   Future<void> _loadInitialData() async {
     final customerProvider = context.read<CustomerProvider>();
     final categoryProvider = context.read<CategoryProvider>();
+    final appointments = context.read<AppointmentProvider>();
     await customerProvider.loadCustomers();
     await categoryProvider.loadCategories();
     customerProvider.throwIfLoadFailed();
@@ -104,8 +105,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     }
 
     if (widget.appointmentId != null) {
-      final appointment =
-          await context.read<AppointmentProvider>().getAppointment(widget.appointmentId!);
+      final appointment = await appointments.getAppointment(widget.appointmentId!);
       // Without it, saving would add a second appointment.
       if (appointment == null) throw StateError('Appointment not found');
       if (mounted) {
@@ -333,6 +333,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               ))
           .toList();
 
+      if (!mounted) return;
       final provider = context.read<AppointmentProvider>();
       if (_existingAppointment == null) {
         await provider.addAppointment(appointment, services: serviceRows);
@@ -493,9 +494,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withOpacity(0.35),
+        color: AppColors.accentLight.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.accent.withOpacity(0.4)),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

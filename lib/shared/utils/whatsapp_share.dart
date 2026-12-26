@@ -70,7 +70,7 @@ class WhatsAppShare {
     final finalMessage = controller.text.trim();
     controller.dispose();
     if (finalMessage.isEmpty) return false;
-    await Share.share(finalMessage, subject: subject);
+    await SharePlus.instance.share(ShareParams(text: finalMessage, subject: subject));
     return true;
   }
 }

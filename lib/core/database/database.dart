@@ -1,5 +1,6 @@
 /// Barrel export for the database access layer (AppDatabase + DAOs).
 /// Import this from providers/services instead of individual DAO files.
+library;
 export 'app_database.dart';
 export 'migration_mapping.dart';
 export 'daos/db_exceptions.dart';
