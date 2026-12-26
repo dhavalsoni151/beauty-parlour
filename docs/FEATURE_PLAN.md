@@ -534,16 +534,16 @@ Take a new parlour from first open to first bill in about ten minutes.
 
 ---
 
-## Phase 14: Professional UI & UX — ⬜ TODO
+## Phase 14: Professional UI & UX — 🔄 IN PROGRESS
 Make every screen look consistent, read easily and need fewer taps.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 14 task by task (14.1 → 14.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 14.1: Design direction** *(Depends on: Q20)* — ⬜ TODO
+* **Task 14.1: Design direction** *(Depends on: Q20)* — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 14.1 (subtasks 14.1.1–14.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.1.1: Review the current screens
+  * [x] ✅ DONE 14.1.1: Review the current screens
     * *Prompt:* "Capture every main screen and list problems with layout, wording, readability and number of taps. Rank them by effect on daily work. Update 14.1.1 status."
-  * [ ] ⬜ TODO 14.1.2: Agree the new look
+  * [ ] 🧪 REVIEW 14.1.2: Agree the new look (mock-ups in [DESIGN.md](DESIGN.md), waiting for the owner's approval)
     * *Prompt:* "Prepare mock-ups of Home, New Visit and Customer Profile in one or two styles, shown with at least two brand themes. Get approval before changing any screen. Update 14.1.2 status."
 
 * **Task 14.2: Design system** *(Depends on: 5.1, 14.1)* — ⬜ TODO

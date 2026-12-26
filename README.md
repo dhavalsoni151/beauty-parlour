@@ -2,9 +2,9 @@
 **Last Updated:** 2026-12-26
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
-**Active Phase:** Phase 13 — Parlour Onboarding (first release waits for phone testing)
+**Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
 **Last Completed:** Task 13.3 (Starter service catalogue; its draft list needs the owner's review), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
-**Next Action:** Task 13.3.1 (the owner's review of the common services), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, Task 8.2 needs approval of a camera package and a backup format for photos, and Task 14.1 needs approval of the new look
+**Next Action:** Task 14.1.2 (the owner's approval of the mock-ups in [docs/DESIGN.md](docs/DESIGN.md)), then Task 14.2. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
 
 ---
 
@@ -13,7 +13,7 @@
 * **Target Audience:** The owner and staff of Priyanka Beauty Parlour today; other beauty parlours once Phases 12 and 13 are done.
 * **Primary Goal:** Record every visit and payment accurately, and show what was earned, what is owed and which customers to invite back.
 
-**Detailed docs:** [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md)
+**Detailed docs:** [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md) · [Design](docs/DESIGN.md)
 
 #### 2. Tech Stack & Platforms
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
@@ -187,7 +187,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
   * **Primary Colour:** `#E91E8C` | **Secondary:** `#9C27B0` | **Accent:** `#FFB300`
   * **Background:** `#F8F0F5` | **Text:** `#1A1A2E`
   * **Typography:** Roboto, Material 3
-  * **Planned redesign:** Phase 14 in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) replaces these guidelines once approved
+  * **Planned redesign:** Phase 14 in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) replaces these guidelines once the mock-ups in [docs/DESIGN.md](docs/DESIGN.md) are approved
   * **UX Rules:** Use colours from `AppColors` and shared widgets from `lib/shared/widgets/`. Use full screens for add/edit forms, confirm destructive actions, and show amounts in ₹ with Indian number formatting.
 
 #### 8. Folder Structure & Architecture
@@ -311,7 +311,7 @@ A task is only ✅ DONE when:
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/6 tasks |
-| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
+| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 0/9 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–14 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
@@ -517,7 +517,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
-* [ ] **Q20:** What style should the app have? *Suggested: clean and calm, with white space, clear numbers and the brand colour used only for main actions.* Links to apps you like would help.
+* [x] **Q20:** What style should the app have? **Answer: clean and calm, with white space, clear numbers and the brand colour used only for main actions.**
 * [x] **Q21:** When a package's service amounts don't add up to its package price, what should happen? **Provisional answer: the package can't be saved until they match, and one button shares the price between the services. The owner can change this.**
 
 ##### Known issues
@@ -549,6 +549,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | Backup reminders and write-off reversal moved into Phase 1 | Offline-only data needs regular backups, and Q1 needs reversal |
 | 2026-12-26 | All tasks are finished on `dev` before anything moves to `qa`, `uat`, `prod` or `main` | Owner decision |
 | 2026-12-26 | Branch policy set to `dev` → `qa` → `uat` → `prod` | Defined in the project template |
+| 2026-12-27 | The app's style is clean and calm (Q20) | Owner decision |
 
 ---
 
