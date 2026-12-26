@@ -14,10 +14,8 @@ class ReminderProvider extends ChangeNotifier with LoadState {
   final _settingsDao = SettingsDao();
 
   // ── Search inputs ────────────────────────────────────────────────────────
-  static const _defaultDays = 25;
-  static const _defaultAmount = 300.0;
-  int _daysSinceVisit = _defaultDays;
-  double _minAmount = _defaultAmount;
+  int _daysSinceVisit = ReminderDao.defaultDays;
+  double _minAmount = ReminderDao.defaultAmount;
   bool _showNeverVisited = false;
   int? _categoryId;
   bool? _packageUsed;
@@ -66,8 +64,7 @@ Thank you,
   Future<void> loadSettings() => load('reminder settings', _fetchSettings);
 
   Future<void> _fetchSettings() async {
-    final suppressRaw = await _settingsDao.getSetting('reminder_suppress_days');
-    _suppressWithinDays = int.tryParse(suppressRaw ?? '') ?? 15;
+    _suppressWithinDays = await _reminderDao.suppressWithinDays();
     final template = await _settingsDao.getSetting('reminder_message_template');
     _messageTemplate = template != null && template.trim().isNotEmpty
         ? template
@@ -172,14 +169,10 @@ Thank you,
     });
   }
 
-  /// The customers the Reminders screen lists before any filter is changed.
+  /// See [ReminderDao.findDueNow]. Also loads the message text.
   Future<List<ReminderCandidate>> findDueNow() async {
     await _fetchSettings();
-    return _reminderDao.findCandidates(
-      minDaysSinceVisit: _defaultDays,
-      minAmount: _defaultAmount,
-      suppressContactedWithinDays: _suppressWithinDays,
-    );
+    return _reminderDao.findDueNow();
   }
 
   void toggleSelect(int customerId) {

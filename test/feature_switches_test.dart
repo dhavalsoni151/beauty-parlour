@@ -1,6 +1,5 @@
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/app_feature.dart';
-import 'package:beauty_parlour/core/providers/reminder_provider.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/features/dashboard/dashboard_screen.dart';
 import 'package:beauty_parlour/features/reports/reports_home_screen.dart';
@@ -71,11 +70,8 @@ void main() {
   });
 
   testWidgets('hidden features leave the home screen', (tester) async {
-    await openScreen(
-        tester,
-        ChangeNotifierProvider(
-            create: (_) => ReminderProvider(), child: const DashboardScreen()));
-    const parts = ['Expense', 'Birthdays', 'Packages (This Month)', 'Profit'];
+    await openScreen(tester, const DashboardScreen());
+    const parts = ['Expenses', 'Profit', 'Customers to contact', "Today's appointments"];
     for (final part in parts) {
       expect(find.text(part, skipOffstage: false), findsWidgets, reason: part);
     }
@@ -83,7 +79,7 @@ void main() {
     for (final part in parts) {
       expect(find.text(part, skipOffstage: false), findsNothing, reason: part);
     }
-    expect(find.text('Net Sales', skipOffstage: false), findsOneWidget);
+    expect(find.text('Pending payments'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -113,6 +109,10 @@ void main() {
     for (final f in AppFeature.values) {
       expect(find.text(f.label), findsNothing);
     }
+    // Reports takes the place of the appointments in the bottom bar.
+    expect(find.text('Bookings'), findsNothing);
+    expect(find.text('Add Expense'), findsNothing);
+    expect(find.text('Reports'), findsOneWidget);
   });
 
   testWidgets('a feature is hidden in settings, and its records stay', (tester) async {

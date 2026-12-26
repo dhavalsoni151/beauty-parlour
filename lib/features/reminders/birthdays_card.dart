@@ -11,7 +11,7 @@ import '../../shared/utils/customer_message.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
 
-/// Home screen card for greeting customers on or just before their birthday.
+/// Card for greeting customers on or just before their birthday.
 class BirthdaysCard extends StatefulWidget {
   const BirthdaysCard({super.key});
 

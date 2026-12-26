@@ -200,23 +200,19 @@ class AppointmentDao {
     await db.update('appointments', values, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<List<Appointment>> getUpcoming({int limit = 5}) async {
+  /// Appointments still to be completed, from the start of today: one whose time
+  /// has passed still needs a bill, or to be marked as not attended.
+  Future<List<Appointment>> getUpcoming({int limit = 20}) async {
     final db = await AppDatabase.instance.database;
-    final now = DateTime.now();
-    final today = _dateOnly(now);
-    final time = _timeOnly(now);
     final rows = await db.rawQuery('''
       SELECT a.*, c.name AS customer_name, c.phone AS customer_phone
       FROM appointments a
       JOIN customers c ON c.id = a.customer_id
       WHERE a.status = ?
-        AND (
-          a.appointment_date > ? OR
-          (a.appointment_date = ? AND a.start_time >= ?)
-        )
+        AND a.appointment_date >= ?
       ORDER BY a.appointment_date ASC, a.start_time ASC, a.id ASC
       LIMIT $limit
-    ''', [AppointmentStatus.pending.dbValue, today, today, time]);
+    ''', [AppointmentStatus.pending.dbValue, _dateOnly(DateTime.now())]);
     final appointments = rows.map((r) => Appointment.fromMap(r)).toList();
     await _attachServices(db, appointments);
     return appointments;
@@ -264,7 +260,4 @@ class AppointmentDao {
 
   String _dateOnly(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
-
-  String _timeOnly(DateTime value) =>
-      '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
 }

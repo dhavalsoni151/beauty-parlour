@@ -35,7 +35,7 @@ Tap the search box at the top of the home screen. Type a name, a phone number, a
 
 ## Receive money owed
 
-1. Tap **More**, then **Pending**.
+1. Tap **Pending payments** on the home screen.
 2. Find the bill and tap **Receive**.
 3. Enter the amount and how it was paid, then save.
 
@@ -106,14 +106,14 @@ Open **Services** from **More** and tap the PDF icon at the top. Choose the cate
 
 ## Remind customers to come back
 
-1. Tap **View Reminders** on the home screen. The list shows who is due and, where it applies, for which service.
+1. Tap **Customers to contact** on the home screen, then **View Reminders**. The list shows who is due and, where it applies, for which service.
 2. Tap **WhatsApp** under a name, check the message, then send it.
 
 To be told when a service is due again, open the service under **Services**, tap edit and fill in **Return After**, such as 30 days for a facial.
 
 ## Greet customers on their birthday
 
-The **Birthdays** card on the home screen shows birthdays today and in the next 7 days. Tap **Greet**, check the message, then share it. The pencil on the card changes the wording and the offer.
+Tap **Customers to contact** on the home screen. The **Birthdays** card shows birthdays today and in the next 7 days. Tap **Greet**, check the message, then share it. The pencil on the card changes the wording and the offer.
 
 ## Send a festival message
 
@@ -127,14 +127,18 @@ The **Birthdays** card on the home screen shows birthdays today and in the next 
 
 ## Compare months and export a report
 
-1. Open **Reports** and choose a period. The **Financial** report shows how sales, collected money and expenses changed from the period before.
+1. Tap **More**, then **Reports**, and choose a period. The **Financial** report shows how sales, collected money and expenses changed from the period before.
 2. To get an Excel file, open the report you want and tap the download icon at the top. Choose where to send it.
 
 The file can contain customers' names and phone numbers, so send it only to someone you trust.
 
 ## Set a sales target
 
-On the home screen, under **This Month**, tap **Set a Monthly Sales Target**. The card then shows how far you are and how much you need each day.
+Tap **More**, then **Reports**, then **Set a Monthly Sales Target**. The card then shows how far you are and how much you need each day.
+
+## Record an expense
+
+Tap **More**, then **Add Expense**. Enter what it was for and the amount, then save.
 
 ## Record rent and other repeating expenses
 

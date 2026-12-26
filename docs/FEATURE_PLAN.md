@@ -555,11 +555,11 @@ Make every screen look consistent, read easily and need fewer taps.
   * [x] ✅ DONE 14.2.3: Add a component preview screen
     * *Prompt:* "Show every component in its different states and themes, in debug builds only. Add widget tests for the main ones. Update 14.2.3 status."
 
-* **Task 14.3: Navigation & home** *(Depends on: 14.2)* — ⬜ TODO
+* **Task 14.3: Navigation & home** *(Depends on: 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.3 (subtasks 14.3.1–14.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.3.1: Improve navigation
+  * [x] ✅ DONE 14.3.1: Improve navigation
     * *Prompt:* "Review the bottom bar and More menu using the results of Task 14.1, so common actions take one or two taps. Keep Back behaving predictably. Update 14.3.1 status."
-  * [ ] ⬜ TODO 14.3.2: Redesign the home screen
+  * [x] ✅ DONE 14.3.2: Redesign the home screen
     * *Prompt:* "Put what needs attention first: today's appointments, money collected, pending payments and customers to contact. Move detailed charts to Reports. Update 14.3.2 status."
 
 * **Task 14.4: Faster billing** *(Depends on: 1.2, 1.3, 14.2)* — ⬜ TODO

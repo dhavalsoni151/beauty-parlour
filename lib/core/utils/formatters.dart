@@ -20,6 +20,7 @@ class AppFormatters {
   static final _dateTimeFormatter = DateFormat('dd-MMM-yyyy hh:mm a');
   static final _monthYearFormatter = DateFormat('MMM yyyy');
   static final _dayMonthFormatter = DateFormat('dd MMM');
+  static final _weekdayDateFormatter = DateFormat('EEEE, d MMMM');
 
   static String formatCurrency(double amount) {
     return _currencyFormatter.format(amount);
@@ -45,6 +46,9 @@ class AppFormatters {
 
   /// An hour of the day from 0 to 23, such as `3 PM`.
   static String formatHour(int hour) => DateFormat('h a').format(DateTime(2000, 1, 1, hour));
+
+  /// Such as `Sunday, 27 December`.
+  static String formatWeekdayDate(DateTime date) => _weekdayDateFormatter.format(date);
 
   static String formatDayMonth(DateTime date) {
     return _dayMonthFormatter.format(date);

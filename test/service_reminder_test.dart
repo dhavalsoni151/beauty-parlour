@@ -5,7 +5,7 @@ import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/core/providers/category_provider.dart';
 import 'package:beauty_parlour/core/providers/reminder_provider.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
-import 'package:beauty_parlour/features/dashboard/dashboard_screen.dart';
+import 'package:beauty_parlour/features/reminders/contact_customers_screen.dart';
 import 'package:beauty_parlour/features/reminders/reminders_screen.dart';
 import 'package:beauty_parlour/shared/widgets/service_dialog.dart';
 import 'package:flutter/material.dart';
@@ -202,7 +202,7 @@ void main() {
     expect(find.textContaining('Due for Facial, last had '), findsOneWidget);
   });
 
-  testWidgets('the home screen counts who is due and names the services', (tester) async {
+  testWidgets('the customers to contact say who is due and for which services', (tester) async {
     await tester.runAsync(() async {
       await _addServices();
       for (final name in ['Asha', 'Bina']) {
@@ -214,9 +214,7 @@ void main() {
     await openScreen(
         tester,
         ChangeNotifierProvider(
-            create: (_) => ReminderProvider(), child: const DashboardScreen()));
-    await tester.scrollUntilVisible(find.text('Due Now'), 200,
-        scrollable: find.byType(Scrollable).first);
+            create: (_) => ReminderProvider(), child: const ContactCustomersScreen()));
     expect(find.text('Due for: Facial (2)'), findsOneWidget);
     final bucket = find.ancestor(of: find.text('Due Now'), matching: find.byType(Column)).first;
     expect(find.descendant(of: bucket, matching: find.text('3')), findsOneWidget);

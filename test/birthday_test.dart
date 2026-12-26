@@ -3,7 +3,7 @@ import 'package:beauty_parlour/core/models/birthday.dart';
 import 'package:beauty_parlour/core/models/customer_models.dart';
 import 'package:beauty_parlour/core/models/message_template.dart';
 import 'package:beauty_parlour/core/models/reminder_models.dart';
-import 'package:beauty_parlour/features/dashboard/birthdays_card.dart';
+import 'package:beauty_parlour/features/reminders/birthdays_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,7 +85,7 @@ void main() {
     });
   });
 
-  testWidgets('greeting a customer on the home screen', (tester) async {
+  testWidgets('greeting a customer from the birthdays card', (tester) async {
     final shared = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('dev.fluttercommunity.plus/share'), (call) async {
