@@ -28,7 +28,7 @@ class MainScaffold extends StatelessWidget {
         ),
         child: SafeArea(
           child: SizedBox(
-            height: 64,
+            height: 72,
             child: Row(
               children: [
                 _NavItem(icon: Icons.home_rounded, label: 'Home', index: 0,

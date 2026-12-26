@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/providers/app_lock_provider.dart';
+import 'core/services/notification_service.dart';
 import 'features/security/pin_lock_screen.dart';
 import 'features/security/pin_setup_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
@@ -83,6 +84,11 @@ final GoRouter _router = GoRouter(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
         );
       },
+    ),
+    GoRoute(
+      path: '/appointment/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => AppointmentScreen(appointmentId: int.parse(s.pathParameters['id']!)),
     ),
     GoRoute(
       path: '/appointment/:id/edit',
@@ -218,14 +224,38 @@ class _AppLockGate extends StatefulWidget {
 }
 
 class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver {
+  final _tapped = NotificationService.instance.tappedAppointment;
+  late final SettingsProvider _settings = context.read<SettingsProvider>();
+  late final AppLockProvider _appLock = context.read<AppLockProvider>();
+  late final Listenable _openWhenReady =
+      Listenable.merge([_tapped, _settings, _appLock, _router.routerDelegate]);
+
+  bool get _showLock => _settings.isPinEnabled && _appLock.isLocked;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _openWhenReady.addListener(_openTappedAppointment);
+  }
+
+  /// Opens the appointment whose notification was tapped. It waits for the
+  /// PIN, and for the splash screen, which would replace it.
+  void _openTappedAppointment() {
+    final id = _tapped.value;
+    if (id == null || !_settings.isLoaded || _showLock) return;
+    final route = _router.routerDelegate.currentConfiguration;
+    if (route.isEmpty || route.last.matchedLocation == '/splash') return;
+    _tapped.value = null;
+    // Not opened twice when it is already on top.
+    if (route.last.matchedLocation != '/appointment/$id') {
+      _router.push('/appointment/$id');
+    }
   }
 
   @override
   void dispose() {
+    _openWhenReady.removeListener(_openTappedAppointment);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -249,11 +279,10 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
             child: Center(child: CircularProgressIndicator()),
           );
         }
-        final showLock = settings.isPinEnabled && appLock.isLocked;
         return Stack(
           children: [
             widget.child,
-            if (showLock) const PinLockScreen(),
+            if (_showLock) const PinLockScreen(),
           ],
         );
       },

@@ -39,6 +39,8 @@ Import the data layer through `lib/core/database/database.dart`, which exports e
 
 If startup fails, the user sees the error and a Retry button.
 
+Tapping an appointment notification sets `NotificationService.tappedAppointment`. `_AppLockGate` opens that appointment once the splash screen is gone and the PIN has been entered.
+
 ## State
 
 | Provider | Responsibility |

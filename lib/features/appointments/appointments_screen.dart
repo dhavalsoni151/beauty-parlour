@@ -127,6 +127,81 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   }
 }
 
+/// One appointment, opened from its notification.
+class AppointmentScreen extends StatefulWidget {
+  final int appointmentId;
+  const AppointmentScreen({super.key, required this.appointmentId});
+
+  @override
+  State<AppointmentScreen> createState() => _AppointmentScreenState();
+}
+
+class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
+  late final AppointmentProvider _provider = context.read<AppointmentProvider>();
+  Appointment? _appointment;
+
+  @override
+  void initState() {
+    super.initState();
+    _provider.addListener(_refresh);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) loadData(_load);
+    });
+  }
+
+  @override
+  void dispose() {
+    _provider.removeListener(_refresh);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    _appointment = await _provider.getAppointment(widget.appointmentId);
+  }
+
+  /// Follows changes made from here or from the bill, without a spinner.
+  Future<void> _refresh() async {
+    if (isLoading || loadFailed) return;
+    try {
+      await _load();
+    } catch (e) {
+      debugPrint('Refreshing an appointment failed: $e');
+      return;
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Appointment')),
+      body: whenLoaded(() {
+        final appointment = _appointment;
+        if (appointment == null) {
+          return const EmptyState(
+            title: 'Appointment Not Found',
+            subtitle: 'It may have been deleted.',
+            icon: Icons.event_busy_rounded,
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate)),
+              style: const TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary),
+            ),
+            const SizedBox(height: 8),
+            _AppointmentCard(appointment: appointment, onActionComplete: () async {}),
+          ],
+        );
+      }),
+    );
+  }
+}
+
 class _DateFilterCard extends StatelessWidget {
   final DateTime selectedDate;
   final VoidCallback onPrevious;
