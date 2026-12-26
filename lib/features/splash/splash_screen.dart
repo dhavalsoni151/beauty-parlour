@@ -21,9 +21,15 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    _timer = Timer(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      context.go('/');
+    final settings = context.read<SettingsProvider>();
+    _timer = Timer(const Duration(seconds: 2), () async {
+      var isNew = false;
+      try {
+        isNew = await settings.pendingSetup() != null;
+      } catch (e) {
+        debugPrint('Checking for a new install failed: $e');
+      }
+      if (mounted) context.go(isNew ? '/setup' : '/');
     });
   }
 

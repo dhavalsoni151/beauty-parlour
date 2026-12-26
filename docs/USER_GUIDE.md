@@ -4,6 +4,12 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 
 **The app keeps everything on this phone only.** If the phone is lost or broken, your last backup is all you have. Please make one every day.
 
+## Start for the first time
+
+1. Tap **Set Up a New Parlour**. If you used the app on another phone, tap **I Have a Backup** instead and choose your backup file.
+2. Enter your parlour's name. The owner, phone and address can be added later in **Settings**.
+3. Tap **Set a PIN** to keep others out, or **Skip and Start**.
+
 ## Make a bill
 
 1. Tap **New Visit** at the bottom of the screen.
