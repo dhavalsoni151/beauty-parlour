@@ -2,7 +2,7 @@
 
 The app's style is **clean and calm** (Q20): white space, clear numbers, and the brand colour used only for the main action and the current selection.
 
-**Status:** the owner approved the mock-ups below on 27 December 2026. The text styles, colours and shared components are in place; Home, the bottom bar, New Visit and the bill have their new layout. The other screens follow in Task 14.5.
+**Status:** the owner approved the mock-ups below on 27 December 2026. The text styles, colours and shared components are in place; every screen has its new layout.
 
 ## In the code
 

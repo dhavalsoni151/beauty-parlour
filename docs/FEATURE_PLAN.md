@@ -573,17 +573,17 @@ Make every screen look consistent, read easily and need fewer taps.
   * [x] ✅ DONE 14.4.4: Improve the bill screen
     * *Prompt:* "Make the total, status and next action clear at a glance, with receive payment and share easy to reach. Update 14.4.4 status."
 
-* **Task 14.5: Redesign the other screens** *(Depends on: 14.2)* — ⬜ TODO
+* **Task 14.5: Redesign the other screens** *(Depends on: 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.5 (subtasks 14.5.1–14.5.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.5.1: Customers
+  * [x] ✅ DONE 14.5.1: Customers
     * *Prompt:* "Redesign the list, profile and form, with balance, last visit and quick actions at the top of the profile. Update 14.5.1 status."
-  * [ ] ⬜ TODO 14.5.2: Appointments and reminders
+  * [x] ✅ DONE 14.5.2: Appointments and reminders
     * *Prompt:* "Redesign the lists, forms and message preview, with status readable without relying on colour alone. Update 14.5.2 status."
-  * [ ] ⬜ TODO 14.5.3: Services and packages
+  * [x] ✅ DONE 14.5.3: Services and packages
     * *Prompt:* "Make the category, type and service levels easy to browse and edit. Update 14.5.3 status."
-  * [ ] ⬜ TODO 14.5.4: Reports
+  * [x] ✅ DONE 14.5.4: Reports
     * *Prompt:* "Show a plain summary first, then details. Use readable charts with labels and exact values. Update 14.5.4 status."
-  * [ ] ⬜ TODO 14.5.5: Expenses, pending payments, settings and backup
+  * [x] ✅ DONE 14.5.5: Expenses, pending payments, settings and backup
     * *Prompt:* "Apply the design system and group settings clearly. Make the restore warning impossible to miss. Update 14.5.5 status."
 
 * **Task 14.6: Feedback & motion** *(Depends on: 4.3, 14.2)* — ⬜ TODO

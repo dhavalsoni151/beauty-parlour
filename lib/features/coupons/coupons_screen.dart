@@ -9,6 +9,7 @@ import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class CouponsScreen extends StatefulWidget {
   const CouponsScreen({super.key});
@@ -78,20 +79,21 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
-                  for (final c in _coupons)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        title: Text(c.code, style: AppText.row),
-                        subtitle: Text(_describe(c)),
+                  AppCard(divided: true, children: [
+                    for (final c in _coupons)
+                      InkWell(
                         onTap: () => _edit(c),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          tooltip: 'Delete ${c.code}',
-                          onPressed: () => _delete(c),
+                        child: AppRow(
+                          title: c.code,
+                          subtitle: _describe(c),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            tooltip: 'Delete ${c.code}',
+                            onPressed: () => _delete(c),
+                          ),
                         ),
                       ),
-                    ),
+                  ]),
                 ],
               )),
       );
@@ -231,13 +233,16 @@ class _CouponFormState extends State<_CouponForm> {
                     (double.tryParse(v ?? '') ?? 0) <= 0 ? 'Enter a discount above 0' : null,
               ),
               const SizedBox(height: 12),
-              ListTile(
-                tileColor: Colors.white,
-                leading: const Icon(Icons.date_range_rounded),
-                title: const Text('Valid'),
-                subtitle: Text('${AppFormatters.formatDate(_range.start)} to '
-                    '${AppFormatters.formatDate(_range.end)}'),
+              InkWell(
                 onTap: _pickDates,
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Valid',
+                    suffixIcon: Icon(Icons.date_range_rounded, size: 18),
+                  ),
+                  child: Text('${AppFormatters.formatDate(_range.start)} to '
+                      '${AppFormatters.formatDate(_range.end)}'),
+                ),
               ),
               _wholeNumber(_minBill, 'Minimum Bill (Optional)', 'Before the discount',
                   prefix: '₹'),
@@ -252,9 +257,8 @@ class _CouponFormState extends State<_CouponForm> {
             ],
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: ElevatedButton(
+        bottomNavigationBar: BottomActionBar(
+          button: ElevatedButton(
             onPressed: _isSaving ? null : _save,
             child: Text(_isSaving ? 'Saving...' : 'Save'),
           ),

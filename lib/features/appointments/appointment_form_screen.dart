@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
@@ -10,12 +11,16 @@ import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/package_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../packages/package_picker_sheet.dart';
 import 'appointment_dialogs.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/service_picker.dart';
+import '../../shared/widgets/design.dart';
 
 class AppointmentFormScreen extends StatefulWidget {
   final int? appointmentId;
@@ -47,23 +52,13 @@ class AppointmentFormScreen extends StatefulWidget {
 
 class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     with LoadsData {
-  static const int _directServiceTypeValue = -1;
-
-  final _formKey = GlobalKey<FormState>();
   final _notesController = TextEditingController();
 
   final _serviceDao = ServiceDao();
-  final _categoryDao = CategoryDao();
 
   List<Customer> _customers = [];
-  List<Category> _categories = [];
-  List<ServiceType> _serviceTypes = [];
-  List<Service> _services = [];
 
   Customer? _selectedCustomer;
-  Category? _selectedCategory;
-  int _selectedServiceTypeValue = _directServiceTypeValue;
-  Service? _selectedService;
   final List<_AppointmentServiceEntry> _selectedServices = [];
 
   /// The package currently applied to this appointment (its services are
@@ -112,16 +107,18 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   Future<void> _loadInitialData() async {
     final customerProvider = context.read<CustomerProvider>();
     final categoryProvider = context.read<CategoryProvider>();
+    final serviceProvider = context.read<ServiceProvider>();
     final appointments = context.read<AppointmentProvider>();
     await customerProvider.loadCustomers();
     await categoryProvider.loadCategories();
+    await serviceProvider.loadServices();
     customerProvider.throwIfLoadFailed();
     categoryProvider.throwIfLoadFailed();
+    serviceProvider.throwIfLoadFailed();
 
     _durations = await _serviceDao.getDurations();
     _missed = await appointments.getMissedCounts();
     _customers = List<Customer>.from(customerProvider.allCustomers);
-    _categories = List<Category>.from(categoryProvider.categories);
 
     final waiting =
         widget.waitingId == null ? null : await WaitingListDao().get(widget.waitingId!);
@@ -130,7 +127,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       for (final id in waiting.services.keys) {
         final service = await _serviceDao.get(id);
         if (service == null || !service.isActive) continue;
-        _selectedCategory ??= _categories.where((c) => c.id == service.categoryId).firstOrNull;
         _selectedServices.add(_AppointmentServiceEntry(
           serviceId: id,
           categoryId: service.categoryId,
@@ -168,23 +164,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           _customers = [..._customers, _selectedCustomer!];
         }
 
-        if (appointment.categoryId != null) {
-          _selectedCategory = await _categoryDao.get(appointment.categoryId!);
-          if (_selectedCategory != null &&
-              !_categories.any((c) => c.id == _selectedCategory!.id)) {
-            _categories = [..._categories, _selectedCategory!];
-          }
-        }
-
         _notesController.text = appointment.notes ?? '';
         _appointmentDate = DateTime.parse(appointment.appointmentDate);
         _startTime = _parseTimeOfDay(appointment.startTime);
         _reminderMinutesBefore = appointment.reminderMinutesBefore;
       }
-    }
-
-    if (_selectedCategory != null) {
-      await _loadCategoryData(_selectedCategory!.id!);
     }
 
     if (_existingAppointment != null) {
@@ -258,23 +242,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     ];
   }
 
-  Future<void> _loadCategoryData(int categoryId) async {
-    final categoryProvider = context.read<CategoryProvider>();
-    final serviceProvider = context.read<ServiceProvider>();
-    _serviceTypes = await categoryProvider.getServiceTypesForCategory(categoryId);
-    _services = await serviceProvider.getServicesForCategory(
-      categoryId,
-      onlyDirect: _selectedServiceTypeValue == _directServiceTypeValue,
-      serviceTypeId:
-          _selectedServiceTypeValue == _directServiceTypeValue ? null : _selectedServiceTypeValue,
-    );
-    if (_selectedService != null &&
-        !_services.any((service) => service.id == _selectedService!.id)) {
-      _services = [..._services, _selectedService!];
-    }
-    if (mounted) setState(() {});
-  }
-
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -297,7 +264,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   Future<void> _save() async {
     if (_isSaving) return;
-    if (!_formKey.currentState!.validate()) return;
     if (_selectedCustomer == null) {
       _showMessage('Please select a customer.');
       return;
@@ -495,25 +461,66 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   double get _selectedServicesTotal =>
       _selectedServices.fold(0, (sum, item) => sum + item.total);
 
-  void _addSelectedService() {
-    final service = _selectedService;
-    if (service == null) return;
-    setState(() {
-      final existingIndex = _selectedServices.indexWhere((s) => s.serviceId == service.id);
-      if (existingIndex != -1) {
-        _selectedServices[existingIndex].quantity++;
-      } else {
-        _selectedServices.add(_AppointmentServiceEntry(
+  void _toggleService(Service service) {
+    final index = _selectedServices.indexWhere((s) => s.serviceId == service.id);
+    if (index != -1) return _removeSelectedService(index);
+    setState(() => _selectedServices.add(_AppointmentServiceEntry(
           serviceId: service.id,
           categoryId: service.categoryId,
           serviceTypeId: service.serviceTypeId,
-          categoryName: service.categoryName ?? _selectedCategory?.name ?? '',
+          categoryName: service.categoryName ?? '',
           serviceTypeName: service.serviceTypeName,
           serviceName: service.name,
           price: service.defaultPrice,
-        ));
-      }
-    });
+        )));
+  }
+
+  Future<void> _chooseServices() {
+    final categories = context.read<CategoryProvider>().activeCategories;
+    final services = context.read<ServiceProvider>().allServices.where((s) => s.isActive).toList();
+    return showAppSheet<void>(
+      context,
+      title: 'Services',
+      builder: (_) => StatefulBuilder(builder: (sheet, rebuild) {
+        Widget row(Service service) {
+          final entry = _selectedServices.where((s) => s.serviceId == service.id).firstOrNull;
+          return ServiceSelectRow(
+            key: ValueKey(service.id),
+            service: service,
+            amount: entry?.price,
+            fixedAmount: true,
+            note: entry?.isPackageItem ?? false ? 'In the package' : null,
+            onToggle: () {
+              _toggleService(service);
+              rebuild(() {});
+            },
+            onAmountChanged: (_) {},
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (services.isEmpty)
+              const Text('Add a service first, under Services.', style: AppText.body)
+            else
+              ServicePicker(
+                categories: categories,
+                services: services,
+                rowBuilder: row,
+                chosen: [
+                  for (final s in services)
+                    if (_selectedServices.any((e) => e.serviceId == s.id))
+                      (serviceId: s.id, row: row(s)),
+                ],
+                chosenLabel: 'Chosen',
+              ),
+            const SizedBox(height: AppSpace.l),
+            ElevatedButton(onPressed: () => Navigator.pop(sheet), child: const Text('Done')),
+          ],
+        );
+      }),
+    );
   }
 
   void _removeSelectedService(int index) {
@@ -586,88 +593,64 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   Widget _buildSelectedServiceRow(int index) {
     final item = _selectedServices[index];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.xs, AppSpace.xs),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.isPackageItem ? '${item.serviceName} (Package)' : item.serviceName,
-                    style: AppText.row.copyWith(color: item.isPackageItem ? AppColors.warning : AppColors.textPrimary)),
+                Text(item.serviceName, style: AppText.row),
                 Text(
-                  AppFormatters.formatCurrency(item.price),
+                  [
+                    AppFormatters.formatCurrency(item.price),
+                    if (item.isPackageItem) 'in the package',
+                    if (item.isPackageItem && item.quantity > 1) '×${item.quantity}',
+                  ].join(', '),
                   style: AppText.label,
                 ),
               ],
             ),
           ),
           if (item.isPackageItem)
-            Text('×${item.quantity}', style: AppText.row)
+            const SizedBox(height: 48)
           else ...[
             IconButton(
-              icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
+              icon: Icon(
+                  item.quantity == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
+                  size: 20),
+              tooltip: item.quantity == 1 ? 'Remove ${item.serviceName}' : 'One less',
               onPressed: () => _changeSelectedServiceQuantity(index, -1),
             ),
             Text('${item.quantity}', style: AppText.row),
             IconButton(
-              icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              tooltip: 'One more',
               onPressed: () => _changeSelectedServiceQuantity(index, 1),
             ),
           ],
-          IconButton(
-            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.error),
-            onPressed: () => _removeSelectedService(index),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildPackageSummaryBlock() {
+  Widget _buildPackageRow() {
     final pkg = _selectedPackage!;
-    final normalTotal = pkg.services.fold(0.0, (sum, ps) => sum + ps.normalPrice * ps.quantity);
-    final packageAmount = _selectedServices
+    final normal = pkg.services.fold(0.0, (sum, ps) => sum + ps.normalPrice * ps.quantity);
+    final charged = _selectedServices
         .where((e) => e.packageId == pkg.id)
         .fold(0.0, (sum, e) => sum + e.total);
-    final discount = normalTotal - packageAmount;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.warningLight.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.card_giftcard_rounded, size: 16, color: AppColors.warning),
-              const SizedBox(width: 8),
-              Expanded(child: Text(pkg.name,
-                style: AppText.row)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _packageSummaryRow('Actual Service Amount', normalTotal, strike: true),
-          _packageSummaryRow('Package Price', packageAmount, color: context.brandColor, bold: true),
-          _packageSummaryRow('Package Discount', discount, color: AppColors.success),
-        ],
-      ),
-    );
-  }
-
-  Widget _packageSummaryRow(String label, double value, {bool strike = false, Color? color, bool bold = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: AppText.label)),
-          Text(AppFormatters.formatCurrency(value),
-            style: AppText.body.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color ?? AppColors.textPrimary, decoration: strike ? TextDecoration.lineThrough : null)),
-        ],
+    return AppRow(
+      leading: const Icon(Icons.card_giftcard_rounded, color: AppColors.textSecondary),
+      title: pkg.name,
+      subtitle: normal > charged
+          ? '${AppFormatters.formatCurrency(charged)} instead of '
+              '${AppFormatters.formatCurrency(normal)}'
+          : AppFormatters.formatCurrency(charged),
+      trailing: IconButton(
+        icon: const Icon(Icons.close_rounded, size: 20),
+        tooltip: 'Remove Package',
+        onPressed: () => setState(_removePackage),
       ),
     );
   }
@@ -684,348 +667,127 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       appBar: AppBar(
         title: Text(widget.appointmentId == null ? 'New Appointment' : 'Edit Appointment'),
       ),
-      body: whenLoaded(() => Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      body: whenLoaded(() => ListView(
+            padding: const EdgeInsets.all(AppSpace.l),
+            children: [
+              const SectionHeader(title: 'Customer'),
+              const SizedBox(height: AppSpace.s),
+              _buildCustomer(),
+              const SizedBox(height: AppSpace.xl),
+              const SectionHeader(title: 'Services'),
+              const SizedBox(height: AppSpace.s),
+              if (_selectedServices.isNotEmpty) ...[
+                AppCard(divided: true, children: [
+                  if (_selectedPackage != null) _buildPackageRow(),
+                  for (int i = 0; i < _selectedServices.length; i++) _buildSelectedServiceRow(i),
+                ]),
+                const SizedBox(height: AppSpace.s),
+              ],
+              Row(
                 children: [
-                  _buildSection(
-                    title: 'Customer',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Autocomplete<Customer>(
-                          key: ValueKey(_selectedCustomer?.id),
-                          initialValue: TextEditingValue(
-                            text: _selectedCustomer == null
-                                ? ''
-                                : _customerLabel(_selectedCustomer!),
-                          ),
-                          displayStringForOption: _customerLabel,
-                          optionsBuilder: (value) {
-                            final query = value.text.trim().toLowerCase();
-                            if (query.isEmpty) return _customers.take(8);
-                            return _customers.where((customer) {
-                              return customer.name.toLowerCase().contains(query) ||
-                                  (customer.phone ?? '').contains(query);
-                            }).take(8);
-                          },
-                          onSelected: (customer) => setState(() => _selectedCustomer = customer),
-                          fieldViewBuilder:
-                              (context, controller, focusNode, onFieldSubmitted) {
-                            return TextFormField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              decoration: const InputDecoration(
-                                labelText: 'Search customer *',
-                                hintText: 'Type name or phone',
-                                prefixIcon: Icon(Icons.person_search_rounded),
-                              ),
-                              validator: (value) {
-                                if ((value ?? '').trim().isEmpty && _selectedCustomer == null) {
-                                  return 'Please select a customer';
-                                }
-                                return null;
-                              },
-                              onChanged: (value) {
-                                if (_selectedCustomer != null &&
-                                    _customerLabel(_selectedCustomer!) != value) {
-                                  _selectedCustomer = null;
-                                }
-                              },
-                            );
-                          },
-                          optionsViewBuilder: (context, onSelected, options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                elevation: 4,
-                                borderRadius: BorderRadius.circular(AppRadius.medium),
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(maxHeight: 240),
-                                  child: SizedBox(
-                                    width: MediaQuery.of(context).size.width - 32,
-                                    child: ListView.builder(
-                                      padding: EdgeInsets.zero,
-                                      shrinkWrap: true,
-                                      itemCount: options.length,
-                                      itemBuilder: (context, index) {
-                                      final customer = options.elementAt(index);
-                                        return ListTile(
-                                          title: Text(customer.name),
-                                          subtitle: (customer.phone ?? '').isEmpty
-                                              ? null
-                                              : Text(customer.phone!),
-                                          onTap: () => onSelected(customer),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        if (_missed[_selectedCustomer?.id] case final int missed) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            '${_selectedCustomer!.name} has missed $missed '
-                            '${missed == 1 ? 'appointment' : 'appointments'}.',
-                            style: AppText.body.copyWith(color: AppColors.error),
-                          ),
-                        ],
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: OutlinedButton.icon(
-                            onPressed: _createNewCustomer,
-                            icon: const Icon(Icons.person_add_rounded, size: 18),
-                            label: const Text('Add Customer'),
-                          ),
-                        ),
-                      ],
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _chooseServices,
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: const Text('Add Service'),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  _buildSection(
-                    title: 'Service',
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: _addPackage,
-                            icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.warning),
-                            label: const Text('Add Package'),
-                            style: OutlinedButton.styleFrom(foregroundColor: AppColors.warning),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<int>(
-                          initialValue: _selectedCategory?.id,
-                          decoration: InputDecoration(
-                            // A package supplies its own services, so the
-                            // category is only required when adding individual
-                            // services (no package selected).
-                            labelText: _selectedPackage == null ? 'Category *' : 'Category',
-                            prefixIcon: const Icon(Icons.category_rounded),
-                          ),
-                          items: _categories
-                              .map((category) => DropdownMenuItem<int>(
-                                    value: category.id,
-                                    child: Text(category.name),
-                                  ))
-                              .toList(),
-                          onChanged: (value) async {
-                            if (value == null) return;
-                            setState(() {
-                              _selectedCategory =
-                                  _categories.firstWhere((category) => category.id == value);
-                              _selectedServiceTypeValue = _directServiceTypeValue;
-                              _selectedService = null;
-                              _serviceTypes = [];
-                              _services = [];
-                            });
-                            await _loadCategoryData(value);
-                          },
-                          validator: (value) => (value == null && _selectedPackage == null)
-                              ? 'Please choose a category'
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                        if (_selectedCategory != null)
-                          DropdownButtonFormField<int>(
-                            initialValue: _selectedServiceTypeValue,
-                            decoration: const InputDecoration(
-                              labelText: 'Service Type',
-                              prefixIcon: Icon(Icons.account_tree_rounded),
-                            ),
-                            items: [
-                              const DropdownMenuItem<int>(
-                                value: _directServiceTypeValue,
-                                child: Text('Direct Services / No Type'),
-                              ),
-                              ..._serviceTypes.map((type) => DropdownMenuItem<int>(
-                                    value: type.id,
-                                    child: Text(type.name),
-                                  )),
-                            ],
-                            onChanged: (value) async {
-                              if (value == null || _selectedCategory == null) return;
-                              setState(() {
-                                _selectedServiceTypeValue = value;
-                                _selectedService = null;
-                              });
-                              await _loadCategoryData(_selectedCategory!.id!);
-                            },
-                          ),
-                        if (_selectedCategory != null) ...[
-                          const SizedBox(height: 12),
-                          DropdownButtonFormField<int>(
-                            initialValue: _selectedService?.id,
-                            decoration: const InputDecoration(
-                              labelText: 'Service',
-                              prefixIcon: Icon(Icons.spa_rounded),
-                            ),
-                            items: _services
-                                .map((service) => DropdownMenuItem<int>(
-                                      value: service.id,
-                                      child: Text(
-                                        '${service.name} • ${AppFormatters.formatCurrency(service.defaultPrice)}',
-                                      ),
-                                    ))
-                                .toList(),
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedService = value == null
-                                    ? null
-                                    : _services.firstWhere((service) => service.id == value);
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: _selectedService == null ? null : _addSelectedService,
-                              icon: const Icon(Icons.add_rounded),
-                              label: const Text('Add Service'),
-                            ),
-                          ),
-                        ],
-                        if (_selectedServices.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          const Divider(height: 1),
-                          const SizedBox(height: 12),
-                          if (_selectedPackage != null) _buildPackageSummaryBlock(),
-                          Column(
-                            children: [
-                              for (int i = 0; i < _selectedServices.length; i++)
-                                _buildSelectedServiceRow(i),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              'Total: ${AppFormatters.formatCurrency(_selectedServicesTotal)}',
-                              style: AppText.row,
-                            ),
-                          ),
-                        ] else ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _selectedPackage == null
-                                ? 'No services added yet. Choose a category and service above, then tap "Add Service". You can add multiple services, just like on a visit.'
-                                : 'Add a package above, or choose a category and service to add individual services alongside it.',
-                            style: AppText.label,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildSection(
-                    title: 'Schedule',
-                    child: Column(
-                      children: [
-                        _PickerTile(
-                          icon: Icons.calendar_today_rounded,
-                          label: 'Appointment Date',
-                          value: AppFormatters.formatDate(_appointmentDate),
-                          onTap: _pickDate,
-                        ),
-                        const SizedBox(height: 12),
-                        _PickerTile(
-                          icon: Icons.access_time_rounded,
-                          label: 'Start Time',
-                          value: _timeOnly(_startTime),
-                          onTap: _pickTime,
-                        ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            _endTime == null
-                                ? 'To see an end time, set the time taken for these services.'
-                                : 'Ends at $_endTime ($_totalMinutes minutes)',
-                            style: AppText.label,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<int?>(
-                          initialValue: _reminderMinutesBefore,
-                          decoration: const InputDecoration(
-                            labelText: 'Reminder',
-                            prefixIcon: Icon(Icons.notifications_active_rounded),
-                          ),
-                          items: const [
-                            DropdownMenuItem<int?>(value: null, child: Text('No reminder')),
-                            DropdownMenuItem<int?>(value: 15, child: Text('15 minutes before')),
-                            DropdownMenuItem<int?>(value: 30, child: Text('30 minutes before')),
-                            DropdownMenuItem<int?>(value: 60, child: Text('1 hour before')),
-                          ],
-                          onChanged: (value) => setState(() => _reminderMinutesBefore = value),
-                        ),
-                        if (widget.appointmentId == null) ...[
-                          const SizedBox(height: 12),
-                          DropdownButtonFormField<int?>(
-                            initialValue: _repeatWeeks,
-                            decoration: const InputDecoration(
-                              labelText: 'Repeat',
-                              prefixIcon: Icon(Icons.repeat_rounded),
-                            ),
-                            items: [
-                              const DropdownMenuItem<int?>(
-                                  value: null, child: Text('Does not repeat')),
-                              const DropdownMenuItem<int?>(value: 1, child: Text('Every week')),
-                              for (final weeks in const [2, 3, 4, 6, 8, 12])
-                                DropdownMenuItem<int?>(
-                                    value: weeks, child: Text('Every $weeks weeks')),
-                            ],
-                            onChanged: (value) => setState(() => _repeatWeeks = value),
-                          ),
-                          if (_repeatWeeks != null) ...[
-                            const SizedBox(height: 12),
-                            DropdownButtonFormField<int>(
-                              initialValue: _repeatCount,
-                              decoration: InputDecoration(
-                                labelText: 'Number of Appointments',
-                                prefixIcon: const Icon(Icons.numbers_rounded),
-                                helperText: 'The last is on ${AppFormatters.formatDate(
-                                  DateUtils.addDaysToDate(
-                                      _appointmentDate, (_repeatCount - 1) * 7 * _repeatWeeks!),
-                                )}',
-                              ),
-                              items: [
-                                for (var n = 2; n <= 12; n++)
-                                  DropdownMenuItem(value: n, child: Text('$n')),
-                              ],
-                              onChanged: (value) => setState(() => _repeatCount = value!),
-                            ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildSection(
-                    title: 'Notes',
-                    child: TextFormField(
-                      controller: _notesController,
-                      minLines: 3,
-                      maxLines: 5,
-                      decoration: const InputDecoration(
-                        hintText: 'Optional notes about the appointment',
+                  if (context.shows(AppFeature.packages)) ...[
+                    const SizedBox(width: AppSpace.m),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _addPackage,
+                        icon: const Icon(Icons.card_giftcard_rounded, size: 20),
+                        label: const Text('Package'),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
-            )),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: ElevatedButton(
+              const SizedBox(height: AppSpace.xl),
+              const SectionHeader(title: 'Date and Time'),
+              const SizedBox(height: AppSpace.s),
+              AppCard(divided: true, children: [
+                AppRow(
+                  title: 'Appointment Date',
+                  trailing: Text(AppFormatters.formatDate(_appointmentDate), style: AppText.row),
+                  onTap: _pickDate,
+                ),
+                AppRow(
+                  title: 'Start Time',
+                  subtitle: _endTime == null ? null : 'Ends at $_endTime ($_totalMinutes minutes)',
+                  trailing: Text(_timeOnly(_startTime), style: AppText.row),
+                  onTap: _pickTime,
+                ),
+              ]),
+              const SizedBox(height: AppSpace.m),
+            DropdownButtonFormField<int?>(
+              initialValue: _reminderMinutesBefore,
+              decoration: const InputDecoration(
+                labelText: 'Reminder',
+                prefixIcon: Icon(Icons.notifications_active_rounded),
+              ),
+              items: const [
+                DropdownMenuItem<int?>(value: null, child: Text('No reminder')),
+                DropdownMenuItem<int?>(value: 15, child: Text('15 minutes before')),
+                DropdownMenuItem<int?>(value: 30, child: Text('30 minutes before')),
+                DropdownMenuItem<int?>(value: 60, child: Text('1 hour before')),
+              ],
+              onChanged: (value) => setState(() => _reminderMinutesBefore = value),
+            ),
+            if (widget.appointmentId == null) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<int?>(
+                initialValue: _repeatWeeks,
+                decoration: const InputDecoration(
+                  labelText: 'Repeat',
+                  prefixIcon: Icon(Icons.repeat_rounded),
+                ),
+                items: [
+                  const DropdownMenuItem<int?>(
+                      value: null, child: Text('Does not repeat')),
+                  const DropdownMenuItem<int?>(value: 1, child: Text('Every week')),
+                  for (final weeks in const [2, 3, 4, 6, 8, 12])
+                    DropdownMenuItem<int?>(
+                        value: weeks, child: Text('Every $weeks weeks')),
+                ],
+                onChanged: (value) => setState(() => _repeatWeeks = value),
+              ),
+              if (_repeatWeeks != null) ...[
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  initialValue: _repeatCount,
+                  decoration: InputDecoration(
+                    labelText: 'Number of Appointments',
+                    prefixIcon: const Icon(Icons.numbers_rounded),
+                    helperText: 'The last is on ${AppFormatters.formatDate(
+                      DateUtils.addDaysToDate(
+                          _appointmentDate, (_repeatCount - 1) * 7 * _repeatWeeks!),
+                    )}',
+                  ),
+                  items: [
+                    for (var n = 2; n <= 12; n++)
+                      DropdownMenuItem(value: n, child: Text('$n')),
+                  ],
+                  onChanged: (value) => setState(() => _repeatCount = value!),
+                ),
+              ],
+            ],
+              const SizedBox(height: AppSpace.m),
+              TextFormField(
+                controller: _notesController,
+                minLines: 2,
+                maxLines: 5,
+                decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+              ),
+            ],
+          )),
+      bottomNavigationBar: BottomActionBar(
+        label: 'Total',
+        value: _selectedServices.isEmpty
+            ? null
+            : AppFormatters.formatCurrency(_selectedServicesTotal),
+        button: ElevatedButton(
           onPressed: _isSaving || isLoading || loadFailed ? null : _save,
           child: Text(_isSaving ? 'Saving...' : 'Save Appointment'),
         ),
@@ -1033,31 +795,35 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     );
   }
 
-  Widget _buildSection({required String title, required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
+  Widget _buildCustomer() {
+    final customer = _selectedCustomer;
+    return AppCard(divided: true, children: [
+      AppRow(
+        leading: customer == null
+            ? const Icon(Icons.person_search_rounded, color: AppColors.textSecondary)
+            : InitialsAvatar(customer.name),
+        title: customer?.name ?? 'Choose Customer',
+        subtitle: (customer?.phone ?? '').isEmpty ? null : customer!.phone,
+        onTap: _chooseCustomer,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppText.row,
-          ),
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    );
+      if (_missed[customer?.id] case final int missed)
+        Notice(
+          '${customer!.name} has missed $missed ${missed == 1 ? 'appointment' : 'appointments'}.',
+          tone: NoticeTone.warning,
+          rounded: false,
+        ),
+      if (customer == null)
+        AppRow(
+          leading: const Icon(Icons.person_add_alt_rounded, color: AppColors.textSecondary),
+          title: 'New Customer',
+          onTap: _createNewCustomer,
+        ),
+    ]);
   }
 
-  String _customerLabel(Customer customer) {
-    if ((customer.phone ?? '').isEmpty) return customer.name;
-    return '${customer.name} • ${customer.phone}';
+  Future<void> _chooseCustomer() async {
+    final chosen = await showChooseCustomerDialog(context, _customers, title: 'Choose Customer');
+    if (chosen != null && mounted) setState(() => _selectedCustomer = chosen);
   }
 
   Future<void> _createNewCustomer() async {
@@ -1085,55 +851,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   String _timeOnly(TimeOfDay value) =>
       '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
-}
-
-class _PickerTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  const _PickerTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.medium),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: context.brandColor),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      style: AppText.labelStrong),
-                  const SizedBox(height: 4),
-                  Text(value,
-                      style: AppText.row),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// One service the user has added to the appointment being booked. Mirrors

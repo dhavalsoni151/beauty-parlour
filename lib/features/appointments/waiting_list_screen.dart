@@ -12,6 +12,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 String _dates(WaitingEntry e) {
   final from = AppFormatters.formatDate(DateTime.parse(e.fromDate));
@@ -153,25 +154,34 @@ class _WaitingListScreenState extends State<WaitingListScreen> with LoadsData {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
                 for (final e in _entries)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      title: Text(e.customerName,
-                          style: AppText.row),
-                      subtitle: Text([
-                        e.serviceNames,
-                        '${_dates(e)}${e.toDate.compareTo(today) < 0 ? ' (passed)' : ''}',
-                        if (e.notes.isNotEmpty) e.notes,
-                      ].join('\n')),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.s),
+                    child: AppCard(
+                      padding: EdgeInsets.zero,
                       onTap: () => _edit(e),
-                      trailing: PopupMenuButton<VoidCallback>(
-                        onSelected: (action) => action(),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(value: () => _book(e), child: const Text('Book')),
-                          PopupMenuItem(value: () => _edit(e), child: const Text('Edit')),
-                          PopupMenuItem(value: () => _remove(e), child: const Text('Remove')),
-                        ],
-                      ),
+                      children: [
+                        AppRow(
+                          title: e.customerName,
+                          subtitle: [
+                            e.serviceNames,
+                            '${_dates(e)}${e.toDate.compareTo(today) < 0 ? ' (passed)' : ''}',
+                            if (e.notes.isNotEmpty) e.notes,
+                          ].join('\n'),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TextButton(onPressed: () => _book(e), child: const Text('Book')),
+                              PopupMenuButton<VoidCallback>(
+                                onSelected: (action) => action(),
+                                itemBuilder: (_) => [
+                                  PopupMenuItem(value: () => _edit(e), child: const Text('Edit')),
+                                  PopupMenuItem(value: () => _remove(e), child: const Text('Remove')),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -282,38 +292,39 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
       body: whenLoaded(() => ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              ListTile(
-                tileColor: Colors.white,
-                leading: const Icon(Icons.person_rounded),
-                title: const Text('Customer'),
-                subtitle: Text(_customerName ?? 'Choose a customer'),
-                onTap: () async {
-                  final c = await showChooseCustomerDialog(context, _customers,
-                      title: 'Choose Customer');
-                  if (c == null || !mounted) return;
-                  setState(() {
-                    _customerId = c.id;
-                    _customerName = c.name;
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                tileColor: Colors.white,
-                leading: const Icon(Icons.date_range_rounded),
-                title: const Text('Preferred Dates'),
-                subtitle: Text(_range == null
-                    ? 'Choose the first and last date'
-                    : '${AppFormatters.formatDate(_range!.start)} to '
-                        '${AppFormatters.formatDate(_range!.end)}'),
-                onTap: _pickDates,
-              ),
+              AppCard(divided: true, children: [
+                AppRow(
+                  leading: const Icon(Icons.person_outline_rounded, color: AppColors.textSecondary),
+                  title: 'Customer',
+                  subtitle: _customerName ?? 'Choose a customer',
+                  onTap: () async {
+                    final c = await showChooseCustomerDialog(context, _customers,
+                        title: 'Choose Customer');
+                    if (c == null || !mounted) return;
+                    setState(() {
+                      _customerId = c.id;
+                      _customerName = c.name;
+                    });
+                  },
+                ),
+                AppRow(
+                  leading: const Icon(Icons.date_range_rounded, color: AppColors.textSecondary),
+                  title: 'Preferred Dates',
+                  subtitle: _range == null
+                      ? 'Choose the first and last date'
+                      : '${AppFormatters.formatDate(_range!.start)} to '
+                          '${AppFormatters.formatDate(_range!.end)}',
+                  onTap: _pickDates,
+                ),
+              ]),
               const SizedBox(height: 16),
               if (_services.isEmpty) const Text('Add a service first, under Services.'),
               for (final MapEntry(key: category, value: services) in _services.entries) ...[
-                Text(category, style: AppText.row),
+                Text(category, style: AppText.heading),
+                const SizedBox(height: AppSpace.s),
                 Wrap(
-                  spacing: 8,
+                  spacing: AppSpace.s,
+                  runSpacing: AppSpace.s,
                   children: [
                     for (final MapEntry(key: id, value: name) in services.entries)
                       FilterChip(
@@ -335,9 +346,8 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
               ),
             ],
           )),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: ElevatedButton(
+      bottomNavigationBar: BottomActionBar(
+        button: ElevatedButton(
           onPressed: _isSaving || isLoading || loadFailed ? null : _save,
           child: Text(_isSaving ? 'Saving...' : 'Save'),
         ),

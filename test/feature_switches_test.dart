@@ -56,13 +56,13 @@ void main() {
     await _set(tester, ReportsHomeScreen, false);
     expect(tabs(), ['Financial', 'Services', 'Customers', 'Busy Times']);
     // The same report stays open.
-    expect(find.text('New Customers'), findsOneWidget);
+    expect(find.text('New customers'), findsOneWidget);
     expect(find.text('Lost Regular Customers'), findsNothing);
     await tester.tap(find.widgetWithText(Tab, 'Financial'));
     await settleApp(tester);
-    expect(find.text('Net Sales'), findsNWidgets(2));
-    expect(find.textContaining('Expenses'), findsNothing);
-    expect(find.textContaining('Profit'), findsNothing);
+    expect(find.text('Net sales'), findsOneWidget);
+    expect(find.textContaining(RegExp('expenses|spent', caseSensitive: false)), findsNothing);
+    expect(find.textContaining(RegExp('profit', caseSensitive: false)), findsNothing);
 
     await _set(tester, ReportsHomeScreen, true);
     expect(tabs(), hasLength(8));

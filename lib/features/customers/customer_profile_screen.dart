@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/providers/customer_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/reminder_models.dart';
@@ -12,6 +14,7 @@ import '../../core/database/daos/appointment_dao.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
 
@@ -28,6 +31,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   Customer? _customer;
   Map<String, dynamic>? _stats;
   List<Visit> _visits = [];
+  Map<int, List<String>> _serviceNames = {};
+  bool _showAllVisits = false;
   List<Reminder> _reminders = [];
   Customer? _referrer;
   int _referred = 0;
@@ -51,161 +56,226 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
-    // Load services for each visit
-    for (final v in _visits) {
-      v.services = (await visits.getVisit(v.id!))?.services ?? [];
-    }
+    _serviceNames = await visits.getServiceNames(widget.customerId);
     _reminders = await ReminderDao().getForCustomer(widget.customerId);
+  }
+
+  /// Opens another screen, and shows what changed there.
+  Future<void> _open(String location) async {
+    await context.push(location);
+    if (mounted) await _loadData();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading || loadFailed) {
-      return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
-    }
-    if (_customer == null) {
-      return const Scaffold(body: Center(child: Text('Customer not found')));
+    final customer = _customer;
+    if (isLoading || loadFailed || customer == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Customer')),
+        body: whenLoaded(() => const EmptyState(
+              title: 'Customer Not Found',
+              subtitle: 'They may have been removed.',
+              icon: Icons.person_off_rounded,
+            )),
+      );
     }
 
-    final totalVisits = (_stats?['total_visits'] as num? ?? 0).toInt();
-    final totalBilled = (_stats?['total_billed'] as num? ?? 0).toDouble();
-    final totalPaid = (_stats?['total_paid'] as num? ?? 0).toDouble();
-    final totalPending = (_stats?['total_pending'] as num? ?? 0).toDouble();
+    final id = widget.customerId;
     final lastVisit = _stats?['last_visit'] as String?;
-
+    final pending = (_stats?['total_pending'] as num? ?? 0).toDouble();
+    const gap = SizedBox(height: AppSpace.xl);
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 200,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: ColoredBox(
-                color: AppColors.background,
-                child: SafeArea(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 16),
-                      InitialsAvatar(_customer!.name, radius: 32),
-                      const SizedBox(height: 8),
-                      Text(_customer!.name,
-                        style: AppText.title),
-                      if (_customer!.phone != null && _customer!.phone!.isNotEmpty)
-                        Text(_customer!.phone!,
-                          style: AppText.body),
-                    ],
-                  ),
-                ),
-              ),
+      appBar: AppBar(
+        title: const Text('Customer'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_rounded),
+            onPressed: () => _open('/customer/$id/edit'),
+            tooltip: 'Edit customer',
+          ),
+          if (customer.isActive)
+            PopupMenuButton<void>(
+              itemBuilder: (_) => [
+                PopupMenuItem(onTap: _deactivate, child: const Text('Deactivate Customer')),
+              ],
             ),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.edit_rounded),
-                onPressed: () => context.push('/customer/${widget.customerId}/edit').then((_) => _loadData()),
-              ),
-              IconButton(
-                icon: const Icon(Icons.add_circle_rounded),
-                onPressed: () => context.push('/new-visit?customerId=${widget.customerId}').then((_) => _loadData()),
-                tooltip: 'New Visit',
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpace.l),
+        children: [
+          Row(
+            children: [
+              InitialsAvatar(customer.name, radius: 28),
+              const SizedBox(width: AppSpace.l),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(customer.name, style: AppText.title),
+                    if ((customer.phone ?? '').isNotEmpty)
+                      Text(customer.phone!, style: AppText.body),
+                    Text(
+                      lastVisit == null
+                          ? 'No visits yet'
+                          : 'Last visit ${AppFormatters.formatDate(DateTime.parse(lastVisit))}',
+                      style: AppText.label,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!_customer!.isActive) ...[
-                    _buildInactiveNotice(),
-                    const SizedBox(height: 16),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _call,
-                          icon: const Icon(Icons.call_rounded, size: 18),
-                          label: const Text('Call'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _openWhatsApp,
-                          icon: const Icon(Icons.chat_rounded, size: 18),
-                          label: const Text('WhatsApp'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // Stats row
-                  _buildStatsRow(totalVisits, totalBilled, totalPaid, totalPending, lastVisit),
-                  if (_missed > 0) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      'Missed $_missed ${_missed == 1 ? 'appointment' : 'appointments'}',
-                      style: AppText.row.copyWith(color: AppColors.error),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-
-                  if (_details.isNotEmpty) ...[
-                    const SectionHeader(title: 'Details'),
-                    const SizedBox(height: 12),
-                    _buildDetails(),
-                    const SizedBox(height: 24),
-                  ],
-
-                  // Reminder / marketing activity
-                  if (_reminders.isNotEmpty) ...[
-                    SectionHeader(title: 'Reminder History (${_reminders.length})'),
-                    const SizedBox(height: 12),
-                    ..._reminders.map((r) => _ReminderHistoryTile(reminder: r)),
-                    const SizedBox(height: 24),
-                  ],
-
-                  if (_visits.any((v) => v.paymentStatus != PaymentStatus.cancelled)) ...[
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => context
-                            .push('/new-visit?customerId=${widget.customerId}&repeat=true')
-                            .then((_) => _loadData()),
-                        icon: const Icon(Icons.replay_rounded, size: 18),
-                        label: const Text('Repeat Last Visit'),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-
-                  // Visit history
-                  SectionHeader(title: 'Visit History (${_visits.length})'),
-                  const SizedBox(height: 12),
-                  if (_visits.isEmpty)
-                    EmptyState(
-                      title: 'No Visits Yet',
-                      subtitle: 'Start a new visit for this customer',
-                      icon: Icons.spa_rounded,
-                      actionLabel: 'New Visit',
-                      onAction: () => context.push('/new-visit?customerId=${widget.customerId}'),
-                    )
-                  else
-                    ..._visits.map((v) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _VisitHistoryCard(visit: v),
-                    )),
-                  const SizedBox(height: 80),
-                ],
-              ),
+          const SizedBox(height: AppSpace.l),
+          if (!customer.isActive) ...[
+            Notice(
+              'This customer is inactive and hidden from lists.',
+              action: TextButton(onPressed: _reactivate, child: const Text('Reactivate')),
             ),
+            const SizedBox(height: AppSpace.l),
+          ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _QuickAction(Icons.call_outlined, 'Call', _call),
+              _QuickAction(Icons.chat_outlined, 'WhatsApp', _openWhatsApp),
+              if (context.shows(AppFeature.appointments))
+                _QuickAction(Icons.event_outlined, 'Book',
+                    () => _open('/appointment/new?customerId=$id')),
+              if (lastVisit != null)
+                _QuickAction(Icons.replay_rounded, 'Repeat',
+                    () => _open('/new-visit?customerId=$id&repeat=true')),
+            ],
           ),
+          const SizedBox(height: AppSpace.l),
+          _buildSummary(customer, pending),
+          if (_details.isNotEmpty) ...[
+            gap,
+            const SectionHeader(title: 'Details'),
+            const SizedBox(height: AppSpace.s),
+            AppCard(children: [
+              for (final (label, value) in _details) ValueRow(label, value),
+            ]),
+          ],
+          gap,
+          const SectionHeader(title: 'Visits'),
+          const SizedBox(height: AppSpace.s),
+          _buildVisits(),
+          if (_reminders.isNotEmpty) ...[
+            gap,
+            const SectionHeader(title: 'Reminder History'),
+            const SizedBox(height: AppSpace.s),
+            AppCard(divided: true, children: [
+              for (final r in _reminders)
+                AppRow(
+                  title: r.status.label,
+                  subtitle: r.reason ?? 'Reminder',
+                  trailing: Text(AppFormatters.formatDate(DateTime.parse(r.reminderDate)),
+                      style: AppText.label),
+                ),
+            ]),
+          ],
         ],
       ),
+      bottomNavigationBar: BottomActionBar(
+        button: ElevatedButton.icon(
+          onPressed: () => _open('/new-visit?customerId=$id'),
+          icon: const Icon(Icons.add_rounded, size: 20),
+          label: const Text('New Visit'),
+        ),
+      ),
     );
+  }
+
+  Widget _buildSummary(Customer customer, double pending) => AppCard(divided: true, children: [
+        if (pending > 0)
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.l),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Still to pay', style: AppText.body),
+                      Text(AppFormatters.formatCurrency(pending),
+                          style: AppText.title.copyWith(color: AppColors.error)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpace.m),
+                OutlinedButton(onPressed: _receive, child: const Text('Receive')),
+              ],
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpace.l),
+          child: Figures([
+            ('Visits', '${_stats?['total_visits'] ?? 0}'),
+            ('Billed', AppFormatters.formatCurrency((_stats?['total_billed'] as num? ?? 0).toDouble())),
+            ('Paid', AppFormatters.formatCurrency((_stats?['total_paid'] as num? ?? 0).toDouble())),
+          ]),
+        ),
+        if (customer.allergies != null)
+          Notice('Allergies: ${customer.allergies}', tone: NoticeTone.problem, rounded: false),
+        if (_missed > 0)
+          Notice('Missed $_missed ${_missed == 1 ? 'appointment' : 'appointments'}',
+              tone: NoticeTone.warning, rounded: false),
+      ]);
+
+  Widget _buildVisits() {
+    if (_visits.isEmpty) {
+      return const EmptyState(
+        title: 'No Visits Yet',
+        subtitle: 'Start a new visit for this customer',
+        icon: Icons.spa_rounded,
+      );
+    }
+    final shown = _showAllVisits ? _visits : _visits.take(_firstVisits).toList();
+    return AppCard(divided: true, children: [
+      for (final v in shown) _visitRow(v, () => _open('/visit/${v.id}')),
+      if (shown.length < _visits.length)
+        TextButton(
+          onPressed: () => setState(() => _showAllVisits = true),
+          child: Text('Show All ${_visits.length} Visits'),
+        ),
+    ]);
+  }
+
+  static const _firstVisits = 10;
+
+  Widget _visitRow(Visit v, VoidCallback onTap, {bool showPending = false}) => AppRow(
+        title: AppFormatters.formatDate(DateTime.parse(v.visitDate)),
+        subtitle: (_serviceNames[v.id] ?? const []).join(', '),
+        trailing: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(AppFormatters.formatCurrency(showPending ? v.pendingAmount : v.finalTotal),
+                style: AppText.row),
+            PaymentStatusBadge(status: v.paymentStatus),
+          ],
+        ),
+        onTap: onTap,
+      );
+
+  /// A payment belongs to one bill, so with several unpaid bills it asks which.
+  Future<void> _receive() async {
+    final unpaid = [
+      for (final v in _visits.reversed)
+        if (!v.isCancelled && v.pendingAmount > 0) v,
+    ];
+    final bill = unpaid.length == 1
+        ? unpaid.single
+        : await showAppSheet<Visit>(
+            context,
+            title: 'Which bill is being paid?',
+            builder: (sheet) => AppCard(divided: true, children: [
+              for (final v in unpaid)
+                _visitRow(v, () => Navigator.pop(sheet, v), showPending: true),
+            ]),
+          );
+    if (bill == null || !mounted) return;
+    if (await showReceivePaymentDialog(context, bill) && mounted) await _loadData();
   }
 
   Future<void> _call() => _contact((phone) async =>
@@ -241,65 +311,30 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   }
 
   List<(String, String)> get _details => [
-        if (_customer!.allergies != null) ('Allergies', _customer!.allergies!),
         if (_customer!.skinType != null) ('Skin type', _customer!.skinType!),
         if (_customer!.hairFormula != null) ('Hair colour formula', _customer!.hairFormula!),
         if (_customer!.preferences != null) ('Preferences', _customer!.preferences!),
+        if ((_customer!.notes ?? '').isNotEmpty) ('Notes', _customer!.notes!),
+        if (_customer!.birthDate != null)
+          ('Birthday', AppFormatters.formatBirthDate(_customer!.birthDate)),
         if (_referrer != null) ('Referred by', _referrer!.name),
         if (_referred > 0) ('Referred', _referred == 1 ? '1 customer' : '$_referred customers'),
       ];
 
-  Widget _buildDetails() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        children: [
-          for (final (label, value) in _details)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 130,
-                    child: Text(label,
-                        style: AppText.body),
-                  ),
-                  Expanded(
-                    child: Text(value,
-                        style: AppText.row.copyWith(color: label == 'Allergies' ? AppColors.error : AppColors.textPrimary)),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+  Future<void> _deactivate() async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Deactivate Customer',
+      message: 'This hides the customer from lists. Their history is kept, '
+          'and you can bring them back.',
+      confirmLabel: 'Deactivate',
+      confirmColor: AppColors.error,
     );
-  }
-
-  Widget _buildInactiveNotice() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Text('This customer is inactive and hidden from lists.',
-                style: AppText.body),
-          ),
-          TextButton(onPressed: _reactivate, child: const Text('Reactivate')),
-        ],
-      ),
-    );
+    if (!confirmed || !mounted) return;
+    final provider = context.read<CustomerProvider>();
+    final saved = await trySave(context, () => provider.setActive(widget.customerId, false),
+        failure: 'The customer could not be deactivated. Please try again.');
+    if (saved && mounted) await _loadData();
   }
 
   Future<void> _reactivate() async {
@@ -311,159 +346,40 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     messenger.showSnackBar(SnackBar(content: Text('${_customer!.name} is active again')));
     if (mounted) await _loadData();
   }
-
-  Widget _buildStatsRow(int totalVisits, double totalBilled, double totalPaid,
-          double totalPending, String? lastVisit) =>
-      AppCard(children: [
-        Figures([
-          ('Total Visits', '$totalVisits'),
-          ('Total Billed', AppFormatters.formatCurrency(totalBilled)),
-        ]),
-        const SizedBox(height: 12),
-        Figures([
-          ('Total Paid', AppFormatters.formatCurrency(totalPaid)),
-          ('Pending', AppFormatters.formatCurrency(totalPending)),
-        ], colors: {if (totalPending > 0) 1: AppColors.error}),
-        if (lastVisit != null) ...[
-          const SizedBox(height: 12),
-          ValueRow('Last Visit', AppFormatters.formatDate(DateTime.parse(lastVisit))),
-        ],
-      ]);
 }
 
-class _ReminderHistoryTile extends StatelessWidget {
-  final Reminder reminder;
-  const _ReminderHistoryTile({required this.reminder});
-
-  Color get _color {
-    switch (reminder.status) {
-      case ReminderStatus.opened:
-        return AppColors.success;
-      case ReminderStatus.previewed:
-        return AppColors.textSecondary;
-      case ReminderStatus.dismissed:
-        return AppColors.textSecondary;
-      case ReminderStatus.suggested:
-        return AppColors.warning;
-    }
-  }
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _QuickAction(this.icon, this.label, this.onTap);
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: _color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadius.small),
-            ),
-            child: Icon(Icons.notifications_active_rounded, size: 18, color: _color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(reminder.status.label,
-                    style: AppText.row),
-                const SizedBox(height: 4),
-                Text(reminder.reason ?? 'Reminder',
-                    style: AppText.label),
-              ],
-            ),
-          ),
-          Text(AppFormatters.formatDate(DateTime.parse(reminder.reminderDate)),
-              style: AppText.label),
-        ],
-      ),
-    );
-  }
-}
-
-class _VisitHistoryCard extends StatelessWidget {
-  final Visit visit;
-  const _VisitHistoryCard({required this.visit});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/visit/${visit.id}'),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
+  Widget build(BuildContext context) => Expanded(
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+            child: Column(
               children: [
-                const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 4),
-                Text(AppFormatters.formatDate(DateTime.parse(visit.visitDate)),
-                  style: AppText.row.copyWith(color: AppColors.textSecondary)),
-                const Spacer(),
-                PaymentStatusBadge(status: visit.paymentStatus),
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    border: Border.all(color: AppColors.divider),
+                  ),
+                  child: Icon(icon, size: 22, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    style: AppText.label.copyWith(color: AppColors.textPrimary)),
               ],
             ),
-            const SizedBox(height: 12),
-            // Service list
-            ...visit.services.map((s) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                children: [
-                  Expanded(child: Text(s.serviceNameSnapshot,
-                    style: AppText.body.copyWith(color: AppColors.textPrimary))),
-                  Text(AppFormatters.formatCurrency(s.total),
-                    style: AppText.body),
-                ],
-              ),
-            )),
-            if (visit.discountAmount > 0) ...[
-              const Divider(height: 12),
-              Row(
-                children: [
-                  Expanded(child: Text('Discount',
-                    style: AppText.body.copyWith(color: AppColors.success))),
-                  Text('- ${AppFormatters.formatCurrency(visit.discountAmount)}',
-                    style: AppText.row.copyWith(color: AppColors.success)),
-                ],
-              ),
-            ],
-            const Divider(height: 12),
-            Row(
-              children: [
-                const Expanded(child: Text('Total',
-                  style: AppText.row)),
-                Text(AppFormatters.formatCurrency(visit.finalTotal),
-                  style: AppText.row.copyWith(color: context.brandColor)),
-              ],
-            ),
-            if (visit.pendingAmount > 0) ...[
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Expanded(child: Text('Pending',
-                    style: AppText.label.copyWith(color: AppColors.error))),
-                  Text(AppFormatters.formatCurrency(visit.pendingAmount),
-                    style: AppText.labelStrong.copyWith(color: AppColors.error)),
-                ],
-              ),
-            ],
-          ],
+          ),
         ),
-      ),
-    );
-  }
+      );
 }

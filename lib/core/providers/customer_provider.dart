@@ -8,6 +8,7 @@ class CustomerProvider extends ChangeNotifier with LoadState {
   final _reportDao = ReportDao();
 
   List<Customer> _customers = []; // active and inactive
+  Map<int, ({DateTime lastVisit, double pending})> _summaries = {};
   bool _showInactive = false;
   List<Customer> _filteredCustomers = [];
   String _searchQuery = '';
@@ -20,7 +21,11 @@ class CustomerProvider extends ChangeNotifier with LoadState {
   /// Every active customer, for choosing one on another screen.
   List<Customer> get allCustomers => _customers.where((c) => c.isActive).toList();
 
+  /// Their last visit and what they still owe, or null before a first visit.
+  ({DateTime lastVisit, double pending})? summaryOf(int customerId) => _summaries[customerId];
+
   Future<void> loadCustomers() => load('customers', () async {
+        _summaries = await _customerDao.getSummaries();
         _customers = await _customerDao.getAll(activeOnly: false);
         _applyFilter();
       });

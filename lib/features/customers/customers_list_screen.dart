@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
@@ -67,7 +68,8 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
           Expanded(
             child: Consumer<CustomerProvider>(
               builder: (context, provider, _) {
-                if (provider.isLoading) {
+                // While refreshing, the list stays.
+                if (provider.isLoading && provider.customers.isEmpty) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
@@ -99,11 +101,17 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                 return RefreshIndicator(
                   color: context.brandColor,
                   onRefresh: _loadCustomers,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, 88),
                     itemCount: customers.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, i) => _CustomerCard(customer: customers[i]),
+                    itemBuilder: (context, i) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpace.s),
+                      child: _CustomerCard(
+                        customer: customers[i],
+                        summary: provider.summaryOf(customers[i].id!),
+                        onReturn: _loadCustomers,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -123,75 +131,51 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
 
 class _CustomerCard extends StatelessWidget {
   final Customer customer;
-  const _CustomerCard({required this.customer});
+  final ({DateTime lastVisit, double pending})? summary;
+
+  /// Runs when a screen opened from here closes, as it may have changed them.
+  final VoidCallback onReturn;
+  const _CustomerCard({required this.customer, required this.summary, required this.onReturn});
 
   @override
   Widget build(BuildContext context) {
-
-    return GestureDetector(
-      onTap: () => context.push('/customer/${customer.id}/profile'),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            InitialsAvatar(customer.name, radius: 22),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(customer.name,
-                        style: AppText.heading)),
-                      if (!customer.isActive)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.divider,
-                            borderRadius: BorderRadius.circular(AppRadius.small),
-                          ),
-                          child: const Text('Inactive',
-                            style: AppText.label),
-                        ),
-                    ],
-                  ),
-                  if (customer.phone != null && customer.phone!.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(customer.phone!,
-                      style: AppText.body),
+    final summary = this.summary;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: () => context.push('/customer/${customer.id}/profile').then((_) => onReturn()),
+      children: [
+        AppRow(
+          leading: InitialsAvatar(customer.name),
+          title: customer.name,
+          subtitle: [
+            if ((customer.phone ?? '').isNotEmpty) customer.phone!,
+            summary == null
+                ? 'No visits yet'
+                : 'Last visit ${AppFormatters.formatDate(summary.lastVisit)}',
+          ].join('\n'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (summary != null && summary.pending > 0)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(AppFormatters.formatCurrency(summary.pending),
+                        style: AppText.row.copyWith(color: AppColors.error)),
+                    const Text('to pay', style: AppText.label),
                   ],
-                  if (customer.notes != null && customer.notes!.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(customer.notes!,
-                      style: AppText.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Row(
-              children: [
-                IconButton(
-                  icon: Icon(Icons.add_circle_rounded, color: context.brandColor),
-                  onPressed: () => context.push('/new-visit?customerId=${customer.id}'),
-                  tooltip: 'New Visit',
-                  visualDensity: VisualDensity.compact,
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
-              ],
-            ),
-          ],
+              if (customer.isActive)
+                IconButton(
+                  icon: Icon(Icons.add_circle_outline_rounded, color: context.brandColor),
+                  onPressed: () =>
+                      context.push('/new-visit?customerId=${customer.id}').then((_) => onReturn()),
+                  tooltip: 'New Visit',
+                ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

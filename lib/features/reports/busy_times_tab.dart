@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
-import 'report_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 /// Monday to Sunday, as numbered by [DateTime.weekday].
 const weekdayNames = {
@@ -104,12 +104,7 @@ class _BarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final most = bars.fold(0, (m, bar) => max(m, bar.$2));
-    return ReportCard(
-      radius: 16,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
           children: [
             Text(
               title,
@@ -123,8 +118,6 @@ class _BarCard extends StatelessWidget {
             const SizedBox(height: 8),
             for (final (name, count, detail) in bars) _bar(context, name, count, detail, most),
           ],
-        ),
-      ),
     );
   }
 

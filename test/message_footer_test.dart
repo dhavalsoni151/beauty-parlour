@@ -1,5 +1,6 @@
 import 'package:beauty_parlour/core/models/brand.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
+import 'package:beauty_parlour/features/settings/parlour_details_screen.dart';
 import 'package:beauty_parlour/features/settings/settings_screen.dart';
 import 'package:beauty_parlour/shared/utils/whatsapp_share.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +52,10 @@ void main() {
       return 'com.whatsapp';
     });
     await openScreen(tester, const SettingsScreen());
+    final settingsContext = tester.element(find.byType(SettingsScreen));
+    Navigator.push(settingsContext,
+        MaterialPageRoute<void>(builder: (_) => const ParlourDetailsScreen())).ignore();
+    await settleApp(tester);
     Finder field(String label) => find.widgetWithText(TextFormField, label);
     Future<void> tap(Finder finder) async {
       await tester.ensureVisible(finder);
@@ -61,13 +66,13 @@ void main() {
 
     await tester.enterText(field('Instagram (Optional)'), 'glow studio');
     await tester.enterText(field('Map Link (Optional)'), 'maps');
-    await tap(find.text('Save Settings'));
+    await tap(find.text('Save Details'));
     expect(find.textContaining('Enter the name only'), findsOneWidget);
     expect(find.textContaining('Paste the full link'), findsOneWidget);
 
     await tester.enterText(field('Instagram (Optional)'), 'glow');
     await tester.enterText(field('Map Link (Optional)'), '');
-    await tap(find.text('Save Settings'));
+    await tap(find.text('Save Details'));
     await tap(find.text('Message Footer'));
     await tap(find.widgetWithText(CheckboxListTile, 'Instagram'));
     expect(find.text('📷 @glow'), findsOneWidget);

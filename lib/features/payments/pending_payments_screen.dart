@@ -53,58 +53,33 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
           }
           final totalPending = visits.fold(0.0, (s, v) => s + v.pendingAmount);
 
-          return Column(
-            children: [
-              // Total pending header
-              if (visits.isNotEmpty)
-                Container(
-                  margin: const EdgeInsets.all(16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.error,
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.pending_actions_rounded, color: Colors.white, size: 28),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Total Pending', style: AppText.label.copyWith(color: Colors.white70)),
-                          Text(AppFormatters.formatCurrency(totalPending),
-                            style: AppText.title.copyWith(color: Colors.white)),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text('${visits.length} bills', style: AppText.body.copyWith(color: Colors.white70)),
-                    ],
-                  ),
-                ),
-
-              Expanded(
-                child: visits.isEmpty
-                    ? const EmptyState(
-                        title: 'No Pending Payments',
-                        subtitle: 'All payments are up to date!',
-                        icon: Icons.check_circle_rounded,
-                      )
-                    : RefreshIndicator(
-                        color: context.brandColor,
-                        onRefresh: () => provider.loadPendingVisits(),
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
-                          itemCount: visits.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
-                          itemBuilder: (context, i) => _PendingCard(
-                            visit: visits[i],
-                            lastReminded: provider.lastPaymentReminder(visits[i].customerId),
-                            onRefresh: () => provider.loadPendingVisits(),
-                          ),
-                        ),
-                      ),
-              ),
-            ],
+          if (visits.isEmpty) {
+            return const EmptyState(
+              title: 'No Pending Payments',
+              subtitle: 'All payments are up to date!',
+              icon: Icons.check_circle_rounded,
+            );
+          }
+          return RefreshIndicator(
+            color: context.brandColor,
+            onRefresh: provider.loadPendingVisits,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+              itemCount: visits.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpace.m),
+              itemBuilder: (context, i) => i == 0
+                  ? AppCard(children: [
+                      const Text('Still to pay', style: AppText.body),
+                      Text(AppFormatters.formatCurrency(totalPending), style: AppText.amount),
+                      Text(visits.length == 1 ? '1 bill' : '${visits.length} bills',
+                          style: AppText.body),
+                    ])
+                  : _PendingCard(
+                      visit: visits[i - 1],
+                      lastReminded: provider.lastPaymentReminder(visits[i - 1].customerId),
+                      onRefresh: provider.loadPendingVisits,
+                    ),
+            ),
           );
         },
       ),
@@ -121,76 +96,69 @@ class _PendingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    const money = AppFormatters.formatCurrency;
+    return AppCard(
       onTap: () => context.push('/visit/${visit.id}').then((_) => onRefresh()),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.s, AppSpace.l),
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(visit.customerName ?? 'Unknown',
-                        style: AppText.heading),
-                      Text(AppFormatters.formatDate(DateTime.parse(visit.visitDate)),
-                        style: AppText.label),
-                    ],
-                  ),
-                ),
-                PaymentStatusBadge(status: visit.paymentStatus),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Figures([
-              ('Bill', AppFormatters.formatCurrency(visit.finalTotal)),
-              ('Paid', AppFormatters.formatCurrency(visit.totalPaid)),
-              ('Pending', AppFormatters.formatCurrency(visit.pendingAmount)),
-            ], colors: const {2: AppColors.error}),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => _showPaymentDialog(context),
-                    child: const Text('Receive'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  onPressed: () => _showWriteOffDialog(context),
-                  child: const Text('Write Off'),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    lastReminded == null
-                        ? 'Not reminded yet'
-                        : 'Last reminded ${AppFormatters.formatDate(lastReminded!)}',
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(visit.customerName ?? 'Unknown', style: AppText.heading),
+                  Text(
+                    '${AppFormatters.formatDate(DateTime.parse(visit.visitDate))}, '
+                    '${money(visit.totalPaid)} of ${money(visit.finalTotal)} paid',
                     style: AppText.label,
                   ),
-                ),
-                TextButton.icon(
-                  onPressed: () => _remind(context),
-                  icon: const Icon(Icons.chat_rounded, size: 18),
-                  label: const Text('Remind'),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.s),
+            Text(money(visit.pendingAmount), style: AppText.title),
+            PopupMenuButton<VoidCallback>(
+              tooltip: 'More for this bill',
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: () => _showWriteOffDialog(context),
+                  child: const Text('Write Off'),
                 ),
               ],
             ),
           ],
         ),
-      ),
+        Text(
+          lastReminded == null
+              ? 'Not reminded yet'
+              : 'Last reminded ${AppFormatters.formatDate(lastReminded!)}',
+          style: AppText.label,
+        ),
+        const SizedBox(height: AppSpace.m),
+        Padding(
+          padding: const EdgeInsets.only(right: AppSpace.s),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _remind(context),
+                  icon: const Icon(Icons.chat_rounded, size: 18),
+                  label: const Text('Remind'),
+                ),
+              ),
+              const SizedBox(width: AppSpace.s),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => _showPaymentDialog(context),
+                  child: const Text('Receive'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

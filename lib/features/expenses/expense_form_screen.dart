@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/models/visit_models.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class ExpenseFormScreen extends StatefulWidget {
   final int? expenseId;
@@ -49,7 +51,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     _existing = list.firstWhere((e) => e.id == widget.expenseId, orElse: () => throw Exception('not found'));
     if (_existing != null) {
       _descCtrl.text = _existing!.description;
-      _amountCtrl.text = _existing!.amount.toStringAsFixed(0);
+      _amountCtrl.text = _existing!.amount.toStringAsFixed(2).replaceFirst('.00', '');
       _notesCtrl.text = _existing!.notes ?? '';
       _categoryId = _existing!.expenseCategoryId;
       _date = DateTime.parse(_existing!.expenseDate);
@@ -70,6 +72,14 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(widget.expenseId != null ? 'Edit Expense' : 'Add Expense')),
+      bottomNavigationBar: isLoading || loadFailed
+          ? null
+          : BottomActionBar(
+              button: ElevatedButton(
+                onPressed: _isSaving ? null : _save,
+                child: Text(widget.expenseId != null ? 'Save Changes' : 'Add Expense'),
+              ),
+            ),
       body: whenLoaded(() => Consumer<ExpenseProvider>(
         builder: (context, provider, _) {
           final cats = provider.categories;
@@ -81,32 +91,25 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                _buildCard([
-                  // Date
-                  GestureDetector(
-                    onTap: _pickDate,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(AppRadius.medium),
-                        border: Border.all(color: AppColors.divider),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.textSecondary),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(
-                            '${_date.day}/${_date.month}/${_date.year}',
-                            style: AppText.body.copyWith(color: AppColors.textPrimary),
-                          )),
-                          const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 18),
-                        ],
-                      ),
-                    ),
+                AppCard(children: [
+                  TextFormField(
+                    controller: _amountCtrl,
+                    decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                    ],
+                    validator: (v) =>
+                        (double.tryParse(v ?? '') ?? 0) > 0 ? null : 'Enter valid amount',
                   ),
                   const SizedBox(height: 12),
-                  // Category
+                  TextFormField(
+                    controller: _descCtrl,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(labelText: 'Description *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
                     initialValue: _categoryId,
                     decoration: const InputDecoration(labelText: 'Category *'),
@@ -115,34 +118,17 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                     validator: (v) => v == null ? 'Required' : null,
                   ),
                   const SizedBox(height: 12),
-                  // Description
-                  TextFormField(
-                    controller: _descCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Description *',
-                      prefixIcon: Icon(Icons.description_rounded, size: 20),
+                  InkWell(
+                    onTap: _pickDate,
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Date Paid',
+                        suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                      ),
+                      child: Text(AppFormatters.formatDate(_date)),
                     ),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 12),
-                  // Amount
-                  TextFormField(
-                    controller: _amountCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Amount *',
-                      prefixText: '₹ ',
-                      prefixIcon: Icon(Icons.currency_rupee_rounded, size: 20),
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    validator: (v) {
-                      final val = double.tryParse(v ?? '');
-                      if (val == null || val <= 0) return 'Enter valid amount';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Payment Method
                   DropdownButtonFormField<PaymentMethod>(
                     initialValue: _paymentMethod,
                     decoration: const InputDecoration(labelText: 'Payment Method'),
@@ -151,44 +137,19 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                     onChanged: (m) => setState(() => _paymentMethod = m!),
                   ),
                   const SizedBox(height: 12),
-                  // Notes
                   TextFormField(
                     controller: _notesCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Notes (Optional)',
-                      prefixIcon: Icon(Icons.note_rounded, size: 20),
                     ),
                     maxLines: 2,
                   ),
                 ]),
-                const SizedBox(height: 24),
-                SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _isSaving ? null : _save,
-                    child: _isSaving
-                        ? const SizedBox(width: 20, height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : Text(widget.expenseId != null ? 'Save Changes' : 'Add Expense'),
-                  ),
-                ),
               ],
             ),
           );
         },
       )),
-    );
-  }
-
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(children: children),
     );
   }
 

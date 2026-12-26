@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/settings_provider.dart';
-import '../../core/models/customer_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/service_dialog.dart';
+import 'service_row.dart';
+import '../../shared/widgets/design.dart';
 
 class ServicesScreen extends StatefulWidget {
   final int? initialCategoryId;
@@ -57,7 +58,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_selectionMode ? '${_selectedIds.length} selected' : 'Services'),
+        title: Text(_selectionMode ? '${_selectedIds.length} selected' : 'All Services'),
         actions: [
           if (_selectionMode)
             IconButton(
@@ -104,7 +105,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           Expanded(
             child: Consumer<ServiceProvider>(
               builder: (context, provider, _) {
-                if (provider.isLoading) {
+                if (provider.isLoading && provider.allServices.isEmpty) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
@@ -112,27 +113,24 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 if (services.isEmpty) {
                   return EmptyState(
                     title: 'No Services',
-                    subtitle: 'Add services to start billing customers',
+                    subtitle: 'Add a service, or change the search or category above',
                     icon: Icons.spa_rounded,
                     actionLabel: 'Add Service',
                     onAction: () => showServiceDialog(context),
                   );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, 88),
                   itemCount: services.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) => _ServiceCard(
-                    service: services[i],
-                    selectionMode: _selectionMode,
-                    selected: _selectedIds.contains(services[i].id),
-                    onSelectToggle: () => _toggleSelected(services[i].id!),
-                    onEdit: () => showServiceDialog(context, existing: services[i]),
-                    onToggle: () =>
-                        trySave(context, () => provider.toggleActive(services[i])),
-                    onToggleFavorite: () =>
-                        trySave(context, () => provider.toggleFavorite(services[i])),
-                    onDelete: () => _deleteService(context, services[i]),
+                  itemBuilder: (context, i) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.s),
+                    child: AppCard(padding: EdgeInsets.zero, children: [
+                      ServiceRow(
+                        services[i],
+                        selected: _selectionMode ? _selectedIds.contains(services[i].id) : null,
+                        onSelect: _selectionMode ? () => _toggleSelected(services[i].id!) : null,
+                      ),
+                    ]),
                   ),
                 );
               },
@@ -187,171 +185,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => provider.filterByCategory(categoryId),
-      ),
-    );
-  }
-
-  Future<void> _deleteService(BuildContext context, Service service) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Service?'),
-        content: Text(
-            'Are you sure you want to delete "${service.name}"? This cannot be undone.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    if (!context.mounted) return;
-    final provider = context.read<ServiceProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-    final deleted = await trySave(context, () => provider.deleteService(service),
-        failure: 'The service could not be deleted. Please try again.');
-    if (deleted) {
-      messenger.showSnackBar(SnackBar(content: Text('"${service.name}" deleted')));
-    }
-  }
-}
-
-class _ServiceCard extends StatelessWidget {
-  final Service service;
-  final bool selectionMode;
-  final bool selected;
-  final VoidCallback onSelectToggle;
-  final VoidCallback onEdit;
-  final VoidCallback onToggle;
-  final VoidCallback onToggleFavorite;
-  final VoidCallback onDelete;
-
-  const _ServiceCard(
-      {required this.service,
-      required this.selectionMode,
-      required this.selected,
-      required this.onSelectToggle,
-      required this.onEdit,
-      required this.onToggle,
-      required this.onToggleFavorite,
-      required this.onDelete});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.medium),
-      onTap: selectionMode ? onSelectToggle : null,
-      child: Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: selected
-            ? context.brandTint
-            : (service.isActive ? Colors.white : AppColors.fill),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: selected ? context.brandColor : AppColors.divider),
-      ),
-      child: Row(
-        children: [
-          if (selectionMode) ...[
-            Checkbox(value: selected, onChanged: (_) => onSelectToggle()),
-            const SizedBox(width: 4),
-          ],
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: context.brandTint,
-              borderRadius: BorderRadius.circular(AppRadius.small),
-            ),
-            child: Text(service.categoryName ?? '',
-                style: AppText.labelStrong.copyWith(color: context.brandColor)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(service.name,
-                    style: AppText.row.copyWith(color: service.isActive
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary)),
-                if (service.serviceTypeName != null &&
-                    service.serviceTypeName!.isNotEmpty)
-                  Text(service.serviceTypeName!,
-                      style: AppText.label),
-                if (!service.isActive)
-                  const Text('Inactive',
-                      style:
-                          AppText.label),
-              ],
-            ),
-          ),
-          Text(AppFormatters.formatCurrency(service.defaultPrice),
-              style: AppText.heading.copyWith(color: context.brandColor)),
-          IconButton(
-            icon: Icon(
-              service.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-              color: service.isFavorite ? AppColors.warning : AppColors.textSecondary,
-              size: 22,
-            ),
-            tooltip: service.isFavorite ? 'Remove from favorites' : 'Mark as favorite',
-            onPressed: onToggleFavorite,
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded,
-                color: AppColors.textSecondary, size: 20),
-            onSelected: (v) {
-              if (v == 'edit') {
-                onEdit();
-              } else if (v == 'toggle') {
-                onToggle();
-              } else if (v == 'favorite') {
-                onToggleFavorite();
-              } else if (v == 'delete') {
-                onDelete();
-              }
-            },
-            itemBuilder: (_) => [
-              const PopupMenuItem(
-                  value: 'edit',
-                  child: ListTile(
-                      leading: Icon(Icons.edit_rounded),
-                      title: Text('Edit'),
-                      dense: true)),
-              PopupMenuItem(
-                  value: 'favorite',
-                  child: ListTile(
-                    leading: Icon(service.isFavorite
-                        ? Icons.star_border_rounded
-                        : Icons.star_rounded),
-                    title: Text(service.isFavorite
-                        ? 'Remove from Favorites'
-                        : 'Mark as Favorite'),
-                    dense: true,
-                  )),
-              PopupMenuItem(
-                  value: 'toggle',
-                  child: ListTile(
-                    leading: Icon(service.isActive
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded),
-                    title: Text(service.isActive ? 'Deactivate' : 'Activate'),
-                    dense: true,
-                  )),
-              PopupMenuItem(
-                  value: 'delete',
-                  child: ListTile(
-                      leading: const Icon(Icons.delete_rounded, color: AppColors.error),
-                      title: Text('Delete', style: AppText.row.copyWith(color: AppColors.error)),
-                      dense: true)),
-            ],
-          ),
-        ],
-      ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import '../../shared/widgets/message_template_dialog.dart';
 import 'appointment_calendar.dart';
 import 'appointment_dialogs.dart';
 import 'waiting_list_screen.dart';
+import '../../shared/widgets/design.dart';
 
 enum _View { list, day, week }
 
@@ -111,11 +112,6 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       ),
       body: Consumer<AppointmentProvider>(
         builder: (context, provider, _) {
-          final grouped = <String, List<Appointment>>{};
-          for (final appointment in provider.appointments) {
-            grouped.putIfAbsent(appointment.startTime, () => []).add(appointment);
-          }
-
           return RefreshIndicator(
             color: context.brandColor,
             onRefresh: _loadAppointments,
@@ -152,7 +148,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                if (provider.isLoading)
+                if (provider.isLoading && (provider.appointments.isEmpty || _view != _View.list))
                   LinearProgressIndicator(color: context.brandColor)
                 else if (provider.loadFailed)
                   LoadError(onRetry: provider.retry)
@@ -172,7 +168,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                     },
                     onBook: _book,
                   )
-                else if (grouped.isEmpty)
+                else if (provider.appointments.isEmpty)
                   const SizedBox(
                     height: 360,
                     child: EmptyState(
@@ -182,11 +178,18 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                     ),
                   )
                 else
-                  ...grouped.entries.map((entry) => _TimeGroup(
-                        time: entry.key,
-                        appointments: entry.value,
+                  for (final appointment in provider.appointments)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpace.s),
+                      child: _AppointmentCard(
+                        appointment: appointment,
                         onActionComplete: _loadAppointments,
-                      )),
+                        onOpen: () async {
+                          await context.push('/appointment/${appointment.id}');
+                          if (mounted) await _loadAppointments();
+                        },
+                      ),
+                    ),
               ],
             ),
           );
@@ -266,6 +269,15 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
           ],
         );
       }),
+      bottomNavigationBar: _appointment?.status == AppointmentStatus.pending
+          ? BottomActionBar(
+              button: ElevatedButton(
+                onPressed: () =>
+                    context.push('/new-visit?fromAppointmentId=${_appointment!.id}'),
+                child: const Text('Start the Bill'),
+              ),
+            )
+          : null,
     );
   }
 }
@@ -292,14 +304,9 @@ class _DateFilterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isToday = DateUtils.isSameDay(selectedDate, DateTime.now());
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.xs),
+      children: [Row(
         children: [
           IconButton(
             tooltip: 'Previous',
@@ -340,7 +347,7 @@ class _DateFilterCard extends StatelessWidget {
             icon: const Icon(Icons.chevron_right_rounded),
           ),
         ],
-      ),
+      )],
     );
   }
 }
@@ -381,123 +388,63 @@ class _StatusFilterChips extends StatelessWidget {
   }
 }
 
-class _TimeGroup extends StatelessWidget {
-  final String time;
-  final List<Appointment> appointments;
-  final Future<void> Function() onActionComplete;
-
-  const _TimeGroup({
-    required this.time,
-    required this.appointments,
-    required this.onActionComplete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              time,
-              style: AppText.row.copyWith(color: context.brandColor),
-            ),
-          ),
-          ...appointments.map((appointment) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _AppointmentCard(
-                  appointment: appointment,
-                  onActionComplete: onActionComplete,
-                ),
-              )),
-        ],
-      ),
-    );
-  }
-}
-
 class _AppointmentCard extends StatelessWidget {
   final Appointment appointment;
   final Future<void> Function() onActionComplete;
 
+  /// Null on the appointment's own screen.
+  final VoidCallback? onOpen;
+
   const _AppointmentCard({
     required this.appointment,
     required this.onActionComplete,
+    this.onOpen,
   });
 
   bool get _canEdit => appointment.status == AppointmentStatus.pending;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: context.brandTint,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-            ),
-            child: Icon(Icons.event_available_rounded, color: context.brandColor),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        appointment.customerName ?? 'Customer #${appointment.customerId}',
-                        style: AppText.heading,
-                      ),
-                    ),
-                    AppointmentStatusBadge(status: appointment.status),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  appointment.services.length > 1
-                      ? '${appointment.serviceNameSnapshot} +${appointment.services.length - 1} more'
-                      : appointment.serviceNameSnapshot,
-                  style: AppText.row.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  appointment.endTime == null
-                      ? appointment.startTime
-                      : '${appointment.startTime} - ${appointment.endTime}',
-                  style: AppText.label,
-                ),
-                if ((appointment.customerPhone ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    appointment.customerPhone!,
-                    style: AppText.label,
-                  ),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.xs, AppSpace.m),
+      onTap: onOpen,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(appointment.startTime, style: AppText.heading),
+                  if (appointment.endTime != null)
+                    Text(appointment.endTime!, style: AppText.label),
                 ],
-                if ((appointment.notes ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    appointment.notes!.trim(),
-                    style: AppText.label,
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
+            const SizedBox(width: AppSpace.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(appointment.customerName ?? 'Customer #${appointment.customerId}',
+                      style: AppText.heading),
+                  Text(
+                    appointment.services.isEmpty
+                        ? appointment.serviceNameSnapshot
+                        : appointment.services.map((s) => s.serviceNameSnapshot).join(', '),
+                    style: AppText.body,
+                  ),
+                  if ((appointment.customerPhone ?? '').isNotEmpty)
+                    Text(appointment.customerPhone!, style: AppText.label),
+                  if ((appointment.notes ?? '').trim().isNotEmpty)
+                    Text(appointment.notes!.trim(), style: AppText.label),
+                  const SizedBox(height: AppSpace.xs),
+                  AppointmentStatusBadge(status: appointment.status),
+                ],
+              ),
+            ),
           if (_canEdit)
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
@@ -552,11 +499,10 @@ class _AppointmentCard extends StatelessWidget {
                   ),
                 ),
               ],
-            )
-          else
-            const SizedBox(width: 12),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

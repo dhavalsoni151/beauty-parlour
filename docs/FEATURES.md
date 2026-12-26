@@ -56,6 +56,7 @@ A package bundles services at a special price between a start date and an expiry
 - **Choose from Contacts** fills in a new customer's name and phone number. The phone's own picker is used, so the app needs no contacts permission and sees only the chosen contact.
 - **Call** on the profile opens the dialler with the number; the user starts the call. **WhatsApp** opens the chat, in WhatsApp or WhatsApp Business. A number without a country code is taken as Indian.
 - Allergies, skin type, hair colour formula and preferences are optional and shown on the profile. Allergies are also shown in red while choosing services for a bill.
+- The list shows each customer's last visit and what they still owe. On the profile, **Receive** next to the balance takes a payment, and asks which bill it is for when several are unpaid.
 - A customer can have one referrer, who can't be themselves. The Customers report lists the top referrers, counting customers added in the chosen period. The app doesn't give a reward.
 
 ## Appointments
@@ -73,7 +74,7 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 - The **waiting list** holds a customer, the services they want and the first and last date that suit them. When a coming appointment is cancelled or deleted, the app lists everyone waiting for that date, whatever their services. Booking one of them fills in the form, and they leave the list once it is saved. Dates that have passed stay on the list, marked, until removed.
 - Appointments marked not attended are counted on the customer's profile and shown when booking for them. The count never blocks a booking.
 - Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
-- "Mark Completed" opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
+- **Start the Bill** on an appointment, or "Mark Completed" in its menu, opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.
 
 ### Home screen widget
@@ -170,6 +171,8 @@ Expenses such as rent can repeat every week, month or year. The home screen list
 
 **Navigation.** The bottom bar has Home, Bookings, New Visit, Customers and More. Reports is in More, and takes the place of Bookings when appointments are hidden. Back on these screens returns to Home first.
 
+**Reports** start with a summary in words, then show the details. Sales are drawn for every day of the period, including days without any, or for every month when it is longer than two months. Lists compare the figure they are sorted by.
+
 **Sales target.** One target applies to every month until it is changed. The Financial report for this month compares it with net sales and shows how much a day is still needed, counting today.
 
 | Figure | Meaning |
@@ -178,7 +181,7 @@ Expenses such as rent can repeat every week, month or year. The home screen list
 | Net sales | Final totals after discount |
 | Collected | Payments received in the period |
 | Profit | Collected − expenses |
-| Returning customers | Visited in the period and also before it |
+| Came back | Customers who visited in the period and also before it |
 
 **Collected and profit use the payment date.** If a customer pays today for last month's visit, the money counts today. Sales, pending and written-off amounts stay with the visit date, so collected plus pending may not equal net sales for a period. The Customers report is about each customer's visits in the period, so its collected amount is what has been paid for those visits.
 
@@ -208,6 +211,7 @@ Details:
 
 - General rule defaults: more than 25 days ago, with a latest bill of at least ₹300.
 - Results can be filtered by category and package use. The days and amount don't apply to services with a return time. Customers who have never visited have a separate list.
+- Several customers can be selected and messaged one after another. **Skip** goes on to the next one, and closing the message stops.
 - Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
 - Payment reminders, birthday and festival messages and review requests count as contact too.
 - Customers to contact, on the home screen, also lists customers whose latest visit was exactly one month ago.
@@ -216,7 +220,7 @@ The message template supports `{customer_name}`, `{days_since_visit}`, `{last_vi
 
 ### Lost regular customers
 
-Lists customers who used to come regularly and have stopped. It opens from the Customers report and from the reminders screen.
+Lists customers who used to come regularly and have stopped. It opens from the Customers report and from the menu on the reminders screen.
 
 - **Regular** means visits on at least 4 days, with at least two in three gaps no longer than one and a half times the usual gap. The usual gap is the median.
 - **Stopped** means away for more than twice the usual gap, and for more than 30 days.
@@ -240,7 +244,7 @@ Customers to contact, on the home screen, lists active customers whose birthday 
 
 ### Festival messages
 
-The celebration icon on the Reminders screen opens messages for Diwali, Karva Chauth, New Year and the wedding season. They are sent to one customer at a time, after a preview that can be edited. A customer who was sent one in the last 90 days is marked and moves to the end of the list, but can be sent it again. The pencil changes the wording, which supports `{customer_name}` and `{parlour_name}`.
+**Festival Messages** in the menu of the Reminders screen opens messages for Diwali, Karva Chauth, New Year and the wedding season. They are sent to one customer at a time, after a preview that can be edited. A customer who was sent one in the last 90 days is marked and moves to the end of the list, but can be sent it again. The pencil changes the wording, which supports `{customer_name}` and `{parlour_name}`.
 
 ### Review requests
 

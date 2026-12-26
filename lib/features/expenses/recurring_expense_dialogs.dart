@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import '../../core/database/database.dart';
 import '../../core/models/recurring_expense.dart';
 import '../../core/models/visit_models.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 /// Adds or changes a recurring expense. Returns whether it was saved.
 Future<bool> showRecurringExpenseDialog(
@@ -249,17 +249,12 @@ class _AddDueExpenseDialogState extends State<_AddDueExpenseDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (similar != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                      color: AppColors.warningLight, borderRadius: BorderRadius.circular(AppRadius.medium)),
-                  child: Text(
-                    'You already recorded "${similar.description}" for '
-                    '${AppFormatters.formatCurrencyExact(similar.amount)} on '
-                    '${AppFormatters.formatDate(DateTime.parse(similar.expenseDate))}. '
-                    'If it is the same expense, cancel this and tap Skip.',
-                    style: AppText.body.copyWith(color: AppColors.textPrimary),
-                  ),
+                Notice(
+                  'You already recorded "${similar.description}" for '
+                  '${AppFormatters.formatCurrencyExact(similar.amount)} on '
+                  '${AppFormatters.formatDate(DateTime.parse(similar.expenseDate))}. '
+                  'If it is the same expense, cancel this and tap Skip.',
+                  tone: NoticeTone.warning,
                 ),
                 const SizedBox(height: 16),
               ],

@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/models/visit_models.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class ExpenseCategoriesScreen extends StatelessWidget {
   const ExpenseCategoriesScreen({super.key});
@@ -17,35 +19,41 @@ class ExpenseCategoriesScreen extends StatelessWidget {
         builder: (context, provider, _) {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: cats.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (ctx, i) => Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: ListTile(
-                leading: const Icon(Icons.label_rounded, color: AppColors.warning),
-                title: Text(cats[i].name, style: AppText.row),
-                trailing: PopupMenuButton<String>(
-                  onSelected: (v) {
-                    if (v == 'edit') {
-                      _showDialog(context, cats[i]);
-                    } else if (v == 'toggle') {
-                      trySave(context, () => provider.updateCategory(ExpenseCategory(
-                          id: cats[i].id, name: cats[i].name, isActive: !cats[i].isActive)));
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'toggle', child: Text(cats[i].isActive ? 'Deactivate' : 'Activate')),
-                  ],
-                ),
-              ),
-            ),
+          if (cats.isEmpty) {
+            return const EmptyState(
+              title: 'No Categories',
+              subtitle: 'Add one, such as Rent, to sort your expenses.',
+              icon: Icons.label_rounded,
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            children: [
+              AppCard(divided: true, children: [
+                for (final c in cats)
+                  InkWell(
+                    onTap: () => _showDialog(context, c),
+                    child: AppRow(
+                      title: c.name,
+                      trailing: PopupMenuButton<VoidCallback>(
+                        tooltip: 'More for ${c.name}',
+                        onSelected: (action) => action(),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                              value: () => _showDialog(context, c), child: const Text('Edit')),
+                          PopupMenuItem(
+                            value: () => trySave(
+                                context,
+                                () => provider.updateCategory(ExpenseCategory(
+                                    id: c.id, name: c.name, isActive: !c.isActive))),
+                            child: Text(c.isActive ? 'Deactivate' : 'Activate'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ]),
+            ],
           );
         },
       ),

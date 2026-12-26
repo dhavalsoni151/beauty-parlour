@@ -8,14 +8,16 @@ import '../../core/database/daos/reminder_dao.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
-import '../../core/models/visit_models.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/reminder_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../shared/utils/whatsapp_share.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
+import '../../shared/widgets/design.dart';
 
 class RemindersScreen extends StatefulWidget {
   const RemindersScreen({super.key});
@@ -25,9 +27,6 @@ class RemindersScreen extends StatefulWidget {
 }
 
 class _RemindersScreenState extends State<RemindersScreen> {
-  final _daysCtrl = TextEditingController();
-  final _amountCtrl = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -35,503 +34,200 @@ class _RemindersScreenState extends State<RemindersScreen> {
       context.read<CategoryProvider>().loadCategories();
       final provider = context.read<ReminderProvider>();
       await provider.loadSettings();
-      if (!mounted) return;
-      _daysCtrl.text = '${provider.daysSinceVisit}';
-      _amountCtrl.text = provider.minAmount.toStringAsFixed(0);
-      await provider.search();
+      if (mounted) await provider.search();
     });
   }
 
   @override
-  void dispose() {
-    _daysCtrl.dispose();
-    _amountCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Customer Reminders'),
-        actions: [
-          IconButton(
-            tooltip: 'Lost regular customers',
-            icon: const Icon(Icons.heart_broken_rounded),
-            onPressed: () => context.push('/lost-customers'),
-          ),
-          IconButton(
-            tooltip: 'Festival messages',
-            icon: const Icon(Icons.celebration_rounded),
-            onPressed: () => context.push('/campaigns'),
-          ),
-          IconButton(
-            tooltip: 'Reminder settings',
-            icon: const Icon(Icons.tune_rounded),
-            onPressed: _openSettingsSheet,
-          ),
-        ],
-      ),
-      body: Consumer<ReminderProvider>(
-        builder: (context, provider, _) {
-          return Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  children: [
-                    _buildSearchCard(provider),
-                    const SizedBox(height: 12),
-                    _buildFilterCard(provider),
-                    const SizedBox(height: 12),
-                    _buildResultsHeader(provider),
-                    const SizedBox(height: 8),
-                    if (provider.isLoading)
-                      const Padding(
-                        padding: EdgeInsets.all(40),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    else if (provider.loadFailed)
-                      LoadError(onRetry: provider.retry)
-                    else if (!provider.hasSearched)
-                      const _HintCard()
-                    else if (provider.candidates.isEmpty)
-                      _EmptyResults(neverVisited: provider.showNeverVisited)
-                    else
-                      ...provider.candidates.map(
-                        (c) => _CustomerCard(
-                          candidate: c,
-                          selected: provider.selectedIds.contains(c.customer.id),
-                          onToggle: () => provider.toggleSelect(c.customer.id),
-                          onWhatsApp: () => _openPreview(c),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              _buildFooter(provider),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  // ── Search card ──────────────────────────────────────────────────────────
-
-  Widget _buildSearchCard(ReminderProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Find customers to remind',
-              style: AppText.row),
-          const SizedBox(height: 4),
-          const Text('Services with their own return time are listed when they are due, '
-              'whatever the days and amount below.',
-              style: AppText.label),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _daysCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    labelText: 'Not visited for (days)',
-                    helperText: 'Customers who have not visited for',
-                    suffixText: 'Days',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _amountCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  enabled: !provider.showNeverVisited,
-                  decoration: const InputDecoration(
-                    labelText: 'Min. last visit amount',
-                    helperText: 'Latest visit bill ≥ this amount',
-                    prefixText: '₹ ',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            child: ElevatedButton.icon(
-              onPressed: () => _runSearch(provider),
-              icon: const Icon(Icons.search_rounded),
-              label: const Text('Search'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _runSearch(ReminderProvider provider) {
-    final days = int.tryParse(_daysCtrl.text.trim()) ?? provider.daysSinceVisit;
-    final amount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
-    provider.setDaysSinceVisit(days);
-    provider.setMinAmount(amount);
-    provider.search();
-  }
-
-  // ── Filters ───────────────────────────────────────────────────────────────
-
-  Widget _buildFilterCard(ReminderProvider provider) {
-    final categories = context.watch<CategoryProvider>().categories;
-    // A Material, so that the switch shows its tap feedback.
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        side: const BorderSide(color: AppColors.divider),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Never-visited toggle.
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              value: provider.showNeverVisited,
-              activeThumbColor: context.brandColor,
-              title: const Text('Customers With No Visit',
-                  style: AppText.row),
-              subtitle: const Text('Show customers who have never visited (separate list)',
-                  style: AppText.label),
-              onChanged: (v) => provider.setShowNeverVisited(v),
-            ),
-            if (!provider.showNeverVisited) ...[
-              const Divider(height: 16),
-              // Days quick chips
-              _chipRow(
-                label: 'Days since visit',
-                values: const [15, 25, 30, 45, 60, 90],
-                isSelected: (v) => provider.daysSinceVisit == v,
-                labelOf: (v) => '$v+',
-                onPick: (v) {
-                  _daysCtrl.text = '$v';
-                  provider.setDaysSinceVisit(v);
-                  provider.search();
-                },
-              ),
-              const SizedBox(height: 8),
-              // Amount quick chips
-              _chipRow(
-                label: 'Min. amount',
-                values: const [0, 300, 500, 1000],
-                isSelected: (v) => provider.minAmount == v.toDouble(),
-                labelOf: (v) => v == 0 ? '₹0' : '₹$v',
-                onPick: (v) {
-                  _amountCtrl.text = '$v';
-                  provider.setMinAmount(v.toDouble());
-                  provider.search();
-                },
-              ),
-              const SizedBox(height: 8),
-              // Category + package
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<int?>(
-                      initialValue: provider.categoryId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        isDense: true,
-                      ),
-                      items: [
-                        const DropdownMenuItem<int?>(value: null, child: Text('All')),
-                        ...categories.map((c) =>
-                            DropdownMenuItem<int?>(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis))),
-                      ],
-                      onChanged: (v) {
-                        provider.setCategory(v);
-                        provider.search();
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: DropdownButtonFormField<bool?>(
-                      initialValue: provider.packageUsed,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Package', isDense: true),
-                      items: const [
-                        DropdownMenuItem<bool?>(value: null, child: Text('All')),
-                        DropdownMenuItem<bool?>(value: true, child: Text('Package Used')),
-                        DropdownMenuItem<bool?>(value: false, child: Text('No Package')),
-                      ],
-                      onChanged: (v) {
-                        provider.setPackageUsed(v);
-                        provider.search();
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            const Divider(height: 16),
-            // Sort
-            Row(
-              children: [
-                const Icon(Icons.sort_rounded, size: 16, color: AppColors.textSecondary),
-                const SizedBox(width: 8),
-                const Text('Sort by',
-                    style: AppText.labelStrong),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<ReminderSort>(
-                    initialValue: provider.sort,
-                    isExpanded: true,
-                    decoration: const InputDecoration(isDense: true, border: InputBorder.none),
-                    items: const [
-                      DropdownMenuItem(value: ReminderSort.daysDesc, child: Text('Days Since Visit (Highest First)')),
-                      DropdownMenuItem(value: ReminderSort.dateAsc, child: Text('Last Visit Date (Oldest First)')),
-                      DropdownMenuItem(value: ReminderSort.amountDesc, child: Text('Last Visit Amount (Highest First)')),
-                      DropdownMenuItem(value: ReminderSort.nameAsc, child: Text('Customer Name (A–Z)')),
-                    ],
-                    onChanged: (v) {
-                      if (v != null) provider.setSort(v);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipRow<T>({
-    required String label,
-    required List<T> values,
-    required bool Function(T) isSelected,
-    required String Function(T) labelOf,
-    required void Function(T) onPick,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 92,
-          child: Text(label,
-              style: AppText.labelStrong),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: values.map((v) {
-                final selected = isSelected(v);
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(labelOf(v)),
-                    selected: selected,
-                    onSelected: (_) => onPick(v),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ── Results header / footer ───────────────────────────────────────────────
-
-  Widget _buildResultsHeader(ReminderProvider provider) {
-    if (!provider.hasSearched || provider.candidates.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Row(
-      children: [
-        Checkbox(
-          value: provider.allSelected,
-          tristate: provider.selectedIds.isNotEmpty && !provider.allSelected,
-          activeColor: context.brandColor,
-          onChanged: (v) {
-            if (provider.allSelected) {
-              provider.clearSelection();
-            } else {
-              provider.selectAll();
-            }
-          },
-        ),
-        GestureDetector(
-          onTap: () =>
-              provider.allSelected ? provider.clearSelection() : provider.selectAll(),
-          child: const Text('Select All',
-              style: AppText.row),
-        ),
-        const Spacer(),
-        Text('${provider.candidates.length} found',
-            style: AppText.label),
-      ],
-    );
-  }
-
-  Widget _buildFooter(ReminderProvider provider) {
+    final provider = context.watch<ReminderProvider>();
     final selected = provider.selectedCount;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Reminders'),
+        actions: [
+          PopupMenuButton<void>(
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  onTap: () => context.push('/lost-customers'),
+                  child: const Text('Lost Regular Customers')),
+              PopupMenuItem(
+                  onTap: () => context.push('/campaigns'), child: const Text('Festival Messages')),
+              PopupMenuItem(onTap: _openSettingsSheet, child: const Text('Reminder Settings')),
+            ],
+          ),
+        ],
       ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected > 0)
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpace.l),
+        children: [
+          _buildFilterRow(provider),
+          const SizedBox(height: AppSpace.m),
+          if (provider.isLoading && provider.candidates.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (provider.loadFailed)
+            LoadError(onRetry: provider.retry)
+          else if (provider.hasSearched && provider.candidates.isEmpty)
+            EmptyState(
+              title: 'No One to Remind',
+              subtitle: provider.showNeverVisited
+                  ? 'Every customer has visited at least once.'
+                  : 'No customers match right now. Change the filter to see more.',
+              icon: Icons.check_circle_rounded,
+            )
+          else if (provider.hasSearched) ...[
+            _buildSelectAll(provider),
+            for (final c in provider.candidates)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text('$selected Customer${selected == 1 ? '' : 's'} Selected',
-                    style: AppText.row.copyWith(color: context.brandColor)),
+                padding: const EdgeInsets.only(bottom: AppSpace.s),
+                child: _CustomerCard(
+                  key: ValueKey(c.customer.id),
+                  candidate: c,
+                  selected: provider.selectedIds.contains(c.customer.id),
+                  onToggle: () => provider.toggleSelect(c.customer.id),
+                  onWhatsApp: () => _remind([c]),
+                ),
               ),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: selected == 0 ? null : () => _startBulkReminders(provider),
-                icon: const Icon(Icons.send_rounded),
-                label: const Text('Send WhatsApp Reminder'),
+          ],
+        ],
+      ),
+      bottomNavigationBar: selected == 0
+          ? null
+          : BottomActionBar(
+              label: 'Selected',
+              value: '$selected ${selected == 1 ? 'customer' : 'customers'}',
+              button: ElevatedButton(
+                onPressed: () => _remindSelected(provider),
+                child: const Text('Send Reminders'),
               ),
             ),
-          ],
-        ),
-      ),
     );
   }
 
-  // ── WhatsApp / preview flow ───────────────────────────────────────────────
+  /// Says who is listed, and opens the filter.
+  Widget _buildFilterRow(ReminderProvider provider) {
+    final category = context
+        .watch<CategoryProvider>()
+        .categories
+        .where((c) => c.id == provider.categoryId)
+        .firstOrNull;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: _openFilterSheet,
+      children: [
+        AppRow(
+          leading: const Icon(Icons.tune_rounded, color: AppColors.textSecondary),
+          title: provider.showNeverVisited
+              ? 'Customers with no visit'
+              : 'Not visited for ${provider.daysSinceVisit} days or more',
+          subtitle: provider.showNeverVisited
+              ? null
+              : [
+                  if (provider.minAmount > 0)
+                    'Last bill ${AppFormatters.formatCurrency(provider.minAmount)} or more',
+                  ?category?.name,
+                  if (provider.packageUsed case final bool used)
+                    used ? 'Used a package' : 'No package',
+                  'or due for a service',
+                ].join(', '),
+          trailing: Text('Change', style: AppText.row.copyWith(color: context.brandColor)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSelectAll(ReminderProvider provider) {
+    void toggle() => provider.allSelected ? provider.clearSelection() : provider.selectAll();
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            '${provider.candidates.length} '
+            '${provider.candidates.length == 1 ? 'customer' : 'customers'}',
+            style: AppText.heading,
+          ),
+        ),
+        TextButton(
+          onPressed: toggle,
+          child: Text(provider.allSelected ? 'Clear Selection' : 'Select All'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openFilterSheet() => showAppSheet<void>(
+        context,
+        title: 'Who to List',
+        builder: (_) => const _FilterSheet(),
+      );
+
+  // ── Messages ──────────────────────────────────────────────────────────────
 
   static const _notRecorded = 'This contact could not be recorded, so the customer '
       'may be suggested again.';
 
-  Future<void> _openPreview(ReminderCandidate c) async {
-    final provider = context.read<ReminderProvider>();
-    final settings = context.read<SettingsProvider>();
-    await trySave(context, () => provider.recordActivity(c, ReminderStatus.previewed),
-        failure: _notRecorded);
+  Future<void> _remindSelected(ReminderProvider provider) async {
+    await _remind(provider.selectedCandidates);
     if (!mounted) return;
-    await _showMessageSheet(
-      candidate: c,
-      initialMessage: provider.renderMessage(c, settings: settings),
-      stepLabel: null,
-    );
+    provider.clearSelection();
+    provider.search(); // Those contacted leave the list.
   }
 
-  /// Walks through each selected customer one by one: preview/edit → share to
-  /// WhatsApp (manual send) → next. Nothing is sent automatically.
-  Future<void> _startBulkReminders(ReminderProvider provider) async {
-    final selected = provider.selectedCandidates;
-    if (selected.isEmpty) return;
-    final settings = context.read<SettingsProvider>();
-
-    for (var i = 0; i < selected.length; i++) {
-      if (!mounted) return;
-      final c = selected[i];
-      await trySave(context, () => provider.recordActivity(c, ReminderStatus.previewed),
-          failure: _notRecorded);
-      if (!mounted) return;
-      final proceed = await _showMessageSheet(
-        candidate: c,
-        initialMessage: provider.renderMessage(c, settings: settings),
-        stepLabel: 'Customer ${i + 1} of ${selected.length}',
-        isLast: i == selected.length - 1,
-      );
-      if (proceed != true) break; // user stopped the flow
-    }
-    if (mounted) {
-      provider.clearSelection();
-      provider.search(); // refresh so suppression takes effect
-    }
-  }
-
-  /// Shows the editable message preview sheet. Returns true if the user chose
-  /// to open WhatsApp (and, in a bulk flow, continue to the next customer).
-  Future<bool?> _showMessageSheet({
-    required ReminderCandidate candidate,
-    required String initialMessage,
-    String? stepLabel,
-    bool isLast = true,
-  }) {
+  /// Shows the message for each customer in turn. Skip goes on to the next;
+  /// closing the sheet stops. Nothing is sent by itself.
+  Future<void> _remind(List<ReminderCandidate> customers) async {
     final provider = context.read<ReminderProvider>();
-    return showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large))),
-      builder: (ctx) => _MessagePreviewSheet(
-        candidate: candidate,
-        initialMessage: context.read<SettingsProvider>().brand.withFooter(initialMessage),
-        stepLabel: stepLabel,
-        isLast: isLast,
-        onOpenWhatsApp: (message) async {
-          await trySave(ctx, () => provider.recordActivity(candidate, ReminderStatus.opened),
-              failure: _notRecorded);
-          if (!ctx.mounted) return;
-          await trySave(
-              ctx,
-              () => SharePlus.instance.share(ShareParams(text: message, subject: 'Reminder')),
-              failure: 'The message could not be shared. Please try again.');
-        },
-        onDismiss: () async {
-          await trySave(ctx, () => provider.recordActivity(candidate, ReminderStatus.dismissed),
-              failure: _notRecorded);
-        },
-      ),
-    );
+    final settings = context.read<SettingsProvider>();
+    Future<void> record(ReminderCandidate c, ReminderStatus status) =>
+        trySave(context, () => provider.recordActivity(c, status), failure: _notRecorded);
+
+    for (final (i, c) in customers.indexed) {
+      await record(c, ReminderStatus.previewed);
+      if (!mounted) return;
+      var skipped = false;
+      final message = await showMessageSheet(
+        context,
+        title: 'Message for ${c.customer.name}',
+        subtitle: [
+          if (customers.length > 1) 'Customer ${i + 1} of ${customers.length}',
+          if ((c.customer.phone ?? '').isNotEmpty) c.customer.phone!,
+        ].join(', ').orNull,
+        message: provider.renderMessage(c, settings: settings),
+        cancelLabel: 'Skip',
+        onCancel: () => skipped = true,
+      );
+      if (!mounted) return;
+      if (skipped) {
+        await record(c, ReminderStatus.dismissed);
+      } else if (message == null) {
+        return;
+      } else {
+        await record(c, ReminderStatus.opened);
+        if (!mounted) return;
+        await trySave(
+            context,
+            () => SharePlus.instance.share(ShareParams(text: message, subject: 'Reminder')),
+            failure: 'The message could not be shared. Please try again.');
+      }
+      if (!mounted) return;
+    }
   }
 
-  // ── Settings sheet ────────────────────────────────────────────────────────
+  // ── Settings ──────────────────────────────────────────────────────────────
 
   void _openSettingsSheet() {
     final provider = context.read<ReminderProvider>();
     final suppressCtrl = TextEditingController(text: '${provider.suppressWithinDays}');
     final templateCtrl = TextEditingController(text: provider.messageTemplate);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 20, right: 20, top: 20,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    showAppSheet<void>(
+      context,
+      title: 'Reminder Settings',
+      builder: (ctx) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Reminder Settings',
-                  style: AppText.heading),
-              const SizedBox(height: 16),
               TextField(
                 controller: suppressCtrl,
                 keyboardType: TextInputType.number,
@@ -559,10 +255,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 child: const Text('Edit Message for a Due Service'),
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
+              ElevatedButton(
                   onPressed: () async {
                     final saved = await trySave(ctx, () async {
                       final days = int.tryParse(suppressCtrl.text.trim()) ?? 15;
@@ -577,18 +270,159 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     provider.search();
                   },
                   child: const Text('Save'),
-                ),
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 }
 
-// ── Customer card ─────────────────────────────────────────────────────────────
 
+extension on String {
+  String? get orNull => isEmpty ? null : this;
+}
+
+/// The days, amount and other choices. They take effect with Show Customers.
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet();
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late final _provider = context.read<ReminderProvider>();
+  late final _days = TextEditingController(text: '${_provider.daysSinceVisit}');
+  late final _amount = TextEditingController(text: _provider.minAmount.toStringAsFixed(0));
+  late bool _neverVisited = _provider.showNeverVisited;
+  late int? _categoryId = _provider.categoryId;
+  late bool? _packageUsed = _provider.packageUsed;
+  late ReminderSort _sort = _provider.sort;
+
+  @override
+  void dispose() {
+    _days.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  void _show() {
+    _provider
+      ..setDaysSinceVisit(int.tryParse(_days.text) ?? _provider.daysSinceVisit)
+      ..setMinAmount(double.tryParse(_amount.text) ?? 0)
+      ..setCategory(_categoryId)
+      ..setPackageUsed(_packageUsed)
+      ..setSort(_sort)
+      ..setShowNeverVisited(_neverVisited); // Also searches.
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = context.watch<CategoryProvider>().categories;
+    const gap = SizedBox(height: AppSpace.m);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: false, label: Text('Have Visited')),
+            ButtonSegment(value: true, label: Text('No Visit Yet')),
+          ],
+          selected: {_neverVisited},
+          onSelectionChanged: (v) => setState(() => _neverVisited = v.first),
+        ),
+        if (!_neverVisited) ...[
+          gap,
+          _number(_days, 'Days since the last visit', const [15, 25, 30, 45, 60, 90],
+              (v) => '$v days'),
+          gap,
+          _number(_amount, 'Last bill, at least (₹)', const [0, 300, 500, 1000],
+              (v) => v == 0 ? 'Any' : AppFormatters.formatCurrency(v.toDouble())),
+          gap,
+          DropdownButtonFormField<int?>(
+            initialValue: _categoryId,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Category'),
+            items: [
+              const DropdownMenuItem<int?>(value: null, child: Text('All')),
+              for (final c in categories)
+                DropdownMenuItem<int?>(
+                    value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) => _categoryId = v,
+          ),
+          if (context.shows(AppFeature.packages)) ...[
+            gap,
+            DropdownButtonFormField<bool?>(
+              initialValue: _packageUsed,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Package'),
+              items: const [
+                DropdownMenuItem<bool?>(value: null, child: Text('All')),
+                DropdownMenuItem<bool?>(value: true, child: Text('Used a package')),
+                DropdownMenuItem<bool?>(value: false, child: Text('No package')),
+              ],
+              onChanged: (v) => _packageUsed = v,
+            ),
+          ],
+          gap,
+          DropdownButtonFormField<ReminderSort>(
+            initialValue: _sort,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Order'),
+            items: const [
+              DropdownMenuItem(value: ReminderSort.daysDesc, child: Text('Longest away first')),
+              DropdownMenuItem(value: ReminderSort.dateAsc, child: Text('Oldest visit first')),
+              DropdownMenuItem(value: ReminderSort.amountDesc, child: Text('Highest bill first')),
+              DropdownMenuItem(value: ReminderSort.nameAsc, child: Text('Name (A–Z)')),
+            ],
+            onChanged: (v) => _sort = v ?? _sort,
+          ),
+          gap,
+          const Text(
+            'Services with their own return time are listed when they are due, '
+            'whatever the days and amount.',
+            style: AppText.label,
+          ),
+        ],
+        const SizedBox(height: AppSpace.l),
+        ElevatedButton(onPressed: _show, child: const Text('Show Customers')),
+      ],
+    );
+  }
+
+  Widget _number(TextEditingController controller, String label, List<int> choices,
+          String Function(int) labelOf) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: label),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: AppSpace.s),
+          Wrap(
+            spacing: AppSpace.s,
+            runSpacing: AppSpace.s,
+            children: [
+              for (final v in choices)
+                ChoiceChip(
+                  label: Text(labelOf(v)),
+                  selected: controller.text == '$v',
+                  onSelected: (_) => setState(() => controller.text = '$v'),
+                ),
+            ],
+          ),
+        ],
+      );
+}
+
+/// Who, why now, and what they had last time.
 class _CustomerCard extends StatefulWidget {
   final ReminderCandidate candidate;
   final bool selected;
@@ -596,6 +430,7 @@ class _CustomerCard extends StatefulWidget {
   final VoidCallback onWhatsApp;
 
   const _CustomerCard({
+    super.key,
     required this.candidate,
     required this.selected,
     required this.onToggle,
@@ -612,393 +447,97 @@ class _CustomerCardState extends State<_CustomerCard> {
   @override
   Widget build(BuildContext context) {
     final c = widget.candidate;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(
-          color: widget.selected ? context.brandColor : AppColors.divider,
-          width: widget.selected ? 1.5 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Checkbox(
-                value: widget.selected,
-                activeColor: context.brandColor,
-                onChanged: (_) => widget.onToggle(),
-              ),
-              Expanded(
-                child: Text(c.customer.name,
-                    style: AppText.heading),
-              ),
-              if (c.hasPackage)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.warningLight.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(AppRadius.small),
-                  ),
-                  child: Text('PACKAGE',
-                      style: AppText.labelStrong.copyWith(color: AppColors.warning)),
-                ),
-            ],
-          ),
-          for (final s in c.dueServices)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
-                  style: AppText.row.copyWith(color: context.brandColor)),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(AppSpace.xs, AppSpace.s, AppSpace.l, AppSpace.xs),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Checkbox(
+              value: widget.selected,
+              semanticLabel: 'Select ${c.customer.name}',
+              onChanged: (_) => widget.onToggle(),
             ),
-          if (c.hasVisit) ...[
-            _infoRow('Last Visit', AppFormatters.formatDate(c.lastVisitDate!)),
-            _infoRow('Amount', AppFormatters.formatCurrency(c.lastVisitAmount ?? 0)),
-            _infoRow('Days Since Visit', '${c.daysSinceVisit}'),
-          ] else
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text('Never visited',
-                  style: AppText.labelStrong.copyWith(color: AppColors.warning)),
-            ),
-          if (c.hasPackage) ...[
-            const SizedBox(height: 8),
-            _packageBlock(c),
-          ],
-          if (c.services.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            const Text('Services:',
-                style: AppText.labelStrong),
-            const SizedBox(height: 4),
-            ...c.services.map((s) => Padding(
-                  padding: const EdgeInsets.only(left: 4, top: 1),
-                  child: Text('• ${s.pathLabel} — ${AppFormatters.formatCurrency(s.total)}',
-                      style: AppText.label),
-                )),
-          ],
-          if (c.hasVisit) ...[
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: () => setState(() => _expanded = !_expanded),
+            Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
+                padding: const EdgeInsets.only(top: AppSpace.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Last Visit Details',
-                        style: AppText.labelStrong.copyWith(color: context.brandColor)),
-                    Icon(Icons.expand_more, size: 18, color: context.brandColor),
+                    Text(c.customer.name, style: AppText.heading),
+                    for (final s in c.dueServices)
+                      Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
+                          style: AppText.row.copyWith(color: context.brandColor)),
+                    Text(
+                      c.hasVisit
+                          ? '${c.daysSinceVisit} days since ${AppFormatters.formatDate(c.lastVisitDate!)}'
+                          : 'Never visited',
+                      style: AppText.body,
+                    ),
+                    if (c.services.isNotEmpty && !_expanded)
+                      Text(c.services.map((s) => s.serviceNameSnapshot).join(', '),
+                          style: AppText.label),
+                    if (_expanded) _buildDetails(c),
                   ],
                 ),
               ),
             ),
-            if (_expanded) _buildDetails(c),
+            if (c.hasVisit)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.m, left: AppSpace.s),
+                child: Text(AppFormatters.formatCurrency(c.lastVisitAmount ?? 0),
+                    style: AppText.row),
+              ),
           ],
-          const SizedBox(height: 8),
-          Row(
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: AppSpace.s),
+          child: Wrap(
             children: [
               TextButton.icon(
-                onPressed: () => context.push('/customer/${c.customer.id}/profile'),
-                icon: const Icon(Icons.person_rounded, size: 16),
-                label: const Text('View Customer'),
-                style: TextButton.styleFrom(foregroundColor: context.brandColor, padding: EdgeInsets.zero),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
                 onPressed: widget.onWhatsApp,
-                icon: const Icon(Icons.chat_rounded, size: 16),
+                icon: const Icon(Icons.chat_outlined, size: 18),
                 label: const Text('WhatsApp'),
-                style: TextButton.styleFrom(foregroundColor: context.brandColor, padding: EdgeInsets.zero),
               ),
-              if (context.shows(AppFeature.appointments)) ...[
-                const SizedBox(width: 8),
-                TextButton.icon(
+              if (context.shows(AppFeature.appointments))
+                TextButton(
                   onPressed: () => context.push('/appointment/new?customerId=${c.customer.id}'),
-                  icon: const Icon(Icons.event_available_rounded, size: 16),
-                  label: const Text('Book'),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary, padding: EdgeInsets.zero),
+                  child: const Text('Book'),
                 ),
-              ],
+              TextButton(
+                onPressed: () => context.push('/customer/${c.customer.id}/profile'),
+                child: const Text('Profile'),
+              ),
+              if (c.hasVisit)
+                TextButton(
+                  onPressed: () => setState(() => _expanded = !_expanded),
+                  child: Text(_expanded ? 'Less' : 'Last Visit'),
+                ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _packageBlock(ReminderCandidate c) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.warningLight.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Package: ${c.packageName ?? 'Package'}',
-              style: AppText.labelStrong.copyWith(color: AppColors.textPrimary)),
-          const SizedBox(height: 4),
-          _pkgRow('Normal Service Value', c.packageNormalTotal ?? 0, strike: true),
-          _pkgRow('Package Price', c.packagePrice ?? 0, bold: true),
-          _pkgRow('Package Discount', c.packageDiscount ?? 0, color: AppColors.success),
-          if ((c.visitTotalPaid ?? 0) > 0) _pkgRow('Paid', c.visitTotalPaid ?? 0),
-        ],
-      ),
-    );
-  }
-
-  Widget _pkgRow(String label, double value, {bool strike = false, bool bold = false, Color? color}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: AppText.label),
-        Text(AppFormatters.formatCurrency(value),
-            style: AppText.label.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color ?? AppColors.textPrimary, decoration: strike ? TextDecoration.lineThrough : null)),
+        ),
       ],
     );
   }
 
   Widget _buildDetails(ReminderCandidate c) {
-    // Group services by category → type for the expandable "Last Visit Details".
-    final Map<String, List<VisitService>> byCategory = {};
-    for (final s in c.services) {
-      final cat = s.categoryNameSnapshot.isEmpty ? 'Services' : s.categoryNameSnapshot;
-      byCategory.putIfAbsent(cat, () => []).add(s);
-    }
-    return Container(
-      margin: const EdgeInsets.only(top: 4),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(AppFormatters.formatDate(c.lastVisitDate!),
-              style: AppText.labelStrong.copyWith(color: AppColors.textPrimary)),
-          const Divider(height: 12),
-          ...byCategory.entries.map((entry) {
-            // Sub-group by service type (skip a blank level).
-            final Map<String, List<VisitService>> byType = {};
-            for (final s in entry.value) {
-              final type = (s.serviceTypeNameSnapshot ?? '').isEmpty ? '' : s.serviceTypeNameSnapshot!;
-              byType.putIfAbsent(type, () => []).add(s);
-            }
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(entry.key,
-                      style: AppText.labelStrong),
-                  ...byType.entries.map((te) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (te.key.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 8, top: 4),
-                              child: Text(te.key,
-                                  style: AppText.labelStrong),
-                            ),
-                          ...te.value.map((s) => Padding(
-                                padding: EdgeInsets.only(left: te.key.isEmpty ? 8 : 16, top: 1),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                          '${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''}',
-                                          style: AppText.label.copyWith(color: AppColors.textPrimary)),
-                                    ),
-                                    Text(AppFormatters.formatCurrency(s.total),
-                                        style: AppText.label.copyWith(color: AppColors.textPrimary)),
-                                  ],
-                                ),
-                              )),
-                        ],
-                      )),
-                ],
-              ),
-            );
-          }),
-          const Divider(height: 12),
-          _pkgRow('Visit Total', c.lastVisitAmount ?? 0, bold: true),
-          _pkgRow('Paid', c.visitTotalPaid ?? 0),
-          _pkgRow('Pending', c.visitPendingAmount ?? 0,
-              color: (c.visitPendingAmount ?? 0) > 0 ? AppColors.error : null),
+    String money(double? amount) => AppFormatters.formatCurrency(amount ?? 0);
+    return Column(
+      children: [
+        const Divider(height: AppSpace.l),
+        for (final s in c.services)
+          ValueRow('${s.pathLabel}${s.quantity > 1 ? ' ×${s.quantity}' : ''}', money(s.total)),
+        const Divider(height: AppSpace.l),
+        if (c.hasPackage) ...[
+          ValueRow('Package', c.packageName ?? 'Package'),
+          ValueRow('Services on their own', money(c.packageNormalTotal)),
+          ValueRow('Package price', money(c.packagePrice)),
         ],
-      ),
-    );
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: AppText.label),
-          Text(value,
-              style: AppText.labelStrong.copyWith(color: AppColors.textPrimary)),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Message preview sheet ─────────────────────────────────────────────────────
-
-class _MessagePreviewSheet extends StatefulWidget {
-  final ReminderCandidate candidate;
-  final String initialMessage;
-  final String? stepLabel;
-  final bool isLast;
-  final Future<void> Function(String message) onOpenWhatsApp;
-  final Future<void> Function() onDismiss;
-
-  const _MessagePreviewSheet({
-    required this.candidate,
-    required this.initialMessage,
-    required this.stepLabel,
-    required this.isLast,
-    required this.onOpenWhatsApp,
-    required this.onDismiss,
-  });
-
-  @override
-  State<_MessagePreviewSheet> createState() => _MessagePreviewSheetState();
-}
-
-class _MessagePreviewSheetState extends State<_MessagePreviewSheet> {
-  late TextEditingController _msgCtrl;
-  bool _sending = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _msgCtrl = TextEditingController(text: widget.initialMessage);
-  }
-
-  @override
-  void dispose() {
-    _msgCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = widget.candidate;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 20, right: 20, top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.stepLabel != null)
-              Text(widget.stepLabel!,
-                  style: AppText.labelStrong),
-            const SizedBox(height: 4),
-            Text('Message for ${c.customer.name}',
-                style: AppText.heading),
-            if ((c.customer.phone ?? '').isNotEmpty)
-              Text(c.customer.phone!,
-                  style: AppText.label),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _msgCtrl,
-              minLines: 8,
-              maxLines: 14,
-              decoration: const InputDecoration(
-                labelText: 'Message (edit before sending)',
-                alignLabelWithHint: true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text('Opens WhatsApp — you press Send there. Nothing is sent automatically.',
-                style: AppText.label),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _sending
-                        ? null
-                        : () async {
-                            await widget.onDismiss();
-                            if (context.mounted) Navigator.pop(context, false);
-                          },
-                    child: const Text('Skip'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton.icon(
-                    onPressed: _sending
-                        ? null
-                        : () async {
-                            setState(() => _sending = true);
-                            await widget.onOpenWhatsApp(_msgCtrl.text.trim());
-                            if (context.mounted) Navigator.pop(context, true);
-                          },
-                    icon: const Icon(Icons.chat_rounded),
-                    label: Text(widget.isLast ? 'Open WhatsApp' : 'Open WhatsApp & Next'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Small placeholders ────────────────────────────────────────────────────────
-
-class _HintCard extends StatelessWidget {
-  const _HintCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(24),
-      child: Center(
-        child: Text('Set the filters above and tap Search to find customers to remind.',
-            textAlign: TextAlign.center,
-            style: AppText.body),
-      ),
-    );
-  }
-}
-
-class _EmptyResults extends StatelessWidget {
-  final bool neverVisited;
-  const _EmptyResults({required this.neverVisited});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Text(
-          neverVisited
-              ? 'Every customer has visited at least once.'
-              : 'No customers match these filters right now.',
-          textAlign: TextAlign.center,
-          style: AppText.body,
-        ),
-      ),
+        ValueRow('Total', money(c.lastVisitAmount), isTotal: true),
+        ValueRow('Paid', money(c.visitTotalPaid)),
+        if ((c.visitPendingAmount ?? 0) > 0)
+          ValueRow('Still to pay', money(c.visitPendingAmount), color: AppColors.error),
+      ],
     );
   }
 }

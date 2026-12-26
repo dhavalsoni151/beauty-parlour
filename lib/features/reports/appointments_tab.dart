@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/design.dart';
+import 'report_widgets.dart';
 
 class AppointmentsTab extends StatelessWidget {
   final Map<String, dynamic> stats;
@@ -11,90 +12,43 @@ class AppointmentsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = (stats['total_appointments'] as num? ?? 0).toInt();
-    final pending = (stats['pending_count'] as num? ?? 0).toInt();
-    final completed = (stats['completed_count'] as num? ?? 0).toInt();
-    final notAttended = (stats['not_attended_count'] as num? ?? 0).toInt();
-    final cancelled = (stats['cancelled_count'] as num? ?? 0).toInt();
-    final completionRate = ((stats['completion_rate'] as num? ?? 0).toDouble() * 100);
-    final resolvedRate = ((stats['resolved_completion_rate'] as num? ?? 0).toDouble() * 100);
-    final cancellationRate = ((stats['cancellation_rate'] as num? ?? 0).toDouble() * 100);
-
+    int count(String key) => (stats[key] as num? ?? 0).toInt();
+    String rate(String key) => '${((stats[key] as num? ?? 0) * 100).toStringAsFixed(1)}%';
+    final total = count('total_appointments');
+    if (total == 0) {
+      return const EmptyState(
+        title: 'No Data',
+        subtitle: 'No appointments in this period',
+        icon: Icons.event_rounded,
+      );
+    }
+    BarItem bar(String name, String key) => (
+          name: name,
+          value: '${count(key)}',
+          amount: count(key).toDouble(),
+          detail: null,
+          onTap: null,
+        );
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.l),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                title: 'Total Appointments',
-                value: '$total',
-                icon: Icons.event_rounded,
-                color: context.brandColor,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatCard(
-                title: 'Pending',
-                value: '$pending',
-                icon: Icons.schedule_rounded,
-                color: AppColors.warning,
-              ),
-            ),
-          ],
+        ReportSummary(
+          label: 'Appointments',
+          value: '$total',
+          sentence: '${count('completed_count')} completed, ${rate('completion_rate')} of all',
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                title: 'Completed',
-                value: '$completed',
-                icon: Icons.check_circle_rounded,
-                color: AppColors.success,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatCard(
-                title: 'Cancelled',
-                value: '$cancelled',
-                icon: Icons.event_busy_rounded,
-                color: AppColors.error,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        StatCard(
-          title: 'Not Attended',
-          value: '$notAttended',
-          icon: Icons.person_off_rounded,
-          color: AppColors.textSecondary,
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.medium),
-            border: Border.all(color: AppColors.divider),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Appointment Summary',
-                style: AppText.heading,
-              ),
-              const SizedBox(height: 12),
-              ValueRow('Completion rate', '${completionRate.toStringAsFixed(1)}%'),
-              ValueRow('Resolved completion rate', '${resolvedRate.toStringAsFixed(1)}%'),
-              ValueRow('Cancellation rate', '${cancellationRate.toStringAsFixed(1)}%'),
-            ],
-          ),
-        ),
+        const SizedBox(height: AppSpace.l),
+        BarList([
+          bar('Completed', 'completed_count'),
+          bar('Still to come', 'pending_count'),
+          bar('Not attended', 'not_attended_count'),
+          bar('Cancelled', 'cancelled_count'),
+        ]),
+        const SizedBox(height: AppSpace.l),
+        AppCard(children: [
+          ValueRow('Completed, leaving out those still to come', rate('resolved_completion_rate')),
+          ValueRow('Cancelled', rate('cancellation_rate')),
+        ]),
       ],
     );
   }

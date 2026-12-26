@@ -14,6 +14,7 @@ import '../../shared/utils/customer_message.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
+import '../../shared/widgets/design.dart';
 
 /// Customers who used to come regularly and have stopped, to message one at a
 /// time.
@@ -98,21 +99,26 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
     final sent = _sent[c.id];
     // A message sent before the last visit has done its work.
     final waiting = sent != null && sent.isAfter(c.lastVisit);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(c.name),
-        subtitle: Text([
-          'Usually every ${c.usualGap == 1 ? 'day' : '${c.usualGap} days'}, ${c.visitDays} visits',
-          'Last came on ${AppFormatters.formatDate(c.lastVisit)}',
-          if ((c.phone ?? '').isEmpty) 'No phone number',
-          if (waiting) 'Message sent on ${AppFormatters.formatDate(sent)}',
-        ].join('\n')),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      child: AppCard(
+        padding: EdgeInsets.zero,
         onTap: () => context.push('/customer/${c.id}/profile'),
-        trailing: TextButton(
-          onPressed: () => _send(c),
-          child: Text(waiting ? 'Send Again' : 'Send'),
-        ),
+        children: [
+          AppRow(
+            title: c.name,
+            subtitle: [
+              'Usually every ${c.usualGap == 1 ? 'day' : '${c.usualGap} days'}, ${c.visitDays} visits',
+              'Last came on ${AppFormatters.formatDate(c.lastVisit)}',
+              if ((c.phone ?? '').isEmpty) 'No phone number',
+              if (waiting) 'Message sent on ${AppFormatters.formatDate(sent)}',
+            ].join('\n'),
+            trailing: TextButton(
+              onPressed: () => _send(c),
+              child: Text(waiting ? 'Send Again' : 'Send'),
+            ),
+          ),
+        ],
       ),
     );
   }

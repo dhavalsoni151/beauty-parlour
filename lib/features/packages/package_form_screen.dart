@@ -10,6 +10,7 @@ import '../../core/models/package_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/service_picker.dart';
+import '../../shared/widgets/design.dart';
 
 class PackageFormScreen extends StatefulWidget {
   final int? packageId;
@@ -94,7 +95,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+          padding: const EdgeInsets.all(AppSpace.l),
           children: [
             TextFormField(
               controller: _nameCtrl,
@@ -148,19 +149,12 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: _isSaving ? null : _save,
-              child: _isSaving
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Save Package'),
-            ),
-          ),
+      bottomNavigationBar: BottomActionBar(
+        label: _services.length == 1 ? '1 service' : '${_services.length} services',
+        value: AppFormatters.formatCurrency(_packagePrice),
+        button: ElevatedButton(
+          onPressed: _isSaving ? null : _save,
+          child: const Text('Save Package'),
         ),
       ),
     );
@@ -286,22 +280,6 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     }
   }
 
-  Widget _summaryRow(String label, double amount, {Color? color}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: AppText.body.copyWith(color: color)),
-          Text(
-            AppFormatters.formatCurrency(amount),
-            style: AppText.row.copyWith(color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
   String get _mismatch {
     final difference = _servicesTotal - _packagePrice;
     return 'The service amounts are ${AppFormatters.formatCurrency(difference.abs())} '
@@ -309,35 +287,28 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   }
 
   Widget _buildSummary() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.brandTint.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _summaryRow('Actual Total', _normalTotal),
-          _summaryRow('Package Price', _packagePrice),
-          _summaryRow('Package Discount', _discount, color: AppColors.success),
-          if (_services.isNotEmpty) ...[
-            const Divider(height: 16),
-            _summaryRow('Service Amounts Total', _servicesTotal,
-                color: _servicesTotal == _packagePrice ? null : AppColors.error),
-            if (_servicesTotal != _packagePrice) ...[
-              Text(_mismatch, style: AppText.label.copyWith(color: AppColors.error)),
-              if (_packagePrice > 0 && _services.every((s) => s.quantity == 1 && s.serviceId != null))
-                TextButton.icon(
-                  onPressed: _sharePrice,
-                  icon: const Icon(Icons.call_split_rounded, size: 18),
-                  label: const Text('Share Price Between Services'),
-                ),
-            ],
-          ],
+    const money = AppFormatters.formatCurrency;
+    final matches = _servicesTotal == _packagePrice;
+    return AppCard(children: [
+      ValueRow('Services on their own', money(_normalTotal)),
+      ValueRow('Package Price', money(_packagePrice)),
+      ValueRow('Customer saves', money(_discount), color: _discount > 0 ? AppColors.success : null),
+      if (_services.isNotEmpty) ...[
+        const Divider(height: AppSpace.l),
+        ValueRow('Service Amounts Total', money(_servicesTotal),
+            color: matches ? null : AppColors.error),
+        if (!matches) ...[
+          const SizedBox(height: AppSpace.s),
+          Notice(_mismatch, tone: NoticeTone.problem),
+          if (_packagePrice > 0 && _services.every((s) => s.quantity == 1 && s.serviceId != null))
+            TextButton.icon(
+              onPressed: _sharePrice,
+              icon: const Icon(Icons.call_split_rounded, size: 18),
+              label: const Text('Share Price Between Services'),
+            ),
         ],
-      ),
-    );
+      ],
+    ]);
   }
 
   Future<void> _save() async {

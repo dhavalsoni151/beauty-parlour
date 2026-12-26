@@ -4,17 +4,16 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../widgets/design.dart';
 
-/// Shared helper for the "preview, then send via WhatsApp" flow used across
-/// Packages and Services sharing. Nothing is sent automatically — the
-/// message is shown (and editable) first, and the actual send happens
-/// through the OS share sheet (which includes WhatsApp) via [Share.share].
+/// Shows a message to check, change and share. Nothing is sent by itself: the
+/// phone's share sheet opens, which includes WhatsApp.
 class WhatsAppShare {
   WhatsAppShare._();
 
-  /// Shows a preview dialog with the given [message] (editable) and shares
-  /// it through the device share sheet when the user taps "Share on
-  /// WhatsApp". The parlour's message footer is added first. Returns false if they cancelled here or in the share sheet.
+  /// Shows [message], with the parlour's message footer added, and shares it if
+  /// the user goes on. Returns false if they cancelled here or in the share
+  /// sheet.
   static Future<bool> previewAndSend(
     BuildContext context, {
     required String title,
@@ -22,61 +21,98 @@ class WhatsAppShare {
     String? subject,
     String cancelLabel = 'Cancel',
   }) async {
-    final brand = context.read<SettingsProvider>().brand;
-    subject ??= brand.name;
-    final controller = TextEditingController(text: brand.withFooter(message));
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: SizedBox(
-          width: 420,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Review the message below before sharing. You can edit it here.',
-                  style: AppText.label,
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: controller,
-                  maxLines: null,
-                  minLines: 6,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(cancelLabel),
-          ),
-          ElevatedButton.icon(
-            onPressed: () => Navigator.pop(ctx, true),
-            icon: const Icon(Icons.chat_rounded, size: 18),
-            label: const Text('Share on WhatsApp'),
-          ),
-        ],
+    subject ??= context.read<SettingsProvider>().brand.name;
+    final text =
+        await showMessageSheet(context, title: title, message: message, cancelLabel: cancelLabel);
+    if (text == null || text.isEmpty) return false;
+    final result = await SharePlus.instance.share(ShareParams(text: text, subject: subject));
+    return result.status != ShareResultStatus.dismissed;
+  }
+}
+
+/// Shows [message], with the parlour's message footer added, for the user to
+/// change. Returns the text to share, or null if they closed the sheet.
+/// [onCancel] runs when they tap [cancelLabel], before the sheet closes.
+Future<String?> showMessageSheet(
+  BuildContext context, {
+  required String title,
+  String? subtitle,
+  required String message,
+  String sendLabel = 'Share on WhatsApp',
+  String cancelLabel = 'Cancel',
+  VoidCallback? onCancel,
+}) =>
+    showAppSheet<String>(
+      context,
+      title: title,
+      builder: (_) => _MessageSheet(
+        subtitle: subtitle,
+        message: context.read<SettingsProvider>().brand.withFooter(message),
+        sendLabel: sendLabel,
+        cancelLabel: cancelLabel,
+        onCancel: onCancel,
       ),
     );
 
-    if (confirmed != true) {
-      controller.dispose();
-      return false;
-    }
+class _MessageSheet extends StatefulWidget {
+  final String? subtitle;
+  final String message;
+  final String sendLabel;
+  final String cancelLabel;
+  final VoidCallback? onCancel;
 
-    final finalMessage = controller.text.trim();
-    controller.dispose();
-    if (finalMessage.isEmpty) return false;
-    final result =
-        await SharePlus.instance.share(ShareParams(text: finalMessage, subject: subject));
-    return result.status != ShareResultStatus.dismissed;
+  const _MessageSheet({
+    required this.subtitle,
+    required this.message,
+    required this.sendLabel,
+    required this.cancelLabel,
+    required this.onCancel,
+  });
+
+  @override
+  State<_MessageSheet> createState() => _MessageSheetState();
+}
+
+class _MessageSheetState extends State<_MessageSheet> {
+  late final _text = TextEditingController(text: widget.message);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.subtitle != null) ...[
+            Text(widget.subtitle!, style: AppText.body),
+            const SizedBox(height: AppSpace.m),
+          ],
+          TextField(
+            controller: _text,
+            minLines: 5,
+            maxLines: 12,
+            decoration: const InputDecoration(labelText: 'Message', alignLabelWithHint: true),
+          ),
+          const SizedBox(height: AppSpace.s),
+          const Text('You can change the message. Nothing is sent until you press Send in WhatsApp.',
+              style: AppText.label),
+          const SizedBox(height: AppSpace.l),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context, _text.text.trim()),
+            icon: const Icon(Icons.chat_outlined, size: 20),
+            label: Text(widget.sendLabel),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          TextButton(
+            onPressed: () {
+              widget.onCancel?.call();
+              Navigator.pop(context);
+            },
+            child: Text(widget.cancelLabel),
+          ),
+        ],
+      );
 }

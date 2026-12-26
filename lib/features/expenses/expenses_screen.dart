@@ -8,6 +8,7 @@ import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -73,49 +74,41 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 final expenses = provider.expenses;
                 final total = provider.totalExpenses;
 
-                return Column(
+                if (expenses.isEmpty) {
+                  return EmptyState(
+                    title: 'No Expenses',
+                    subtitle: 'None in this period',
+                    icon: Icons.receipt_rounded,
+                    actionLabel: 'Add Expense',
+                    onAction: () => context.push('/expense/new').then((_) => _reload()),
+                  );
+                }
+                final days = <String, List<Expense>>{};
+                for (final e in expenses) {
+                  days.putIfAbsent(e.expenseDate.substring(0, 10), () => []).add(e);
+                }
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   children: [
-                    if (expenses.isNotEmpty)
-                      Container(
-                        margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: AppColors.warningLight,
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                          border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.receipt_rounded, color: AppColors.warning, size: 18),
-                            const SizedBox(width: 8),
-                            Text('Total: ${AppFormatters.formatCurrency(total)}',
-                              style: AppText.row.copyWith(color: AppColors.warning)),
-                            const Spacer(),
-                            Text('${expenses.length} expenses',
-                              style: AppText.label),
-                          ],
-                        ),
-                      ),
-                    Expanded(
-                      child: expenses.isEmpty
-                          ? EmptyState(
-                              title: 'No Expenses',
-                              subtitle: 'Record your first expense',
-                              icon: Icons.receipt_rounded,
-                              actionLabel: 'Add Expense',
-                              onAction: () => context.push('/expense/new').then((_) => _reload()),
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
-                              itemCount: expenses.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: 8),
-                              itemBuilder: (ctx, i) => _ExpenseCard(
-                                expense: expenses[i],
-                                onEdit: () => context.push('/expense/${expenses[i].id}/edit').then((_) => _reload()),
-                                onDelete: () => _deleteExpense(expenses[i].id!),
-                              ),
-                            ),
-                    ),
+                    AppCard(children: [
+                      Text(expenses.length == 1 ? '1 expense' : '${expenses.length} expenses',
+                          style: AppText.body),
+                      Text(AppFormatters.formatCurrency(total), style: AppText.amount),
+                    ]),
+                    for (final MapEntry(key: day, value: ofDay) in days.entries) ...[
+                      const SizedBox(height: AppSpace.l),
+                      Text(AppFormatters.formatDate(DateTime.parse(day)), style: AppText.labelStrong),
+                      const SizedBox(height: AppSpace.s),
+                      AppCard(divided: true, children: [
+                        for (final e in ofDay)
+                          _ExpenseRow(
+                            expense: e,
+                            onEdit: () =>
+                                context.push('/expense/${e.id}/edit').then((_) => _reload()),
+                            onDelete: () => _deleteExpense(e),
+                          ),
+                      ]),
+                    ],
                   ],
                 );
               },
@@ -133,6 +126,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   Widget _buildFilters() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DateRangeSelector(
           onRangeSelected: (s, e, _) {
@@ -182,87 +176,52 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
-  Future<void> _deleteExpense(int id) async {
+  Future<void> _deleteExpense(Expense expense) async {
     final confirmed = await ConfirmDialog.show(
       context,
       title: 'Delete Expense',
-      message: 'Are you sure you want to delete this expense?',
+      message: '${expense.description}, '
+          '${AppFormatters.formatCurrencyExact(expense.amount)}, will be removed for good.',
       confirmLabel: 'Delete',
       confirmColor: AppColors.error,
     );
     if (confirmed && mounted) {
       final provider = context.read<ExpenseProvider>();
-      final deleted = await trySave(context, () => provider.deleteExpense(id),
+      final deleted = await trySave(context, () => provider.deleteExpense(expense.id!),
           failure: 'The expense could not be deleted. Please try again.');
       if (deleted && mounted) await context.read<DashboardProvider>().loadDashboard();
     }
   }
 }
 
-class _ExpenseCard extends StatelessWidget {
+class _ExpenseRow extends StatelessWidget {
   final Expense expense;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const _ExpenseCard({required this.expense, required this.onEdit, required this.onDelete});
+  const _ExpenseRow({required this.expense, required this.onEdit, required this.onDelete});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.warningLight,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
+  Widget build(BuildContext context) => InkWell(
+        onTap: onEdit,
+        child: Row(
+          children: [
+            Expanded(
+              child: AppRow(
+                title: expense.description,
+                subtitle: [?expense.categoryName, expense.paymentMethod.label].join(', '),
+                trailing: Text(AppFormatters.formatCurrencyExact(expense.amount), style: AppText.row),
+              ),
             ),
-            child: const Icon(Icons.receipt_rounded, color: AppColors.warning, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(expense.description,
-                  style: AppText.row),
-                Text(
-                  [
-                    if (expense.categoryName != null) expense.categoryName!,
-                    AppFormatters.formatDate(DateTime.parse(expense.expenseDate)),
-                    expense.paymentMethod.label,
-                  ].join(' • '),
-                  style: AppText.label,
-                ),
+            PopupMenuButton<VoidCallback>(
+              tooltip: 'More for ${expense.description}',
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: onEdit, child: const Text('Edit')),
+                PopupMenuItem(value: onDelete, child: const Text('Delete')),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(AppFormatters.formatCurrency(expense.amount),
-            style: AppText.heading.copyWith(color: AppColors.warning)),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary, size: 18),
-            onSelected: (v) { if (v == 'edit') {
-              onEdit();
-            } else {
-              onDelete();
-            } },
-            itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: ListTile(
-                leading: Icon(Icons.edit_rounded), title: Text('Edit'), dense: true)),
-              const PopupMenuItem(value: 'delete', child: ListTile(
-                leading: Icon(Icons.delete_rounded, color: AppColors.error), title: Text('Delete'), dense: true)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
 }

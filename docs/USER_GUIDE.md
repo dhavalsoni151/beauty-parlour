@@ -7,7 +7,7 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 ## Start for the first time
 
 1. Tap **Set Up a New Parlour**. If you used the app on another phone, tap **I Have a Backup** instead and choose your backup file.
-2. Enter your parlour's name. The owner, phone and address can be added later in **Settings**.
+2. Enter your parlour's name. The owner, phone and address can be added later in **Settings**, under **Parlour Details**.
 3. Tap **Set a PIN** to keep others out, or **Skip**.
 4. Tap **Choose Services** and enter your price beside each service you offer, then tap **Add**. Or tap **Skip and Start** and do it later: open the service categories and tap the list icon at the top.
 
@@ -41,7 +41,9 @@ Tap the search box at the top of the home screen. Type a name, a phone number, a
 2. Find the bill and tap **Receive**.
 3. Enter the amount and how it was paid, then save.
 
-To remind a customer, tap **Remind** under one of their bills. The message covers everything they owe, and you can change it before you send it.
+You can also open the customer and tap **Receive** next to what they owe.
+
+To remind a customer, tap **Remind** on one of their bills. The message covers everything they owe, and you can change it before you send it.
 
 **The app does not check that money has arrived.** For UPI, look at your payment app before you save.
 
@@ -64,7 +66,7 @@ When adding a customer under **Customers**, tap **Choose from Contacts** to fill
 
 ## Book on the calendar
 
-Under **Appointments**, choose **Day** or **Week** to see bookings by the hour. Tap a booking to open it, or a free time to book it. In the week view, swipe sideways to see all the days.
+Under **Appointments**, choose **Day** or **Week** to see bookings by the hour. Tap a booking to open it, or a free time to book it. When the customer comes, open their booking and tap **Start the Bill**. In the week view, swipe sideways to see all the days.
 
 To book the same thing every few weeks, choose **Repeat** when adding the appointment. If you later change or cancel one, the app asks whether to include the later ones.
 
@@ -94,8 +96,8 @@ Open a customer and tap the pencil. Under **Beauty Details** you can note allerg
 
 ## Add your contact details to messages
 
-1. In **Settings**, fill in your phone, address, Instagram, website or map link, then tap **Save Settings**.
-2. Tap **Message Footer** and choose which of them end every message you share.
+1. In **Settings**, tap **Parlour Details**. Fill in your phone, address, Instagram, website or map link, then tap **Save Details**.
+2. Back in **Settings**, tap **Message Footer** and choose which of them end every message you share.
 
 ## Share your price list
 
@@ -110,6 +112,9 @@ Open **Services** from **More** and tap the PDF icon at the top. Choose the cate
 
 1. Tap **Customers to contact** on the home screen, then **View Reminders**. The list shows who is due and, where it applies, for which service.
 2. Tap **WhatsApp** under a name, check the message, then send it.
+3. To message several people, tick their names and tap **Send Reminders**. **Skip** goes on to the next one.
+
+To see other customers, tap **Change** at the top of the list.
 
 To be told when a service is due again, open the service under **Services**, tap edit and fill in **Return After**, such as 30 days for a facial.
 
@@ -119,7 +124,7 @@ Tap **Customers to contact** on the home screen. The **Birthdays** card shows bi
 
 ## Send a festival message
 
-1. Open **Reminders** and tap the celebration icon at the top.
+1. Open **Reminders**, tap the menu at the top, then **Festival Messages**.
 2. Choose the message, then tap **Send** next to a customer. Check it and share it.
 
 ## Ask for a Google review
@@ -196,8 +201,8 @@ Do this at the end of every day. The home screen reminds you when the last backu
 Do this on a new phone, or if your data is lost. **It replaces everything now in the app.** Anything added after the backup was made will be gone.
 
 1. Save the backup file on the phone.
-2. Tap **More**, then **Backup**, then **Restore from Backup**.
-3. Choose the file. Check what it contains before you confirm.
+2. Tap **More**, then **Backup**, then **Restore from a Backup**.
+3. Choose the file. Check what it contains, then tap **Replace All**.
 
 Chose the wrong file? Tap **Undo Last Restore** on the same screen.
 

@@ -130,9 +130,9 @@ void main() {
       await settleApp(tester);
     }
 
-    await choose('Category *', 'Hair');
-    await choose('Service', 'Cut');
     await _tap(tester, find.text('Add Service'));
+    await chooseService(tester, 'Cut');
+    await _tap(tester, find.text('Done'));
     await choose('Does not repeat', 'Every 3 weeks');
     await choose('4', '3');
     await tester.tap(find.text('Save Appointment'));

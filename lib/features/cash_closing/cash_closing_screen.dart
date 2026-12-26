@@ -100,6 +100,16 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Cash Closing')),
+        bottomNavigationBar: isLoading || loadFailed
+            ? null
+            : BottomActionBar(
+                label: 'Cash expected',
+                value: AppFormatters.formatCurrency(_typed.expectedCash),
+                button: ElevatedButton(
+                  onPressed: _isSaving ? null : _save,
+                  child: Text(_day.closing == null ? 'Close Day' : 'Update Closing'),
+                ),
+              ),
         body: whenLoaded(
           () => ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
@@ -133,6 +143,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
             _ChangedWarning(_day),
             const SizedBox(height: 16),
           ],
+          AppCard(children: [
           TextFormField(
             controller: _openingCtrl,
             keyboardType: TextInputType.number,
@@ -152,8 +163,6 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
           const SizedBox(height: 12),
           ValueRow('Cash payments received', '+ ${AppFormatters.formatCurrency(_day.cashReceived)}'),
           ValueRow('Cash expenses', '- ${AppFormatters.formatCurrency(_day.cashSpent)}'),
-          const Divider(height: 20),
-          ValueRow('Cash expected', AppFormatters.formatCurrency(typed.expectedCash), isTotal: true),
           const SizedBox(height: 12),
           TextFormField(
             controller: _countedCtrl,
@@ -177,14 +186,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
                 ? 'Please say why the cash differs'
                 : null,
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 52,
-            child: ElevatedButton(
-              onPressed: _isSaving ? null : _save,
-              child: Text(_day.closing == null ? 'Close Day' : 'Update Closing'),
-            ),
-          ),
+          ]),
           const SizedBox(height: 24),
           const Text('Past Closings',
               style: AppText.heading),
@@ -224,25 +226,12 @@ class _ChangedWarning extends StatelessWidget {
         ? ''
         : '\n$name: ${AppFormatters.formatCurrency(before)} when closed, '
             '${AppFormatters.formatCurrency(now)} now.';
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration:
-          BoxDecoration(color: AppColors.errorLight, borderRadius: BorderRadius.circular(AppRadius.medium)),
-      child: Row(
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.error),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Cash records for this day changed after it was closed.'
-              '${change('Payments', closed.cashReceived, day.cashReceived)}'
-              '${change('Expenses', closed.cashSpent, day.cashSpent)}'
-              '\nCheck the figures, then update the closing.',
-              style: AppText.body.copyWith(color: AppColors.textPrimary),
-            ),
-          ),
-        ],
-      ),
+    return Notice(
+      'Cash records for this day changed after it was closed.'
+      '${change('Payments', closed.cashReceived, day.cashReceived)}'
+      '${change('Expenses', closed.cashSpent, day.cashSpent)}'
+      '\nCheck the figures, then update the closing.',
+      tone: NoticeTone.problem,
     );
   }
 }
@@ -255,46 +244,30 @@ class _PastClosing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final closing = day.closing!;
-    final needsAttention = closing.difference != 0 || day.changedSinceClosing;
-    const small = AppText.label;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          side: BorderSide(color: needsAttention ? AppColors.error : AppColors.divider),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(AppFormatters.formatDate(DateTime.parse(day.date)),
-                          style: AppText.row),
-                    ),
-                    _Difference(closing.difference),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                    'Expected ${AppFormatters.formatCurrency(closing.expectedCash)} • '
-                    'Counted ${AppFormatters.formatCurrency(closing.countedCash)}',
-                    style: small),
-                if (closing.note.isNotEmpty) Text(closing.note, style: small),
-                if (day.changedSinceClosing)
-                  Text('Records changed after closing',
-                      style: AppText.labelStrong.copyWith(color: AppColors.error)),
-              ],
-            ),
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      child: AppCard(
+        onTap: onTap,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(AppFormatters.formatDate(DateTime.parse(day.date)), style: AppText.row),
+              ),
+              _Difference(closing.difference),
+            ],
           ),
-        ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            'Expected ${AppFormatters.formatCurrency(closing.expectedCash)} • '
+            'Counted ${AppFormatters.formatCurrency(closing.countedCash)}',
+            style: AppText.label,
+          ),
+          if (closing.note.isNotEmpty) Text(closing.note, style: AppText.label),
+          if (day.changedSinceClosing)
+            const StatusLabel(
+                'Records changed after closing', Icons.warning_amber_rounded, AppColors.error),
+        ],
       ),
     );
   }

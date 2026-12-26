@@ -30,39 +30,24 @@ class CustomersTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
+        AppCard(
+          divided: true,
           children: [
-            Expanded(
-              child: StatCard(
-                title: 'New Customers',
-                value: '${summary['new_customers'] ?? 0}',
-                icon: Icons.person_add_rounded,
-                color: AppColors.textSecondary,
-              ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.l),
+              child: Figures([
+                ('New customers', '${summary['new_customers'] ?? 0}'),
+                ('Came back', '${summary['returning_customers'] ?? 0}'),
+              ]),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatCard(
-                title: 'Returning',
-                value: '${summary['returning_customers'] ?? 0}',
-                icon: Icons.replay_rounded,
-                color: AppColors.textSecondary,
+            if (context.shows(AppFeature.reminders))
+              AppRow(
+                title: 'Lost Regular Customers',
+                subtitle: 'Who came regularly and has stopped',
+                onTap: () => context.push('/lost-customers'),
               ),
-            ),
           ],
         ),
-        const SizedBox(height: 12),
-        if (context.shows(AppFeature.reminders))
-          ReportCard(
-            radius: 12,
-            child: ListTile(
-              leading: Icon(Icons.heart_broken_rounded, color: context.brandColor),
-              title: const Text('Lost Regular Customers'),
-              subtitle: const Text('Who came regularly and has stopped'),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-              onTap: () => context.push('/lost-customers'),
-            ),
-          ),
         const SizedBox(height: 16),
         SortChips(
           value: sort,
@@ -82,74 +67,7 @@ class CustomersTab extends StatelessWidget {
             icon: Icons.people_rounded,
           )
         else
-          ...topCustomers.asMap().entries.map((e) {
-            final c = e.value;
-            final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
-            final pending = (c['pending'] as num? ?? 0).toDouble();
-            final writtenOff = (c['written_off'] as num? ?? 0).toDouble();
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        '${e.key + 1}',
-                        style: AppText.row.copyWith(color: Colors.white),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${c['name']}',
-                          style: AppText.row,
-                        ),
-                        Text(
-                          '${c['visit_count']} visits • Last: ${c['last_visit'] != null ? AppFormatters.formatDate(DateTime.parse(c['last_visit'] as String)) : 'Never'}',
-                          style: AppText.label,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        AppFormatters.formatCurrency((c['collected'] as num? ?? 0).toDouble()),
-                        style: AppText.row.copyWith(color: color),
-                      ),
-                      if (pending > 0)
-                        Text(
-                          'Pending: ${AppFormatters.formatCurrency(pending)}',
-                          style: AppText.label.copyWith(color: AppColors.error),
-                        ),
-                      if (writtenOff > 0)
-                        Text(
-                          'W/off: ${AppFormatters.formatCurrency(writtenOff)}',
-                          style: AppText.label,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          }),
+          BarList([for (final c in topCustomers) _bar(context, c)]),
         if (topReferrers.isNotEmpty) ...[
           const SizedBox(height: 16),
           const SectionHeader(title: 'Top Referrers'),
@@ -159,9 +77,46 @@ class CustomersTab extends StatelessWidget {
             style: AppText.label,
           ),
           const SizedBox(height: 8),
-          for (final r in topReferrers) ValueRow('${r['name']}', '${r['referred']}'),
+          BarList([
+            for (final r in topReferrers)
+              (
+                name: '${r['name']}',
+                value: '${r['referred']}',
+                amount: (r['referred'] as num).toDouble(),
+                detail: null,
+                onTap: null,
+              ),
+          ]),
         ],
       ],
+    );
+  }
+
+  /// The bar for a customer, by the figure [sort] orders by.
+  BarItem _bar(BuildContext context, Map<String, dynamic> c) {
+    double figure(String column) => (c[column] as num? ?? 0).toDouble();
+    String money(String column) => AppFormatters.formatCurrency(figure(column));
+    final visits = figure('visit_count').toInt();
+    final (column, value) = switch (sort) {
+      'visits' => ('visit_count', visits == 1 ? '1 visit' : '$visits visits'),
+      'pending' => ('pending', money('pending')),
+      'written_off' => ('written_off', money('written_off')),
+      _ => ('collected', money('collected')),
+    };
+    return (
+      name: '${c['name']}',
+      value: value,
+      amount: figure(column),
+      detail: [
+        if (sort != 'visits') visits == 1 ? '1 visit' : '$visits visits',
+        if (column != 'collected') '${money('collected')} paid',
+        if (column != 'pending' && figure('pending') > 0) '${money('pending')} still to pay',
+        if (column != 'written_off' && figure('written_off') > 0)
+          '${money('written_off')} written off',
+        if (c['last_visit'] != null)
+          'last came ${AppFormatters.formatDate(DateTime.parse(c['last_visit'] as String))}',
+      ].join(', '),
+      onTap: () => context.push('/customer/${c['id']}/profile'),
     );
   }
 }

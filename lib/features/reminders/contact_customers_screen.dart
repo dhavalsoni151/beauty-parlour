@@ -7,10 +7,10 @@ import '../../core/models/reminder_models.dart';
 import '../../core/providers/reminder_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/formatters.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'birthdays_card.dart';
+import '../../shared/widgets/design.dart';
 
 /// Everyone worth a message today: customers due for a visit, those who came
 /// on this date last month, and birthdays. Opened from the home screen.
@@ -44,6 +44,8 @@ class _CustomerRemindersCard extends StatefulWidget {
 }
 
 class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with LoadsData {
+  static const _periods = [25, 60, 90];
+
   Map<int, int> _counts = {};
   int _dueNow = 0;
 
@@ -58,7 +60,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
 
   Future<void> _fetch() async {
     final provider = context.read<ReminderProvider>();
-    _counts = await ReminderDao().getDueCounts(const [25, 60, 90]);
+    _counts = await ReminderDao().getDueCounts(_periods);
     final due = await provider.findDueNow();
     _dueNow = due.length;
     final services = <String, int>{};
@@ -70,79 +72,33 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
 
   @override
   Widget build(BuildContext context) {
-    final c25 = _counts[25] ?? 0;
-    final c60 = _counts[60] ?? 0;
-    final c90 = _counts[90] ?? 0;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.notifications_active_rounded, color: AppColors.textSecondary),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Customer Reminders',
-                    style: AppText.heading),
-              ),
-              TextButton(
-                onPressed: () => context.push('/reminders'),
-                child: const Text('View Reminders'),
+    return AppCard(divided: true, children: [
+      Padding(
+        padding: const EdgeInsets.all(AppSpace.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Not Visited for a While', style: AppText.heading),
+            const SizedBox(height: AppSpace.m),
+            if (loadFailed)
+              RetryRow(onRetry: retryLoad)
+            else
+              Figures([
+                ('Due Now', '$_dueNow'),
+                for (final days in _periods) ('$days+ days', '${_counts[days] ?? 0}'),
+              ]),
+            if (!loadFailed && _dueServices.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.m),
+              Text(
+                'Due for: ${_dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}',
+                style: AppText.label,
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          if (loadFailed)
-            RetryRow(onRetry: retryLoad)
-          else Row(
-            children: [
-              Expanded(child: _reminderBucket('Due Now', '$_dueNow', AppColors.textSecondary)),
-              const SizedBox(width: 8),
-              Expanded(child: _reminderBucket('Last 25+ Days', '$c25', context.brandColor)),
-              const SizedBox(width: 8),
-              Expanded(child: _reminderBucket('Last 60+ Days', '$c60', AppColors.warning)),
-              const SizedBox(width: 8),
-              Expanded(child: _reminderBucket('Last 90+ Days', '$c90', AppColors.error)),
-            ],
-          ),
-          if (!loadFailed && _dueServices.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Due for: ${_dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}',
-                  style: AppText.label,
-                ),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
-
-  Widget _reminderBucket(String label, String value, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
-      child: Column(
-        children: [
-          Text(value, style: AppText.title.copyWith(color: color)),
-          const SizedBox(height: 4),
-          Text(label,
-              textAlign: TextAlign.center,
-              style: AppText.label),
-        ],
-      ),
-    );
+      AppRow(title: 'View Reminders', onTap: () => context.push('/reminders')),
+    ]);
   }
 }
 
@@ -180,7 +136,7 @@ class _MonthlyAnniversaryRemindersCardState
     final message = provider.renderMessage(c, settings: settings);
     await WhatsAppShare.previewAndSend(
       context,
-      title: 'Monthly Reminder — ${c.customer.name}',
+      title: 'Message for ${c.customer.name}',
       message: message,
       subject: 'Reminder',
     );
@@ -188,69 +144,29 @@ class _MonthlyAnniversaryRemindersCardState
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return AppCard(children: [
+      const Text('Came on This Date Last Month', style: AppText.heading),
+      if (loadFailed)
+        RetryRow(onRetry: retryLoad)
+      else if (isLoading)
+        const Center(child: CircularProgressIndicator())
+      else if (_candidates.isEmpty)
+        const Padding(
+          padding: EdgeInsets.only(top: AppSpace.s),
+          child: Text('Nobody visited on this date last month.', style: AppText.body),
+        )
+      else
+        for (final c in _candidates)
           Row(
             children: [
-              Icon(Icons.event_repeat_rounded, color: context.brandColor),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Monthly Reminders (Same Date Last Month)',
-                    style: AppText.heading),
+              Expanded(child: Text(c.customer.name, style: AppText.row)),
+              TextButton.icon(
+                onPressed: () => _sendReminder(c),
+                icon: const Icon(Icons.chat_outlined, size: 18),
+                label: const Text('WhatsApp'),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          if (loadFailed)
-            RetryRow(onRetry: retryLoad)
-          else if (isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_candidates.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'No customers visited on this date last month.',
-                style: AppText.body,
-              ),
-            )
-          else
-            ..._candidates.map((c) => Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(c.customer.name,
-                                style: AppText.row),
-                            if (c.lastVisitDate != null)
-                              Text('Last visit: ${AppFormatters.formatDate(c.lastVisitDate!)}',
-                                  style: AppText.label),
-                          ],
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => _sendReminder(c),
-                        icon: const Icon(Icons.chat_rounded, size: 16),
-                        label: const Text('WhatsApp'),
-                      ),
-                    ],
-                  ),
-                )),
-        ],
-      ),
-    );
+    ]);
   }
 }
