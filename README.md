@@ -10,7 +10,7 @@
 
 #### 1. Project Overview
 * **Description:** An offline Android app for running a beauty parlour. It replaces paper records with one place for customers, appointments, bills, packages, expenses and reports.
-* **Target Audience:** The owner and staff of Priyanka Beauty Parlour.
+* **Target Audience:** The owner and staff of Priyanka Beauty Parlour today; other beauty parlours once Phases 12 and 13 are done.
 * **Primary Goal:** Record every visit and payment accurately, and show what was earned, what is owed and which customers to invite back.
 
 **Detailed docs:** [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md)
@@ -227,6 +227,7 @@ Hotfix Flow:   prod ─► hotfix/* ─► prod (tag release)
 * Always handle **loading**, **empty**, and **error** states gracefully.
 * **Privacy / Data rule:** Customer data stays on the device unless the user exports or shares it. Never commit backups, signing keys or real customer data.
 * **Offline rule:** Every feature must work without internet. Don't add servers, logins, cloud storage or analytics. Opening another app, such as WhatsApp, to share something is fine.
+* **Branding rule:** Don't add a parlour's name, logo or contact details to code. Read them from settings.
 * **Billing rule:** Never rebuild an old bill from current names or prices. Save related money changes in one database transaction.
 * **Schema rule:** Every schema change needs a version increase, a migration and backup support. Follow [docs/DATABASE.md](docs/DATABASE.md#changing-the-schema).
 * **Naming convention:** camelCase variables, PascalCase classes, snake_case files and database columns
@@ -246,12 +247,12 @@ A task is only ✅ DONE when:
 * Tests pass, and each bug fix has a test that would have caught the bug.
 * Empty, loading, and error states are handled.
 * Data persists correctly across restarts (if applicable).
-* `README.md` status, checkboxes, and top handoff block are updated, along with any affected file in `docs/`. For Phases 6–11, statuses are kept in `docs/FEATURE_PLAN.md`.
+* `README.md` status, checkboxes, and top handoff block are updated, along with any affected file in `docs/`. For Phases 6–13, statuses are kept in `docs/FEATURE_PLAN.md`.
 
 ---
 
 #### 11. Development Roadmap & Progress Tracker
-> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–11 add new features.
+> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–13 add new features.
 
 ##### Status Legend
 * ⬜ TODO — Not started yet
@@ -274,8 +275,10 @@ A task is only ✅ DONE when:
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
+| Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |
+| Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
 
-Phases 1–5 are below. Tasks for Phases 6–11 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
+Phases 1–5 are below. Tasks for Phases 6–13 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
 ##### Task Plan at a Glance
 Size is relative effort: S = small, M = medium, L = large.
@@ -473,6 +476,12 @@ Make the code easier to maintain, then release.
 * [ ] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? *Suggested: as collected when received, and as sales when the service is given.*
 * [ ] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers?
 * [ ] **Q13:** Is the parlour GST registered? *If not, skip Task 7.7.*
+* [ ] **Q14:** How should the app be sold: one app that each parlour brands itself, or a separate build for each parlour? *Suggested: one app for everyone, with separate builds (own icon and app name) as a paid extra.*
+* [ ] **Q15:** What is the pricing: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly licence key with a 14-day trial, and view and backup access after expiry.*
+* [ ] **Q16:** Will it be sold through Google Play, or as an APK sent directly to parlours?
+* [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
+* [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
+* [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
@@ -491,6 +500,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | README rewritten as the project specification and tracker; detailed docs added in `docs/` | Baseline for planning |
 | 2026-12-26 | Roadmap expanded after a second code review | Plan all known work before starting |
 | 2026-12-26 | New features planned as Phases 6–11 in `docs/FEATURE_PLAN.md` | Keep the README focused on the first release |
+| 2026-12-26 | White labelling (Phase 12) and parlour onboarding (Phase 13) planned | The app will be sold to other beauty parlours |
 | 2026-12-26 | App stays offline only for now; Google Drive backup and use on several phones deferred | Owner decision (Q9) |
 | 2026-12-26 | Written-off bills can't be edited until the write-off is reversed (Q1) | An amount must never be both pending and written off |
 | 2026-12-26 | Bills can't be reduced below the amount paid (Q2) | Keeps bill totals and payments matching |

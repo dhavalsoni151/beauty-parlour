@@ -4,6 +4,8 @@ New features planned for after the bug fixes, using the same format and rules as
 
 **When to start:** after the first release (Task 5.2). Phase 6 can start sooner, once Phase 1 and each task's dependencies are done.
 
+**Suggested order:** Phases 12 and 13 come right after the first release, because they make the app sellable. Then Phase 6, followed by Phases 7–11 based on what parlours ask for. Phase numbers show when a phase was added, not its priority.
+
 **Rules for every task**
 * Follow README Section 9 (Git Policy) and Section 10 (Rules & DoD). Status symbols are explained in README Section 11.
 * "Q" numbers are decisions listed in README Section 12. A task can't start until its decisions are made.
@@ -51,8 +53,23 @@ Size is relative effort: S = small, M = medium, L = large.
 | 11.1 | Search everything | Medium | M | — |
 | 11.2 | Fingerprint unlock | Medium | S | 3.1 |
 | 11.3 | Home screen widget | Low | M | 3.1 |
-| 11.4 | Dark theme | Low | M | 5.1 |
+| 11.4 | Dark theme | Low | M | 12.2 |
 | 11.5 | Another language | Low | L | 5.1 |
+| 12.1 | Brand settings foundation | High | M | 1.1 |
+| 12.2 | Changeable theme | High | L | 5.1, 12.1 |
+| 12.3 | Branding screen | High | M | 12.2 |
+| 12.4 | Branded messages & documents | Medium | S | 12.1 |
+| 12.5 | Currency & regional settings | Medium | M | 1.3, Q18 |
+| 12.6 | Turn features on or off | Medium | M | 5.1 |
+| 12.7 | Separately branded builds | Medium | M | 2.2, 12.1, Q14 |
+| 12.8 | Licensing | High | L | 12.1, Q14, Q15 |
+| 12.9 | Ready to sell | High | M | 12.3, 12.8, Q16, Q17, Q19 |
+| 13.1 | First-run flow | High | M | 12.1 |
+| 13.2 | Setup steps | High | L | 13.1, 12.3 |
+| 13.3 | Starter service catalogue | High | M | 13.1 |
+| 13.4 | Import existing records | Medium | M | 4.2, 13.1 |
+| 13.5 | Guided first use | Medium | M | 13.2 |
+| 13.6 | Seller setup file | Low | M | 12.3, 13.3 |
 
 ---
 
@@ -351,10 +368,10 @@ Make the app faster and nicer to use.
   * [ ] ⬜ TODO 11.3.1: Show today's appointments
     * *Prompt:* "Build an Android widget that updates when appointments change. Hide customer names by default for privacy. Get approval before adding a package. Update 11.3.1 status."
 
-* **Task 11.4: Dark theme** *(Depends on: 5.1)* — ⬜ TODO
+* **Task 11.4: Dark theme** *(Depends on: 12.2)* — ⬜ TODO
   **Task Prompt:** "Complete Task 11.4 (subtask 11.4.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 11.4.1: Finish and switch on the dark theme
-    * *Prompt:* "Replace fixed colours with theme colours, then add a light, dark or system setting. Check every screen. Update 11.4.1 status."
+    * *Prompt:* "Extend the theme from Task 12.2 to dark mode, then add a light, dark or system setting. Check every screen with every ready-made theme. Update 11.4.1 status."
 
 * **Task 11.5: Another language** *(Depends on: 5.1)* — ⬜ TODO
   **Task Prompt:** "Complete Task 11.5 (subtasks 11.5.1–11.5.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
@@ -362,6 +379,143 @@ Make the app faster and nicer to use.
     * *Prompt:* "Move all screen text and message templates without changing the English wording. Update 11.5.1 status."
   * [ ] ⬜ TODO 11.5.2: Add the agreed language
     * *Prompt:* "Ask which language, add translations for the owner to review, and add a language setting. Update 11.5.2 status."
+
+---
+
+## Phase 12: White Labelling — ⬜ TODO
+Turn the app into a product that any beauty parlour can use under its own name, logo and colours.
+
+**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 12 task by task (12.1 → 12.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
+
+* **Task 12.1: Brand settings foundation** *(Depends on: 1.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.1 (subtasks 12.1.1–12.1.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.1.1: Create one source for branding
+    * *Prompt:* "Hold the name, tagline, logo, colours and contact details in one brand model loaded from settings before the first screen shows. Use neutral defaults that belong to no parlour. Update 12.1.1 status."
+  * [ ] ⬜ TODO 12.1.2: Protect the existing parlour's branding
+    * *Prompt:* "Before changing any default, write 'Priyanka Beauty Parlour' and the current colours into settings on existing installs, because the name may only exist as a default in code. Test an upgrade from the current version and a restore of an old backup. Update 12.1.2 status."
+  * [ ] ⬜ TODO 12.1.3: Remove hardcoded names
+    * *Prompt:* "Replace the fixed name in app.dart, splash_screen.dart, settings_provider.dart and settings_screen.dart, and the fixed 'Beauty Parlour' share subjects in whatsapp_share.dart and backup_restore_screen.dart. Task 12.7 covers the Android app name. Update 12.1.3 status."
+
+* **Task 12.2: Changeable theme** *(Depends on: 5.1, 12.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.2 (subtasks 12.2.1–12.2.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.2.1: Build the theme from brand colours
+    * *Prompt:* "Generate the theme from the brand's primary, secondary and accent colours. Keep paid, pending, error and other status colours the same for every brand. Update 12.2.1 status."
+  * [ ] ⬜ TODO 12.2.2: Replace fixed colours in screens
+    * *Prompt:* "Move brand colours from AppColors constants to the theme, one feature at a time. There are about 690 AppColors uses, and about 200 are inside const code that must change too. No visible change for the current colours. Update 12.2.2 status."
+  * [ ] ⬜ TODO 12.2.3: Offer ready-made themes and custom colours
+    * *Prompt:* "Add about 8 tested themes and a custom colour choice. Pick readable text colours automatically and warn about poor contrast. Add tests. Update 12.2.3 status."
+
+* **Task 12.3: Branding screen** *(Depends on: 12.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.3 (subtasks 12.3.1–12.3.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.3.1: Edit branding with a live preview
+    * *Prompt:* "Add a Branding screen in Settings for name, tagline, logo and theme, with a preview before saving and a reset option. Update 12.3.1 status."
+  * [ ] ⬜ TODO 12.3.2: Store the logo safely
+    * *Prompt:* "Resize the logo and store it in the database so it is included in backups. Do the same for the payment QR image, which backups leave out today. Include a migration and tests. Update 12.3.2 status."
+  * [ ] ⬜ TODO 12.3.3: Show the brand everywhere
+    * *Prompt:* "Use the logo and colours on the splash, PIN lock, home and settings screens, with a neutral fallback when there is no logo. Update 12.3.3 status."
+
+* **Task 12.4: Branded messages & documents** *(Depends on: 12.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.4 (subtasks 12.4.1–12.4.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.4.1: Add contact and social details
+    * *Prompt:* "Add address, phone, Instagram, website and map link to settings, each optional. Update 12.4.1 status."
+  * [ ] ⬜ TODO 12.4.2: Brand everything that is shared
+    * *Prompt:* "Add an optional footer with the chosen details to bills, packages, services and reminders. Use the logo and colours on PDF receipts if Task 7.6 is done. Update 12.4.2 status."
+
+* **Task 12.5: Currency & regional settings** *(Depends on: 1.3, Q18)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.5 (subtasks 12.5.1–12.5.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.5.1: Make currency and formats configurable
+    * *Prompt:* "Replace the fixed rupee symbol and Indian number format with settings for currency, number format, date format and country phone code. The unused currency setting can be reused. Update 12.5.1 status."
+  * [ ] ⬜ TODO 12.5.2: Handle currencies with decimals
+    * *Prompt:* "Follow the whole-unit rule for rupees, and agree a rule before supporting currencies that need decimals. UPI and GST features stay India only. Update 12.5.2 status."
+
+* **Task 12.6: Turn features on or off** *(Depends on: 5.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.6 (subtask 12.6.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.6.1: Add feature switches
+    * *Prompt:* "Let a parlour hide parts it doesn't use, such as packages, reminders or expenses, from menus, the home screen and reports. Hiding must never delete data. Update 12.6.1 status."
+
+* **Task 12.7: Separately branded builds** *(Depends on: 2.2, 12.1, Q14)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.7 (subtasks 12.7.1–12.7.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.7.1: Create build versions per parlour
+    * *Prompt:* "Add a neutral product build and a Priyanka build. Each needs its own app name, icon, application ID and default brand from a config folder. Keep com.beautyparlour.beauty_parlour for Priyanka, because a new ID would install as a separate, empty app. Update 12.7.1 status."
+  * [ ] ⬜ TODO 12.7.2: Make adding a parlour repeatable
+    * *Prompt:* "Write a script or checklist to add a new brand, and let CI build a chosen brand. Give each app a unique ID and store no signing keys in Git. Update 12.7.2 status."
+
+* **Task 12.8: Licensing** *(Depends on: 12.1, Q14, Q15)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.8 (subtasks 12.8.1–12.8.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.8.1: Agree the licence rules
+    * *Prompt:* "Propose plans, trial length, device limits, renewal and what happens on expiry. State clearly that without a server, keys can't be cancelled remotely and copying can only be made harder. Update 12.8.1 status."
+  * [ ] ⬜ TODO 12.8.2: Check licence keys offline
+    * *Prompt:* "Verify signed keys on the phone using a public key only. Keep the private key and the key generator out of this repository. Handle changed phone clocks sensibly. Add tests. Get approval before adding a package. Update 12.8.2 status."
+  * [ ] ⬜ TODO 12.8.3: Build the licence screen
+    * *Prompt:* "Show plan, expiry and key entry, with a reminder before expiry. After expiry, always keep viewing and backup available so no parlour is locked out of its own records. Update 12.8.3 status."
+  * [ ] ⬜ TODO 12.8.4: Give existing users a licence
+    * *Prompt:* "Make sure Priyanka Beauty Parlour's installs keep working without interruption. Update 12.8.4 status."
+
+* **Task 12.9: Ready to sell** *(Depends on: 12.3, 12.8, Q16, Q17, Q19)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 12.9 (subtasks 12.9.1–12.9.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 12.9.1: Add About, Help and Support
+    * *Prompt:* "Show version, licence, support contact and the user guide inside the app. Let the user share a problem report that contains no customer data. Update 12.9.1 status."
+  * [ ] ⬜ TODO 12.9.2: Prepare legal documents
+    * *Prompt:* "List what is needed, such as a privacy policy, terms and refund policy, for the owner and a lawyer to review. Link them in the app. Update 12.9.2 status."
+  * [ ] ⬜ TODO 12.9.3: Prepare the store or download page
+    * *Prompt:* "Prepare the product name, icon, screenshots and description. If using Google Play, check its current rules on payments and data disclosure first. Update 12.9.3 status."
+
+---
+
+## Phase 13: Parlour Onboarding — ⬜ TODO
+Take a new parlour from first open to first bill in about ten minutes.
+
+**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 13 task by task (13.1 → 13.6) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
+
+* **Task 13.1: First-run flow** *(Depends on: 12.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 13.1 (subtasks 13.1.1–13.1.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 13.1.1: Decide when onboarding shows
+    * *Prompt:* "Show it only on a new, empty install. Existing installs and restored backups must skip it. Save completion in settings and add tests for each case. Update 13.1.1 status."
+  * [ ] ⬜ TODO 13.1.2: Build the step framework
+    * *Prompt:* "Add progress, Back, Skip for optional steps, and resume after the app closes. Handle the PIN lock and splash screen correctly. Update 13.1.2 status."
+  * [ ] ⬜ TODO 13.1.3: Offer restore at the start
+    * *Prompt:* "Let the user choose 'Set up a new parlour' or 'I have a backup', using the safe restore from Task 1.1. Update 13.1.3 status."
+
+* **Task 13.2: Setup steps** *(Depends on: 13.1, 12.3)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 13.2 (subtasks 13.2.1–13.2.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 13.2.1: Parlour details
+    * *Prompt:* "Collect the parlour name (required), owner, phone and address, with validation. Update 13.2.1 status."
+  * [ ] ⬜ TODO 13.2.2: Logo and theme
+    * *Prompt:* "Reuse the Branding screen's parts with a live preview. Allow skipping. Update 13.2.2 status."
+  * [ ] ⬜ TODO 13.2.3: Billing preferences
+    * *Prompt:* "Set default payment method, UPI ID and QR image, and currency where those features exist. Update 13.2.3 status."
+  * [ ] ⬜ TODO 13.2.4: Security and backup
+    * *Prompt:* "Offer a PIN, warn that it can't be recovered, and explain that data is only on this phone so backups matter. Update 13.2.4 status."
+  * [ ] ⬜ TODO 13.2.5: Licence step
+    * *Prompt:* "Start a trial or enter a licence key, if Task 12.8 is done. Update 13.2.5 status."
+
+* **Task 13.3: Starter service catalogue** *(Depends on: 13.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 13.3 (subtasks 13.3.1–13.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 13.3.1: Create service templates
+    * *Prompt:* "Prepare common categories, service types and services such as threading, waxing, facial, hair, make-up and mehndi. Have the owner review the list. Update 13.3.1 status."
+  * [ ] ⬜ TODO 13.3.2: Choose services and set prices
+    * *Prompt:* "Let the user pick services and enter their own prices before anything is saved. Save in one transaction and avoid duplicates. Add tests. Update 13.3.2 status."
+
+* **Task 13.4: Import existing records** *(Depends on: 4.2, 13.1)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 13.4 (subtasks 13.4.1–13.4.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 13.4.1: Import customers from a file
+    * *Prompt:* "Read Excel or CSV files using a downloadable template. Show a preview with errors and duplicates before saving, and save all or nothing. Add tests. Update 13.4.1 status."
+  * [ ] ⬜ TODO 13.4.2: Import services from a file
+    * *Prompt:* "Use the same process for categories, services and prices. Update 13.4.2 status."
+
+* **Task 13.5: Guided first use** *(Depends on: 13.2)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 13.5 (subtasks 13.5.1–13.5.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 13.5.1: Add a getting started checklist
+    * *Prompt:* "Show add a service, add a customer, create a bill and make a backup on the home screen. Hide it when finished or dismissed. Update 13.5.1 status."
+  * [ ] ⬜ TODO 13.5.2: Improve empty screens
+    * *Prompt:* "Give each empty screen a short explanation and one clear action. Update 13.5.2 status."
+  * [ ] ⬜ TODO 13.5.3: Add a demo mode
+    * *Prompt:* "Open sample data in a separate database so sales demos never mix with real records. Label it clearly as a demo and make leaving it easy. Update 13.5.3 status."
+
+* **Task 13.6: Seller setup file** *(Depends on: 12.3, 13.3)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 13.6 (subtask 13.6.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 13.6.1: Create and load setup files
+    * *Prompt:* "Let the seller prepare branding, services and settings in one file, which the parlour loads during onboarding. Validate it fully, and never include customer data, PINs or licence keys. Update 13.6.1 status."
 
 ---
 
