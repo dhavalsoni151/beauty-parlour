@@ -61,9 +61,9 @@ Size is relative effort: S = small, M = medium, L = large.
 | 12.4 | Branded messages & documents | Medium | S | 12.1 |
 | 12.5 | Currency & regional settings | Medium | M | 1.3, Q18 |
 | 12.6 | Turn features on or off | Medium | M | 5.1 |
-| 12.7 | Separately branded builds | Medium | M | 2.2, 12.1, Q14 |
-| 12.8 | Licensing | High | L | 12.1, Q14, Q15 |
-| 12.9 | Ready to sell | High | M | 12.3, 12.8, Q16, Q17, Q19 |
+| 12.7 | Neutral app name & icon | High | S | 12.1, Q17 |
+| 12.8 | Licensing | High | L | 12.1, Q15 |
+| 12.9 | Ready to sell | High | M | 12.3, 12.7, 12.8, Q16, Q19 |
 | 13.1 | First-run flow | High | M | 12.1 |
 | 13.2 | Setup steps | High | L | 13.1, 12.3 |
 | 13.3 | Starter service catalogue | High | M | 13.1 |
@@ -433,14 +433,14 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.6.1: Add feature switches
     * *Prompt:* "Let a parlour hide parts it doesn't use, such as packages, reminders or expenses, from menus, the home screen and reports. Hiding must never delete data. Update 12.6.1 status."
 
-* **Task 12.7: Separately branded builds** *(Depends on: 2.2, 12.1, Q14)* — ⬜ TODO
+* **Task 12.7: Neutral app name & icon** *(Depends on: 12.1, Q17)* — ⬜ TODO
   **Task Prompt:** "Complete Task 12.7 (subtasks 12.7.1–12.7.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.7.1: Create build versions per parlour
-    * *Prompt:* "Add a neutral product build and a Priyanka build. Each needs its own app name, icon, application ID and default brand from a config folder. Keep com.beautyparlour.beauty_parlour for Priyanka, because a new ID would install as a separate, empty app. Update 12.7.1 status."
-  * [ ] ⬜ TODO 12.7.2: Make adding a parlour repeatable
-    * *Prompt:* "Write a script or checklist to add a new brand, and let CI build a chosen brand. Give each app a unique ID and store no signing keys in Git. Update 12.7.2 status."
+  * [ ] ⬜ TODO 12.7.1: Rename the app and replace its icon
+    * *Prompt:* "Set the agreed product name and icon in the Android project and the default splash logo. Keep the application ID com.beautyparlour.beauty_parlour, so existing phones update normally and keep their data. Update 12.7.1 status."
+  * [ ] ⬜ TODO 12.7.2: Check the update on an existing install
+    * *Prompt:* "Confirm that Priyanka Beauty Parlour's data and in-app branding are unchanged after updating, and tell them the icon and name on their phone will change. Update 12.7.2 status."
 
-* **Task 12.8: Licensing** *(Depends on: 12.1, Q14, Q15)* — ⬜ TODO
+* **Task 12.8: Licensing** *(Depends on: 12.1, Q15)* — ⬜ TODO
   **Task Prompt:** "Complete Task 12.8 (subtasks 12.8.1–12.8.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.8.1: Agree the licence rules
     * *Prompt:* "Propose plans, trial length, device limits, renewal and what happens on expiry. State clearly that without a server, keys can't be cancelled remotely and copying can only be made harder. Update 12.8.1 status."
@@ -451,7 +451,7 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.8.4: Give existing users a licence
     * *Prompt:* "Make sure Priyanka Beauty Parlour's installs keep working without interruption. Update 12.8.4 status."
 
-* **Task 12.9: Ready to sell** *(Depends on: 12.3, 12.8, Q16, Q17, Q19)* — ⬜ TODO
+* **Task 12.9: Ready to sell** *(Depends on: 12.3, 12.7, 12.8, Q16, Q19)* — ⬜ TODO
   **Task Prompt:** "Complete Task 12.9 (subtasks 12.9.1–12.9.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [ ] ⬜ TODO 12.9.1: Add About, Help and Support
     * *Prompt:* "Show version, licence, support contact and the user guide inside the app. Let the user share a problem report that contains no customer data. Update 12.9.1 status."
@@ -521,7 +521,13 @@ Take a new parlour from first open to first bill in about ten minutes.
 
 ## Deferred
 
-The app is offline only for now, so these are not planned. Don't start them unless that decision changes.
+These are not planned. Don't start them unless the decision behind them changes.
+
+Because the app is offline only for now:
 
 * **Google Drive backup:** automatic backups to the user's own Drive
 * **Use on several phones:** shared data through a server and logins
+
+Because one app is sold to every parlour:
+
+* **Separate builds:** a parlour's own app name and icon on the phone

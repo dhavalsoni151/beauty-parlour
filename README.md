@@ -476,7 +476,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? *Suggested: as collected when received, and as sales when the service is given.*
 * [ ] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers?
 * [ ] **Q13:** Is the parlour GST registered? *If not, skip Task 7.7.*
-* [ ] **Q14:** How should the app be sold: one app that each parlour brands itself, or a separate build for each parlour? *Suggested: one app for everyone, with separate builds (own icon and app name) as a paid extra.*
+* [x] **Q14:** One app that each parlour brands itself, or a separate build for each parlour? **Answer: one app for everyone. No separate builds.**
 * [ ] **Q15:** What is the pricing: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly licence key with a 14-day trial, and view and backup access after expiry.*
 * [ ] **Q16:** Will it be sold through Google Play, or as an APK sent directly to parlours?
 * [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
@@ -500,6 +500,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | README rewritten as the project specification and tracker; detailed docs added in `docs/` | Baseline for planning |
 | 2026-12-26 | Roadmap expanded after a second code review | Plan all known work before starting |
 | 2026-12-26 | New features planned as Phases 6–11 in `docs/FEATURE_PLAN.md` | Keep the README focused on the first release |
+| 2026-12-26 | One app is sold to every parlour; no separate builds (Q14) | Simpler to build, update and support |
 | 2026-12-26 | White labelling (Phase 12) and parlour onboarding (Phase 13) planned | The app will be sold to other beauty parlours |
 | 2026-12-26 | App stays offline only for now; Google Drive backup and use on several phones deferred | Owner decision (Q9) |
 | 2026-12-26 | Written-off bills can't be edited until the write-off is reversed (Q1) | An amount must never be both pending and written off |
