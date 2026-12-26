@@ -233,12 +233,12 @@ class _TypeCardState extends State<_TypeCard> with LoadsData {
               height: 40,
               decoration: BoxDecoration(
                 color: t.isActive
-                    ? AppColors.primaryContainer
+                    ? context.brandTint
                     : AppColors.divider,
                 borderRadius: BorderRadius.circular(AppRadius.medium),
               ),
               child: Icon(Icons.account_tree_rounded,
-                  color: t.isActive ? AppColors.primary : AppColors.textSecondary),
+                  color: t.isActive ? context.brandColor : AppColors.textSecondary),
             ),
             title: Text(t.name,
                 style: AppText.row.copyWith(color: t.isActive ? AppColors.textPrimary : AppColors.textSecondary)),
@@ -320,7 +320,7 @@ class _TypeCardState extends State<_TypeCard> with LoadsData {
                                         Text(
                                             AppFormatters.formatCurrency(
                                                 s.defaultPrice),
-                                            style: AppText.row.copyWith(color: AppColors.primary)),
+                                            style: AppText.row.copyWith(color: context.brandColor)),
                                       ],
                                     ),
                                   ))

@@ -69,7 +69,7 @@ class _BillSummaryState extends State<BillSummary> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        border: Border.all(color: context.brandColor.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +201,7 @@ class _BillSummaryState extends State<BillSummary> {
               ),
               Text(
                 AppFormatters.formatCurrency(bill.total),
-                style: AppText.title.copyWith(color: AppColors.primary),
+                style: AppText.title.copyWith(color: context.brandColor),
               ),
             ],
           ),
@@ -261,7 +261,7 @@ class _PackageBlock extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _row('Actual Service Amount', amounts.normal, strike: true),
-          _row('Package Price', amounts.charged, color: AppColors.primary, bold: true),
+          _row('Package Price', amounts.charged, color: context.brandColor, bold: true),
           _row('Package Discount', amounts.discount, color: AppColors.success),
           const Divider(height: 16),
         ],
@@ -330,7 +330,7 @@ class _ToggleButton extends StatelessWidget {
         width: 30,
         height: 28,
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.transparent,
+          color: selected ? context.brandColor : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.small),
         ),
         child: Center(

@@ -111,7 +111,7 @@ class ServicesStep extends StatelessWidget {
                       onPressed: () => _addPackage(context),
                     ),
                   IconButton(
-                    icon: const Icon(Icons.add_circle_rounded, color: AppColors.primary),
+                    icon: Icon(Icons.add_circle_rounded, color: context.brandColor),
                     tooltip: 'Add New Service',
                     onPressed: () => showServiceDialog(context, brief: true),
                   ),
@@ -123,11 +123,11 @@ class ServicesStep extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Row(
                 children: [
-                  const Icon(Icons.person_rounded, size: 16, color: AppColors.primary),
+                  Icon(Icons.person_rounded, size: 16, color: context.brandColor),
                   const SizedBox(width: 8),
                   Text(
                     customer.name,
-                    style: AppText.row.copyWith(color: AppColors.primary),
+                    style: AppText.row.copyWith(color: context.brandColor),
                   ),
                   const Spacer(),
                   TextButton(

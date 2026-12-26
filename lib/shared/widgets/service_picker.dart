@@ -198,10 +198,10 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryContainer : Colors.white,
+          color: isSelected ? context.brandTint : Colors.white,
           borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.divider,
+            color: isSelected ? context.brandColor : AppColors.divider,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -212,10 +212,10 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : Colors.transparent,
+                color: isSelected ? context.brandColor : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                  color: isSelected ? context.brandColor : AppColors.textSecondary,
                   width: 2,
                 ),
               ),

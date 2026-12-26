@@ -1,14 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 /// The app's colours. See docs/DESIGN.md.
 ///
-/// The brand colour is only for the main action, the current selection and
-/// text links. Red, amber and green only mean a problem, a warning and a
+/// The brand colour isn't here because each parlour has its own: use
+/// `context.brandColor`. Red, amber and green only mean a problem, a warning and a
 /// completed payment, and always come with words or an icon.
 class AppColors {
-  static const Color primary = Color(0xFFC2176F);
-  static const Color primaryContainer = Color(0xFFFBE9F2);
-
   static const Color success = Color(0xFF1E6B34);
   static const Color successLight = Color(0xFFE8F3EB);
   static const Color warning = Color(0xFF8A4B00);
@@ -35,6 +34,43 @@ class AppColors {
     Color(0xFF3F51B5),
     Color(0xFF00695C),
   ];
+}
+
+/// A parlour's colour, made easy to read. It is only for the main action, the
+/// current selection and text links.
+class BrandPalette {
+  /// Dark enough for white text on it, and for text on [tint] and on white.
+  final Color color;
+
+  /// A pale version, behind the current selection.
+  final Color tint;
+
+  /// Whether the chosen colour had to be darkened.
+  final bool isAdjusted;
+
+  const BrandPalette._(this.color, this.tint, this.isAdjusted);
+
+  static const minContrast = 4.5;
+
+  factory BrandPalette.of(Color chosen) {
+    var color = chosen;
+    Color tint() => Color.alphaBlend(color.withValues(alpha: 0.09), Colors.white);
+    while (contrast(color, tint()) < minContrast || contrast(color, AppColors.fill) < minContrast) {
+      color = Color.lerp(color, Colors.black, 0.04)!;
+    }
+    return BrandPalette._(color, tint(), color != chosen);
+  }
+
+  static double contrast(Color a, Color b) {
+    final x = a.computeLuminance(), y = b.computeLuminance();
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05);
+  }
+}
+
+extension BrandColors on BuildContext {
+  /// The parlour's colour. See [BrandPalette].
+  Color get brandColor => Theme.of(this).colorScheme.primary;
+  Color get brandTint => Theme.of(this).colorScheme.primaryContainer;
 }
 
 /// Every text style. Nothing in the app is smaller than 12.
@@ -78,7 +114,9 @@ class AppSpace {
 }
 
 class AppTheme {
-  static ThemeData get lightTheme {
+  /// The theme for a parlour's [brand] colour.
+  static ThemeData light(Color brand) {
+    final BrandPalette(color: primary, :tint) = BrandPalette.of(brand);
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.medium));
     const buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
     const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
@@ -91,15 +129,15 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        primary: AppColors.primary,
+        seedColor: primary,
+        primary: primary,
         onPrimary: Colors.white,
-        primaryContainer: AppColors.primaryContainer,
-        onPrimaryContainer: AppColors.primary,
-        secondary: AppColors.primary,
+        primaryContainer: tint,
+        onPrimaryContainer: primary,
+        secondary: primary,
         onSecondary: Colors.white,
-        secondaryContainer: AppColors.primaryContainer,
-        onSecondaryContainer: AppColors.primary,
+        secondaryContainer: tint,
+        onSecondaryContainer: primary,
         surface: AppColors.surface,
         onSurface: AppColors.textPrimary,
         onSurfaceVariant: AppColors.textSecondary,
@@ -127,7 +165,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: primary,
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.divider,
           disabledForegroundColor: AppColors.textSecondary,
@@ -151,7 +189,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: primary,
           minimumSize: const Size(48, 48),
           shape: shape,
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
@@ -162,9 +200,9 @@ class AppTheme {
           shape: WidgetStatePropertyAll(shape),
           side: const WidgetStatePropertyAll(BorderSide(color: AppColors.divider)),
           backgroundColor: WidgetStateProperty.resolveWith(
-              (s) => selected(s, AppColors.primaryContainer, AppColors.surface)),
+              (s) => selected(s, tint, AppColors.surface)),
           foregroundColor: WidgetStateProperty.resolveWith(
-              (s) => selected(s, AppColors.primary, AppColors.textPrimary)),
+              (s) => selected(s, primary, AppColors.textPrimary)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -172,7 +210,7 @@ class AppTheme {
         fillColor: AppColors.surface,
         border: border(AppColors.divider),
         enabledBorder: border(AppColors.divider),
-        focusedBorder: border(AppColors.primary, 2),
+        focusedBorder: border(primary, 2),
         errorBorder: border(AppColors.error),
         focusedErrorBorder: border(AppColors.error, 2),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -183,27 +221,27 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         color: WidgetStateProperty.resolveWith(
-            (s) => selected(s, AppColors.primaryContainer, AppColors.surface)),
+            (s) => selected(s, tint, AppColors.surface)),
         labelStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: WidgetStateColor.resolveWith(
-              (s) => selected(s, AppColors.primary, AppColors.textPrimary)),
+              (s) => selected(s, primary, AppColors.textPrimary)),
         ),
         side: WidgetStateBorderSide.resolveWith(
-            (s) => BorderSide(color: selected(s, AppColors.primary, AppColors.divider))),
+            (s) => BorderSide(color: selected(s, primary, AppColors.divider))),
         showCheckmark: false,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.small)),
       ),
       switchTheme: SwitchThemeData(
         trackOutlineColor: WidgetStateProperty.resolveWith(
-            (s) => selected(s, AppColors.primary, AppColors.textSecondary)),
+            (s) => selected(s, primary, AppColors.textSecondary)),
       ),
-      tabBarTheme: const TabBarThemeData(
-        labelColor: AppColors.primary,
+      tabBarTheme: TabBarThemeData(
+        labelColor: primary,
         unselectedLabelColor: AppColors.textSecondary,
-        indicatorColor: AppColors.primary,
+        indicatorColor: primary,
         dividerColor: AppColors.divider,
       ),
       dividerTheme: const DividerThemeData(color: AppColors.divider, thickness: 1, space: 1),
@@ -214,7 +252,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.primary,
+        backgroundColor: primary,
         foregroundColor: Colors.white,
         elevation: 0,
         focusElevation: 0,

@@ -185,9 +185,9 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
-          labelColor: AppColors.primary,
+          labelColor: context.brandColor,
           unselectedLabelColor: AppColors.textSecondary,
-          indicatorColor: AppColors.primary,
+          indicatorColor: context.brandColor,
           tabs: [for (final kind in _kinds) Tab(text: kind.label)],
         ),
       ),
@@ -206,7 +206,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
             },
           ),
           const SizedBox(height: 8),
-          if (isLoading) const LinearProgressIndicator(color: AppColors.primary),
+          if (isLoading) LinearProgressIndicator(color: context.brandColor),
           Expanded(
             child: loadFailed
                 ? LoadError(onRetry: retryLoad)

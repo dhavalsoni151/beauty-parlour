@@ -308,7 +308,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.primaryContainer.withValues(alpha: 0.4),
+        color: context.brandTint.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
       child: Column(

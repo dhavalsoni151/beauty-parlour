@@ -69,7 +69,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_rounded, size: 48, color: AppColors.primary),
+              Icon(Icons.lock_rounded, size: 48, color: context.brandColor),
               const SizedBox(height: 16),
               Text(
                 _isConfirming ? 'Confirm your PIN' : 'Create a $kPinLength-digit PIN',

@@ -20,7 +20,7 @@ class StepHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary, size: 20),
+          Icon(icon, color: context.brandColor, size: 20),
           const SizedBox(width: 8),
           Text(
             title,
@@ -38,7 +38,7 @@ class StepHeader extends StatelessWidget {
                   width: i == step ? 20 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: i <= step ? AppColors.primary : AppColors.divider,
+                    color: i <= step ? context.brandColor : AppColors.divider,
                     borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
                 ),

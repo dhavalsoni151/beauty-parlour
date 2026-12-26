@@ -152,7 +152,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                                 child: Text(
                                   DateFormat('EEE d').format(day),
                                   style: AppText.labelStrong.copyWith(color: DateUtils.isSameDay(day, DateTime.now())
-                                        ? AppColors.primary
+                                        ? context.brandColor
                                         : AppColors.textPrimary),
                                 ),
                               ),
@@ -221,7 +221,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
 
   Widget _block(Appointment a) {
     final color = switch (a.status) {
-      AppointmentStatus.pending => AppColors.primary,
+      AppointmentStatus.pending => context.brandColor,
       AppointmentStatus.completed => AppColors.success,
       AppointmentStatus.notAttended => AppColors.error,
       AppointmentStatus.cancelled => AppColors.textSecondary,

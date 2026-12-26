@@ -129,7 +129,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
               padding: const EdgeInsets.only(top: 24, bottom: 4),
               child: Text(
                 [service.category, ?service.type].join(' · '),
-                style: AppText.heading.copyWith(color: AppColors.primary),
+                style: AppText.heading.copyWith(color: context.brandColor),
               ),
             ),
           _PriceRow(

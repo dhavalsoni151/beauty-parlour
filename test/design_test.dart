@@ -1,16 +1,12 @@
 import 'dart:io';
-import 'dart:math';
 
 import 'package:beauty_parlour/core/theme/app_theme.dart';
+import 'package:beauty_parlour/core/theme/brand_colours.dart';
 import 'package:beauty_parlour/features/settings/design_preview_screen.dart';
 import 'package:beauty_parlour/shared/widgets/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-double _contrast(Color a, Color b) {
-  final l = [a.computeLuminance(), b.computeLuminance()];
-  return (l.reduce(max) + 0.05) / (l.reduce(min) + 0.05);
-}
 
 void main() {
   test('screens use the shared text styles, corners and colours', () {
@@ -48,14 +44,11 @@ void main() {
   test('text is easy to read on every background it is used on', () {
     const white = Colors.white;
     for (final (text, background) in [
-      (white, AppColors.primary),
       (white, AppColors.error),
       (white, AppColors.textPrimary),
-      (AppColors.primary, AppColors.primaryContainer),
       for (final background in [white, AppColors.background, AppColors.fill]) ...[
         (AppColors.textPrimary, background),
         (AppColors.textSecondary, background),
-        (AppColors.primary, background),
         (AppColors.error, background),
         (AppColors.warning, background),
         (AppColors.success, background),
@@ -63,8 +56,27 @@ void main() {
       for (final tone in NoticeTone.values) (tone.color, tone.background),
       for (final color in AppColors.chartColors) (color, white),
     ]) {
-      expect(_contrast(text, background), greaterThanOrEqualTo(4.5), reason: '$text on $background');
+      expect(BrandPalette.contrast(text, background), greaterThanOrEqualTo(4.5), reason: '$text on $background');
     }
+  });
+
+  test('any brand colour ends up easy to read', () {
+    for (final ready in BrandColour.values) {
+      expect(BrandPalette.of(Color(ready.value)).isAdjusted, isFalse, reason: ready.label);
+    }
+    for (var hue = 0.0; hue < 360; hue += 15) {
+      for (final lightness in [0.0, 0.2, 0.5, 0.8, 1.0]) {
+        final chosen = HSLColor.fromAHSL(1, hue, 0.9, lightness).toColor();
+        final BrandPalette(:color, :tint) = BrandPalette.of(chosen);
+        for (final background in [Colors.white, AppColors.background, AppColors.fill, tint]) {
+          expect(BrandPalette.contrast(color, background), greaterThanOrEqualTo(4.5),
+              reason: '$chosen on $background');
+        }
+      }
+    }
+    expect(BrandColour.parse(' #c2176f '), Color(BrandColour.pink.value));
+    expect(BrandColour.parse('pink'), isNull);
+    expect(BrandColour.codeOf(const Color(0xFF00796B)), '00796B');
   });
 
   for (final scale in [1.0, 2.0]) {
@@ -73,7 +85,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.lightTheme,
+        theme: AppTheme.light(const Color(0xFFE91E8C)),
         builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
             child: child!),

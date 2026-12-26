@@ -56,7 +56,7 @@ class CustomersTab extends StatelessWidget {
           ReportCard(
             radius: 12,
             child: ListTile(
-              leading: const Icon(Icons.heart_broken_rounded, color: AppColors.primary),
+              leading: Icon(Icons.heart_broken_rounded, color: context.brandColor),
               title: const Text('Lost Regular Customers'),
               subtitle: const Text('Who came regularly and has stopped'),
               trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),

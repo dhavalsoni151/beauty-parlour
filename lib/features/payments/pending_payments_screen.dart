@@ -90,7 +90,7 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
                         icon: Icons.check_circle_rounded,
                       )
                     : RefreshIndicator(
-                        color: AppColors.primary,
+                        color: context.brandColor,
                         onRefresh: () => provider.loadPendingVisits(),
                         child: ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),

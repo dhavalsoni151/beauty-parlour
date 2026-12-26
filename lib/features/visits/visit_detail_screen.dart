@@ -218,11 +218,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
+                    color: context.brandTint,
                     borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
                   child: Text(s.categoryNameSnapshot,
-                    style: AppText.labelStrong.copyWith(color: AppColors.primary)),
+                    style: AppText.labelStrong.copyWith(color: context.brandColor)),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -263,7 +263,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
           Row(children: [
             const Expanded(child: Text('TOTAL', style: AppText.heading)),
             Text(AppFormatters.formatCurrency(v.finalTotal),
-              style: AppText.heading.copyWith(color: AppColors.primary)),
+              style: AppText.heading.copyWith(color: context.brandColor)),
           ]),
         ],
       ),
@@ -297,7 +297,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             color: AppColors.success),
           const SizedBox(height: 8),
           ValueRow('Package Amount', AppFormatters.formatCurrency(v.packagePrice ?? 0),
-            color: AppColors.primary),
+            color: context.brandColor),
           if (additionalTotal > 0) ...[
             const SizedBox(height: 8),
             ValueRow('Additional Services', AppFormatters.formatCurrency(additionalTotal)),

@@ -50,7 +50,7 @@ class PackagesTab extends StatelessWidget {
                 title: 'Package Revenue',
                 value: AppFormatters.formatCurrency(revenue),
                 icon: Icons.account_balance_wallet_rounded,
-                color: AppColors.primary,
+                color: context.brandColor,
               ),
             ),
           ],
@@ -180,7 +180,7 @@ class PackagesTab extends StatelessWidget {
                   ),
                   trailing: Text(
                     AppFormatters.formatCurrency((row['amount'] as num? ?? 0).toDouble()),
-                    style: AppText.row.copyWith(color: AppColors.primary),
+                    style: AppText.row.copyWith(color: context.brandColor),
                   ),
                   onTap: () => context.push('/visit/${row['visit_id']}'),
                 );

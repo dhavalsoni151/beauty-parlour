@@ -405,13 +405,13 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [x] ✅ DONE 12.1.3: Remove hardcoded names
     * *Prompt:* "Replace the fixed name in app.dart, splash_screen.dart, settings_provider.dart and settings_screen.dart, and the fixed 'Beauty Parlour' share subjects in whatsapp_share.dart and backup_restore_screen.dart. Task 12.7 covers the Android app name. Update 12.1.3 status."
 
-* **Task 12.2: Changeable theme** *(Depends on: 12.1, 14.2)* — ⬜ TODO
+* **Task 12.2: Changeable theme** *(Depends on: 12.1, 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 12.2 (subtasks 12.2.1–12.2.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.2.1: Build the theme from brand colours
+  * [x] ✅ DONE 12.2.1: Build the theme from brand colours
     * *Prompt:* "Generate the theme from the brand's primary, secondary and accent colours. Keep paid, pending, error and other status colours the same for every brand. Update 12.2.1 status."
-  * [ ] ⬜ TODO 12.2.2: Replace fixed colours in screens
+  * [x] ✅ DONE 12.2.2: Replace fixed colours in screens
     * *Prompt:* "Move brand colours from AppColors constants to the theme, one feature at a time. There are about 690 AppColors uses, and about 200 are inside const code that must change too. No visible change for the current colours. Update 12.2.2 status."
-  * [ ] ⬜ TODO 12.2.3: Offer ready-made themes and custom colours
+  * [x] ✅ DONE 12.2.3: Offer ready-made themes and custom colours
     * *Prompt:* "Add about 8 tested themes and a custom colour choice. Pick readable text colours automatically and warn about poor contrast. Add tests. Update 12.2.3 status."
 
 * **Task 12.3: Branding screen** *(Depends on: 12.2)* — ⬜ TODO

@@ -121,14 +121,14 @@ class _BarCard extends StatelessWidget {
               style: AppText.label,
             ),
             const SizedBox(height: 8),
-            for (final (name, count, detail) in bars) _bar(name, count, detail, most),
+            for (final (name, count, detail) in bars) _bar(context, name, count, detail, most),
           ],
         ),
       ),
     );
   }
 
-  Widget _bar(String name, int count, String? detail, int most) {
+  Widget _bar(BuildContext context, String name, int count, String? detail, int most) {
     // The busiest stand out; the others keep a quieter shade.
     final busiest = count == most;
     return Padding(
@@ -150,7 +150,7 @@ class _BarCard extends StatelessWidget {
                 child: Container(
                   height: 14,
                   decoration: BoxDecoration(
-                    color: busiest ? AppColors.primary : AppColors.primary,
+                    color: busiest ? context.brandColor : AppColors.textSecondary.withValues(alpha: 0.4),
                     borderRadius: const BorderRadius.horizontal(right: Radius.circular(AppRadius.small)),
                   ),
                 ),

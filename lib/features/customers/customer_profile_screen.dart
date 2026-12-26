@@ -447,7 +447,7 @@ class _VisitHistoryCard extends StatelessWidget {
                 const Expanded(child: Text('Total',
                   style: AppText.row)),
                 Text(AppFormatters.formatCurrency(visit.finalTotal),
-                  style: AppText.row.copyWith(color: AppColors.primary)),
+                  style: AppText.row.copyWith(color: context.brandColor)),
               ],
             ),
             if (visit.pendingAmount > 0) ...[

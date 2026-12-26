@@ -355,7 +355,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       lastDate: DateTime.now(),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppColors.primary),
+          colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: context.brandColor),
         ),
         child: child!,
       ),

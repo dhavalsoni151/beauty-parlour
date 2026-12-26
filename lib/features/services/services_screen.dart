@@ -250,10 +250,10 @@ class _ServiceCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: selected
-            ? AppColors.primaryContainer
+            ? context.brandTint
             : (service.isActive ? Colors.white : AppColors.fill),
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
+        border: Border.all(color: selected ? context.brandColor : AppColors.divider),
       ),
       child: Row(
         children: [
@@ -264,11 +264,11 @@ class _ServiceCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.primaryContainer,
+              color: context.brandTint,
               borderRadius: BorderRadius.circular(AppRadius.small),
             ),
             child: Text(service.categoryName ?? '',
-                style: AppText.labelStrong.copyWith(color: AppColors.primary)),
+                style: AppText.labelStrong.copyWith(color: context.brandColor)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -291,7 +291,7 @@ class _ServiceCard extends StatelessWidget {
             ),
           ),
           Text(AppFormatters.formatCurrency(service.defaultPrice),
-              style: AppText.heading.copyWith(color: AppColors.primary)),
+              style: AppText.heading.copyWith(color: context.brandColor)),
           IconButton(
             icon: Icon(
               service.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,

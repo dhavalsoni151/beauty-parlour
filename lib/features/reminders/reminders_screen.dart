@@ -213,7 +213,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               value: provider.showNeverVisited,
-              activeThumbColor: AppColors.primary,
+              activeThumbColor: context.brandColor,
               title: const Text('Customers With No Visit',
                   style: AppText.row),
               subtitle: const Text('Show customers who have never visited (separate list)',
@@ -371,7 +371,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         Checkbox(
           value: provider.allSelected,
           tristate: provider.selectedIds.isNotEmpty && !provider.allSelected,
-          activeColor: AppColors.primary,
+          activeColor: context.brandColor,
           onChanged: (v) {
             if (provider.allSelected) {
               provider.clearSelection();
@@ -408,7 +408,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text('$selected Customer${selected == 1 ? '' : 's'} Selected',
-                    style: AppText.row.copyWith(color: AppColors.primary)),
+                    style: AppText.row.copyWith(color: context.brandColor)),
               ),
             SizedBox(
               width: double.infinity,
@@ -619,7 +619,7 @@ class _CustomerCardState extends State<_CustomerCard> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(
-          color: widget.selected ? AppColors.primary : AppColors.divider,
+          color: widget.selected ? context.brandColor : AppColors.divider,
           width: widget.selected ? 1.5 : 1,
         ),
       ),
@@ -630,7 +630,7 @@ class _CustomerCardState extends State<_CustomerCard> {
             children: [
               Checkbox(
                 value: widget.selected,
-                activeColor: AppColors.primary,
+                activeColor: context.brandColor,
                 onChanged: (_) => widget.onToggle(),
               ),
               Expanded(
@@ -653,7 +653,7 @@ class _CustomerCardState extends State<_CustomerCard> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
-                  style: AppText.row.copyWith(color: AppColors.primary)),
+                  style: AppText.row.copyWith(color: context.brandColor)),
             ),
           if (c.hasVisit) ...[
             _infoRow('Last Visit', AppFormatters.formatDate(c.lastVisitDate!)),
@@ -689,8 +689,8 @@ class _CustomerCardState extends State<_CustomerCard> {
                 child: Row(
                   children: [
                     Text('Last Visit Details',
-                        style: AppText.labelStrong.copyWith(color: AppColors.primary)),
-                    const Icon(Icons.expand_more, size: 18, color: AppColors.primary),
+                        style: AppText.labelStrong.copyWith(color: context.brandColor)),
+                    Icon(Icons.expand_more, size: 18, color: context.brandColor),
                   ],
                 ),
               ),
@@ -704,14 +704,14 @@ class _CustomerCardState extends State<_CustomerCard> {
                 onPressed: () => context.push('/customer/${c.customer.id}/profile'),
                 icon: const Icon(Icons.person_rounded, size: 16),
                 label: const Text('View Customer'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(foregroundColor: context.brandColor, padding: EdgeInsets.zero),
               ),
               const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: widget.onWhatsApp,
                 icon: const Icon(Icons.chat_rounded, size: 16),
                 label: const Text('WhatsApp'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(foregroundColor: context.brandColor, padding: EdgeInsets.zero),
               ),
               if (context.shows(AppFeature.appointments)) ...[
                 const SizedBox(width: 8),

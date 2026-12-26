@@ -75,6 +75,8 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/package_price_test.dart` | Package amounts that must match the price |
 | `test/bill_draft_test.dart` | The rules for a bill being made or edited |
 | `test/new_visit_flow_test.dart` | Making a bill from start to finish: prices, discounts, packages and part payment |
+| `test/design_test.dart` | Screens keep to the shared styles, colours are easy to read, and components fit a small phone |
+| `test/branding_test.dart` | Choosing the parlour's colour |
 | `test/brand_test.dart` | Neutral branding for new installs, and keeping the first parlour's in updates and old backups |
 | `test/payment_reminder_test.dart` | Reminding customers about money they owe |
 | `test/birthday_test.dart` | Upcoming birthdays, greetings and offers |

@@ -37,6 +37,7 @@ import 'features/packages/packages_screen.dart';
 import 'features/packages/package_form_screen.dart';
 import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
+import 'features/settings/branding_screen.dart';
 import 'features/settings/design_preview_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/backup_restore_screen.dart';
@@ -234,6 +235,11 @@ final GoRouter _router = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const SettingsScreen(),
     ),
+    GoRoute(
+      path: '/branding',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const BrandingScreen(),
+    ),
     if (kDebugMode)
       GoRoute(
         path: '/design-preview',
@@ -280,7 +286,7 @@ class BeautyParlourApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: context.select((SettingsProvider s) => s.parlourName),
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.light(Color(context.select((SettingsProvider s) => s.brand.primary))),
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
