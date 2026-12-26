@@ -36,7 +36,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
       body: Consumer<PackageProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading && provider.packages.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingRows();
           }
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final packages = provider.packages;
@@ -91,7 +91,11 @@ class _PackageCard extends StatelessWidget {
                 PopupMenuItem(
                   onTap: () {
                     final provider = context.read<PackageProvider>();
-                    trySave(context, () => provider.toggleActive(package));
+                    switchActive(context,
+                        name: package.name,
+                        isActive: package.isActive,
+                        toggle: () => provider.toggleActive(package),
+                        undo: () => provider.toggleActive(package.copyWith(isActive: false)));
                   },
                   child: Text(package.isActive ? 'Deactivate' : 'Activate'),
                 ),

@@ -82,7 +82,7 @@ class _ImportScreenState extends State<ImportScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     if (!await _run(preview.save, 'Nothing was added. Please try again.')) return;
-    messenger.showSnackBar(SnackBar(content: Text('Added ${_count(preview.newCount)}')));
+    messenger.say('Added ${_count(preview.newCount)}');
     if (mounted) navigator.pop();
     await (preview.kind == ImportKind.customers
         ? customers.loadCustomers()

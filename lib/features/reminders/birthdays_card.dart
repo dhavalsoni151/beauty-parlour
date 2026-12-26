@@ -74,8 +74,8 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
           ),
           if (loadFailed)
             RetryRow(onRetry: retryLoad)
-          else if (isLoading)
-            const Center(child: CircularProgressIndicator())
+          else if (!isReady)
+            const LoadingRows(count: 2)
           else if (_birthdays.isEmpty)
             const Text(
               'No one to greet in the next ${Birthday.daysAhead} days.',

@@ -39,8 +39,7 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
         if (c.isActive || c.id == item?.categoryId) c,
     ];
     if (offered.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Add an expense category first, from the Expenses screen.')));
+      showMessage(context, 'Add an expense category first, from the Expenses screen.');
       return;
     }
     final saved = await showRecurringExpenseDialog(context, offered, existing: item);
@@ -94,7 +93,7 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
                   ]),
                 ],
               )),
-        floatingActionButton: isLoading || loadFailed
+        floatingActionButton: !isReady
             ? null
             : FloatingActionButton.extended(
                 onPressed: _edit,

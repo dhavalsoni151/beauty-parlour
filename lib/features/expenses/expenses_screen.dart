@@ -69,7 +69,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           Expanded(
             child: Consumer<ExpenseProvider>(
               builder: (context, provider, _) {
-                if (provider.isLoading) return const Center(child: CircularProgressIndicator());
+                if (provider.isLoading && provider.expenses.isEmpty) return const LoadingRows();
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final expenses = provider.expenses;
                 final total = provider.totalExpenses;
@@ -189,7 +189,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       final provider = context.read<ExpenseProvider>();
       final deleted = await trySave(context, () => provider.deleteExpense(expense.id!),
           failure: 'The expense could not be deleted. Please try again.');
-      if (deleted && mounted) await context.read<DashboardProvider>().loadDashboard();
+      if (!deleted || !mounted) return;
+      showMessage(context, 'Expense deleted');
+      await context.read<DashboardProvider>().loadDashboard();
     }
   }
 }

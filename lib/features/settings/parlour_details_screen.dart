@@ -131,8 +131,7 @@ class _ParlourDetailsScreenState extends State<ParlourDetailsScreen> {
         mapLink: _mapLinkCtrl.text.trim(),
       ), failure: 'The settings could not be saved. Please try again.');
       if (saved && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Parlour details saved')));
+        showMessage(context, 'Parlour details saved');
         Navigator.pop(context);
       }
     } finally {

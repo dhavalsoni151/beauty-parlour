@@ -45,7 +45,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading || loadFailed) {
+    if (!isReady) {
       return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
     if (_visit == null) return const Scaffold(body: Center(child: Text('Visit not found')));
@@ -64,8 +64,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
           if (!v.isCancelled) IconButton(
             onPressed: () async {
               if (_isWrittenOff) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text(VisitDao.writtenOffMessage)));
+                showMessage(context, VisitDao.writtenOffMessage);
                 return;
               }
               final updated = await context.push<bool>('/new-visit?editVisitId=${v.id}');
@@ -359,7 +358,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     } catch (_) {
       message = 'The write-off could not be reversed. Please try again.';
     }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.say(message);
     if (mounted) await _loadVisit();
   }
 }

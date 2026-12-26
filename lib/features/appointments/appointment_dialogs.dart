@@ -7,6 +7,7 @@ import '../../core/models/message_template.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/utils/whatsapp_share.dart';
+import '../../shared/widgets/load_and_save.dart';
 
 /// Asks whether a change to a repeat booking is also for the [later] ones.
 /// Null when the user went back.
@@ -59,8 +60,6 @@ Future<void> sendConfirmation(BuildContext context, List<Appointment> appointmen
     );
   } catch (e) {
     debugPrint('Sharing a confirmation failed: $e');
-    messenger.showSnackBar(
-      const SnackBar(content: Text('The message could not be shared. Please try again.')),
-    );
+    messenger.say('The message could not be shared. Please try again.');
   }
 }

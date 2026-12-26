@@ -218,8 +218,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       uploaded = true;
     }, failure: 'The image could not be uploaded. Please try again.');
     if (uploaded && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Scanner image uploaded')));
+      showMessage(context, 'Scanner image uploaded');
     }
   }
 
@@ -227,8 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (enable) {
       final created = await context.push<bool>('/pin-setup');
       if (created == true && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('App PIN lock enabled')));
+        showMessage(context, 'App PIN lock enabled');
       }
       return;
     }
@@ -239,8 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final saved = await trySave(context, settings.disablePin,
         failure: 'The PIN lock could not be turned off. Please try again.');
     if (saved && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('App PIN lock disabled')));
+      showMessage(context, 'App PIN lock disabled');
     }
   }
 

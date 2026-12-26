@@ -82,6 +82,6 @@ Routes use `go_router` and are all defined in `lib/app.dart`.
 - **Date ranges exclude the end.** Report queries use `>= start AND < endExclusive`; get both from `DateRange`.
 - **Report totals are calculated in SQL,** not by looping over rows in Dart.
 - **DAOs throw friendly errors.** Those that implement `UserMessageException` carry a message meant for the user. Never show any other error's text.
-- **Loading can fail.** Providers use the `LoadState` mixin, and screens that load their own data use `LoadsData`. Show `LoadError`, with its Retry button, when `loadFailed` is true. An empty list and a failed load must look different.
+- **Loading can fail.** Providers use the `LoadState` mixin, and screens that load their own data use `LoadsData`. Show `LoadError`, with its Retry button, when `loadFailed` is true. An empty list and a failed load must look different. `isReady` says there is something to show, also during a refresh; `isLoading` is true whenever data is being read.
 - **Saving can fail.** Save through `trySave` (`lib/shared/widgets/load_and_save.dart`), and use `DialogSaveButton` in dialogs. They show a message and keep what was typed.
 - **Multi-row writes belong in a transaction.** See `VisitDao.insertVisit`.

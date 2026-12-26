@@ -93,7 +93,7 @@ Future<void> showSharePriceList(BuildContext context, List<Category> categories)
   final offered = [for (final c in categories) if (c.isActive && c.serviceCount > 0) c];
   final messenger = ScaffoldMessenger.of(context);
   if (offered.isEmpty) {
-    messenger.showSnackBar(const SnackBar(content: Text('There are no active services to list.')));
+    messenger.say('There are no active services to list.');
     return;
   }
   final chosen = await showDialog<List<Category>>(

@@ -62,9 +62,7 @@ class ServicesStep extends StatelessWidget {
     if (!checked || !context.mounted) return;
     final package = validated;
     if (package == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(problem ?? 'This package is not valid for the selected date.')),
-      );
+      showMessage(context, problem ?? 'This package is not valid for the selected date.');
       return;
     }
 

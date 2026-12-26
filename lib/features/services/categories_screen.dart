@@ -51,7 +51,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       ),
       body: Consumer<CategoryProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading && provider.categories.isEmpty) return const Center(child: CircularProgressIndicator());
+          if (provider.isLoading && provider.categories.isEmpty) return const LoadingRows();
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           if (cats.isEmpty) {
@@ -128,7 +128,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       onTap: () => _shareCategory(context, c),
                       child: const Text('Share on WhatsApp')),
                   PopupMenuItem(
-                      onTap: () => trySave(context, () => provider.toggleActive(c)),
+                      onTap: () => switchActive(context,
+                          name: c.name,
+                          isActive: c.isActive,
+                          toggle: () => provider.toggleActive(c),
+                          undo: () => provider.toggleActive(c.copyWith(isActive: false))),
                       child: Text(c.isActive ? 'Deactivate' : 'Activate')),
                   PopupMenuItem(
                       onTap: () => confirmDelete(context,
@@ -219,8 +223,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         failure: 'The services could not be loaded. Please try again.');
     if (!loaded || !context.mounted) return;
     if (services.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"${category.name}" has no active services to share')));
+      showMessage(context, '"${category.name}" has no active services to share');
       return;
     }
     final String parlourName = context.read<SettingsProvider>().parlourName;

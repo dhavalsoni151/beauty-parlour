@@ -64,10 +64,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           _buildFilterRow(provider),
           const SizedBox(height: AppSpace.m),
           if (provider.isLoading && provider.candidates.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const LoadingRows()
           else if (provider.loadFailed)
             LoadError(onRetry: provider.retry)
           else if (provider.hasSearched && provider.candidates.isEmpty)
@@ -477,7 +474,11 @@ class _CustomerCardState extends State<_CustomerCard> {
                     if (c.services.isNotEmpty && !_expanded)
                       Text(c.services.map((s) => s.serviceNameSnapshot).join(', '),
                           style: AppText.label),
-                    if (_expanded) _buildDetails(c),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      alignment: Alignment.topCenter,
+                      child: _expanded ? _buildDetails(c) : const SizedBox(width: double.infinity),
+                    ),
                   ],
                 ),
               ),

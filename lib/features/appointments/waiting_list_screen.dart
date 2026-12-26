@@ -33,9 +33,8 @@ Future<void> bookWaiting(BuildContext context, WaitingEntry entry,
   } catch (e) {
     debugPrint('Removing a booked customer from the waiting list failed: $e');
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${entry.customerName} is booked but still on the waiting list. '
-            'Please remove them there.')));
+    showMessage(context, '${entry.customerName} is booked but still on the waiting list. '
+            'Please remove them there.');
   }
 }
 
@@ -121,15 +120,13 @@ class _WaitingListScreenState extends State<WaitingListScreen> with LoadsData {
   }
 
   Future<void> _remove(WaitingEntry entry) async {
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Remove from the waiting list?',
-      message: '${entry.customerName} will no longer be offered a free time.',
-      confirmLabel: 'Remove',
-      confirmColor: AppColors.error,
-    );
-    if (!confirmed || !mounted) return;
-    if (await trySave(context, () => WaitingListDao().delete(entry.id!)) && mounted) await _load();
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await trySave(context, () => WaitingListDao().delete(entry.id!))) return;
+    messenger.say('${entry.customerName} is off the waiting list', undo: () async {
+      await WaitingListDao().save(entry, isRemoved: true);
+      if (mounted) await _load();
+    });
+    if (mounted) await _load();
   }
 
   @override
@@ -264,7 +261,7 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
                 ? 'Please choose the dates that suit them.'
                 : null;
     if (missing != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(missing)));
+      showMessage(context, missing);
       return;
     }
     setState(() => _isSaving = true);

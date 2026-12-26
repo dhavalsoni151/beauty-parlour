@@ -69,7 +69,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   @override
   Widget build(BuildContext context) {
     final customer = _customer;
-    if (isLoading || loadFailed || customer == null) {
+    if (!isReady || customer == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Customer')),
         body: whenLoaded(() => const EmptyState(
@@ -96,7 +96,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           if (customer.isActive)
             PopupMenuButton<void>(
               itemBuilder: (_) => [
-                PopupMenuItem(onTap: _deactivate, child: const Text('Deactivate Customer')),
+                PopupMenuItem(onTap: () => _setActive(false), child: const Text('Deactivate Customer')),
               ],
             ),
         ],
@@ -130,7 +130,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           if (!customer.isActive) ...[
             Notice(
               'This customer is inactive and hidden from lists.',
-              action: TextButton(onPressed: _reactivate, child: const Text('Reactivate')),
+              action: TextButton(onPressed: () => _setActive(true), child: const Text('Reactivate')),
             ),
             const SizedBox(height: AppSpace.l),
           ],
@@ -307,7 +307,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         problem = 'That did not work. Please try again.';
       }
     }
-    if (problem != null) messenger.showSnackBar(SnackBar(content: Text(problem)));
+    if (problem != null) messenger.say(problem);
   }
 
   List<(String, String)> get _details => [
@@ -321,30 +321,23 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         if (_referred > 0) ('Referred', _referred == 1 ? '1 customer' : '$_referred customers'),
       ];
 
-  Future<void> _deactivate() async {
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Deactivate Customer',
-      message: 'This hides the customer from lists. Their history is kept, '
-          'and you can bring them back.',
-      confirmLabel: 'Deactivate',
-      confirmColor: AppColors.error,
-    );
-    if (!confirmed || !mounted) return;
-    final provider = context.read<CustomerProvider>();
-    final saved = await trySave(context, () => provider.setActive(widget.customerId, false),
-        failure: 'The customer could not be deactivated. Please try again.');
-    if (saved && mounted) await _loadData();
-  }
-
-  Future<void> _reactivate() async {
+  /// Nothing is lost by hiding a customer, so this is undone instead of asked.
+  Future<void> _setActive(bool active) async {
     final provider = context.read<CustomerProvider>();
     final messenger = ScaffoldMessenger.of(context);
-    final saved = await trySave(context, () => provider.setActive(widget.customerId, true),
-        failure: 'The customer could not be reactivated. Please try again.');
+    final name = _customer!.name;
+    Future<void> change(bool active) async {
+      await provider.setActive(widget.customerId, active);
+      if (mounted) await _loadData();
+    }
+
+    final saved = await trySave(context, () => change(active),
+        failure: 'The customer could not be changed. Please try again.');
     if (!saved) return;
-    messenger.showSnackBar(SnackBar(content: Text('${_customer!.name} is active again')));
-    if (mounted) await _loadData();
+    active
+        ? messenger.say('$name is active again')
+        : messenger.say('$name is hidden from lists. Their history is kept.',
+            undo: () => change(true));
   }
 }
 

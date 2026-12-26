@@ -586,13 +586,13 @@ Make every screen look consistent, read easily and need fewer taps.
   * [x] ✅ DONE 14.5.5: Expenses, pending payments, settings and backup
     * *Prompt:* "Apply the design system and group settings clearly. Make the restore warning impossible to miss. Update 14.5.5 status."
 
-* **Task 14.6: Feedback & motion** *(Depends on: 4.3, 14.2)* — ⬜ TODO
+* **Task 14.6: Feedback & motion** *(Depends on: 4.3, 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.6 (subtasks 14.6.1–14.6.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.6.1: Improve loading, empty and error states
+  * [x] ✅ DONE 14.6.1: Improve loading, empty and error states
     * *Prompt:* "Use placeholder layouts instead of full-screen spinners where loading is noticeable, and keep old content visible during refresh. Update 14.6.1 status."
-  * [ ] ⬜ TODO 14.6.2: Confirm actions clearly
+  * [x] ✅ DONE 14.6.2: Confirm actions clearly
     * *Prompt:* "Use one style of short message, offer Undo where it is safe, and keep confirmation for actions that can't be undone, especially with money. Update 14.6.2 status."
-  * [ ] ⬜ TODO 14.6.3: Add light motion
+  * [x] ✅ DONE 14.6.3: Add light motion
     * *Prompt:* "Add short, consistent transitions and gentle vibration for key actions. Respect the phone's reduced motion setting and stay smooth on low-cost phones. Update 14.6.3 status."
 
 * **Task 14.7: Readability & screen sizes** *(Depends on: 12.2, 14.2)* — ⬜ TODO

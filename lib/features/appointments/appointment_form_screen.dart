@@ -657,7 +657,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    showMessage(context, message);
   }
 
   @override

@@ -120,6 +120,12 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     await _reloadCurrentLists();
   }
 
+  /// Takes back [markNotAttended].
+  Future<void> undoNotAttended(int id) async {
+    await _appointmentDao.updateStatus(id, AppointmentStatus.pending);
+    await onReopened(id);
+  }
+
   /// Builds the (unsaved) visit + visit-service prefill for "Mark Completed".
   /// The caller (New Visit screen) shows this to the user for review/edits;
   /// nothing is written to the database until the visit is actually saved.

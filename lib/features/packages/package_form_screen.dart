@@ -86,7 +86,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading || loadFailed) {
+    if (!isReady) {
       return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
     return Scaffold(
@@ -314,17 +314,15 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_services.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one service to the package')));
+      showMessage(context, 'Please add at least one service to the package');
       return;
     }
     if (_servicesTotal != _packagePrice) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_mismatch)));
+      showMessage(context, _mismatch);
       return;
     }
     if (_expiryDate.isBefore(_startDate)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Expiry date must be on/after the start date')));
+      showMessage(context, 'Expiry date must be on/after the start date');
       return;
     }
     setState(() => _isSaving = true);
@@ -350,8 +348,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     } catch (e) {
       if (mounted) {
         debugPrint('Saving a package failed: $e');
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('The package could not be saved. Please try again.')));
+        showMessage(context, 'The package could not be saved. Please try again.');
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

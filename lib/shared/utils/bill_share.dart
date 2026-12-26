@@ -8,6 +8,7 @@ import '../../core/providers/visit_provider.dart';
 import 'bill_receipt.dart';
 import 'brand_pdf.dart';
 import 'whatsapp_share.dart';
+import '../widgets/load_and_save.dart';
 
 /// Lets the user send a saved bill as a message or as a PDF receipt.
 Future<void> showShareBill(BuildContext context, int visitId) async {
@@ -58,8 +59,6 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
     );
   } catch (e) {
     debugPrint('Sharing a bill failed: $e');
-    messenger.showSnackBar(
-      const SnackBar(content: Text('The bill could not be shared. Please try again.')),
-    );
+    messenger.say('The bill could not be shared. Please try again.');
   }
 }
