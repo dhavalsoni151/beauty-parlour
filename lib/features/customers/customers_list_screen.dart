@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
-import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 
 class CustomersListScreen extends StatefulWidget {

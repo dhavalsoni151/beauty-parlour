@@ -35,7 +35,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
 
   final _serviceDao = ServiceDao();
   final _categoryDao = CategoryDao();
-  final _serviceTypeDao = ServiceTypeDao();
 
   List<Customer> _customers = [];
   List<Category> _categories = [];

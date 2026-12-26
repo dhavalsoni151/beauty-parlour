@@ -7,7 +7,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/settings_provider.dart';
-import '../../core/providers/visit_provider.dart';
 import '../../core/database/daos/settings_dao.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/database/migration_mapping.dart';

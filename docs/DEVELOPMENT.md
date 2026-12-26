@@ -4,7 +4,7 @@
 
 | Tool | Version |
 | --- | --- |
-| Flutter | 3.44.2 in CI |
+| Flutter | 3.50.1 (the version CI uses) |
 | Dart | 3.12 or later |
 | Java | 17 |
 | Android | compile and target SDK 36 |
@@ -29,11 +29,29 @@ The branch policy, naming and commit rules are in [README Section 9](../README.m
 
 Only `dev` and `main` exist today. Branch from `dev`, run `flutter analyze` and `flutter test`, then open a pull request into `dev`.
 
+### Branch setup (approved, not finished)
+
+Do these in order. Someone with admin access to the GitHub repository must do steps 3 and 4.
+
+1. Merge `feature/2.1-branches-and-ci` into `dev`, through a pull request so the new checks run once.
+2. Create `prod`, `uat` and `qa` from `main`. `main` is what has been built so far, so the new work then reaches `prod` only by passing through `qa` and `uat`.
+3. In **Settings → General**, make `dev` the default branch, so new pull requests target it.
+4. In **Settings → Rules → Rulesets**, add one active branch ruleset for `dev`, `qa`, `uat` and `prod`:
+   - Restrict deletions and block force pushes.
+   - Require a pull request before merging. Use 0 required approvals while one person does most of the work, because GitHub doesn't let people approve their own pull requests.
+   - Require the **Analyze and test** status check. It can be selected once it has run, in step 1.
+5. Keep `main` unchanged until the first release has been built from `prod`, then delete it. It holds nothing that isn't in `dev`.
+
+After step 4, nobody can push to `dev` directly. Every change needs a pull request.
+
 ## CI
 
-`.github/workflows/build_apk.yml` runs on pushes to `main` or `master`, or when started manually. It builds a release APK and keeps it as a download for 30 days.
+| Workflow | Runs on | Does |
+| --- | --- | --- |
+| `checks.yml` | Every pull request | Fails on analyzer errors, analyzer warnings or failed tests |
+| `build_apk.yml` | Pushes to `prod`, or started by hand on any branch | Runs the same checks, then builds a release APK and keeps it for 30 days |
 
-It does not run on `dev` or on pull requests, it does not run the tests, and analyzer failures don't stop the build. Run both checks yourself before merging.
+Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When you upgrade Flutter, change the version in both files.
 
 ## Tests
 

@@ -46,7 +46,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final parlourName = context.watch<SettingsProvider>().parlourName;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
