@@ -73,10 +73,12 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/load_and_save_errors_test.dart` | Every screen's Retry, and messages when a save fails |
 | `test/notification_tap_test.dart` | Opening an appointment from its notification, after the splash screen and the PIN |
 | `test/package_price_test.dart` | Package amounts that must match the price |
+| `test/bill_draft_test.dart` | The rules for a bill being made or edited |
+| `test/new_visit_flow_test.dart` | Making a bill from start to finish: prices, discounts, packages and part payment |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 
-For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. `test/support/bills.dart` adds a sample bill. `test/support/version1_schema.dart` has the first version's tables, for testing upgrades.
+For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. `test/support/bills.dart` adds a sample bill. `test/support/new_visit.dart` adds sample services and opens a screen with every provider. `test/support/version1_schema.dart` has the first version's tables, for testing upgrades.
 
 ## Release signing
 

@@ -28,8 +28,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     _startDate = range.start.toIso8601String();
     _endDate = range.endExclusive.toIso8601String();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await context.read<ExpenseProvider>().loadCategories();
-      await context.read<ExpenseProvider>().loadExpenses(
+      final expenses = context.read<ExpenseProvider>();
+      await expenses.loadCategories();
+      await expenses.loadExpenses(
         startDate: _startDate,
         endDate: _endDate,
       );
@@ -45,8 +46,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.category_rounded),
-            onPressed: () => context.push('/expense-categories').then((_) =>
-              context.read<ExpenseProvider>().loadCategories()),
+            onPressed: () async {
+              final expenses = context.read<ExpenseProvider>();
+              await context.push('/expense-categories');
+              await expenses.loadCategories();
+            },
             tooltip: 'Manage Categories',
           ),
         ],
@@ -73,7 +77,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.warningLight,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+                          border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           children: [
@@ -260,7 +264,11 @@ class _ExpenseCard extends StatelessWidget {
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.warning)),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: AppColors.textHint, size: 18),
-            onSelected: (v) { if (v == 'edit') onEdit(); else onDelete(); },
+            onSelected: (v) { if (v == 'edit') {
+              onEdit();
+            } else {
+              onDelete();
+            } },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'edit', child: ListTile(
                 leading: Icon(Icons.edit_rounded), title: Text('Edit'), dense: true)),

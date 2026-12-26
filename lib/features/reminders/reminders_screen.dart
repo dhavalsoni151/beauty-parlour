@@ -196,7 +196,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               value: provider.showNeverVisited,
-              activeColor: AppColors.primary,
+              activeThumbColor: AppColors.primary,
               title: const Text('Customers With No Visit',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
               subtitle: const Text('Show customers who have never visited (separate list)',
@@ -451,6 +451,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final parlourName = context.read<SettingsProvider>().parlourName;
 
     for (var i = 0; i < selected.length; i++) {
+      if (!mounted) return;
       final c = selected[i];
       await trySave(context, () => provider.recordActivity(c, ReminderStatus.previewed),
           failure: _notRecorded);
@@ -492,7 +493,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
         onOpenWhatsApp: (message) async {
           await trySave(ctx, () => provider.recordActivity(candidate, ReminderStatus.opened),
               failure: _notRecorded);
-          await Share.share(message, subject: 'Reminder');
+          if (!ctx.mounted) return;
+          await trySave(
+              ctx,
+              () => SharePlus.instance.share(ShareParams(text: message, subject: 'Reminder')),
+              failure: 'The message could not be shared. Please try again.');
         },
         onDismiss: () async {
           await trySave(ctx, () => provider.recordActivity(candidate, ReminderStatus.dismissed),
@@ -633,7 +638,7 @@ class _CustomerCardState extends State<_CustomerCard> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.accentLight.withOpacity(0.4),
+                    color: AppColors.accentLight.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Text('PACKAGE',
@@ -717,9 +722,9 @@ class _CustomerCardState extends State<_CustomerCard> {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withOpacity(0.3),
+        color: AppColors.accentLight.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.accent.withOpacity(0.3)),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -925,7 +930,7 @@ class _MessagePreviewSheetState extends State<_MessagePreviewSheet> {
                         ? null
                         : () async {
                             await widget.onDismiss();
-                            if (mounted) Navigator.pop(context, false);
+                            if (context.mounted) Navigator.pop(context, false);
                           },
                     child: const Text('Skip'),
                   ),
@@ -939,7 +944,7 @@ class _MessagePreviewSheetState extends State<_MessagePreviewSheet> {
                         : () async {
                             setState(() => _sending = true);
                             await widget.onOpenWhatsApp(_msgCtrl.text.trim());
-                            if (mounted) Navigator.pop(context, true);
+                            if (context.mounted) Navigator.pop(context, true);
                           },
                     icon: const Icon(Icons.chat_rounded),
                     label: Text(widget.isLast ? 'Open WhatsApp' : 'Open WhatsApp & Next'),

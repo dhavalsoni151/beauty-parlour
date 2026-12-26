@@ -9,6 +9,7 @@ import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/service_picker.dart';
 
 class PackageFormScreen extends StatefulWidget {
   final int? packageId;
@@ -31,10 +32,6 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   Package? _existing;
 
   final List<PackageService> _services = [];
-
-  /// Collapse/expand state for the service picker sections (favorites + per
-  /// category), keyed the same way as the New Visit service picker.
-  final Set<String> _collapsedSections = {};
 
   bool get _isEditing => widget.packageId != null;
 
@@ -212,8 +209,12 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildFavoritesSection(svcProvider),
-            for (final cat in categories) _buildCategorySection(cat, svcProvider),
+            ServicePicker(
+              categories: categories,
+              services: svcProvider.allServices.where(_isOffered).toList(),
+              rowBuilder: _buildServiceSelectRow,
+              sectionPadding: const EdgeInsets.only(bottom: 12),
+            ),
           ],
         );
       },
@@ -222,163 +223,14 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
 
   bool _isOffered(Service s) => s.isActive || _services.any((p) => p.serviceId == s.id);
 
-  Widget _buildFavoritesSection(ServiceProvider svcProvider) {
-    final favorites = svcProvider.allServices
-        .where((s) => _isOffered(s) && s.isFavorite)
-        .toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    if (favorites.isEmpty) return const SizedBox.shrink();
-
-    const sectionKey = '__favorites__';
-    final isCollapsed = _collapsedSections.contains(sectionKey);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionHeader(
-            label: 'Favorites',
-            icon: Icons.star_rounded,
-            color: AppColors.warning,
-            background: AppColors.warningLight,
-            isCollapsed: isCollapsed,
-            onTap: () => _toggleSectionCollapsed(sectionKey),
-          ),
-          if (!isCollapsed) ...[
-            const SizedBox(height: 8),
-            ...favorites.map(_buildServiceSelectRow),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCategorySection(Category cat, ServiceProvider svcProvider) {
-    final services = svcProvider.allServices.where((s) => s.categoryId == cat.id && _isOffered(s)).toList();
-    if (services.isEmpty) return const SizedBox.shrink();
-
-    final sectionKey = 'cat_${cat.id}';
-    final isCollapsed = _collapsedSections.contains(sectionKey);
-
-    // Group services by service type (null = directly under the category).
-    final Map<String?, List<Service>> byType = {};
-    final List<String?> typeOrder = [];
-    for (final s in services) {
-      final key = s.serviceTypeName;
-      if (!byType.containsKey(key)) {
-        byType[key] = [];
-        typeOrder.add(key);
-      }
-      byType[key]!.add(s);
-    }
-    for (final list in byType.values) {
-      list.sort((a, b) {
-        if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
-        return 0;
-      });
-    }
-    // Show untyped services first, then each named service type.
-    typeOrder.sort((a, b) {
-      if (a == null) return -1;
-      if (b == null) return 1;
-      return a.compareTo(b);
-    });
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionHeader(
-            label: cat.name,
-            icon: Icons.category_rounded,
-            color: AppColors.secondary,
-            background: AppColors.secondaryContainer,
-            isCollapsed: isCollapsed,
-            onTap: () => _toggleSectionCollapsed(sectionKey),
-          ),
-          if (!isCollapsed) ...[
-            const SizedBox(height: 8),
-            for (final typeName in typeOrder) ...[
-              if (typeName != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, top: 4, bottom: 4),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.account_tree_rounded,
-                          size: 13, color: AppColors.textSecondary),
-                      const SizedBox(width: 4),
-                      Text(typeName,
-                          style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ),
-              ...byType[typeName]!.map(_buildServiceSelectRow),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-
-  void _toggleSectionCollapsed(String key) {
-    setState(() {
-      if (!_collapsedSections.add(key)) _collapsedSections.remove(key);
-    });
-  }
-
-  Widget _buildSectionHeader({
-    required String label,
-    required IconData icon,
-    required Color color,
-    required Color background,
-    required bool isCollapsed,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: color),
-            const SizedBox(width: 6),
-            Text(label,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color)),
-            const SizedBox(width: 6),
-            Icon(
-              isCollapsed ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded,
-              size: 18,
-              color: color,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildServiceSelectRow(Service svc) {
-    final idx = _services.indexWhere((s) => s.serviceId == svc.id);
-    final isSelected = idx >= 0;
-    return _PackageServiceSelectRow(
-      key: ValueKey(svc.id),
-      service: svc,
-      packageServiceAmount: isSelected ? _services[idx].packageServiceAmount : svc.defaultPrice,
-      isSelected: isSelected,
-      onToggle: () => _toggleServiceSelection(svc),
-      onAmountChanged: (amount) => _updatePackageAmount(svc.id!, amount),
-    );
-  }
+  Widget _buildServiceSelectRow(Service svc) => ServiceSelectRow(
+        key: ValueKey(svc.id),
+        service: svc,
+        amount: _services.where((s) => s.serviceId == svc.id).firstOrNull?.packageServiceAmount,
+        amountWidth: 90,
+        onToggle: () => _toggleServiceSelection(svc),
+        onAmountChanged: (amount) => _updatePackageAmount(svc.id!, amount),
+      );
 
   void _toggleServiceSelection(Service svc) {
     setState(() {
@@ -456,7 +308,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.primaryContainer.withOpacity(0.4),
+        color: AppColors.primaryContainer.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -533,129 +385,4 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
 
   String _dateOnly(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-}
-
-/// Tap-to-select service row for the package builder, styled the same way
-/// as the New Visit "Add Services" picker: an unselected row shows the
-/// service's default price; tapping it adds the service to the package with
-/// an editable package amount field (defaulting to the service's normal
-/// price), and tapping again removes it.
-class _PackageServiceSelectRow extends StatefulWidget {
-  final Service service;
-  final double packageServiceAmount;
-  final bool isSelected;
-  final VoidCallback onToggle;
-  final ValueChanged<double> onAmountChanged;
-
-  const _PackageServiceSelectRow({
-    super.key,
-    required this.service,
-    required this.packageServiceAmount,
-    required this.isSelected,
-    required this.onToggle,
-    required this.onAmountChanged,
-  });
-
-  @override
-  State<_PackageServiceSelectRow> createState() => _PackageServiceSelectRowState();
-}
-
-class _PackageServiceSelectRowState extends State<_PackageServiceSelectRow> {
-  late TextEditingController _amountCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _amountCtrl = TextEditingController(
-        text: widget.isSelected
-            ? widget.packageServiceAmount.toStringAsFixed(0)
-            : widget.service.defaultPrice.toStringAsFixed(0));
-  }
-
-  @override
-  void didUpdateWidget(covariant _PackageServiceSelectRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!widget.isSelected) {
-      _amountCtrl.text = widget.service.defaultPrice.toStringAsFixed(0);
-    } else if ((double.tryParse(_amountCtrl.text) ?? 0) != widget.packageServiceAmount) {
-      // Changed from outside, such as by sharing the price.
-      _amountCtrl.text = widget.packageServiceAmount.toStringAsFixed(0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _amountCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onToggle,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: widget.isSelected ? AppColors.primaryContainer : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: widget.isSelected ? AppColors.primary : AppColors.divider,
-            width: widget.isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: widget.isSelected ? AppColors.primary : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: widget.isSelected ? AppColors.primary : AppColors.textHint,
-                  width: 2,
-                ),
-              ),
-              child: widget.isSelected
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
-                  : null,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(widget.service.name,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: widget.isSelected ? FontWeight.w700 : FontWeight.normal,
-                  color: widget.isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-                )),
-            ),
-            if (widget.isSelected) ...[
-              SizedBox(
-                width: 90,
-                height: 32,
-                child: TextField(
-                  controller: _amountCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textAlign: TextAlign.right,
-                  decoration: const InputDecoration(
-                    prefixText: '₹',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                    isDense: true,
-                  ),
-                  onChanged: (v) => widget.onAmountChanged(double.tryParse(v) ?? 0),
-                  onTap: () {},
-                ),
-              ),
-            ] else
-              Text(AppFormatters.formatCurrency(widget.service.defaultPrice),
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-          ],
-        ),
-      ),
-    );
-  }
 }

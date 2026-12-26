@@ -144,7 +144,7 @@ class _CustomerCard extends StatelessWidget {
             Container(
               width: 46,
               height: 46,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [AppColors.primaryLight, AppColors.primary],
                   begin: Alignment.topLeft,

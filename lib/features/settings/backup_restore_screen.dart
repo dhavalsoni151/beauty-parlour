@@ -9,7 +9,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/database/database.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/category_provider.dart';
-import '../../core/providers/service_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/expense_provider.dart';
@@ -78,7 +77,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             decoration: BoxDecoration(
               color: AppColors.infoLight,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.info.withOpacity(0.3)),
+              border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
             ),
             child: const Row(
               children: [
@@ -127,7 +126,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             decoration: BoxDecoration(
               color: AppColors.errorLight,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.error.withOpacity(0.3)),
+              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
             ),
             child: const Row(
               children: [
@@ -219,7 +218,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         children: [
           Container(
             width: 44, height: 44,
-            decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
             child: Icon(icon, color: color, size: 22),
           ),
           const SizedBox(width: 12),
@@ -249,7 +248,11 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       final fileName = file.uri.pathSegments.last;
 
       // Share file
-      final result = await Share.shareXFiles([XFile(file.path)], subject: 'Beauty Parlour Backup', text: 'Backup created on ${now.day}/${now.month}/${now.year}');
+      final result = await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path)],
+        subject: 'Beauty Parlour Backup',
+        text: 'Backup created on ${now.day}/${now.month}/${now.year}',
+      ));
       if (result.status == ShareResultStatus.dismissed) {
         _setStatus('Backup not saved. Choose where to send it, such as Google Drive or WhatsApp.', isError: true);
         return;

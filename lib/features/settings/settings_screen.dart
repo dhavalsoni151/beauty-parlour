@@ -149,7 +149,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: settings.isPinEnabled,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                   title: const Text('App PIN Lock',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                   subtitle: const Text('Require a PIN every time the app is opened',
@@ -220,7 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           Container(
             width: 40, height: 40,
-            decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 12),
@@ -305,7 +305,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _onPinToggle(BuildContext context, SettingsProvider settings, bool enable) async {
     if (enable) {
       final created = await context.push<bool>('/pin-setup');
-      if (created == true && mounted) {
+      if (created == true && context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('App PIN lock enabled')));
       }
@@ -317,7 +317,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmedPin != true || !context.mounted) return;
     final saved = await trySave(context, settings.disablePin,
         failure: 'The PIN lock could not be turned off. Please try again.');
-    if (saved && mounted) {
+    if (saved && context.mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('App PIN lock disabled')));
     }

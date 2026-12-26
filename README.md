@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 5 — Testing, Polish & Release
-**Last Completed:** Phase 4 (Everyday workflow gaps), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 5.1 (Refactor large screens). Subtasks 2.1.1 and 2.2.2 wait for the owner
+**Last Completed:** Task 5.1 (Refactor large screens), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Subtask 5.2.3 (User guide). Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 156 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (177 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 64 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (190 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -273,7 +273,7 @@ A task is only ✅ DONE when:
 | Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ✅ DONE | 3/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ✅ DONE | 4/4 tasks |
-| Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
+| Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
@@ -442,18 +442,18 @@ Fill the gaps staff are likely to meet in daily use.
 
 ---
 
-##### Phase 5: Testing, Polish & Release — ⬜ TODO
+##### Phase 5: Testing, Polish & Release — 🔄 IN PROGRESS
 Make the code easier to maintain, then release.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 5 task by task in order (5.1 → 5.2) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 5 statuses and the top handoff block."
 
-* **Task 5.1: Refactor large screens** *(Depends on: 1.2)* — ⬜ TODO
+* **Task 5.1: Refactor large screens** *(Depends on: 1.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 5.1 (subtasks 5.1.1–5.1.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 5.1.1: Move billing calculations out of the UI
+  * [x] ✅ DONE 5.1.1: Move billing calculations out of the UI
     * *Prompt:* "Extract totals, discount, balance and status rules from new_visit_screen.dart into a tested class with no change in behaviour. Update 5.1.1 status."
-  * [ ] ⬜ TODO 5.1.2: Split the billing and reports screens
+  * [x] ✅ DONE 5.1.2: Split the billing and reports screens
     * *Prompt:* "Break new_visit_screen.dart and reports_home_screen.dart into smaller widgets with no change in behaviour. Update 5.1.2 status."
-  * [ ] ⬜ TODO 5.1.3: Clear analyzer issues
+  * [x] ✅ DONE 5.1.3: Clear analyzer issues
     * *Prompt:* "Fix the warnings and replace deprecated calls in small groups, running tests after each group. Update 5.1.3 status."
 
 * **Task 5.2: QA & release** *(Depends on: Phases 1–4 and Task 5.1)* — ⬜ TODO

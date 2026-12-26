@@ -268,12 +268,19 @@ class _CategoryCard extends StatelessWidget {
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: AppColors.textHint),
             onSelected: (v) {
-              if (v == 'edit') onEdit();
-              else if (v == 'toggle') onToggle();
-              else if (v == 'types') onViewTypes();
-              else if (v == 'services') onViewServices();
-              else if (v == 'share') onShare();
-              else if (v == 'delete') onDelete();
+              if (v == 'edit') {
+                onEdit();
+              } else if (v == 'toggle') {
+                onToggle();
+              } else if (v == 'types') {
+                onViewTypes();
+              } else if (v == 'services') {
+                onViewServices();
+              } else if (v == 'share') {
+                onShare();
+              } else if (v == 'delete') {
+                onDelete();
+              }
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'types', child: ListTile(

@@ -36,12 +36,14 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   Future<void> _loadData() => loadData(_fetch);
 
   Future<void> _fetch() async {
-    _customer = await context.read<CustomerProvider>().getCustomer(widget.customerId);
-    _stats = await context.read<CustomerProvider>().getCustomerStats(widget.customerId);
-    _visits = await context.read<VisitProvider>().getVisitsForCustomer(widget.customerId);
+    final customers = context.read<CustomerProvider>();
+    final visits = context.read<VisitProvider>();
+    _customer = await customers.getCustomer(widget.customerId);
+    _stats = await customers.getCustomerStats(widget.customerId);
+    _visits = await visits.getVisitsForCustomer(widget.customerId);
     // Load services for each visit
     for (final v in _visits) {
-      v.services = await context.read<VisitProvider>().getVisit(v.id!).then((full) => full?.services ?? []);
+      v.services = (await visits.getVisit(v.id!))?.services ?? [];
     }
     _reminders = await ReminderDao().getForCustomer(widget.customerId);
   }
@@ -89,7 +91,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                         width: 70,
                         height: 70,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 2),
                         ),
@@ -101,7 +103,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                         style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
                       if (_customer!.phone != null && _customer!.phone!.isNotEmpty)
                         Text(_customer!.phone!,
-                          style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 14)),
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14)),
                     ],
                   ),
                 ),
@@ -276,7 +278,7 @@ class _ReminderHistoryTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: _color.withOpacity(0.12),
+              color: _color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(Icons.notifications_active_rounded, size: 18, color: _color),

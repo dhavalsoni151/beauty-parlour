@@ -150,10 +150,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                 Text(v.customerName ?? 'Unknown',
                   style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                 if (v.customerPhone != null && v.customerPhone!.isNotEmpty)
-                  Text(v.customerPhone!, style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13)),
+                  Text(v.customerPhone!, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13)),
                 const SizedBox(height: 4),
                 Text(AppFormatters.formatDateTime(DateTime.parse(v.visitDate)),
-                  style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
               ],
             ),
           ),
@@ -280,9 +280,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withOpacity(0.3),
+        color: AppColors.accentLight.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.accent.withOpacity(0.4)),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

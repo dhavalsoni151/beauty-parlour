@@ -57,7 +57,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.lock_rounded, size: 56, color: AppColors.primary),
+                const Icon(Icons.lock_rounded, size: 56, color: AppColors.primary),
                 const SizedBox(height: 16),
                 const Text('Enter PIN',
                     style: TextStyle(
