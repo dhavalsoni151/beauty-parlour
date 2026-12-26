@@ -32,6 +32,15 @@ To remind a customer, tap **Remind** under one of their bills. The message cover
 
 If a customer will never pay, open the bill and tap **Write Off**. You can undo this with **Reverse Write-Off**.
 
+## Close the day
+
+1. Tap **More**, then **Cash Closing**.
+2. Check the cash you started the day with.
+3. Count the cash in the drawer and enter it. The app shows whether it matches.
+4. If it doesn't match, write the reason. Then tap **Close Day**.
+
+A red mark on a past day means the cash was different, or a payment or expense was changed after closing. Tap the day to check it.
+
 ## Remind customers to come back
 
 1. Tap **View Reminders** on the home screen. The list shows who is due and, where it applies, for which service.

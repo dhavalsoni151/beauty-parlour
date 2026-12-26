@@ -38,6 +38,7 @@ class BackupService {
     'expense_categories',
     'expenses',
     'reminders',
+    'cash_closings',
   ];
 
   /// Settings that belong to this phone's lock. They are never written to a

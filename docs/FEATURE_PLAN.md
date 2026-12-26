@@ -136,13 +136,13 @@ More ways to take money, with accurate records of what is owed.
   * [x] ✅ DONE 7.1.2: Add a default payment method setting
     * *Prompt:* "The setting is already read in code but has no screen and isn't used. Add it to Settings and preselect it when billing. Update 7.1.2 status."
 
-* **Task 7.2: Day-end cash closing** *(Depends on: 1.4, 3.3)* — ⬜ TODO
+* **Task 7.2: Day-end cash closing** *(Depends on: 1.4, 3.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 7.2 (subtasks 7.2.1–7.2.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 7.2.1: Store daily closings
+  * [x] ✅ DONE 7.2.1: Store daily closings
     * *Prompt:* "Add a table for opening cash, expected cash, counted cash, difference and note, with a migration and backup support. Expected cash is opening cash plus cash payments minus cash expenses. Update 7.2.1 status."
-  * [ ] ⬜ TODO 7.2.2: Build the closing screen
+  * [x] ✅ DONE 7.2.2: Build the closing screen
     * *Prompt:* "Show the calculation, take the counted amount and require a note when it differs. Warn when a closed day's records change later. Update 7.2.2 status."
-  * [ ] ⬜ TODO 7.2.3: Show closing history
+  * [x] ✅ DONE 7.2.3: Show closing history
     * *Prompt:* "List past closings with differences highlighted. Update 7.2.3 status."
 
 * **Task 7.3: Advance payments** *(Depends on: 1.4, 3.3, Q11, Q12)* — ⬜ TODO

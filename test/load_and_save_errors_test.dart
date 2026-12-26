@@ -19,6 +19,7 @@ import 'package:beauty_parlour/features/customers/customer_form_screen.dart';
 import 'package:beauty_parlour/features/customers/customer_profile_screen.dart';
 import 'package:beauty_parlour/features/customers/customers_list_screen.dart';
 import 'package:beauty_parlour/features/expenses/expense_form_screen.dart';
+import 'package:beauty_parlour/features/cash_closing/cash_closing_screen.dart';
 import 'package:beauty_parlour/features/expenses/expenses_screen.dart';
 import 'package:beauty_parlour/features/packages/package_form_screen.dart';
 import 'package:beauty_parlour/features/packages/packages_screen.dart';
@@ -137,6 +138,7 @@ void main() {
       'pending payments': ('visits', const PendingPaymentsScreen()),
       'appointments': ('appointments', const AppointmentsScreen()),
       'new appointment': ('customers', const AppointmentFormScreen()),
+      'cash closing': ('cash_closings', const CashClosingScreen()),
       'expenses': ('expenses', const ExpensesScreen()),
       'expense form': ('expense_categories', const ExpenseFormScreen()),
       'packages': ('packages', const PackagesScreen()),
