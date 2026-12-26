@@ -79,6 +79,8 @@ class CustomerProvider extends ChangeNotifier with LoadState {
   Future<Customer?> findByPhone(String phone, {int? exceptId}) =>
       _customerDao.findByPhone(phone, exceptId: exceptId);
 
+  Future<int> countReferred(int id) => _customerDao.countReferred(id);
+
   Future<Map<String, dynamic>> getCustomerStats(int id) async {
     return _reportDao.getCustomerStats(id);
   }

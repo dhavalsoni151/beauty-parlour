@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 14;
+  static const int schemaVersion = 15;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,8 +75,28 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV14(db);
+    await _createTablesV15(db);
     await _createIndexesV7(db);
+  }
+
+  /// Beauty details, and who recommended the parlour to the customer.
+  static const _customerDetails = [
+    'allergies TEXT',
+    'skin_type TEXT',
+    'hair_formula TEXT',
+    'preferences TEXT',
+    'referred_by INTEGER REFERENCES customers(id)',
+  ];
+
+  Future<void> _addCustomerDetails(DatabaseExecutor db) async {
+    for (final column in _customerDetails) {
+      await _addColumn(db, 'customers', column);
+    }
+  }
+
+  Future<void> _createTablesV15(DatabaseExecutor db) async {
+    await _createTablesV14(db);
+    await _addCustomerDetails(db);
   }
 
   Future<void> _createTablesV14(DatabaseExecutor db) async {
@@ -629,6 +649,9 @@ class AppDatabase {
     }
     if (oldVersion < 14) {
       await _createCashClosings(db);
+    }
+    if (oldVersion < 15) {
+      await _addCustomerDetails(db);
     }
   }
 

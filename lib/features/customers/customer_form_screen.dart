@@ -22,6 +22,11 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
+  final _allergiesCtrl = TextEditingController();
+  final _hairFormulaCtrl = TextEditingController();
+  final _preferencesCtrl = TextEditingController();
+  String? _skinType;
+  Customer? _referrer;
   DateTime? _birthDate;
   bool _isSaving = false;
   Customer? _existing;
@@ -39,12 +44,19 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   }
 
   Future<void> _loadCustomer() async {
-    _existing = await context.read<CustomerProvider>().getCustomer(widget.customerId!);
+    final provider = context.read<CustomerProvider>();
+    _existing = await provider.getCustomer(widget.customerId!);
     if (_existing == null) throw StateError('Customer not found');
+    final referredBy = _existing!.referredBy;
+    _referrer = referredBy == null ? null : await provider.getCustomer(referredBy);
     if (mounted) {
       _nameCtrl.text = _existing!.name;
       _phoneCtrl.text = _existing!.phone ?? '';
       _notesCtrl.text = _existing!.notes ?? '';
+      _allergiesCtrl.text = _existing!.allergies ?? '';
+      _hairFormulaCtrl.text = _existing!.hairFormula ?? '';
+      _preferencesCtrl.text = _existing!.preferences ?? '';
+      _skinType = _existing!.skinType;
       if (_existing!.birthDate != null) {
         _birthDate = DateTime.tryParse(_existing!.birthDate!);
       }
@@ -56,7 +68,27 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _notesCtrl.dispose();
+    _allergiesCtrl.dispose();
+    _hairFormulaCtrl.dispose();
+    _preferencesCtrl.dispose();
     super.dispose();
+  }
+
+  String? _textOf(TextEditingController controller) {
+    final text = controller.text.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  Future<void> _chooseReferrer() async {
+    final provider = context.read<CustomerProvider>();
+    await provider.loadCustomers();
+    if (!mounted) return;
+    final chosen = await showChooseCustomerDialog(
+      context,
+      provider.allCustomers.where((c) => c.id != widget.customerId).toList(),
+      title: 'Who Referred Them?',
+    );
+    if (chosen != null && mounted) setState(() => _referrer = chosen);
   }
 
   Future<void> _save() async {
@@ -70,9 +102,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       final customer = Customer(
         id: _existing?.id,
         name: _nameCtrl.text.trim(),
-        phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
+        phone: _textOf(_phoneCtrl),
         birthDate: _birthDate?.toIso8601String().substring(0, 10),
-        notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
+        notes: _textOf(_notesCtrl),
+        allergies: _textOf(_allergiesCtrl),
+        skinType: _skinType,
+        hairFormula: _textOf(_hairFormulaCtrl),
+        preferences: _textOf(_preferencesCtrl),
+        referredBy: _referrer?.id,
         createdDate: _existing?.createdDate ?? now,
         isActive: _existing?.isActive ?? true,
       );
@@ -151,6 +188,63 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
                 label: 'Notes (Optional)',
                 icon: Icons.note_rounded,
                 maxLines: 3,
+              ),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: _chooseReferrer,
+                child: InputDecorator(
+                  isEmpty: _referrer == null,
+                  decoration: InputDecoration(
+                    labelText: 'Referred By (Optional)',
+                    prefixIcon: const Icon(Icons.group_add_rounded, size: 20),
+                    suffixIcon: _referrer == null
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 18),
+                            tooltip: 'Clear who referred them',
+                            onPressed: () => setState(() => _referrer = null),
+                          ),
+                  ),
+                  child: _referrer == null ? null : Text(_referrer!.name),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            const Text('Beauty Details (Optional)',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            const SizedBox(height: 8),
+            _buildCard([
+              _buildField(
+                controller: _allergiesCtrl,
+                label: 'Allergies, shown when billing',
+                icon: Icons.warning_amber_rounded,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                initialValue: _skinType,
+                decoration: const InputDecoration(
+                    labelText: 'Skin Type', prefixIcon: Icon(Icons.face_rounded, size: 20)),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Not set')),
+                  // Keeps a value from a backup that isn't in the list.
+                  for (final type in {...Customer.skinTypes, ?_existing?.skinType})
+                    DropdownMenuItem(value: type, child: Text(type)),
+                ],
+                onChanged: (v) => _skinType = v,
+              ),
+              const SizedBox(height: 12),
+              _buildField(
+                controller: _hairFormulaCtrl,
+                label: 'Hair Colour Formula',
+                icon: Icons.color_lens_rounded,
+                maxLines: 2,
+              ),
+              const SizedBox(height: 12),
+              _buildField(
+                controller: _preferencesCtrl,
+                label: 'Preferences',
+                icon: Icons.favorite_rounded,
+                maxLines: 2,
               ),
             ]),
             const SizedBox(height: 24),

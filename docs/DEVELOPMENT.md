@@ -81,6 +81,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/service_reminder_test.dart` | Who is due for a service again, the return time and the message |
 | `test/cash_closing_test.dart` | Expected cash, closing a day and noticing later changes |
 | `test/bill_share_test.dart` | Bill messages and PDF receipts |
+| `test/beauty_details_test.dart` | Beauty details, allergies when billing, and referrals |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

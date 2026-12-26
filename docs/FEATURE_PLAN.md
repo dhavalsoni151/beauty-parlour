@@ -190,16 +190,16 @@ More ways to take money, with accurate records of what is owed.
 
 ---
 
-## Phase 8: Customers & Appointments — ⬜ TODO
+## Phase 8: Customers & Appointments — 🔄 IN PROGRESS
 Know customers better and run a fuller diary.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 8 task by task (8.1 → 8.6) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 8.1: Beauty notes & referrals** — ⬜ TODO
+* **Task 8.1: Beauty notes & referrals** — ✅ DONE
   **Task Prompt:** "Complete Task 8.1 (subtasks 8.1.1–8.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 8.1.1: Add beauty details to customers
+  * [x] ✅ DONE 8.1.1: Add beauty details to customers
     * *Prompt:* "Add allergies, skin type, hair colour formula and preferences, with a migration and backup support. Show allergies clearly when billing. Update 8.1.1 status."
-  * [ ] ⬜ TODO 8.1.2: Track referrals
+  * [x] ✅ DONE 8.1.2: Track referrals
     * *Prompt:* "Record who referred a customer, prevent self-referral, and add a top referrers list. Update 8.1.2 status."
 
 * **Task 8.2: Before & after photos** *(Depends on: 1.1, 3.1)* — ⬜ TODO

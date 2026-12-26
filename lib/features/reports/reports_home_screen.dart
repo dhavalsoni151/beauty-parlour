@@ -42,6 +42,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   List<Map<String, dynamic>> _topServices = [];
   List<Map<String, dynamic>> _topCategories = [];
   List<Map<String, dynamic>> _topCustomers = [];
+  List<Map<String, dynamic>> _topReferrers = [];
   List<Map<String, dynamic>> _paymentBreakdown = [];
   List<Map<String, dynamic>> _expenseByCategory = [];
   List<Map<String, dynamic>> _birthdays = [];
@@ -79,6 +80,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     );
     _topCategories = await _reportDao.getTopCategories(_startDate, _endDate, sort: _serviceSort);
     _topCustomers = await _reportDao.getTopCustomers(_startDate, _endDate, orderBy: _customerSort);
+    _topReferrers = await _reportDao.getTopReferrers(_startDate, _endDate);
     _paymentBreakdown = await _reportDao.getPaymentMethodBreakdown(_startDate, _endDate);
     _expenseByCategory = await _reportDao.getExpenseByCategory(_startDate, _endDate);
 
@@ -163,6 +165,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
                       ),
                       CustomersTab(
                         topCustomers: _topCustomers,
+                        topReferrers: _topReferrers,
                         summary: _summary,
                         sort: _customerSort,
                         onSortChanged: (s) {
