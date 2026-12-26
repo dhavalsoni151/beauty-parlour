@@ -80,6 +80,10 @@ To get end times, open each service under **Services**, tap edit and fill in **T
 
 Hold a finger on an empty part of the phone's home screen, tap **Widgets**, and look for the app. Place **Today's appointments** where you like. Names are hidden; to show them, open **Settings** in the app and turn on **Names on the Home Screen Widget**.
 
+## Make the text larger
+
+Change the text size in your phone's own settings. The app follows it, and buttons move under each other when they need more room. On a tablet, **Customers** shows the list and the chosen customer side by side.
+
 ## Bring in a list of customers or services
 
 1. Tap **More**, then **Settings**, then **Import From a File**.

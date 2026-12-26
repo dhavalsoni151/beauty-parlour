@@ -109,6 +109,7 @@ class ServiceRow extends StatelessWidget {
                   onPressed: () => trySave(context, () => provider.toggleFavorite(s)),
                 ),
                 PopupMenuButton<void>(
+              tooltip: 'More for ${s.name}',
                   itemBuilder: (_) => [
                     PopupMenuItem(onTap: edit, child: const Text('Edit')),
                     PopupMenuItem(

@@ -57,6 +57,7 @@ class _MethodField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<PaymentMethod>(
+        isExpanded: true,
         initialValue: value,
         decoration: const InputDecoration(labelText: 'Payment Method'),
         items: [
@@ -172,6 +173,7 @@ class _RecurringExpenseDialogState extends State<_RecurringExpenseDialog> {
               _MethodField(_method, (m) => _method = m),
               const SizedBox(height: 12),
               DropdownButtonFormField<ExpenseRepeat>(
+                isExpanded: true,
                 initialValue: _repeat,
                 decoration: const InputDecoration(labelText: 'Repeats'),
                 items: [

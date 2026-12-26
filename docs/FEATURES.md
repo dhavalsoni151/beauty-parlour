@@ -51,6 +51,7 @@ A package bundles services at a special price between a start date and an expiry
 
 ## Customers
 
+- On a tablet at least 900 wide, the list and the chosen customer's profile are side by side.
 - A customer can be deactivated but not deleted. It happens at once, and the message offers **Undo**. Inactive customers are hidden from lists, choices and reminders, and their history is kept. The **Inactive** filter on the customer list shows them, and **Reactivate** on their profile brings them back.
 - When a new or changed phone number already belongs to another customer, the app warns and offers to open or use that customer. The user can save anyway. Spaces, dashes and country codes are ignored.
 - **Choose from Contacts** fills in a new customer's name and phone number. The phone's own picker is used, so the app needs no contacts permission and sees only the chosen contact.

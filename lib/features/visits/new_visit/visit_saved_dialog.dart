@@ -68,29 +68,22 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
             ),
             const SizedBox(height: 8),
             ReviewButton(customer: customer),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      context.pushReplacement('/visit/$visitId');
-                    },
-                    child: const Text('View Bill'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      context.pushReplacement('/customer/${customer.id}/profile');
-                    },
-                    child: const Text('Customer'),
-                  ),
-                ),
-              ],
-            ),
+            ButtonRow([
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  context.pushReplacement('/visit/$visitId');
+                },
+                child: const Text('View Bill'),
+              ),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  context.pushReplacement('/customer/${customer.id}/profile');
+                },
+                child: const Text('Customer'),
+              ),
+            ]),
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);

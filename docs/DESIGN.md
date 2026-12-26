@@ -53,6 +53,14 @@ Billing rules stay the same.
 | Warning | `#8A4B00` | 6.5:1 on the background |
 | Done | `#1E6B34` | 6.6:1 on white |
 
+### Large text, small phones and tablets
+
+* Every screen must work at 200% text on a phone 320 wide. When `context.hasLargeText` is true, things that sit side by side go under each other: use `ButtonRow` for buttons and `BesideOrBelow` for anything else.
+* Never cut a word or an amount across two lines. `MainAmount` shrinks a large figure to stay on one line.
+* Anything that can be tapped is at least 48 by 48, and an icon button has a tooltip, which screen readers read out.
+* On a wide screen, `PageWidth` keeps a page at 720 or narrower. From 900 wide, the customer list sits beside the open profile. The calendar uses the full width.
+* `test/screen_sizes_test.dart` opens every screen on a small phone, a phone on its side and a tablet, and checks all of this. A new route is added to its list.
+
 ### Loading, messages and motion
 
 * While something loads for the first time, show `LoadingRows`. When it is refreshed, keep the old content until the new has arrived. `LoadsData` does both.

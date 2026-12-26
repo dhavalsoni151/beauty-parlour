@@ -52,15 +52,14 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(title, style: AppText.heading)),
-        if (action != null)
-          TextButton(
-            onPressed: onAction,
-            child: Text(action!, style: AppText.body.copyWith(color: context.brandColor)),
-          ),
-      ],
+    final name = Text(title, style: AppText.heading);
+    if (action == null) return name;
+    return BesideOrBelow(
+      name,
+      TextButton(
+        onPressed: onAction,
+        child: Text(action!, style: AppText.body.copyWith(color: context.brandColor)),
+      ),
     );
   }
 }

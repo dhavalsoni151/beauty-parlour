@@ -229,6 +229,7 @@ class _NavItem extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
+                    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
                     style: (selected || isMain ? AppText.labelStrong : AppText.label)
                         .copyWith(color: color),
                   ),

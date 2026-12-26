@@ -3,6 +3,35 @@ import '../../core/theme/app_theme.dart';
 
 const int kPinLength = 4;
 
+/// What a PIN screen says, with the keypad under it, or beside it on a phone on
+/// its side. It scrolls when even that doesn't fit.
+class PinLayout extends StatelessWidget {
+  final List<Widget> header;
+  final Widget pad;
+  const PinLayout({super.key, required this.header, required this.pad});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final top = Column(mainAxisSize: MainAxisSize.min, children: header);
+        final isSideways = box.maxWidth > box.maxHeight && box.maxHeight < 600;
+        return Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(isSideways ? AppSpace.s : AppSpace.xl),
+            child: isSideways
+                ? Row(children: [
+                    Expanded(child: top),
+                    const SizedBox(width: AppSpace.xl),
+                    Expanded(child: Center(child: pad)),
+                  ])
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [top, const SizedBox(height: AppSpace.xl), pad],
+                  ),
+          ),
+        );
+      });
+}
+
 /// Shared numeric keypad used for PIN entry, confirmation and unlock.
 class PinPad extends StatelessWidget {
   final String value;
@@ -32,7 +61,10 @@ class PinPad extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
+        Semantics(
+          label: '${value.length} of $length digits entered',
+          liveRegion: true,
+          child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(length, (i) {
             final filled = i < value.length;
@@ -47,6 +79,7 @@ class PinPad extends StatelessWidget {
               ),
             );
           }),
+          ),
         ),
         const SizedBox(height: 24),
         SizedBox(
@@ -88,6 +121,7 @@ class _PinKey extends StatelessWidget {
           child: Center(
             child: Text(
               label,
+              semanticsLabel: label == '⌫' ? 'Delete' : null,
               style: AppText.title,
             ),
           ),

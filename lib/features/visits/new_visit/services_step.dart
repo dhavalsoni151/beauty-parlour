@@ -100,7 +100,7 @@ class ServicesStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.l),
       children: [
-        _customerCard(),
+        _customerCard(context),
         ..._shortcuts(context),
         if (bill.package case final package?) ...[
           const SizedBox(height: AppSpace.m),
@@ -140,7 +140,10 @@ class ServicesStep extends StatelessWidget {
     );
   }
 
-  Widget _customerCard() => AppCard(
+  Widget get _changeCustomer =>
+      TextButton(onPressed: onChangeCustomer, child: const Text('Change'));
+
+  Widget _customerCard(BuildContext context) => AppCard(
     children: [
       Row(
         children: [
@@ -158,10 +161,11 @@ class ServicesStep extends StatelessWidget {
                   )
                 else if ((customer.phone ?? '').isNotEmpty)
                   Text(customer.phone!, style: AppText.label),
+                if (context.hasLargeText) _changeCustomer,
               ],
             ),
           ),
-          TextButton(onPressed: onChangeCustomer, child: const Text('Change')),
+          if (!context.hasLargeText) _changeCustomer,
         ],
       ),
       if ((customer.allergies ?? '').isNotEmpty) ...[
@@ -189,14 +193,7 @@ class ServicesStep extends StatelessWidget {
     if (buttons.isEmpty) return const [];
     return [
       const SizedBox(height: AppSpace.m),
-      Row(
-        children: [
-          for (final (i, button) in buttons.indexed) ...[
-            if (i > 0) const SizedBox(width: AppSpace.m),
-            Expanded(child: button),
-          ],
-        ],
-      ),
+      ButtonRow(buttons),
     ];
   }
 

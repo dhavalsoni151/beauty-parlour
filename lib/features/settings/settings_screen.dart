@@ -41,25 +41,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ..._group('Payments', [
                 Padding(
                   padding: const EdgeInsets.all(AppSpace.l),
-                  child: InputDecorator(
+                  child: DropdownButtonFormField<PaymentMethod>(
+                    initialValue: settings.defaultPaymentMethod,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Default Payment Method',
                       helperText: 'Already chosen when you make a bill or receive money',
                       helperMaxLines: 2,
                     ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<PaymentMethod>(
-                        value: settings.defaultPaymentMethod,
-                        isExpanded: true,
-                        isDense: true,
-                        items: PaymentMethodX.all
-                            .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
-                            .toList(),
-                        onChanged: (m) => trySave(
-                            context, () => settings.setDefaultPaymentMethod(m!),
-                            failure: 'The payment method could not be saved. Please try again.'),
-                      ),
-                    ),
+                    items: [
+                      for (final m in PaymentMethodX.all)
+                        DropdownMenuItem(value: m, child: Text(m.label)),
+                    ],
+                    onChanged: (m) => trySave(context, () => settings.setDefaultPaymentMethod(m!),
+                        failure: 'The payment method could not be saved. Please try again.'),
                   ),
                 ),
                 _row(
@@ -151,6 +146,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SwitchListTile(
         value: value,
         activeThumbColor: context.brandColor,
+        contentPadding: context.hasLargeText
+            ? const EdgeInsets.symmetric(horizontal: AppSpace.s)
+            : null,
         title: Text(title, style: AppText.row),
         subtitle: Text(subtitle, style: AppText.label),
         onChanged: onChanged,

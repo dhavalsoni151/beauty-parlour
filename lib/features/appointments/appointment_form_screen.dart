@@ -683,27 +683,19 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 ]),
                 const SizedBox(height: AppSpace.s),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _chooseServices,
-                      icon: const Icon(Icons.add_rounded, size: 20),
-                      label: const Text('Add Service'),
-                    ),
+              ButtonRow([
+                OutlinedButton.icon(
+                  onPressed: _chooseServices,
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  label: const Text('Add Service'),
+                ),
+                if (context.shows(AppFeature.packages))
+                  OutlinedButton.icon(
+                    onPressed: _addPackage,
+                    icon: const Icon(Icons.card_giftcard_rounded, size: 20),
+                    label: const Text('Package'),
                   ),
-                  if (context.shows(AppFeature.packages)) ...[
-                    const SizedBox(width: AppSpace.m),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _addPackage,
-                        icon: const Icon(Icons.card_giftcard_rounded, size: 20),
-                        label: const Text('Package'),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+              ]),
               const SizedBox(height: AppSpace.xl),
               const SectionHeader(title: 'Date and Time'),
               const SizedBox(height: AppSpace.s),
@@ -722,6 +714,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               ]),
               const SizedBox(height: AppSpace.m),
             DropdownButtonFormField<int?>(
+              isExpanded: true,
               initialValue: _reminderMinutesBefore,
               decoration: const InputDecoration(
                 labelText: 'Reminder',
@@ -738,6 +731,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             if (widget.appointmentId == null) ...[
               const SizedBox(height: 12),
               DropdownButtonFormField<int?>(
+                isExpanded: true,
                 initialValue: _repeatWeeks,
                 decoration: const InputDecoration(
                   labelText: 'Repeat',
@@ -756,6 +750,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               if (_repeatWeeks != null) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
+                  isExpanded: true,
                   initialValue: _repeatCount,
                   decoration: InputDecoration(
                     labelText: 'Number of Appointments',

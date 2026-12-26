@@ -120,6 +120,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ),
               ),
               PopupMenuButton<void>(
+              tooltip: 'More for ${c.name}',
                 itemBuilder: (_) => [
                   PopupMenuItem(
                       onTap: () => _showCategoryDialog(context, provider, c),

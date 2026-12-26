@@ -85,6 +85,7 @@ class _PackageCard extends StatelessWidget {
             Expanded(child: Text(package.name, style: AppText.heading)),
             Text(money(package.packagePrice), style: AppText.heading),
             PopupMenuButton<void>(
+              tooltip: 'More for ${package.name}',
               itemBuilder: (_) => [
                 PopupMenuItem(onTap: edit, child: const Text('Edit')),
                 PopupMenuItem(onTap: () => _share(context), child: const Text('Share on WhatsApp')),

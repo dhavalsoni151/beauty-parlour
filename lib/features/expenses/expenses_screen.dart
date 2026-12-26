@@ -93,7 +93,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     AppCard(children: [
                       Text(expenses.length == 1 ? '1 expense' : '${expenses.length} expenses',
                           style: AppText.body),
-                      Text(AppFormatters.formatCurrency(total), style: AppText.amount),
+                      MainAmount(AppFormatters.formatCurrency(total)),
                     ]),
                     for (final MapEntry(key: day, value: ofDay) in days.entries) ...[
                       const SizedBox(height: AppSpace.l),

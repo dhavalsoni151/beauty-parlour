@@ -1,0 +1,235 @@
+import 'dart:io';
+
+import 'package:beauty_parlour/core/database/database.dart';
+import 'package:beauty_parlour/core/models/appointment_models.dart';
+import 'package:beauty_parlour/core/models/coupon.dart';
+import 'package:beauty_parlour/core/models/customer_models.dart';
+import 'package:beauty_parlour/core/models/recurring_expense.dart';
+import 'package:beauty_parlour/core/models/visit_models.dart';
+import 'package:beauty_parlour/core/models/waiting_entry.dart';
+import 'package:beauty_parlour/core/providers/settings_provider.dart';
+import 'package:beauty_parlour/core/utils/formatters.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'support/bills.dart';
+import 'support/new_visit.dart';
+import 'support/test_database.dart';
+import 'support/whole_app.dart';
+
+const _screens = [
+  '/',
+  '/customers',
+  '/reports',
+  '/appointments',
+  '/new-visit',
+  '/new-visit?customerId=1',
+  '/new-visit?editVisitId=1',
+  '/visit/1',
+  '/customer/1/profile',
+  '/customer/1/edit',
+  '/search',
+  '/pending-payments',
+  '/appointment/new',
+  '/appointment/1',
+  '/appointment/1/edit',
+  '/waiting-list',
+  '/reminders',
+  '/contact-customers',
+  '/lost-customers',
+  '/campaigns',
+  '/categories',
+  '/service-types?categoryId=1',
+  '/services',
+  '/starter-services',
+  '/packages',
+  '/package/new',
+  '/package/1/edit',
+  '/coupons',
+  '/expenses',
+  '/expense/new',
+  '/recurring-expenses',
+  '/expense-categories',
+  '/cash-closing',
+  '/settings',
+  '/parlour-details',
+  '/branding',
+  '/backup-restore',
+  '/import',
+  '/pin-setup',
+];
+
+/// The test font is twice as wide as the real one, so the real one is used.
+Future<void> _loadFont() async {
+  final fonts = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  final roboto = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    roboto.addFont(
+        File('$fonts/Roboto-$weight.ttf').readAsBytes().then((b) => ByteData.sublistView(b)));
+  }
+  await roboto.load();
+}
+
+/// Something on every screen, with long names and large amounts.
+Future<void> _addData() async {
+  await addParlourData(package: true);
+  final today = isoDate(DateTime.now());
+  final long = await CustomerDao().insert(Customer(
+    name: 'Venkatanarasimharajuvaripeta Lakshmi Subramaniam',
+    phone: '+91 90000 00001',
+    allergies: 'Ammonia, paraphenylenediamine and strong perfume',
+    birthDate: '1990-${today.substring(5)}',
+    notes: 'Prefers evenings',
+    createdDate: billDate,
+  ));
+  for (final id in [1, long]) {
+    await addBill(customerId: id, total: 1234567, paid: 234567);
+    await addBill(customerId: id, total: 800, paid: 800, date: DateTime.now().toIso8601String());
+    await AppointmentDao().insert(Appointment(
+        customerId: id,
+        serviceNameSnapshot: 'Hair colour, cut and blow dry',
+        appointmentDate: today,
+        startTime: '10:00',
+        endTime: '11:30',
+        createdDate: billDate));
+    await WaitingListDao().save(WaitingEntry(
+        customerId: id,
+        fromDate: today,
+        toDate: today,
+        notes: 'Only after five in the evening',
+        createdDate: billDate,
+        services: const {1: 'Cut'}));
+  }
+  final category =
+      await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
+  await ExpenseDao().insert(Expense(
+      expenseCategoryId: category,
+      expenseDate: today,
+      description: 'Bill for the whole building, with last month',
+      amount: 123456.75,
+      paymentMethod: PaymentMethod.bankTransfer,
+      createdDate: billDate));
+  await RecurringExpenseDao().save(RecurringExpense(
+      categoryId: category,
+      description: 'Rent for the shop and the store room',
+      amount: 45000,
+      paymentMethod: PaymentMethod.cash,
+      repeat: ExpenseRepeat.monthly,
+      startDate: DateTime(2026),
+      nextDate: DateTime(2026)));
+  await CouponDao().save(Coupon(
+      code: 'DIWALI2026',
+      type: DiscountType.percent,
+      value: 10,
+      startDate: today,
+      expiryDate: today,
+      createdDate: billDate));
+}
+
+/// Opens every screen and scrolls through it, and returns what is wrong.
+Future<List<String>> _problems(WidgetTester tester, Size size, double textScale) async {
+  await tester.runAsync(_loadFont);
+  await tester.runAsync(_addData);
+  final settings = SettingsProvider();
+  await tester.runAsync(() => settings.updateSetting('parlour_name', 'Glow Beauty Studio'));
+  await tester.runAsync(settings.loadSettings);
+  final semantics = tester.ensureSemantics();
+
+  final problems = <String>{};
+  var screen = 'start';
+  final report = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final what = '${details.exception}'.split('\n').first;
+    final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch('$details')?.group(0);
+    problems.add('$screen: $what ($where)');
+  };
+  await openWholeApp(tester, settings);
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+
+  Future<void> check() async {
+    // Words cut in two, except a name that is longer than the screen.
+    for (final text in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
+      final words = text.text.toPlainText();
+      if (text.softWrap &&
+          text.maxLines == null &&
+          text.overflow != TextOverflow.ellipsis && // the label of a field
+          words.runes.first < 0xE000 && // not an icon
+          !words.contains('Venkatanarasimha') &&
+          text.getMinIntrinsicWidth(double.infinity) > text.size.width + 1) {
+        problems.add('$screen: a word is cut in "$words" (${text.size.width.round()} of '
+            '${text.getMinIntrinsicWidth(double.infinity).round()})');
+      }
+    }
+    for (final guideline in [androidTapTargetGuideline, labeledTapTargetGuideline]) {
+      final result = await guideline.evaluate(tester);
+      if (!result.passed) problems.add('$screen: ${result.reason}');
+    }
+  }
+
+  for (screen in _screens) {
+    router.go('/');
+    await tester.pump(const Duration(milliseconds: 400));
+    if (screen != '/') router.push(screen).ignore();
+    await settleApp(tester);
+    await check();
+    final lists = find.byWidgetPredicate(
+        (w) => w is Scrollable && axisDirectionToAxis(w.axisDirection) == Axis.vertical);
+    for (var i = 0; i < 12 && lists.evaluate().isNotEmpty; i++) {
+      final position = tester.state<ScrollableState>(lists.last).position;
+      if (position.pixels >= position.maxScrollExtent) break;
+      position.jumpTo((position.pixels + size.height * 0.6).clamp(0, position.maxScrollExtent));
+      await tester.pump(const Duration(milliseconds: 100));
+      await check();
+    }
+  }
+  FlutterError.onError = report;
+  semantics.dispose();
+  return problems.toList();
+}
+
+void main() {
+  useTestDatabase();
+
+  for (final (name, size, scale) in [
+    ('a small phone with text at 200%', const Size(320, 640), 2.0),
+    ('a phone on its side', const Size(740, 360), 1.0),
+    ('a tablet', const Size(1280, 800), 1.0),
+  ]) {
+    testWidgets('every screen works on $name', (tester) async {
+      final problems = await _problems(tester, size, scale);
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
+  }
+
+  testWidgets('a tablet shows a customer beside the list', (tester) async {
+    await tester.runAsync(() => addBill(total: 700));
+    final settings = SettingsProvider();
+    await tester.runAsync(() => settings.updateSetting('parlour_name', 'Glow'));
+    await tester.runAsync(settings.loadSettings);
+    await openWholeApp(tester, settings);
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/customers');
+    await settleApp(tester);
+    expect(find.text('Choose a Customer'), findsOneWidget);
+    await tester.tap(find.text('Asha'));
+    await settleApp(tester);
+    expect(find.text('Still to pay'), findsOneWidget);
+    expect(find.text('to pay'), findsOneWidget);
+
+    await tester.tap(find.text('Receive'));
+    await settleApp(tester);
+    await tester.tap(find.text('Confirm'));
+    await settleApp(tester);
+    expect(find.text('Still to pay'), findsNothing);
+    expect(find.text('to pay'), findsNothing, reason: 'the list is up to date too');
+    expect(tester.takeException(), isNull);
+  });
+}

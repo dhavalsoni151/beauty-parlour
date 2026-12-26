@@ -404,6 +404,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
               child: Text(
                 _isEditing ? 'Bill #${widget.editVisitId}' : 'Step ${_step + 1} of 3',
                 style: AppText.body,
+                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
               ),
             ),
           ],

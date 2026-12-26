@@ -122,13 +122,10 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
               },
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(child: _buildDateTile('Start Date', _startDate, (d) => setState(() => _startDate = d))),
-                const SizedBox(width: 12),
-                Expanded(child: _buildDateTile('Expiry Date', _expiryDate, (d) => setState(() => _expiryDate = d))),
-              ],
-            ),
+            ButtonRow([
+              _buildDateTile('Start Date', _startDate, (d) => setState(() => _startDate = d)),
+              _buildDateTile('Expiry Date', _expiryDate, (d) => setState(() => _expiryDate = d)),
+            ]),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

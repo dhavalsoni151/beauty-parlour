@@ -283,7 +283,7 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
                             horizontal: AppSpace.m,
                             vertical: AppSpace.m,
                           ),
-                          isDense: true,
+                          isDense: true, constraints: BoxConstraints(minHeight: 48),
                         ),
                         onChanged: (v) => widget.onAmountChanged(double.tryParse(v) ?? 0),
                       ),
