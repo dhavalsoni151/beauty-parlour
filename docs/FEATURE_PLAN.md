@@ -414,13 +414,13 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [x] ✅ DONE 12.2.3: Offer ready-made themes and custom colours
     * *Prompt:* "Add about 8 tested themes and a custom colour choice. Pick readable text colours automatically and warn about poor contrast. Add tests. Update 12.2.3 status."
 
-* **Task 12.3: Branding screen** *(Depends on: 12.2)* — ⬜ TODO
+* **Task 12.3: Branding screen** *(Depends on: 12.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 12.3 (subtasks 12.3.1–12.3.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.3.1: Edit branding with a live preview
+  * [x] ✅ DONE 12.3.1: Edit branding with a live preview
     * *Prompt:* "Add a Branding screen in Settings for name, tagline, logo and theme, with a preview before saving and a reset option. Update 12.3.1 status."
-  * [ ] ⬜ TODO 12.3.2: Store the logo safely
+  * [x] ✅ DONE 12.3.2: Store the logo safely
     * *Prompt:* "Resize the logo and store it in the database so it is included in backups. Do the same for the payment QR image, which backups leave out today. Include a migration and tests. Update 12.3.2 status."
-  * [ ] ⬜ TODO 12.3.3: Show the brand everywhere
+  * [x] ✅ DONE 12.3.3: Show the brand everywhere
     * *Prompt:* "Use the logo and colours on the splash, PIN lock, home and settings screens, with a neutral fallback when there is no logo. Update 12.3.3 status."
 
 * **Task 12.4: Branded messages & documents** *(Depends on: 12.1)* — ✅ DONE

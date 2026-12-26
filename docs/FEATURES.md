@@ -250,7 +250,9 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 - The app can't tell whether a UPI payment arrived, and says so beside the code. Staff check their UPI app and record the payment.
 - Instagram, a website and a map link are optional. **Message Footer** chooses which contact details end every shared message; it is empty at first. It can still be edited in each preview. A detail that the message already contains isn't repeated.
 - PDF receipts and price lists always show the address and phone, and also Instagram and the website when chosen for the footer.
-- The parlour's colour is chosen in **Settings → Branding**, from 8 ready-made ones or any other. One that is too light for white text is shown in a darker shade, in the app and in printed documents. The colours for paid, pending and problems never change.
+- **Settings → Branding** sets the parlour's name, tagline, logo and colour, with a preview. **Reset** goes back to the app's own look but keeps the name. The logo appears when the app opens, on the PIN screen and in PDFs.
+- The logo is stored at up to 512 pixels each way and the payment QR image at up to 800, so both fit in a backup.
+- The colour can be one of 8 ready-made ones or any other. One that is too light for white text is shown in a darker shade, in the app and in printed documents. The colours for paid, pending and problems never change.
 - A new install has neutral branding: "My Beauty Parlour" and a plain icon. Phones that used the app before branding was added keep the Priyanka Beauty Parlour name, logo and colours, and so do backups made then.
 - The optional PIN has 4 digits. It is requested when the app starts and whenever it returns from the background, but not right after it is chosen.
 - While the app is locked, screen readers and the keyboard can't reach the screen behind the lock, and Back leaves the app. After unlocking, that screen is as it was, with any unsaved text.

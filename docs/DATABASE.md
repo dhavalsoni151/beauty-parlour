@@ -83,14 +83,15 @@ Things to know:
 | 18 | Waiting list (`waiting_list`, `waiting_list_services`) |
 | 19 | Discount coupons (`coupons`), and the coupon used on a bill |
 | 20 | Recurring expenses (`recurring_expenses`) |
+| 21 | The logo and payment QR image (`images`), as base64 text |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV20`, calling `_createTablesV19` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 20`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV22`, calling `_createTablesV21` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 22`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from version 19. `test/database_integrity_test.dart` has examples.
@@ -113,5 +114,5 @@ Files with `schemaVersion` 2 or higher, or a service types list, are loaded dire
 
 - Backups are not encrypted. They contain customer details, so store them privately. PIN settings (`BackupService.deviceOnlySettings`) are left out, and a restore keeps the phone's own PIN.
 - The files written for sharing are deleted when the app next starts, once they are an hour old. Android's automatic backup to a Google account is switched off.
-- The payment QR image is not included; only its file path is.
+- The logo and payment QR image are included since schema version 21. Before that the payment image was a file, and backups held only its path. The app copies such a file into the database when it finds one, and removes the path (`scanner_image_path`).
 - The home screen asks for a backup when the last one is more than 7 days old. **Later** hides this for a day.

@@ -86,7 +86,7 @@ void main() {
 
   test('empty or damaged settings fall back to the defaults', () {
     final brand = Brand.fromSettings({'parlour_name': '  ', 'brand_primary': 'pink'});
-    expect([brand.name, brand.primary], [Brand.defaultName, 0xFFE91E8C]);
+    expect([brand.name, brand.primary], [Brand.defaultName, Brand.defaultPrimary]);
   });
 
   for (final (label, stored) in [('its own', Brand.firstParlourSettings), ('neutral', <String, String>{})]) {

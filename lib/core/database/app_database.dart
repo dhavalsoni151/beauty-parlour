@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 20;
+  static const int schemaVersion = 21;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,7 +75,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV20(db);
+    await _createTablesV21(db);
     await _createIndexesV7(db);
   }
 
@@ -99,6 +99,21 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV21(DatabaseExecutor db) async {
+    await _createTablesV20(db);
+    await _createImages(db);
+  }
+
+  /// The logo and the payment QR image, as base64 text.
+  Future<void> _createImages(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS images (
+        name TEXT PRIMARY KEY,
+        data TEXT NOT NULL
+      )
+    ''');
+  }
 
   Future<void> _createTablesV20(DatabaseExecutor db) async {
     await _createTablesV19(db);
@@ -763,6 +778,9 @@ class AppDatabase {
     }
     if (oldVersion < 20) {
       await _createRecurringExpenses(db);
+    }
+    if (oldVersion < 21) {
+      await _createImages(db);
     }
   }
 

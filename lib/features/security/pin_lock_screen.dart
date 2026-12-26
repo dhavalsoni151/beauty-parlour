@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/app_lock_provider.dart';
+import '../../shared/widgets/brand_logo.dart';
 import 'pin_pad.dart';
 
 /// Full-screen PIN gate shown on cold start (and whenever the app resumes
@@ -57,7 +58,12 @@ class _PinLockScreenState extends State<PinLockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.lock_rounded, size: 56, color: context.brandColor),
+                Consumer<SettingsProvider>(
+                  builder: (context, s, _) => s.brand.hasLogo
+                      ? SizedBox.square(
+                          dimension: 64, child: BrandLogo(brand: s.brand, iconSize: 56))
+                      : Icon(Icons.lock_rounded, size: 56, color: context.brandColor),
+                ),
                 const SizedBox(height: 16),
                 const Text('Enter PIN',
                     style: AppText.title),

@@ -1,42 +1,197 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/fit_image.dart';
+import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/brand_logo.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'colour_picker.dart';
 
-/// Chooses the parlour's colour, with a preview before it is saved.
+/// The parlour's name, tagline, logo and colour, with a preview before they
+/// are saved.
 class BrandingScreen extends StatefulWidget {
-  const BrandingScreen({super.key});
+  /// Replaced in tests.
+  final Future<Uint8List?> Function() pickImage;
+  const BrandingScreen({super.key, this.pickImage = pickImageFile});
 
   @override
   State<BrandingScreen> createState() => _BrandingScreenState();
 }
 
+/// The image chosen in the phone's file picker, or null when none was.
+Future<Uint8List?> pickImageFile() async {
+  final file = await FilePicker.pickFile(type: FileType.image);
+  return file?.readAsBytes();
+}
+
 class _BrandingScreenState extends State<BrandingScreen> {
+  final _formKey = GlobalKey<FormState>();
   late final _settings = context.read<SettingsProvider>();
-  late var _color = Color(_settings.brand.primary);
+  late final _name = TextEditingController(text: _settings.parlourName);
+  late final _tagline = TextEditingController(text: _settings.brand.tagline);
+  late Brand _brand = _settings.brand;
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _tagline.dispose();
+    super.dispose();
+  }
+
+  void _retype(String _) =>
+      setState(() => _brand = _brand.copyWith(name: _name.text.trim(), tagline: _tagline.text.trim()));
+
+  Future<void> _chooseLogo() => trySave(context, () async {
+        final bytes = await widget.pickImage();
+        if (bytes == null) return;
+        final logo = await fitImage(bytes, maxSide: 512);
+        if (mounted) setState(() => _brand = _brand.copyWith(logo: () => logo));
+      }, failure: 'The logo could not be opened. Please try again.');
+
+  Future<void> _reset() async {
+    final confirmed = await ConfirmDialog.show(context,
+        title: 'Reset the Look?',
+        message: 'The logo is removed, and the tagline and colour go back to the app\'s own. '
+            'The parlour\'s name stays. Nothing changes until you save.',
+        confirmLabel: 'Reset');
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _tagline.text = Brand.defaultTagline;
+      _brand = _brand.copyWith(
+        tagline: Brand.defaultTagline,
+        logo: () => null,
+        primary: Brand.defaultPrimary,
+      );
+    });
+  }
 
   Future<void> _save() async {
-    final saved = await trySave(context, () => _settings.setBrandColour(_color),
-        failure: 'The colour could not be saved. Please try again.');
-    if (saved && mounted) Navigator.pop(context);
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
+    final saved = await trySave(context, () => _settings.saveBranding(_brand),
+        failure: 'The branding could not be saved. Please try again.');
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) Navigator.pop(context);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Branding')),
-        bottomNavigationBar: BottomActionBar(
-          button: ElevatedButton(onPressed: _save, child: const Text('Save Branding')),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Branding'),
+        actions: [TextButton(onPressed: _reset, child: const Text('Reset'))],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        button: ElevatedButton(
+          onPressed: _isSaving ? null : _save,
+          child: const Text('Save Branding'),
         ),
-        body: ListView(
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            ColourPreview(color: _color, parlourName: _settings.parlourName),
+            BrandPreview(brand: _brand),
             const SizedBox(height: 24),
-            ColourPicker(value: _color, onChanged: (color) => setState(() => _color = color)),
+            const Text('Name and logo', style: AppText.heading),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _name,
+              onChanged: _retype,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Parlour Name'),
+              validator: (v) => v!.trim().isEmpty ? 'Enter your parlour\'s name' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _tagline,
+              onChanged: _retype,
+              maxLength: 60,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Tagline (Optional)',
+                helperText: 'Shown under the name when the app opens',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _chooseLogo,
+                  icon: const Icon(Icons.image_outlined, size: 18),
+                  label: Text(_brand.hasLogo ? 'Replace Logo' : 'Add Logo'),
+                ),
+                if (_brand.hasLogo)
+                  TextButton(
+                    onPressed: () => setState(() => _brand = _brand.copyWith(logo: () => null)),
+                    child: const Text('Remove Logo'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            const Text('Colour', style: AppText.heading),
+            const SizedBox(height: 12),
+            ColourPicker(
+              value: Color(_brand.primary),
+              onChanged: (color) =>
+                  setState(() => _brand = _brand.copyWith(primary: color.toARGB32())),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How the app looks with [brand], before it is saved.
+class BrandPreview extends StatelessWidget {
+  final Brand brand;
+  const BrandPreview({super.key, required this.brand});
+
+  @override
+  Widget build(BuildContext context) => Theme(
+        data: AppTheme.light(Color(brand.primary)),
+        child: ExcludeFocus(
+          child: IgnorePointer(
+            child: AppCard(children: [
+              const Text('Preview', style: AppText.labelStrong),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  SizedBox(width: 48, height: 48, child: BrandLogo(brand: brand, iconSize: 32)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(brand.name, style: AppText.title),
+                        if (brand.tagline.isNotEmpty) Text(brand.tagline, style: AppText.label),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, children: [
+                ChoiceChip(label: const Text('Cash'), selected: true, onSelected: (_) {}),
+                ChoiceChip(label: const Text('UPI'), selected: false, onSelected: (_) {}),
+                TextButton(onPressed: () {}, child: const Text('Change')),
+              ]),
+              const SizedBox(height: 12),
+              ElevatedButton(onPressed: () {}, child: const Text('Save Bill')),
+            ]),
+          ),
         ),
       );
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// A way to reach the parlour, which can be added to what it shares.
 enum ContactDetail {
   phone('Phone', '📞'),
@@ -17,7 +19,11 @@ class Brand {
   final String name;
   final String tagline;
 
-  /// The bundled image used as the logo, or null for a neutral icon.
+  /// The logo the parlour uploaded, if any.
+  final Uint8List? logo;
+
+  /// The bundled image that is the first parlour's logo, or null. An uploaded
+  /// [logo] is used instead.
   final String? logoAsset;
 
   /// Colours as 0xAARRGGBB.
@@ -38,9 +44,12 @@ class Brand {
   /// [ContactDetail]. Empty until the user chooses some.
   final Set<ContactDetail> footer;
 
+  bool get hasLogo => logo != null || logoAsset != null;
+
   const Brand._({
     required this.name,
     required this.tagline,
+    required this.logo,
     required this.logoAsset,
     required this.primary,
     required this.secondary,
@@ -59,7 +68,9 @@ class Brand {
   static const defaultName = 'My Beauty Parlour';
   static const defaultTagline = 'Beauty & Salon Management';
 
-  factory Brand.fromSettings(Map<String, String> settings) {
+  static const defaultPrimary = 0xFFC2176F;
+
+  factory Brand.fromSettings(Map<String, String> settings, {Uint8List? logo}) {
     String text(String key, [String fallback = '']) {
       final value = settings[key]?.trim() ?? '';
       return value.isEmpty ? fallback : value;
@@ -67,9 +78,11 @@ class Brand {
 
     return Brand._(
       name: text('parlour_name', defaultName),
-      tagline: text('brand_tagline', defaultTagline),
+      // Empty when it was removed.
+      tagline: settings['brand_tagline']?.trim() ?? defaultTagline,
+      logo: logo,
       logoAsset: settings['brand_logo'] == _firstParlourLogo ? _firstParlourAsset : null,
-      primary: _color(settings['brand_primary'], 0xFFE91E8C),
+      primary: _color(settings['brand_primary'], defaultPrimary),
       secondary: _color(settings['brand_secondary'], 0xFF9C27B0),
       accent: _color(settings['brand_accent'], 0xFFFFB300),
       ownerName: text('owner_name'),
@@ -84,6 +97,29 @@ class Brand {
       },
     );
   }
+
+  /// With [logo], the bundled one is no longer used either.
+  Brand copyWith({
+    String? name,
+    String? tagline,
+    Uint8List? Function()? logo,
+    int? primary,
+  }) => Brand._(
+    name: name ?? this.name,
+    tagline: tagline ?? this.tagline,
+    logo: logo == null ? this.logo : logo(),
+    logoAsset: logo == null ? logoAsset : null,
+    primary: primary ?? this.primary,
+    secondary: secondary,
+    accent: accent,
+    ownerName: ownerName,
+    phone: phone,
+    address: address,
+    instagram: instagram,
+    website: website,
+    mapLink: mapLink,
+    footer: footer,
+  );
 
   /// What was filled in for [detail]; empty when nothing was.
   String contact(ContactDetail detail) => switch (detail) {

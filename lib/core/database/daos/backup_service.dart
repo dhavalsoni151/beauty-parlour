@@ -23,6 +23,7 @@ class BackupService {
   /// Tables in dependency order (parents first) for restore.
   static const List<String> _tables = [
     'settings',
+    'images',
     'customers',
     'categories',
     'service_types',

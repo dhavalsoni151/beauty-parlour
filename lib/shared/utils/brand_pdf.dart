@@ -19,12 +19,13 @@ class BrandPdf {
       _bold = pw.Font.ttf(bold);
 
   static Future<BrandPdf> load(Brand brand) async {
-    final logo = brand.logoAsset;
+    final asset = brand.logoAsset;
     return BrandPdf(
       brand,
       regular: await rootBundle.load('assets/fonts/Roboto-Regular.ttf'),
       bold: await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
-      logo: logo == null ? null : (await rootBundle.load(logo)).buffer.asUint8List(),
+      logo: brand.logo ??
+          (asset == null ? null : (await rootBundle.load(asset)).buffer.asUint8List()),
     );
   }
 

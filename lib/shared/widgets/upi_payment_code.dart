@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' show Barcode, BarcodeBar;
 import 'package:provider/provider.dart';
@@ -23,7 +21,7 @@ class UpiPaymentCode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
-    final path = settings.scannerImagePath;
+    final image = settings.paymentCodeImage;
     final Widget code;
     if (settings.upiId.isNotEmpty) {
       if (amount <= 0) return const SizedBox.shrink();
@@ -47,10 +45,11 @@ class UpiPaymentCode extends StatelessWidget {
               textAlign: TextAlign.center),
         ],
       );
-    } else if (path != null && File(path).existsSync()) {
+    } else if (image != null) {
       code = ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        child: Image.file(File(path), height: 200, fit: BoxFit.contain),
+        child: Image.memory(image,
+            height: 200, fit: BoxFit.contain, semanticLabel: 'Payment QR code'),
       );
     } else {
       return const SizedBox.shrink();

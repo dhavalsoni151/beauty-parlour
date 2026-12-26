@@ -136,33 +136,3 @@ class _ColourPickerState extends State<ColourPicker> {
     );
   }
 }
-
-/// How the app looks in [color], before it is saved.
-class ColourPreview extends StatelessWidget {
-  final Color color;
-  final String parlourName;
-  const ColourPreview({super.key, required this.color, required this.parlourName});
-
-  @override
-  Widget build(BuildContext context) => Theme(
-        data: AppTheme.light(color),
-        child: Builder(
-          builder: (context) => ExcludeFocus(
-            child: IgnorePointer(
-              child: AppCard(children: [
-                Text(parlourName, style: AppText.title),
-                const Text('A preview of your colour', style: AppText.label),
-                const SizedBox(height: 12),
-                Wrap(spacing: 8, children: [
-                  ChoiceChip(label: const Text('Cash'), selected: true, onSelected: (_) {}),
-                  ChoiceChip(label: const Text('UPI'), selected: false, onSelected: (_) {}),
-                  TextButton(onPressed: () {}, child: const Text('Change')),
-                ]),
-                const SizedBox(height: 12),
-                ElevatedButton(onPressed: () {}, child: const Text('Save Bill')),
-              ]),
-            ),
-          ),
-        ),
-      );
-}
