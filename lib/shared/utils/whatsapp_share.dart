@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Shared helper for the "preview, then send via WhatsApp" flow used across
@@ -17,8 +19,9 @@ class WhatsAppShare {
     BuildContext context, {
     required String title,
     required String message,
-    String subject = 'Beauty Parlour',
+    String? subject,
   }) async {
+    subject ??= context.read<SettingsProvider>().parlourName;
     final controller = TextEditingController(text: message);
     final result = await showDialog<bool>(
       context: context,

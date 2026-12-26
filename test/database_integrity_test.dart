@@ -108,6 +108,7 @@ void main() {
       final line = await _row('visit_services', 1);
       expect(line['service_id'], 1);
       expect(line['service_name_snapshot'], 'Full Arms');
+      expect(await SettingsDao().getSetting('parlour_name'), 'Priyanka Beauty Parlour');
       expect(await _brokenLinks(), isEmpty);
       expect(await _foreignKeysOn(), isTrue);
     });

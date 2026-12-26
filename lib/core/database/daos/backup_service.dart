@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import '../../models/brand.dart';
 import '../app_database.dart';
 import '../broken_links.dart';
 import '../migration_mapping.dart';
@@ -162,7 +163,17 @@ class BackupService {
     final summary = validate(data);
     final exportedAt = summary.exportedAt;
     // Backups made by older versions still contain the PIN.
-    data = {...data, 'settings': _withoutDeviceSettings(data['settings'])};
+    final version = data['schemaVersion'] ?? data['version'];
+    data = {
+      ...data,
+      'settings': [
+        // First, so that anything in the backup replaces them.
+        if (version is! num || version < Brand.sinceSchemaVersion)
+          for (final MapEntry(:key, :value) in Brand.firstParlourSettings.entries)
+            {'key': key, 'value': value},
+        ..._withoutDeviceSettings(data['settings']),
+      ],
+    };
     if (!fromSafetyCopy && exportedAt != null) {
       // The restored data is, by definition, backed up as of its export date.
       data = {

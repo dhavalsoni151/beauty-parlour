@@ -288,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       final settings = context.read<SettingsProvider>();
       final saved = await trySave(context, () => settings.updateAll(
-        parlourName: _parlourNameCtrl.text.trim().isEmpty ? 'Priyanka Beauty Parlour' : _parlourNameCtrl.text.trim(),
+        parlourName: _parlourNameCtrl.text.trim(),
         ownerName: _ownerNameCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         address: _addressCtrl.text.trim(),

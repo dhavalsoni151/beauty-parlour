@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/brand_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -31,6 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.watch<SettingsProvider>().brand;
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -58,23 +63,15 @@ class _SplashScreenState extends State<SplashScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const Icon(
-                      Icons.spa_rounded,
-                      size: 56,
-                      color: AppColors.primary,
-                    ),
-                  ),
+                  child: BrandLogo(brand: brand, iconSize: 56),
                 ),
 
                 const SizedBox(height: 28),
 
-                const Text(
-                  'Priyanka Beauty Parlour',
+                Text(
+                  brand.name,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
@@ -84,7 +81,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 const SizedBox(height: 8),
 
                 Text(
-                  'Beauty & Salon Management',
+                  brand.tagline,
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.white.withValues(alpha: 0.85),

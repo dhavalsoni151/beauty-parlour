@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
+import '../models/brand.dart';
 import 'broken_links.dart';
 import 'migration_mapping.dart';
 
@@ -35,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 10;
+  static const int schemaVersion = 11;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -88,7 +89,7 @@ class AppDatabase {
     ('payments', 'cancel_reason TEXT'),
   ];
 
-  /// Version 9 added no tables or columns.
+  /// Versions 9 and 11 added no tables or columns.
   Future<void> _createTablesV10(DatabaseExecutor db) async {
     await _createTablesV8(db);
     for (final (table, column) in _cancelColumns) {
@@ -572,6 +573,12 @@ class AppDatabase {
     if (oldVersion < 10) {
       for (final (table, column) in _cancelColumns) {
         await _addColumn(db, table, column);
+      }
+    }
+    if (oldVersion < Brand.sinceSchemaVersion) {
+      for (final MapEntry(:key, :value) in Brand.firstParlourSettings.entries) {
+        await db.insert('settings', {'key': key, 'value': value},
+            conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
   }

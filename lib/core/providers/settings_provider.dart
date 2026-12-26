@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
+import '../models/brand.dart';
 import '../utils/pin_hash.dart';
 
 class SettingsProvider extends ChangeNotifier {
@@ -8,7 +9,9 @@ class SettingsProvider extends ChangeNotifier {
   bool _isLoaded = false;
 
   bool get isLoaded => _isLoaded;
-  String get parlourName => _settings['parlour_name'] ?? 'Priyanka Beauty Parlour';
+
+  Brand get brand => Brand.fromSettings(_settings);
+  String get parlourName => brand.name;
   String get ownerName => _settings['owner_name'] ?? '';
   String get phone => _settings['phone'] ?? '';
   String get address => _settings['address'] ?? '';

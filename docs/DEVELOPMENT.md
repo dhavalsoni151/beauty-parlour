@@ -75,6 +75,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/package_price_test.dart` | Package amounts that must match the price |
 | `test/bill_draft_test.dart` | The rules for a bill being made or edited |
 | `test/new_visit_flow_test.dart` | Making a bill from start to finish: prices, discounts, packages and part payment |
+| `test/brand_test.dart` | Neutral branding for new installs, and keeping the first parlour's in updates and old backups |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 
