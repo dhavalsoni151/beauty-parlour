@@ -157,11 +157,14 @@ class _MoreNavItem extends StatelessWidget {
   void _showMoreMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      // As tall as it needs, and it scrolls on a small phone.
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => Padding(
+      builder: (_) => SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -190,6 +193,7 @@ class _MoreNavItem extends StatelessWidget {
     final items = [
       ('Services', Icons.spa_rounded, '/categories', AppColors.secondary),
       ('Packages', Icons.card_giftcard_rounded, '/packages', AppColors.accent),
+      ('Coupons', Icons.local_offer_rounded, '/coupons', AppColors.success),
       ('Appointments', Icons.event_rounded, '/appointments', AppColors.primary),
       ('Reminders', Icons.notifications_active_rounded, '/reminders', AppColors.secondary),
       ('Expenses', Icons.receipt_long_rounded, '/expenses', AppColors.warning),

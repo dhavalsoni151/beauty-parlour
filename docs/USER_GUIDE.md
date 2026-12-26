@@ -63,6 +63,11 @@ To get end times, open each service under **Services**, tap edit and fill in **T
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.
 
+## Give a discount with a coupon
+
+1. Tap **More**, then **Coupons**, then **Add Coupon**. Enter a code, the discount and the dates.
+2. On a bill, tap **Apply Coupon** and type the code, or tap one that is listed.
+
 ## Remind customers to come back
 
 1. Tap **View Reminders** on the home screen. The list shows who is due and, where it applies, for which service.

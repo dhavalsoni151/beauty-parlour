@@ -66,3 +66,10 @@ Future<void> failOn(String change) async {
   await db.execute("CREATE TRIGGER fail BEFORE $change "
       "BEGIN SELECT RAISE(ABORT, 'disk error'); END");
 }
+
+Future<int> addBillCustomer() =>
+    CustomerDao().insert(const Customer(name: 'Asha', createdDate: billDate));
+
+/// A service that isn't in the database, for a bill line that has no link to one.
+Service billService(double price) =>
+    Service(categoryId: 0, name: 'Cut', defaultPrice: price, createdDate: billDate);

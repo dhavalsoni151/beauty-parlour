@@ -7,6 +7,9 @@ import '../../core/models/brand.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 
+String _discountLabel(Visit visit) =>
+    visit.couponCode == null ? 'Discount' : 'Discount (${visit.couponCode})';
+
 /// The amounts under a bill's services, as label and value. They always add up:
 /// the total less what was paid and written off is the balance.
 List<(String, String)> receiptAmounts(Visit visit) {
@@ -15,7 +18,7 @@ List<(String, String)> receiptAmounts(Visit visit) {
   return [
     if (visit.discountAmount > 0) ...[
       ('Subtotal', money(visit.subtotal)),
-      ('Discount', '- ${money(visit.discountAmount)}'),
+      (_discountLabel(visit), '- ${money(visit.discountAmount)}'),
     ],
     ('Total', money(visit.finalTotal)),
     ('Paid', money(visit.totalPaid)),
@@ -35,7 +38,7 @@ String billMessage(Visit visit, String parlourName) {
     'Your visit on ${AppFormatters.formatDate(DateTime.parse(visit.visitDate))}:',
     for (final s in visit.services)
       '• ${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''} — ${money(s.total)}',
-    if (visit.discountAmount > 0) 'Discount: ${money(visit.discountAmount)}',
+    if (visit.discountAmount > 0) '${_discountLabel(visit)}: ${money(visit.discountAmount)}',
     'Total: ${money(visit.finalTotal)}',
     if (visit.pendingAmount > 0) ...[
       if (visit.totalPaid > 0) 'Paid: ${money(visit.totalPaid)}',

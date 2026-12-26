@@ -68,6 +68,8 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 | `WRITTEN_OFF` | The remaining balance was cancelled, with a reason |
 | `CANCELLED` | The whole bill was entered by mistake; it is kept but never counted |
 
+- A **coupon** gives a percentage or an amount off, in place of a discount typed in. It has a first and last day, and can have a minimum bill (before the discount) and a limit on how many bills use it. The rules use the visit date. They are checked when it is applied and again when the bill is saved.
+- The bill keeps the coupon's code and value, so changing the coupon later doesn't change old bills. An edited bill keeps its coupon after it has ended or been used up, but still needs the minimum bill. Cancelling a bill gives its use back. A coupon used on any bill can't be deleted, only deactivated.
 - Payment methods are cash, UPI, card, bank transfer and other. The default one from Settings is already chosen when making a bill or receiving a payment.
 - A new bill can be paid with several methods, such as part cash and part UPI. Each method is used once, is saved as its own payment together with the bill, and can be corrected or cancelled on its own. Together they can't exceed the total.
 - A write-off clears the pending balance and is never counted as money collected.

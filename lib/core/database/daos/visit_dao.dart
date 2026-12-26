@@ -3,6 +3,7 @@ import '../../models/appointment_models.dart';
 import '../../models/visit_models.dart';
 import '../../utils/formatters.dart';
 import 'bill_state.dart';
+import 'coupon_dao.dart';
 import 'db_exceptions.dart';
 
 class VisitDao {
@@ -20,6 +21,7 @@ class VisitDao {
   }) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
+      await CouponDao.verify(txn, visit);
       final createdAt = DateTime.now().toIso8601String();
       final visitId = await txn.insert('visits', visit.toMap());
       for (final s in services) {
@@ -78,6 +80,7 @@ class VisitDao {
     await db.transaction((txn) async {
       final bill = await BillState.read(txn, visit.id!);
       if (bill.isWrittenOff) throw const BillException(writtenOffMessage);
+      await CouponDao.verify(txn, visit);
       final paid = bill.paid;
       if (visit.finalTotal < paid - BillState.tolerance) {
         throw BillException(

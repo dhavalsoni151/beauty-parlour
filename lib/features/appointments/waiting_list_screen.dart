@@ -12,7 +12,6 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
-import 'appointment_calendar.dart' show isoDate;
 
 String _dates(WaitingEntry e) {
   final from = AppFormatters.formatDate(DateTime.parse(e.fromDate));

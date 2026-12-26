@@ -86,6 +86,8 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/appointment_calendar_test.dart` | End times, overlapping bookings, and the day and week views |
 | `test/repeat_booking_test.dart` | Repeat bookings, changing later ones, and confirmation messages |
 | `test/waiting_list_test.dart` | Waiting list, offering freed times, and missed appointments |
+| `test/more_menu_test.dart` | The More menu on a short screen |
+| `test/coupon_test.dart` | Coupon rules when applying, saving and editing a bill |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

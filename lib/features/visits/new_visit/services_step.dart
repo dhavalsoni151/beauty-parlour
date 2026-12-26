@@ -198,6 +198,7 @@ class ServicesStep extends StatelessWidget {
                           SliverToBoxAdapter(
                             child: BillSummary(
                               bill: bill,
+                              visitDate: visitDate,
                               onChanged: onChanged,
                               onProceed: onProceed,
                             ),
