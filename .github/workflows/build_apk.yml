@@ -1,13 +1,21 @@
 name: Build Android APK
 
+# Release builds come from prod. A manual run can build any branch for testing.
 on:
   push:
-    branches: [ main, master ]
+    branches: [ prod ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
   build-apk:
     name: Build Release APK
+    needs: checks
     runs-on: ubuntu-latest
 
     steps:
@@ -23,16 +31,12 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.44.2"
+          flutter-version: "3.50.1"
           channel: stable
           cache: true
 
       - name: Install dependencies
-        run: flutter pub get
-
-      - name: Analyze code
-        run: flutter analyze --no-fatal-infos
-        continue-on-error: true
+        run: flutter pub get --enforce-lockfile
 
       - name: Build Release APK
         run: flutter build apk --release --no-shrink
