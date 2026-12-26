@@ -94,11 +94,11 @@ Small features that save time on every bill or bring in money.
   * [ ] ⬜ TODO 6.1.2: Show a QR code for the bill
     * *Prompt:* "Create a UPI payment link with payee, amount and bill reference, and show it as a QR code while billing and when receiving a payment. Get approval before adding a package. Make clear the app can't confirm payment; staff still record it. Update 6.1.2 status."
 
-* **Task 6.2: Payment due reminders** *(Depends on: 1.2, 1.4)* — ⬜ TODO
+* **Task 6.2: Payment due reminders** *(Depends on: 1.2, 1.4)* — ✅ DONE
   **Task Prompt:** "Complete Task 6.2 (subtasks 6.2.1–6.2.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 6.2.1: Create the message
+  * [x] ✅ DONE 6.2.1: Create the message
     * *Prompt:* "Add an editable template with customer name, amount due, visit date and parlour name. Reuse the existing reminder template code. Update 6.2.1 status."
-  * [ ] ⬜ TODO 6.2.2: Send from Pending Payments
+  * [x] ✅ DONE 6.2.2: Send from Pending Payments
     * *Prompt:* "Add a remind action per customer, combining all their unpaid bills. Preview before sharing, and record when they were last reminded. Update 6.2.2 status."
 
 * **Task 6.3: Repeat last visit** *(Depends on: 1.2)* — ✅ DONE

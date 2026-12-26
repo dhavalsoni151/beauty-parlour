@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/models/message_template.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
+import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/message_template_dialog.dart';
 
 class PendingPaymentsScreen extends StatefulWidget {
   const PendingPaymentsScreen({super.key});
@@ -29,7 +33,16 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Pending Payments')),
+      appBar: AppBar(
+        title: const Text('Pending Payments'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_note_rounded),
+            tooltip: 'Edit reminder message',
+            onPressed: () => showMessageTemplateDialog(context, MessageTemplate.paymentDue),
+          ),
+        ],
+      ),
       body: Consumer<VisitProvider>(
         builder: (context, provider, _) {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
@@ -88,6 +101,7 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
                           separatorBuilder: (_, __) => const SizedBox(height: 8),
                           itemBuilder: (context, i) => _PendingCard(
                             visit: visits[i],
+                            lastReminded: provider.lastPaymentReminder(visits[i].customerId),
                             onRefresh: () => provider.loadPendingVisits(),
                           ),
                         ),
@@ -103,9 +117,10 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
 
 class _PendingCard extends StatelessWidget {
   final Visit visit;
+  final DateTime? lastReminded;
   final VoidCallback onRefresh;
 
-  const _PendingCard({required this.visit, required this.onRefresh});
+  const _PendingCard({required this.visit, required this.lastReminded, required this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
@@ -170,10 +185,46 @@ class _PendingCard extends StatelessWidget {
                 ),
               ],
             ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    lastReminded == null
+                        ? 'Not reminded yet'
+                        : 'Last reminded ${AppFormatters.formatDate(lastReminded!)}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _remind(context),
+                  icon: const Icon(Icons.chat_rounded, size: 18),
+                  label: const Text('Remind'),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
+  }
+
+  /// One message covers all of the customer's unpaid bills.
+  Future<void> _remind(BuildContext context) async {
+    final provider = context.read<VisitProvider>();
+    final settings = context.read<SettingsProvider>();
+    final dues = provider.duesOf(visit.customerId);
+    var shared = false;
+    await trySave(context, () async {
+      shared = await WhatsAppShare.previewAndSend(
+        context,
+        title: 'Remind ${dues.customerName}',
+        message: dues.message(settings.messageTemplate(MessageTemplate.paymentDue),
+            parlourName: settings.parlourName),
+      );
+    }, failure: 'The message could not be shared. Please try again.');
+    if (!shared || !context.mounted) return;
+    await trySave(context, () => provider.recordPaymentReminder(dues),
+        failure: 'The message was shared, but the date could not be recorded.');
   }
 
   Future<void> _showPaymentDialog(BuildContext context) async {

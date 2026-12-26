@@ -287,6 +287,20 @@ class ReminderDao {
     return rows.map((r) => Reminder.fromMap(r)).toList();
   }
 
+  /// When each customer was last sent a message of this [type], by customer id.
+  Future<Map<int, DateTime>> lastSent(ReminderType type) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT customer_id, MAX(reminder_date) AS sent
+      FROM reminders
+      WHERE reminder_type = ? AND status = ?
+      GROUP BY customer_id
+    ''', [type.dbValue, ReminderStatus.opened.dbValue]);
+    return {
+      for (final r in rows) r['customer_id'] as int: DateTime.parse(r['sent'] as String),
+    };
+  }
+
   /// Simple funnel statistics (see ReminderStats note — never "delivered").
   Future<Map<String, int>> getStats() async {
     final db = await AppDatabase.instance.database;

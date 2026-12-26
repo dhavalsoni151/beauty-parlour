@@ -88,9 +88,18 @@ Finds active customers whose latest visit is older than a chosen number of days.
 - Defaults: more than 25 days ago, with a latest bill of at least ₹300.
 - Results can be filtered by category and package use. Customers who have never visited have a separate list.
 - Customers with any reminder activity in the last 15 days are hidden. This period can be changed.
+- A payment reminder counts as contact too.
 - The home screen also highlights customers whose latest visit was exactly one month ago.
 
 The message template supports `{customer_name}`, `{days_since_visit}`, `{last_visit_date}`, `{visit_amount}`, `{services}` and `{parlour_name}`.
+
+### Payment reminders
+
+**Remind** on Pending Payments prepares one message for everything the customer owes, over all their unpaid bills. It can be edited before sharing. The date is recorded once it has been shared, and shown on the list and the customer's profile.
+
+The pencil at the top of the screen changes the standard wording. It supports `{customer_name}`, `{amount_due}`, `{visit_date}` and `{parlour_name}`. With several bills, `{visit_date}` lists every date.
+
+### Sending
 
 Nothing is sent automatically. The app opens the phone's share sheet, so it can't tell whether a message was delivered.
 
