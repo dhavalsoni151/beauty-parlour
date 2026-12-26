@@ -137,6 +137,15 @@ Expenses such as rent can repeat every week, month or year. The home screen list
 
 **Export.** The open report can be shared as an Excel file for the chosen period, with one sheet per list. Exported lists are complete, while the screen shows only the top services and customers. Birthdays are always those of the current month, and package usage covers all dates. The file isn't protected by a password and can contain customers' names and phone numbers.
 
+## Search
+
+The box at the top of the home screen searches customers, bills and services together.
+
+- Customers are found by name or phone number. Spaces and dashes in numbers are ignored.
+- Bills are found by customer, by a service on the bill, or by bill number, with or without `#`. The latest come first.
+- Services are found by their own name, their type or their category.
+- Up to 20 of each are shown. Inactive customers and services and cancelled bills are included and marked.
+
 ## Customer reminders
 
 Finds active customers who are due for another visit. There are two rules:

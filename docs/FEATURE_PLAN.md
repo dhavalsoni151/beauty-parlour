@@ -357,14 +357,14 @@ Understand and grow the business.
 
 ---
 
-## Phase 11: App Experience — ⬜ TODO
+## Phase 11: App Experience — 🔄 IN PROGRESS
 Make the app faster and nicer to use.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 11 task by task (11.1 → 11.5) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 11.1: Search everything** — ⬜ TODO
+* **Task 11.1: Search everything** — ✅ DONE
   **Task Prompt:** "Complete Task 11.1 (subtask 11.1.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 11.1.1: Build one search screen
+  * [x] ✅ DONE 11.1.1: Build one search screen
     * *Prompt:* "Search customers, bills and services with grouped results, and keep it fast with a large history. Update 11.1.1 status."
 
 * **Task 11.2: Fingerprint unlock** *(Depends on: 3.1)* — ⬜ TODO
