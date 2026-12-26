@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 14.8 (Wording & icons), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
-**Next Action:** Task 13.2 (Setup steps: logo, theme and billing), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
+**Last Completed:** Subtasks 13.2.2 and 13.2.3 (Setup steps for logo, colour and payments), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
+**Next Action:** Task 13.5 (Guided first use), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 133 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (391 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 134 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (392 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)

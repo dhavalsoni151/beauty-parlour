@@ -495,9 +495,9 @@ Take a new parlour from first open to first bill in about ten minutes.
   **Task Prompt:** "Complete Task 13.2 (subtasks 13.2.1–13.2.5) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [x] ✅ DONE 13.2.1: Parlour details
     * *Prompt:* "Collect the parlour name (required), owner, phone and address, with validation. Update 13.2.1 status."
-  * [ ] ⬜ TODO 13.2.2: Logo and theme
+  * [x] ✅ DONE 13.2.2: Logo and theme
     * *Prompt:* "Reuse the Branding screen's parts with a live preview. Allow skipping. Update 13.2.2 status."
-  * [ ] ⬜ TODO 13.2.3: Billing preferences
+  * [x] ✅ DONE 13.2.3: Billing preferences (currency is left out: the app only uses ₹)
     * *Prompt:* "Set default payment method, UPI ID and QR image, and currency where those features exist. Update 13.2.3 status."
   * [x] ✅ DONE 13.2.4: Security and backup
     * *Prompt:* "Offer a PIN, warn that it can't be recovered, and explain that data is only on this phone so backups matter. Update 13.2.4 status."

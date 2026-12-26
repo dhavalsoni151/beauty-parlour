@@ -4,16 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/brand.dart';
-import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/utils/formatters.dart';
 import '../security/pin_pad.dart';
 import '../../shared/widgets/load_and_save.dart';
-import 'branding_screen.dart';
 import 'message_footer_dialog.dart';
+import 'payment_settings.dart';
 import 'review_link_dialog.dart';
-import 'upi_id_dialog.dart';
 import '../../shared/widgets/design.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -38,34 +36,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _row(Icons.palette_rounded, 'Branding', 'Your name, logo and colour',
                     () => context.push('/branding')),
               ]),
-              ..._group('Payments', [
-                Padding(
-                  padding: const EdgeInsets.all(AppSpace.l),
-                  child: DropdownButtonFormField<PaymentMethod>(
-                    initialValue: settings.defaultPaymentMethod,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Default Payment Method',
-                      helperText: 'Already chosen when you make a bill or receive money',
-                      helperMaxLines: 2,
-                    ),
-                    items: [
-                      for (final m in PaymentMethodX.all)
-                        DropdownMenuItem(value: m, child: Text(m.label)),
-                    ],
-                    onChanged: (m) => trySave(context, () => settings.setDefaultPaymentMethod(m!),
-                        failure: 'The payment method could not be saved. Please try again.'),
-                  ),
-                ),
-                _row(
-                    Icons.qr_code_2_rounded,
-                    'UPI ID',
-                    settings.upiId.isEmpty
-                        ? 'Set it to show customers a code with the amount filled in'
-                        : settings.upiId,
-                    () => showUpiIdDialog(context)),
-                _paymentCodeImage(settings),
-              ]),
+              const SizedBox(height: AppSpace.l),
+              const Text('Payments', style: AppText.heading),
+              const SizedBox(height: AppSpace.s),
+              const PaymentSettings(),
+              const SizedBox(height: AppSpace.s),
               ..._group('Messages', [
                 _row(Icons.short_text_rounded, 'Message Footer', _footerText(settings.brand),
                     () => showMessageFooterDialog(context)),
@@ -160,64 +135,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (brand.contact(d).isNotEmpty) d.label,
     ];
     return shown.isEmpty ? 'Add your contact details to everything you share' : shown.join(', ');
-  }
-
-  /// The parlour's own QR code, used when there is no UPI ID.
-  Widget _paymentCodeImage(SettingsProvider settings) {
-    final image = settings.paymentCodeImage;
-    return Padding(
-      padding: const EdgeInsets.all(AppSpace.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            settings.upiId.isEmpty
-                ? 'Or upload the image of your own QR code. Customers scan it and type '
-                    'the amount themselves.'
-                : 'The uploaded image is used only when no UPI ID is set.',
-            style: AppText.label,
-          ),
-          const SizedBox(height: AppSpace.m),
-          if (image != null) ...[
-            Image.memory(image, semanticLabel: 'Payment QR code', height: 180, fit: BoxFit.contain),
-            const SizedBox(height: AppSpace.m),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _uploadScannerImage(settings),
-                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                  label: Text(image == null ? 'Add Payment Code Image' : 'Replace Image'),
-                ),
-              ),
-              if (image != null) ...[
-                const SizedBox(width: AppSpace.s),
-                IconButton(
-                  onPressed: () => trySave(context, settings.clearPaymentCodeImage,
-                      failure: 'The image could not be removed. Please try again.'),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  tooltip: 'Remove',
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _uploadScannerImage(SettingsProvider settings) async {
-    var uploaded = false;
-    await trySave(context, () async {
-      final bytes = await pickImageFile();
-      if (bytes == null) return;
-      await settings.setPaymentCodeImage(bytes);
-      uploaded = true;
-    }, failure: 'The image could not be uploaded. Please try again.');
-    if (uploaded && mounted) {
-      showMessage(context, 'Payment code image added');
-    }
   }
 
   Future<void> _onPinToggle(BuildContext context, SettingsProvider settings, bool enable) async {

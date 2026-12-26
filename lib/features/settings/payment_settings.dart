@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/models/visit_models.dart';
+import '../../core/providers/settings_provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/design.dart';
+import '../../shared/widgets/load_and_save.dart';
+import 'branding_screen.dart';
+import 'upi_id_dialog.dart';
+
+/// How customers usually pay: the default method, the UPI ID and the parlour's
+/// own QR code. Each change is saved at once.
+class PaymentSettings extends StatelessWidget {
+  const PaymentSettings({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    return AppCard(divided: true, children: [
+      Padding(
+        padding: const EdgeInsets.all(AppSpace.l),
+        child: DropdownButtonFormField<PaymentMethod>(
+          initialValue: settings.defaultPaymentMethod,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Default Payment Method',
+            helperText: 'Already chosen when you make a bill or receive money',
+            helperMaxLines: 2,
+          ),
+          items: [
+            for (final m in PaymentMethodX.all) DropdownMenuItem(value: m, child: Text(m.label)),
+          ],
+          onChanged: (m) => trySave(context, () => settings.setDefaultPaymentMethod(m!),
+              failure: 'The payment method could not be saved. Please try again.'),
+        ),
+      ),
+      AppRow(
+        leading: const Icon(Icons.qr_code_2_rounded, color: AppColors.textSecondary),
+        title: 'UPI ID',
+        subtitle: settings.upiId.isEmpty
+            ? 'Set it to show customers a code with the amount filled in'
+            : settings.upiId,
+        onTap: () => showUpiIdDialog(context),
+      ),
+      _codeImage(context, settings),
+    ]);
+  }
+
+  /// The parlour's own QR code, used when there is no UPI ID.
+  Widget _codeImage(BuildContext context, SettingsProvider settings) {
+    final image = settings.paymentCodeImage;
+    return Padding(
+      padding: const EdgeInsets.all(AppSpace.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            settings.upiId.isEmpty
+                ? 'Or add the image of your own QR code. Customers scan it and type '
+                    'the amount themselves.'
+                : 'The image is used only when no UPI ID is set.',
+            style: AppText.label,
+          ),
+          const SizedBox(height: AppSpace.m),
+          if (image != null) ...[
+            Image.memory(image, semanticLabel: 'Payment QR code', height: 180, fit: BoxFit.contain),
+            const SizedBox(height: AppSpace.m),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _addCodeImage(context, settings),
+                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                  label: Text(image == null ? 'Add Payment Code Image' : 'Replace Image'),
+                ),
+              ),
+              if (image != null) ...[
+                const SizedBox(width: AppSpace.s),
+                IconButton(
+                  onPressed: () => trySave(context, settings.clearPaymentCodeImage,
+                      failure: 'The image could not be removed. Please try again.'),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  tooltip: 'Remove',
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addCodeImage(BuildContext context, SettingsProvider settings) async {
+    var added = false;
+    await trySave(context, () async {
+      final bytes = await pickImageFile();
+      if (bytes == null) return;
+      await settings.setPaymentCodeImage(bytes);
+      added = true;
+    }, failure: 'The image could not be added. Please try again.');
+    if (added && context.mounted) {
+      showMessage(context, 'Payment code image added');
+    }
+  }
+}

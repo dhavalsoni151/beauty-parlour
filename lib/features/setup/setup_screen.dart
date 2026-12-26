@@ -7,6 +7,9 @@ import '../../core/models/setup_step.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../settings/branding_screen.dart';
+import '../settings/colour_picker.dart';
+import '../settings/payment_settings.dart';
 
 /// Sets up a new, empty install, or restores a backup. The splash screen opens
 /// it when `SettingsProvider.pendingSetup` says so.
@@ -28,6 +31,9 @@ class _SetupScreenState extends State<SetupScreen> {
   late final _owner = TextEditingController(text: _settings.ownerName);
   late final _phone = TextEditingController(text: _settings.phone);
   late final _address = TextEditingController(text: _settings.address);
+
+  /// The logo and colour chosen here but not saved yet.
+  Brand? _look;
 
   @override
   void dispose() {
@@ -114,6 +120,8 @@ class _SetupScreenState extends State<SetupScreen> {
             children: switch (_step) {
               SetupStep.welcome => _welcome(),
               SetupStep.details => _details(),
+              SetupStep.look => _lookStep(),
+              SetupStep.payments => _payments(),
               SetupStep.safety => _safety(),
               SetupStep.services => _services(),
             },
@@ -140,7 +148,7 @@ class _SetupScreenState extends State<SetupScreen> {
         _Choice(
           icon: Icons.store_rounded,
           title: 'Set Up a New Parlour',
-          text: 'It takes about a minute.',
+          text: 'It takes about two minutes.',
           onTap: () => _goTo(_step.next),
         ),
         const SizedBox(height: 12),
@@ -200,6 +208,54 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
         const SizedBox(height: 24),
         ElevatedButton(onPressed: _isSaving ? null : _saveDetails, child: const Text('Next')),
+      ];
+
+  List<Widget> _lookStep() {
+    // The name may have been changed on the step before.
+    final saved = _settings.brand;
+    final look = switch (_look) {
+      null => saved,
+      final chosen => saved.copyWith(logo: () => chosen.logo, primary: chosen.primary),
+    };
+    return [
+      ..._heading('Logo and Colour', 'They appear in the app and on your bills. '
+          'You can change them later in Settings, under Branding.'),
+      BrandPreview(brand: look),
+      const SizedBox(height: AppSpace.l),
+      LogoButtons(
+        brand: look,
+        onChanged: (logo) => setState(() => _look = look.copyWith(logo: () => logo)),
+      ),
+      const SizedBox(height: AppSpace.xl),
+      const Text('Colour', style: AppText.heading),
+      const SizedBox(height: AppSpace.m),
+      ColourPicker(
+        value: Color(look.primary),
+        onChanged: (color) =>
+            setState(() => _look = look.copyWith(primary: color.toARGB32())),
+      ),
+      const SizedBox(height: AppSpace.xl),
+      ElevatedButton(
+        onPressed: _isSaving
+            ? null
+            : () => _goTo(
+                  _step.next,
+                  save: _look == null ? null : () => _settings.saveBranding(look),
+                ),
+        child: Text(_look == null ? 'Skip' : 'Next'),
+      ),
+    ];
+  }
+
+  List<Widget> _payments() => [
+        ..._heading('Taking Payments', 'Choose how customers usually pay. With a UPI ID, the app '
+            'shows them a code to scan. You can also do this later in Settings.'),
+        const PaymentSettings(),
+        const SizedBox(height: AppSpace.xl),
+        ElevatedButton(
+          onPressed: _isSaving ? null : () => _goTo(_step.next),
+          child: const Text('Next'),
+        ),
       ];
 
   List<Widget> _safety() {

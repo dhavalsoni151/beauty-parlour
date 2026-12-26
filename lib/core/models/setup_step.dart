@@ -3,6 +3,8 @@
 enum SetupStep {
   welcome,
   details,
+  look,
+  payments,
   safety,
   services;
 

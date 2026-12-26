@@ -22,8 +22,12 @@ void main() {
     await tester.tap(find.text('Set Up a New Parlour'));
     await settleApp(tester);
     await tester.enterText(find.widgetWithText(TextFormField, 'Parlour Name *'), 'Glow');
-    await tester.tap(find.text('Next'));
-    await settleApp(tester);
+    for (final next in ['Next', 'Skip', 'Next']) {
+      await tester.scrollUntilVisible(find.text(next), 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text(next));
+      await settleApp(tester);
+    }
 
     // A PIN that was just chosen isn't asked for straight away.
     await tester.tap(find.text('Set a PIN'));
