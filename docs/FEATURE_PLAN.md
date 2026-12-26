@@ -1,6 +1,6 @@
 # Feature Plan
 
-New features planned for after the bug fixes, using the same format and rules as the [README](../README.md). Nothing here has been built yet.
+New features planned for after the bug fixes, using the same format and rules as the [README](../README.md). Finished tasks are marked ✅ DONE.
 
 **When to start:** after the first release (Task 5.2). Phase 6 can start sooner, once Phase 1 and each task's dependencies are done.
 
@@ -391,18 +391,18 @@ Make the app faster and nicer to use.
 
 ---
 
-## Phase 12: White Labelling — ⬜ TODO
+## Phase 12: White Labelling — 🔄 IN PROGRESS
 Turn the app into a product that any beauty parlour can use under its own name, logo and colours.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 12 task by task (12.1 → 12.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 12.1: Brand settings foundation** *(Depends on: 1.1)* — ⬜ TODO
+* **Task 12.1: Brand settings foundation** *(Depends on: 1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 12.1 (subtasks 12.1.1–12.1.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.1.1: Create one source for branding
+  * [x] ✅ DONE 12.1.1: Create one source for branding
     * *Prompt:* "Hold the name, tagline, logo, colours and contact details in one brand model loaded from settings before the first screen shows. Use neutral defaults that belong to no parlour. Update 12.1.1 status."
-  * [ ] ⬜ TODO 12.1.2: Protect the existing parlour's branding
+  * [x] ✅ DONE 12.1.2: Protect the existing parlour's branding
     * *Prompt:* "Before changing any default, write 'Priyanka Beauty Parlour' and the current colours into settings on existing installs, because the name may only exist as a default in code. Test an upgrade from the current version and a restore of an old backup. Update 12.1.2 status."
-  * [ ] ⬜ TODO 12.1.3: Remove hardcoded names
+  * [x] ✅ DONE 12.1.3: Remove hardcoded names
     * *Prompt:* "Replace the fixed name in app.dart, splash_screen.dart, settings_provider.dart and settings_screen.dart, and the fixed 'Beauty Parlour' share subjects in whatsapp_share.dart and backup_restore_screen.dart. Task 12.7 covers the Android app name. Update 12.1.3 status."
 
 * **Task 12.2: Changeable theme** *(Depends on: 12.1, 14.2)* — ⬜ TODO

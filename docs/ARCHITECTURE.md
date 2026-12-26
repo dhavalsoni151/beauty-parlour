@@ -47,7 +47,7 @@ Tapping an appointment notification sets `NotificationService.tappedAppointment`
 
 | Provider | Responsibility |
 | --- | --- |
-| `SettingsProvider` | Parlour details, payment QR image and PIN |
+| `SettingsProvider` | The parlour's branding (`Brand`), payment QR image and PIN |
 | `AppLockProvider` | Whether the app is locked now (memory only) |
 | `CustomerProvider` | Customers and search |
 | `CategoryProvider`, `ServiceProvider` | Service catalogue (both in `category_provider.dart`) |

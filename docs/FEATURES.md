@@ -95,6 +95,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 ## Settings and PIN lock
 
 - Settings hold the parlour name, owner, phone, address and a payment QR image shown while billing.
+- A new install has neutral branding: "My Beauty Parlour" and a plain icon. Phones that used the app before branding was added keep the Priyanka Beauty Parlour name, logo and colours, and so do backups made then.
 - The optional PIN has 4 digits. It is requested when the app starts and whenever it returns from the background.
 - After 5 wrong PINs, each further attempt has to wait: 30 seconds at first, doubling up to 15 minutes. Closing the app doesn't reset this.
 - There is no PIN recovery. The PIN belongs to the phone: it isn't in backups, and a restore never changes it.

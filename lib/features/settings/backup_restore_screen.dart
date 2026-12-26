@@ -250,7 +250,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       // Share file
       final result = await SharePlus.instance.share(ShareParams(
         files: [XFile(file.path)],
-        subject: 'Beauty Parlour Backup',
+        subject: '${settings.parlourName} Backup',
         text: 'Backup created on ${now.day}/${now.month}/${now.year}',
       ));
       if (result.status == ShareResultStatus.dismissed) {
