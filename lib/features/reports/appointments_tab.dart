@@ -30,7 +30,7 @@ class AppointmentsTab extends StatelessWidget {
                 title: 'Total Appointments',
                 value: '$total',
                 icon: Icons.event_rounded,
-                color: AppColors.primary,
+                color: context.brandColor,
               ),
             ),
             const SizedBox(width: 12),

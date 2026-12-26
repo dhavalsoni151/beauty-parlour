@@ -54,7 +54,7 @@ class PaymentStep extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
+                    color: context.brandTint,
                     borderRadius: BorderRadius.circular(AppRadius.medium),
                   ),
                   child: Column(
@@ -116,7 +116,7 @@ class PaymentStep extends StatelessWidget {
                           ),
                           Text(
                             AppFormatters.formatCurrency(bill.total),
-                            style: AppText.title.copyWith(color: AppColors.primary),
+                            style: AppText.title.copyWith(color: context.brandColor),
                           ),
                         ],
                       ),
@@ -405,7 +405,7 @@ class _VisitDate extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.event_rounded, size: 20, color: AppColors.primary),
+            Icon(Icons.event_rounded, size: 20, color: context.brandColor),
             const SizedBox(width: 12),
             const Text(
               'Visit Date',
@@ -449,9 +449,9 @@ class _PaymentMethodSelector extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primary : Colors.white,
+              color: isSelected ? context.brandColor : Colors.white,
               borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider),
+              border: Border.all(color: isSelected ? context.brandColor : AppColors.divider),
             ),
             child: Text(
               m.label,

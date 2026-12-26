@@ -258,11 +258,11 @@ class _CategoryCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: category.isActive ? AppColors.primaryContainer : AppColors.divider,
+              color: category.isActive ? context.brandTint : AppColors.divider,
               borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
             child: Icon(Icons.spa_rounded,
-              color: category.isActive ? AppColors.primary : AppColors.textSecondary),
+              color: category.isActive ? context.brandColor : AppColors.textSecondary),
           ),
           const SizedBox(width: 12),
           Expanded(

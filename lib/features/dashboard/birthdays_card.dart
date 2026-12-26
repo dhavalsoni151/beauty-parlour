@@ -68,7 +68,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
         children: [
           Row(
             children: [
-              const Icon(Icons.cake_rounded, color: AppColors.primary),
+              Icon(Icons.cake_rounded, color: context.brandColor),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Birthdays',

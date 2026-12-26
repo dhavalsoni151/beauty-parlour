@@ -26,7 +26,7 @@ class SalesTargetCard extends StatelessWidget {
       );
     }
     final reached = sales >= target;
-    final color = reached ? AppColors.success : AppColors.primary;
+    final color = reached ? AppColors.success : context.brandColor;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -61,7 +61,7 @@ class SalesTargetCard extends StatelessWidget {
               value: (sales / target).clamp(0.0, 1.0),
               minHeight: 8,
               color: color,
-              backgroundColor: AppColors.primaryContainer,
+              backgroundColor: context.brandTint,
             ),
           ),
           const SizedBox(height: 8),

@@ -35,9 +35,9 @@ class BirthdaysTab extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isToday ? AppColors.primaryContainer : Colors.white,
+                color: isToday ? context.brandTint : Colors.white,
                 borderRadius: BorderRadius.circular(AppRadius.medium),
-                border: Border.all(color: isToday ? AppColors.primary : AppColors.divider),
+                border: Border.all(color: isToday ? context.brandColor : AppColors.divider),
               ),
               child: Row(
                 children: [
@@ -49,7 +49,7 @@ class BirthdaysTab extends StatelessWidget {
                       children: [
                         Text(
                           '${b['name']}',
-                          style: AppText.row.copyWith(color: isToday ? AppColors.primary : AppColors.textPrimary),
+                          style: AppText.row.copyWith(color: isToday ? context.brandColor : AppColors.textPrimary),
                         ),
                         if (b['phone'] != null && b['phone'].toString().isNotEmpty)
                           Text(
@@ -64,13 +64,13 @@ class BirthdaysTab extends StatelessWidget {
                     children: [
                       Text(
                         _formatMmdd(mmdd),
-                        style: AppText.row.copyWith(color: isToday ? AppColors.primary : AppColors.textSecondary),
+                        style: AppText.row.copyWith(color: isToday ? context.brandColor : AppColors.textSecondary),
                       ),
                       if (isToday)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            color: context.brandColor,
                             borderRadius: BorderRadius.circular(AppRadius.small),
                           ),
                           child: Text(

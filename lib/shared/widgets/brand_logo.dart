@@ -11,7 +11,7 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = Icon(Icons.spa_rounded, size: iconSize, color: AppColors.primary);
+    final icon = Icon(Icons.spa_rounded, size: iconSize, color: context.brandColor);
     final asset = brand.logoAsset;
     if (asset == null) return Center(child: icon);
     return Image.asset(asset, fit: BoxFit.contain, errorBuilder: (_, _, _) => icon);

@@ -134,13 +134,13 @@ class _CustomerStepState extends State<CustomerStep> {
                               ),
                               Container(
                                 padding: const EdgeInsets.all(8),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primaryContainer,
+                                decoration: BoxDecoration(
+                                  color: context.brandTint,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.chevron_right_rounded,
-                                  color: AppColors.primary,
+                                  color: context.brandColor,
                                   size: 18,
                                 ),
                               ),

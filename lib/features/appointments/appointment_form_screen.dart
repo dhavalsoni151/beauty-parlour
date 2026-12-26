@@ -652,7 +652,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           ),
           const SizedBox(height: 8),
           _packageSummaryRow('Actual Service Amount', normalTotal, strike: true),
-          _packageSummaryRow('Package Price', packageAmount, color: AppColors.primary, bold: true),
+          _packageSummaryRow('Package Price', packageAmount, color: context.brandColor, bold: true),
           _packageSummaryRow('Package Discount', discount, color: AppColors.success),
         ],
       ),
@@ -1114,7 +1114,7 @@ class _PickerTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.primary),
+            Icon(icon, color: context.brandColor),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

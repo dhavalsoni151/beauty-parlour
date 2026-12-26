@@ -42,8 +42,8 @@ class PinPad extends StatelessWidget {
               height: 16,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: filled ? AppColors.primary : Colors.transparent,
-                border: Border.all(color: AppColors.primary, width: 2),
+                color: filled ? context.brandColor : Colors.transparent,
+                border: Border.all(color: context.brandColor, width: 2),
               ),
             );
           }),

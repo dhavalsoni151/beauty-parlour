@@ -119,7 +119,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ..._group('Customers', [
           for (final c in results.customers)
             ListTile(
-              leading: const Icon(Icons.person_rounded, color: AppColors.primary),
+              leading: Icon(Icons.person_rounded, color: context.brandColor),
               title: Text(c.name),
               subtitle: _details([c.phone, if (!c.isActive) 'Inactive']),
               onTap: () => _open('/customer/${c.id}/profile'),

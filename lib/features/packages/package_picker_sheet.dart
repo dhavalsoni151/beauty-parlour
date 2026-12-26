@@ -102,9 +102,9 @@ class _PackageTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.primaryContainer.withValues(alpha: 0.4),
+          color: context.brandTint.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+          border: Border.all(color: context.brandColor.withValues(alpha: 0.25)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,7 +125,7 @@ class _PackageTile extends StatelessWidget {
                 const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: 8),
                 Text(AppFormatters.formatCurrency(package.packagePrice),
-                  style: AppText.heading.copyWith(color: AppColors.primary)),
+                  style: AppText.heading.copyWith(color: context.brandColor)),
               ],
             ),
             const SizedBox(height: 4),

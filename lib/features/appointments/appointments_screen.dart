@@ -117,7 +117,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           }
 
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.brandColor,
             onRefresh: _loadAppointments,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -153,7 +153,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (provider.isLoading)
-                  const LinearProgressIndicator(color: AppColors.primary)
+                  LinearProgressIndicator(color: context.brandColor)
                 else if (provider.loadFailed)
                   LoadError(onRetry: provider.retry)
                 else if (_view != _View.list)
@@ -259,7 +259,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
           children: [
             Text(
               AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate)),
-              style: AppText.row.copyWith(color: AppColors.primary),
+              style: AppText.row.copyWith(color: context.brandColor),
             ),
             const SizedBox(height: 8),
             _AppointmentCard(appointment: appointment, onActionComplete: () async {}),
@@ -403,7 +403,7 @@ class _TimeGroup extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               time,
-              style: AppText.row.copyWith(color: AppColors.primary),
+              style: AppText.row.copyWith(color: context.brandColor),
             ),
           ),
           ...appointments.map((appointment) => Padding(
@@ -446,10 +446,10 @@ class _AppointmentCard extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.primaryContainer,
+              color: context.brandTint,
               borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
-            child: const Icon(Icons.event_available_rounded, color: AppColors.primary),
+            child: Icon(Icons.event_available_rounded, color: context.brandColor),
           ),
           const SizedBox(width: 12),
           Expanded(

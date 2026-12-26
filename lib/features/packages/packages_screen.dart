@@ -107,7 +107,7 @@ class _PackageCard extends StatelessWidget {
                   style: AppText.body.copyWith(decoration: TextDecoration.lineThrough)),
                 const SizedBox(width: 8),
                 Text(AppFormatters.formatCurrency(package.packagePrice),
-                  style: AppText.heading.copyWith(color: AppColors.primary)),
+                  style: AppText.heading.copyWith(color: context.brandColor)),
                 const Spacer(),
                 Text('Save ${AppFormatters.formatCurrency(package.discount)}',
                   style: AppText.labelStrong.copyWith(color: AppColors.success)),
@@ -144,7 +144,7 @@ class _PackageCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.share_rounded, color: AppColors.primary, size: 20),
+                  icon: Icon(Icons.share_rounded, color: context.brandColor, size: 20),
                   tooltip: 'Share on WhatsApp',
                   onPressed: () => _share(context),
                 ),

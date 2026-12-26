@@ -150,6 +150,12 @@ Open **Reports**, then **Busy Times**. It shows which days have the most visits 
 1. Open **Reports**, then **Customers**, and tap **Lost Regular Customers**. These people came regularly and have stopped.
 2. Tap **Send** next to a name, check the message and share it.
 
+## Choose your parlour's colour
+
+1. In **Settings**, tap **Branding**.
+2. Tap a colour, or tap **Your Own** and move the sliders or type a colour code. The preview at the top changes as you go.
+3. Tap **Save Branding**.
+
 ## Hide what you don't use
 
 Open **Settings** and scroll to **Features**. Turn off anything you don't use, such as **Packages**. Your records are kept, and you can turn it on again at any time.

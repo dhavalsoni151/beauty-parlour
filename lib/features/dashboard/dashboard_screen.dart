@@ -95,7 +95,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       body: Consumer2<DashboardProvider, SettingsProvider>(
         builder: (context, dash, settings, _) {
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.brandColor,
             onRefresh: () async {
               await dash.loadDashboard();
               if (context.mounted) {
@@ -139,8 +139,8 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
 
         return FlexibleSpaceBar(
           background: Container(
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
+            decoration: BoxDecoration(
+              color: context.brandColor,
             ),
             child: SafeArea(
               child: Padding(
@@ -280,7 +280,7 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      ('New Visit', Icons.add_circle_rounded, AppColors.primary, () => _openAndRefresh(context, '/new-visit')),
+      ('New Visit', Icons.add_circle_rounded, context.brandColor, () => _openAndRefresh(context, '/new-visit')),
       ('Customer', Icons.person_add_rounded, AppColors.textSecondary, () => _openAndRefresh(context, '/customer/new')),
       if (context.shows(AppFeature.expenses))
         ('Expense', Icons.receipt_rounded, AppColors.warning, () => _openAndRefresh(context, '/expenses')),
@@ -378,7 +378,7 @@ class _TodayStats extends StatelessWidget {
         title: 'Customers',
         value: '${stats['visit_count'] ?? 0}',
         icon: Icons.people_rounded,
-        color: AppColors.primary,
+        color: context.brandColor,
         subtitle: 'visits today',
       ),
       StatCard(
@@ -405,7 +405,7 @@ class _MonthStats extends StatelessWidget {
         title: 'Net Sales',
         value: AppFormatters.formatCurrency((stats['net_sales'] as num? ?? 0).toDouble()),
         icon: Icons.store_rounded,
-        color: AppColors.primary,
+        color: context.brandColor,
       ),
       StatCard(
         title: 'Collections',
@@ -464,7 +464,7 @@ class _PackageStats extends StatelessWidget {
               title: 'Package Revenue',
               value: AppFormatters.formatCurrency((stats['package_revenue'] as num? ?? 0).toDouble()),
               icon: Icons.account_balance_wallet_rounded,
-              color: AppColors.primary,
+              color: context.brandColor,
             )),
           ],
         ),
@@ -563,13 +563,13 @@ class _SalesTrendChart extends StatelessWidget {
                   LineChartBarData(
                     spots: spots,
                     isCurved: true,
-                    color: AppColors.primary,
+                    color: context.brandColor,
                     barWidth: 2.5,
                     dotData: FlDotData(show: spots.length <= 10),
                     belowBarData: BarAreaData(
                       show: true,
                       gradient: LinearGradient(
-                        colors: [AppColors.primary.withValues(alpha: 0.3), AppColors.primary.withValues(alpha: 0)],
+                        colors: [context.brandColor.withValues(alpha: 0.3), context.brandColor.withValues(alpha: 0)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -814,7 +814,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
             children: [
               Expanded(child: _reminderBucket('Due Now', '$_dueNow', AppColors.textSecondary)),
               const SizedBox(width: 8),
-              Expanded(child: _reminderBucket('Last 25+ Days', '$c25', AppColors.primary)),
+              Expanded(child: _reminderBucket('Last 25+ Days', '$c25', context.brandColor)),
               const SizedBox(width: 8),
               Expanded(child: _reminderBucket('Last 60+ Days', '$c60', AppColors.warning)),
               const SizedBox(width: 8),
@@ -909,11 +909,11 @@ class _MonthlyAnniversaryRemindersCardState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.event_repeat_rounded, color: AppColors.primary),
-              SizedBox(width: 8),
-              Expanded(
+              Icon(Icons.event_repeat_rounded, color: context.brandColor),
+              const SizedBox(width: 8),
+              const Expanded(
                 child: Text('Monthly Reminders (Same Date Last Month)',
                     style: AppText.heading),
               ),
@@ -985,7 +985,7 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.event_note_rounded, color: AppColors.primary),
+                  Icon(Icons.event_note_rounded, color: context.brandColor),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
@@ -1020,8 +1020,8 @@ class _UpcomingAppointmentsSection extends StatelessWidget {
                             width: 10,
                             height: 10,
                             margin: const EdgeInsets.only(top: 8),
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
+                            decoration: BoxDecoration(
+                              color: context.brandColor,
                               shape: BoxShape.circle,
                             ),
                           ),

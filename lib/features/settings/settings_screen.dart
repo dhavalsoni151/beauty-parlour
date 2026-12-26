@@ -114,6 +114,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 24),
 
+            _buildSectionTitle('Appearance'),
+            const SizedBox(height: 12),
+            _buildCard([
+              _buildMenuTile(
+                Icons.palette_rounded, 'Branding',
+                'The colour of buttons, links and printed documents',
+                AppColors.textSecondary, () => context.push('/branding')),
+            ]),
+            const SizedBox(height: 16),
+
             // Messages
             _buildSectionTitle('Messages'),
             const SizedBox(height: 12),
@@ -174,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   settings.upiId.isEmpty
                       ? 'Set it to show customers a code with the amount filled in'
                       : settings.upiId,
-                  AppColors.primary, () => showUpiIdDialog(context)),
+                  context.brandColor, () => showUpiIdDialog(context)),
                 const Divider(height: 20),
                 Text(
                   settings.upiId.isEmpty
@@ -251,7 +261,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: settings.shows(feature),
-                    activeThumbColor: AppColors.primary,
+                    activeThumbColor: context.brandColor,
                     title: Text(feature.label,
                         style: AppText.row),
                     subtitle: Text(feature.description,
@@ -294,7 +304,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: settings.isPinEnabled,
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: context.brandColor,
                   title: const Text('App PIN Lock',
                       style: AppText.row),
                   subtitle: const Text('Require a PIN every time the app is opened',
@@ -306,13 +316,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildMenuTile(
                     Icons.password_rounded, 'Change PIN',
                     'Set a new app-unlock PIN',
-                    AppColors.primary, () => context.push('/pin-setup')),
+                    context.brandColor, () => context.push('/pin-setup')),
                 ],
                 const Divider(height: 20),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: settings.widgetShowsNames,
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: context.brandColor,
                   title: const Text('Names on the Home Screen Widget',
                       style: AppText.row),
                   subtitle: const Text("Show customers' names with today's appointments, where anyone can see them",

@@ -6,6 +6,7 @@ import '../models/brand.dart';
 import '../models/message_template.dart';
 import '../models/setup_step.dart';
 import '../models/visit_models.dart';
+import '../theme/brand_colours.dart';
 import '../utils/pin_hash.dart';
 
 class SettingsProvider extends ChangeNotifier {
@@ -242,6 +243,9 @@ class SettingsProvider extends ChangeNotifier {
     await _settingsDao.deleteSetting(key);
     _settings.remove(key);
   }
+
+  Future<void> setBrandColour(Color color) =>
+      updateSetting('brand_primary', BrandColour.codeOf(color));
 
   Future<void> loadSettings() async {
     _settings = await _settingsDao.getSettings();

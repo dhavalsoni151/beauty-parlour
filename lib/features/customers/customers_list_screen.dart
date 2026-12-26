@@ -97,7 +97,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                   );
                 }
                 return RefreshIndicator(
-                  color: AppColors.primary,
+                  color: context.brandColor,
                   onRefresh: _loadCustomers,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
@@ -181,7 +181,7 @@ class _CustomerCard extends StatelessWidget {
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.add_circle_rounded, color: AppColors.primary),
+                  icon: Icon(Icons.add_circle_rounded, color: context.brandColor),
                   onPressed: () => context.push('/new-visit?customerId=${customer.id}'),
                   tooltip: 'New Visit',
                   visualDensity: VisualDensity.compact,

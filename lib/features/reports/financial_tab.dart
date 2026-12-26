@@ -96,7 +96,7 @@ class FinancialTab extends StatelessWidget {
                 title: 'Total Bills',
                 value: '${summary['visit_count'] ?? 0}',
                 icon: Icons.receipt_rounded,
-                color: AppColors.primary,
+                color: context.brandColor,
               ),
             ),
             const SizedBox(width: 12),

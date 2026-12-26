@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/models/brand.dart';
+import '../../core/theme/app_theme.dart';
 
 /// The parlour's name, logo and colour, and the fonts, for the app's PDFs. The
 /// fonts come from the app's assets, because the ones every PDF reader has
@@ -29,7 +30,8 @@ class BrandPdf {
 
   static const small = pw.TextStyle(fontSize: 9, color: PdfColors.grey700);
 
-  PdfColor get colour => PdfColor.fromInt(brand.primary);
+  PdfColor get colour =>
+      PdfColor.fromInt(BrandPalette.of(Color(brand.primary)).color.toARGB32());
 
   /// Lays [content] out under the parlour's details and [title], over as many
   /// pages as it needs.

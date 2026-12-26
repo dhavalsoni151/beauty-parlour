@@ -102,8 +102,8 @@ class _SetupScreenState extends State<SetupScreen> {
                   preferredSize: const Size.fromHeight(4),
                   child: LinearProgressIndicator(
                     value: _step.index / (SetupStep.values.length - 1),
-                    color: AppColors.primary,
-                    backgroundColor: AppColors.primaryContainer,
+                    color: context.brandColor,
+                    backgroundColor: context.brandTint,
                   ),
                 ),
               ),
@@ -133,7 +133,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   List<Widget> _welcome() => [
         const SizedBox(height: 48),
-        const Icon(Icons.spa_rounded, size: 72, color: AppColors.primary),
+        Icon(Icons.spa_rounded, size: 72, color: context.brandColor),
         const SizedBox(height: 24),
         ..._heading('Welcome', 'Keep your customers, appointments and bills in one place. '
             'It works without the internet.'),
@@ -274,7 +274,7 @@ class _Choice extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         child: ListTile(
           contentPadding: const EdgeInsets.all(16),
-          leading: Icon(icon, size: 32, color: AppColors.primary),
+          leading: Icon(icon, size: 32, color: context.brandColor),
           title: Text(title, style: AppText.row),
           subtitle: Text(text),
           trailing: const Icon(Icons.chevron_right_rounded),
@@ -293,7 +293,7 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary),
+          Icon(icon, color: context.brandColor),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

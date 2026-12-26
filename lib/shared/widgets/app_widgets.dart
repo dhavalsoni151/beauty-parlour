@@ -95,7 +95,7 @@ class SectionHeader extends StatelessWidget {
         if (action != null)
           TextButton(
             onPressed: onAction,
-            child: Text(action!, style: AppText.body.copyWith(color: AppColors.primary)),
+            child: Text(action!, style: AppText.body.copyWith(color: context.brandColor)),
           ),
       ],
     );
@@ -240,7 +240,7 @@ class ConfirmDialog extends StatelessWidget {
         ElevatedButton(
           onPressed: onConfirm,
           style: ElevatedButton.styleFrom(
-            backgroundColor: confirmColor ?? AppColors.primary,
+            backgroundColor: confirmColor ?? context.brandColor,
           ),
           child: Text(confirmLabel),
         ),
@@ -322,7 +322,7 @@ class _DateRangeSelectorState extends State<DateRangeSelector> {
       lastDate: now,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppColors.primary),
+          colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: context.brandColor),
         ),
         child: child!,
       ),

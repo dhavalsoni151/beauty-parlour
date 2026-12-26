@@ -7,6 +7,7 @@ The app's style is **clean and calm** (Q20): white space, clear numbers, and the
 ## In the code
 
 * Colours, text styles, corners and spacing are in `lib/core/theme/app_theme.dart`: `AppColors`, `AppText`, `AppRadius` and `AppSpace`.
+* The parlour's colour is `context.brandColor`, and its pale version `context.brandTint`. `BrandPalette` darkens a colour that is too light for white text. The secondary and accent colours stored for the first parlour are kept but no longer shown, because this style uses one brand colour.
 * Shared components are in `lib/shared/widgets/design.dart`: cards, rows, figures, notices, statuses, initials, sheets and the bottom action bar. Buttons, chips and fields get their look from the theme.
 * To see every component, open **Settings → Design Preview** in a debug build.
 * `test/design_test.dart` fails when a screen sets its own font size, corner size, colour or shadow, when a text colour is hard to read, or when a component doesn't fit a small phone with 200% text. Printed documents and payment codes are left out.
