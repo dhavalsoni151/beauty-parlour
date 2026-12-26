@@ -64,9 +64,9 @@ Thank you,
     final suppressRaw = await _settingsDao.getSetting('reminder_suppress_days');
     _suppressWithinDays = int.tryParse(suppressRaw ?? '') ?? 15;
     final template = await _settingsDao.getSetting('reminder_message_template');
-    if (template != null && template.trim().isNotEmpty) {
-      _messageTemplate = template;
-    }
+    _messageTemplate = template != null && template.trim().isNotEmpty
+        ? template
+        : defaultTemplate;
     notifyListeners();
   }
 

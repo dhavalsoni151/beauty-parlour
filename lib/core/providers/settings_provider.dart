@@ -37,6 +37,34 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ── Backup reminder ──────────────────────────────────────────────────────
+
+  static const Duration backupReminderAfter = Duration(days: 7);
+  static const Duration _backupSnooze = Duration(days: 1);
+
+  /// When the data was last shared as a backup, or null if never.
+  DateTime? get lastBackupAt =>
+      DateTime.tryParse(_settings['last_backup_at'] ?? '');
+
+  Future<void> recordBackup(DateTime exportedAt) =>
+      updateSetting('last_backup_at', exportedAt.toIso8601String());
+
+  /// Hides the reminder until tomorrow.
+  Future<void> snoozeBackupReminder({DateTime? now}) => updateSetting(
+      'backup_reminder_snoozed_until',
+      (now ?? DateTime.now()).add(_backupSnooze).toIso8601String());
+
+  /// True when the last backup is more than [backupReminderAfter] old, or was
+  /// never made. Callers should first check that there is data worth saving.
+  bool isBackupDue({DateTime? now}) {
+    final at = now ?? DateTime.now();
+    final snoozedUntil =
+        DateTime.tryParse(_settings['backup_reminder_snoozed_until'] ?? '');
+    if (snoozedUntil != null && at.isBefore(snoozedUntil)) return false;
+    final last = lastBackupAt;
+    return last == null || at.difference(last) > backupReminderAfter;
+  }
+
   // ── App PIN lock ─────────────────────────────────────────────────────────
 
   bool get isPinEnabled => _settings['pin_enabled'] == 'true' && hasPin;

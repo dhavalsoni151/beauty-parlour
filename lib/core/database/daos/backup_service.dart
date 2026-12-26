@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../app_database.dart';
 import '../migration_mapping.dart';
+import 'db_exceptions.dart';
 
 /// Handles JSON backup/export and restore/import. JSON is used ONLY here (for
 /// backup and migration) — never as the live store.
@@ -11,6 +12,9 @@ import '../migration_mapping.dart';
 ///   • Legacy flat schema (no service types) is routed through the same
 ///     Category→ServiceType migration mapping used for the sqflite upgrade path,
 ///     producing a [MigrationReport].
+///
+/// Every import is checked by [validate] BEFORE any existing data is cleared,
+/// and runs in one transaction, so a bad file leaves the database unchanged.
 class BackupService {
   static const int schemaVersion = AppDatabase.schemaVersion;
 
@@ -34,6 +38,82 @@ class BackupService {
     'reminders',
   ];
 
+  /// Tables present in every backup format this app has produced. A file
+  /// without them is not one of our backups.
+  static const List<String> _requiredTables = [
+    'customers',
+    'categories',
+    'services',
+    'visits',
+    'visit_services',
+    'payments',
+  ];
+
+  /// Checks that [decoded] (the result of `jsonDecode`) is a backup this
+  /// version can restore. Throws [BackupException] with a message that can be
+  /// shown to the user; never touches the database.
+  static BackupSummary validate(Object? decoded) {
+    if (decoded is! Map<String, dynamic>) {
+      throw const BackupException('This file is not a Beauty Parlour backup.');
+    }
+    if (decoded['format'] == 'firestore-v1') {
+      throw const BackupException(
+          'This backup was made by an old online version of the app and '
+          'cannot be restored here.');
+    }
+
+    for (final key in const ['schemaVersion', 'version']) {
+      final version = decoded[key];
+      if (version is num && version > schemaVersion) {
+        throw const BackupException(
+            'This backup was made by a newer version of the app. '
+            'Update the app, then try again.');
+      }
+    }
+
+    final missing =
+        _requiredTables.where((t) => !decoded.containsKey(t)).toList();
+    if (missing.length == _requiredTables.length) {
+      throw const BackupException('This file is not a Beauty Parlour backup.');
+    }
+    if (missing.isNotEmpty) {
+      throw BackupException(
+          'This backup is incomplete. Missing: ${missing.join(', ')}.');
+    }
+
+    for (final table in _tables) {
+      final rows = decoded[table];
+      if (rows == null && !_requiredTables.contains(table)) continue;
+      if (rows is! List || rows.any((row) => row is! Map<String, dynamic>)) {
+        throw BackupException(
+            'This backup is damaged. The "$table" section cannot be read.');
+      }
+    }
+
+    final hasRecords =
+        _tables.any((t) => t != 'settings' && _len(decoded[t]) > 0);
+    if (!hasRecords) {
+      throw const BackupException('This backup is empty. There is nothing to restore.');
+    }
+
+    return BackupSummary(
+      exportedAt: DateTime.tryParse('${decoded['exported_at']}'),
+      customers: _len(decoded['customers']),
+      visits: _len(decoded['visits']),
+    );
+  }
+
+  /// True when there is anything besides settings in the database.
+  Future<bool> hasRecords() async {
+    final db = await AppDatabase.instance.database;
+    for (final table in _tables) {
+      if (table == 'settings') continue;
+      final rows = await db.query(table, columns: ['1'], limit: 1);
+      if (rows.isNotEmpty) return true;
+    }
+    return false;
+  }
+
   Future<Map<String, dynamic>> exportAllData() async {
     final db = await AppDatabase.instance.database;
     final data = <String, dynamic>{
@@ -55,11 +135,29 @@ class BackupService {
 
   /// Restores from a backup. Returns a [MigrationReport] describing the result
   /// (for legacy backups it includes flagged records and reconciliation).
-  Future<MigrationReport> importData(Map<String, dynamic> data) async {
-    if (_isNewSchema(data)) {
-      return _restoreNewSchema(data);
+  /// Throws [BackupException] if the file is not a usable backup.
+  ///
+  /// [fromSafetyCopy] is true when undoing a restore: the settings in that copy
+  /// already hold the correct last backup date, so it is left alone.
+  Future<MigrationReport> importData(
+    Map<String, dynamic> data, {
+    bool fromSafetyCopy = false,
+  }) async {
+    final summary = validate(data);
+    final exportedAt = summary.exportedAt;
+    if (!fromSafetyCopy && exportedAt != null) {
+      // The restored data is, by definition, backed up as of its export date.
+      data = {
+        ...data,
+        'settings': [
+          ..._rows(data['settings']).where((r) => r['key'] != 'last_backup_at'),
+          {'key': 'last_backup_at', 'value': exportedAt.toIso8601String()},
+        ],
+      };
     }
-    return migrateLegacyJson(data);
+    return _isNewSchema(data)
+        ? _restoreNewSchema(data)
+        : _migrateLegacyJson(data);
   }
 
   Future<void> _clearAll(Transaction txn) async {
@@ -106,7 +204,7 @@ class BackupService {
   /// Transforms legacy flat-schema JSON into the normalized schema, fixing the
   /// Category→ServiceType hierarchy while preserving ids, prices, bills,
   /// discounts, payments, expenses and the ORIGINAL visit_services snapshots.
-  Future<MigrationReport> migrateLegacyJson(Map<String, dynamic> data) async {
+  Future<MigrationReport> _migrateLegacyJson(Map<String, dynamic> data) async {
     final db = await AppDatabase.instance.database;
     final report = MigrationReport();
     final now = DateTime.now().toIso8601String();
@@ -342,6 +440,18 @@ class BackupService {
       sum(data['expenses'], 'amount'),
     );
   }
+}
+
+/// What a backup file contains, for the confirmation shown before restoring.
+class BackupSummary {
+  final DateTime? exportedAt;
+  final int customers;
+  final int visits;
+  const BackupSummary({
+    required this.exportedAt,
+    required this.customers,
+    required this.visits,
+  });
 }
 
 class _CategoryTarget {

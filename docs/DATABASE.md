@@ -49,7 +49,7 @@ Things to know:
 
 ### Settings keys
 
-`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `pending_migration_report`
+`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `pending_migration_report`, `last_backup_at`, `backup_reminder_snoozed_until`
 
 ## Schema history
 
@@ -77,8 +77,18 @@ New installs and upgrades follow different code paths, so both must be updated:
 
 A backup is one JSON file containing `schemaVersion`, `exported_at` and one array per table, named `beauty_parlour_backup_YYYYMMDD_HHMM.json`.
 
-Restoring **replaces all data** in a single transaction. Files with `schemaVersion` 2 or higher, or a service types list, are loaded directly. Any other file is treated as the old format and converted.
+Restoring **replaces all data**, in this order:
+
+1. The file is checked. Unrelated, incomplete, damaged or empty files are refused, as are backups from a newer schema version or from the old Firestore version.
+2. The user sees the backup's date and size and confirms.
+3. A safety copy of the current data is saved in the app's private storage. If that fails, the restore stops. The newest three copies are kept.
+4. The data is replaced in a single transaction, so a failure changes nothing.
+5. Cached data is reloaded and appointment notifications are rescheduled.
+
+**Undo Last Restore** on the backup screen restores the newest safety copy. Safety copies are lost if the app is uninstalled, so they don't replace real backups.
+
+Files with `schemaVersion` 2 or higher, or a service types list, are loaded directly. Older files are converted.
 
 - Backups are not encrypted. They contain customer details and the PIN hash, so store them privately.
 - The payment QR image is not included; only its file path is.
-- Read the restore warnings in [Known issues](KNOWN_ISSUES.md) first.
+- The home screen asks for a backup when the last one is more than 7 days old. **Later** hides this for a day.

@@ -16,6 +16,7 @@ import '../../core/providers/reminder_provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
+import '../settings/backup_reminder_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -196,6 +197,8 @@ Widget _buildAppBar(BuildContext context, SettingsProvider settings) {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const BackupReminderCard(),
+
           // Quick actions
           _QuickActions(),
           const SizedBox(height: 20),

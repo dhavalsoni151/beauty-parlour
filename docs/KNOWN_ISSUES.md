@@ -8,13 +8,12 @@ Reviewed against `dev` at commit `4f0b0bb` on 26 December 2026. Remove an entry 
 
 | Issue | Effect | Where | Evidence |
 | --- | --- | --- | --- |
-| Restore accepts any JSON object | An unrelated file **erases all data** and reports success | `backup_service.dart`, `importData` | Reproduced |
 | Editing a written-off visit reopens its balance | The amount counts as both pending and written off | `new_visit_screen.dart`, `_paymentStatus` | Reproduced |
 | A bill can be edited to below the amount paid | The visit's paid total no longer matches its payments | `new_visit_screen.dart`, `_saveVisit` | Reproduced |
 | Release builds use the debug key | CI builds may not install over each other, forcing an uninstall that deletes data | `android/app/build.gradle.kts` | Code review |
 | The PIN is easy to recover | It is an unsalted hash of 4 digits, included in backups, with no limit on attempts | `settings_provider.dart` | Code review |
 
-**Until the restore bug is fixed:** create a new backup before every restore, and check that you picked the right file.
+The restore bug is fixed by Task 1.1. Phones still running an older version can lose all data if the wrong file is restored, so back up first and check the file.
 
 ## Medium priority
 
@@ -22,8 +21,6 @@ Reviewed against `dev` at commit `4f0b0bb` on 26 December 2026. Remove an entry 
 | --- | --- | --- |
 | Payments and write-offs save in two separate steps | A crash between them leaves the wrong balance | `visit_provider.dart` |
 | Collected and profit use the visit date | Money received today for an old visit is missing from today's figures | `report_dao.dart` |
-| Restore doesn't reschedule notifications | Restored appointments have no reminders until edited | `backup_restore_screen.dart` |
-| Restore doesn't reload settings or packages | Old values can show until the app restarts | `backup_restore_screen.dart` |
 | Foreign keys are not enforced | Records can point to rows that no longer exist | `app_database.dart` |
 | Migration errors are ignored | A failed upgrade can go unnoticed | `app_database.dart` |
 | Percentage discounts above 100% are accepted | The stored discount can be larger than the bill | `new_visit_screen.dart`, `_discountAmount` |
