@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 13;
+  static const int schemaVersion = 14;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,9 +75,32 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV13(db);
+    await _createTablesV14(db);
     await _createIndexesV7(db);
   }
+
+  Future<void> _createTablesV14(DatabaseExecutor db) async {
+    await _createTablesV13(db);
+    await _createCashClosings(db);
+  }
+
+  /// One row for each day whose cash was counted, with the figures as they were
+  /// then, so later changes to that day can be noticed.
+  Future<void> _createCashClosings(DatabaseExecutor db) => db.execute('''
+      CREATE TABLE IF NOT EXISTS cash_closings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        closing_date TEXT NOT NULL UNIQUE,
+        opening_cash REAL NOT NULL,
+        cash_received REAL NOT NULL,
+        cash_spent REAL NOT NULL,
+        expected_cash REAL NOT NULL,
+        counted_cash REAL NOT NULL,
+        difference REAL NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_date TEXT,
+        updated_date TEXT
+      )
+    ''');
 
   /// Days until a customer usually needs the service again, if set.
   static const _returnAfter = 'return_after_days INTEGER';
@@ -603,6 +626,9 @@ class AppDatabase {
     }
     if (oldVersion < 13) {
       await _addColumn(db, 'services', _returnAfter);
+    }
+    if (oldVersion < 14) {
+      await _createCashClosings(db);
     }
   }
 

@@ -71,6 +71,17 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 - Bills saved before this rule can contain paise and are not changed. Paying the suggested amount clears them exactly, and editing one that is fully paid keeps it fully paid.
 - Displayed amounts are rounded to whole rupees, except the balance shown when receiving a payment.
 
+## Cash closing
+
+**More → Cash Closing** checks the cash in the drawer against the records of a day. Today or any earlier day can be closed.
+
+- Expected cash = cash at the start of the day + cash payments − cash expenses, rounded to the nearest rupee. Other payment methods don't count, nor do cancelled bills and payments.
+- The start of the day is filled in from the cash counted at the latest closing before it. It can be changed, for example when cash was taken to the bank.
+- A note is required when the counted cash differs from the expected cash.
+- A closing keeps its figures. If a cash payment or expense of that day is added, changed or removed later, the day is marked and shows both figures. Nothing is blocked. Updating the closing clears the mark.
+- A day has one closing, so closing it again replaces the earlier one.
+- Past closings are listed latest first, with differences in red.
+
 ## Reports and dashboard
 
 | Figure | Meaning |

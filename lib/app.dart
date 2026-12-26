@@ -17,6 +17,7 @@ import 'features/services/service_types_screen.dart';
 import 'features/visits/new_visit_screen.dart';
 import 'features/visits/visit_detail_screen.dart';
 import 'features/payments/pending_payments_screen.dart';
+import 'features/cash_closing/cash_closing_screen.dart';
 import 'features/expenses/expenses_screen.dart';
 import 'features/expenses/expense_form_screen.dart';
 import 'features/expenses/expense_categories_screen.dart';
@@ -141,6 +142,11 @@ final GoRouter _router = GoRouter(
       path: '/pending-payments',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PendingPaymentsScreen(),
+    ),
+    GoRoute(
+      path: '/cash-closing',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const CashClosingScreen(),
     ),
     GoRoute(
       path: '/expenses',

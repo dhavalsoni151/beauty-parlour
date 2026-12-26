@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **13**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **14**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -40,6 +40,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals. So must a payment with a `cancelled_date` |
 | `expense_categories`, `expenses` | Spending |
 | `reminders` | Log of reminder actions |
+| `cash_closings` | One row for each closed day: opening, received, spent, expected and counted cash, the difference and a note. The figures are kept as they were at closing |
 
 Things to know:
 
@@ -70,17 +71,18 @@ Things to know:
 | 11 | The first parlour's branding stored in settings, because it was fixed in the app before |
 | 12 | What a reminder was about (`reminders.reminder_type`) |
 | 13 | When a customer usually needs a service again (`services.return_after_days`) |
+| 14 | Daily cash closings (`cash_closings`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV14`, calling `_createTablesV13` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 14`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV15`, calling `_createTablesV14` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 15`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 13. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from version 14. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 

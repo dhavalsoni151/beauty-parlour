@@ -194,6 +194,7 @@ class _MoreNavItem extends StatelessWidget {
       ('Reminders', Icons.notifications_active_rounded, '/reminders', AppColors.secondary),
       ('Expenses', Icons.receipt_long_rounded, '/expenses', AppColors.warning),
       ('Pending', Icons.pending_actions_rounded, '/pending-payments', AppColors.error),
+      ('Cash Closing', Icons.point_of_sale_rounded, '/cash-closing', AppColors.success),
       ('Settings', Icons.settings_rounded, '/settings', AppColors.textSecondary),
       ('Backup', Icons.cloud_upload_rounded, '/backup-restore', AppColors.info),
     ];
