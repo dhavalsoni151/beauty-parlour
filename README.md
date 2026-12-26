@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 14.4 (Faster billing), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
-**Next Action:** Task 14.5 (the other screens), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
+**Last Completed:** Task 14.5 (The other screens), merged into `dev`. The app was tried on an Android 17 emulator with sample data, but not on a real phone yet
+**Next Action:** Task 14.6 (Feedback & motion), then other tasks. Task 13.3.1 waits for the owner's review of the common services. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, as does Task 9.2, Task 9.3 needs the reward rule agreed, Task 7.7 needs Q13, and Task 8.2 needs approval of a camera package and a backup format for photos
 
 ---
 
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 128 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (374 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 131 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (380 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -169,13 +169,13 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * settings: key (text primary key), value
 
 #### 7. UI / UX & Navigation
-* **Primary Navigation:** Bottom bar with Home, Customers, New Visit, Reports and More
+* **Primary Navigation:** Bottom bar with Home, Bookings, New Visit, Customers and More
 * **Screens:**
-  1. Home: today's and this month's figures, charts, upcoming appointments, customers to remind
+  1. Home: today's money, what needs attention, today's appointments
   2. Customers: list and search, profile, add/edit form
   3. New Visit: three-step billing, also used to edit a bill
   4. Visit Detail: the bill, receive or correct a payment, write off, edit, cancel
-  5. Reports: seven tabs with a date filter
+  5. Reports: up to eight tabs with a date filter, each starting with a summary
   6. Appointments: list, filters, add/edit form
   7. Services: categories, service types and services
   8. Packages: list, add/edit form, sharing
@@ -310,7 +310,7 @@ A task is only ✅ DONE when:
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/6 tasks |
-| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/9 tasks |
+| Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–14 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 

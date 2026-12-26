@@ -54,7 +54,6 @@ void main() {
         (AppColors.success, background),
       ],
       for (final tone in NoticeTone.values) (tone.color, tone.background),
-      for (final color in AppColors.chartColors) (color, white),
     ]) {
       expect(BrandPalette.contrast(text, background), greaterThanOrEqualTo(4.5), reason: '$text on $background');
     }

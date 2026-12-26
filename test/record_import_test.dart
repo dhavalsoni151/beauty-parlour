@@ -187,7 +187,9 @@ Wax,Rica Wax,full arms,1,,
     await openScreen(tester, ImportScreen(pickFile: () async => utf8.encode(file)));
 
     await tester.tap(find.text('Get the Template'));
-    await settleApp(tester);
+    for (var i = 0; i < 40 && shared.isEmpty; i++) {
+      await settleApp(tester);
+    }
     final path = ((shared.single! as Map)['paths'] as List).single as String;
     expect(path, endsWith('Customers-Template.xlsx'));
     expect(Excel.decodeBytes(File(path).readAsBytesSync()).tables.keys, contains('Customers'));
@@ -211,7 +213,9 @@ Wax,Rica Wax,full arms,1,,
     }
     expect((tester.widgetList(find.byType(Text)).cast<Text>()).any((t) => t.data == 'New: 2'), isTrue);
     await tester.tap(find.text('Add 2 customers'));
-    await settleApp(tester);
+    for (var i = 0; i < 40 && find.text('Add 2 customers').evaluate().isNotEmpty; i++) {
+      await settleApp(tester);
+    }
     expect(await tester.runAsync(() => CustomerDao().getAll()), hasLength(2));
     expect(tester.takeException(), isNull);
   });

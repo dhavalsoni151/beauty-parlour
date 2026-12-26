@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 class BirthdaysTab extends StatelessWidget {
   final List<Map<String, dynamic>> birthdays;
@@ -23,67 +25,22 @@ class BirthdaysTab extends StatelessWidget {
             icon: Icons.cake_rounded,
           )
         else ...[
-          const Text(
-            'Birthdays This Month 🎂',
-            style: AppText.row,
+          const SectionHeader(title: 'Birthdays This Month'),
+          const SizedBox(height: AppSpace.s),
+          AppCard(
+            divided: true,
+            children: [
+              for (final b in birthdays)
+                AppRow(
+                  title: '${b['name']}',
+                  subtitle: (b['phone'] as String? ?? '').isEmpty ? null : '${b['phone']}',
+                  trailing: b['mm_dd'] == todayMmdd
+                      ? StatusLabel('Today', Icons.cake_rounded, context.brandColor)
+                      : Text(_formatMmdd(b['mm_dd'] as String? ?? ''), style: AppText.row),
+                  onTap: () => context.push('/customer/${b['id']}/profile'),
+                ),
+            ],
           ),
-          const SizedBox(height: 12),
-          ...birthdays.map((b) {
-            final mmdd = b['mm_dd'] as String? ?? '';
-            final isToday = mmdd == todayMmdd;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isToday ? context.brandTint : Colors.white,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                border: Border.all(color: isToday ? context.brandColor : AppColors.divider),
-              ),
-              child: Row(
-                children: [
-                  const Text('🎂', style: AppText.title),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${b['name']}',
-                          style: AppText.row.copyWith(color: isToday ? context.brandColor : AppColors.textPrimary),
-                        ),
-                        if (b['phone'] != null && b['phone'].toString().isNotEmpty)
-                          Text(
-                            '${b['phone']}',
-                            style: AppText.label,
-                          ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _formatMmdd(mmdd),
-                        style: AppText.row.copyWith(color: isToday ? context.brandColor : AppColors.textSecondary),
-                      ),
-                      if (isToday)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: context.brandColor,
-                            borderRadius: BorderRadius.circular(AppRadius.small),
-                          ),
-                          child: Text(
-                            'TODAY',
-                            style: AppText.labelStrong.copyWith(color: Colors.white),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          }),
         ],
       ],
     );

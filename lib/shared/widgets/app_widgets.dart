@@ -5,41 +5,6 @@ import '../../core/models/appointment_models.dart';
 import '../../core/utils/formatters.dart';
 import 'design.dart';
 
-class StatCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-  final Color color;
-  final String? subtitle;
-  final VoidCallback? onTap;
-
-  const StatCard({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.subtitle,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => AppCard(onTap: onTap, children: [
-        Row(
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: AppSpace.s),
-            Expanded(child: Text(title, style: AppText.label)),
-            if (onTap != null)
-              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textSecondary),
-          ],
-        ),
-        const SizedBox(height: AppSpace.xs),
-        Text(value, style: AppText.title),
-        if (subtitle != null) Text(subtitle!, style: AppText.label),
-      ]);
-}
-
 class PaymentStatusBadge extends StatelessWidget {
   final PaymentStatus status;
 
@@ -283,6 +248,7 @@ class DateRangeSelector extends StatefulWidget {
 
 class _DateRangeSelectorState extends State<DateRangeSelector> {
   late String _selectedLabel;
+  final _selectedKey = GlobalKey();
 
   final _options = [
     'Today', 'Yesterday', 'This Week', 'This Month', 'Last Month', 'This Year', 'Custom'
@@ -292,7 +258,12 @@ class _DateRangeSelectorState extends State<DateRangeSelector> {
   void initState() {
     super.initState();
     _selectedLabel = widget.initialLabel;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _selectRange(_selectedLabel));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _selectRange(_selectedLabel);
+      // The chosen period may be past the edge of a narrow screen.
+      final chip = _selectedKey.currentContext;
+      if (chip != null) Scrollable.ensureVisible(chip, alignment: 0.5);
+    });
   }
 
   void _selectRange(String label) {
@@ -346,6 +317,7 @@ class _DateRangeSelectorState extends State<DateRangeSelector> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilterChip(
+              key: selected ? _selectedKey : null,
               label: Text(label),
               selected: selected,
               onSelected: (_) {

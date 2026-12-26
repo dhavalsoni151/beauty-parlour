@@ -10,6 +10,8 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'price_list.dart';
+import 'service_row.dart';
+import '../../shared/widgets/design.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -32,7 +34,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Service Categories'),
+        title: const Text('Services'),
         actions: [
           IconButton(
             icon: const Icon(Icons.playlist_add_rounded),
@@ -49,7 +51,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       ),
       body: Consumer<CategoryProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading) return const Center(child: CircularProgressIndicator());
+          if (provider.isLoading && provider.categories.isEmpty) return const Center(child: CircularProgressIndicator());
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           if (cats.isEmpty) {
@@ -61,21 +63,22 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               onAction: () => _showCategoryDialog(context, provider),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-            itemCount: cats.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, i) => _CategoryCard(
-              category: cats[i],
-              onEdit: () => _showCategoryDialog(context, provider, cats[i]),
-              onToggle: () => trySave(context, () => provider.toggleActive(cats[i])),
-              onDelete: () => _deleteCategory(context, provider, cats[i]),
-              onViewTypes: () =>
-                  context.push('/service-types?categoryId=${cats[i].id}'),
-              onViewServices: () =>
-                  context.push('/services?categoryId=${cats[i].id}'),
-              onShare: () => _shareCategory(context, cats[i]),
-            ),
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, 88),
+            children: [
+              AppCard(padding: EdgeInsets.zero, children: [
+                AppRow(
+                  leading: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                  title: 'All Services',
+                  subtitle: 'Search, edit or share them',
+                  onTap: () => _open('/services'),
+                ),
+              ]),
+              const SizedBox(height: AppSpace.xl),
+              const SectionHeader(title: 'Categories'),
+              const SizedBox(height: AppSpace.s),
+              AppCard(divided: true, children: [for (final c in cats) _row(c, provider)]),
+            ],
           );
         },
       ),
@@ -86,6 +89,57 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       ),
     );
   }
+
+  /// Opens another screen; the counts may have changed when it closes.
+  Future<void> _open(String location) async {
+    await context.push(location);
+    if (mounted) await context.read<CategoryProvider>().loadCategories();
+  }
+
+  Widget _row(Category c, CategoryProvider provider) => InkWell(
+        onTap: () => _open('/service-types?categoryId=${c.id}'),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.xs, AppSpace.s),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(c.name, style: AppText.row),
+                    Text(
+                      [
+                        '${c.serviceCount} ${c.serviceCount == 1 ? 'service' : 'services'}',
+                        if (c.serviceTypeCount > 0)
+                          '${c.serviceTypeCount} ${c.serviceTypeCount == 1 ? 'type' : 'types'}',
+                      ].join(', '),
+                      style: AppText.label,
+                    ),
+                    if (!c.isActive) inactiveLabel,
+                  ],
+                ),
+              ),
+              PopupMenuButton<void>(
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                      onTap: () => _showCategoryDialog(context, provider, c),
+                      child: const Text('Edit')),
+                  PopupMenuItem(
+                      onTap: () => _shareCategory(context, c),
+                      child: const Text('Share on WhatsApp')),
+                  PopupMenuItem(
+                      onTap: () => trySave(context, () => provider.toggleActive(c)),
+                      child: Text(c.isActive ? 'Deactivate' : 'Activate')),
+                  PopupMenuItem(
+                      onTap: () => confirmDelete(context,
+                          what: 'category', name: c.name, delete: () => provider.deleteCategory(c)),
+                      child: const Text('Delete')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
 
   Future<void> _showCategoryDialog(BuildContext context, CategoryProvider provider, [Category? existing]) async {
     final nameCtrl = TextEditingController(text: existing?.name ?? '');
@@ -188,136 +242,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       title: 'Share ${category.name} Services',
       message: buffer.toString().trim(),
       subject: '${category.name} Services',
-    );
-  }
-
-  Future<void> _deleteCategory(
-      BuildContext context, CategoryProvider provider, Category category) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Category?'),
-        content: Text(
-            'Are you sure you want to delete "${category.name}"? This cannot be undone.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    if (!context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final deleted = await trySave(context, () => provider.deleteCategory(category),
-        failure: 'The category could not be deleted. Please try again.');
-    if (deleted) {
-      messenger.showSnackBar(SnackBar(content: Text('"${category.name}" deleted')));
-    }
-  }
-}
-
-class _CategoryCard extends StatelessWidget {
-  final Category category;
-  final VoidCallback onEdit;
-  final VoidCallback onToggle;
-  final VoidCallback onDelete;
-  final VoidCallback onViewTypes;
-  final VoidCallback onViewServices;
-  final VoidCallback onShare;
-
-  const _CategoryCard({
-    required this.category,
-    required this.onEdit,
-    required this.onToggle,
-    required this.onDelete,
-    required this.onViewTypes,
-    required this.onViewServices,
-    required this.onShare,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.medium),
-      onTap: onViewTypes,
-      child: Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: category.isActive ? Colors.white : AppColors.fill,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: category.isActive ? context.brandTint : AppColors.divider,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-            ),
-            child: Icon(Icons.spa_rounded,
-              color: category.isActive ? context.brandColor : AppColors.textSecondary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(category.name,
-                  style: AppText.heading.copyWith(color: category.isActive ? AppColors.textPrimary : AppColors.textSecondary)),
-                Text(
-                  '${category.serviceTypeCount} Types • ${category.serviceCount} Services',
-                  style: AppText.label),
-              ],
-            ),
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
-            onSelected: (v) {
-              if (v == 'edit') {
-                onEdit();
-              } else if (v == 'toggle') {
-                onToggle();
-              } else if (v == 'types') {
-                onViewTypes();
-              } else if (v == 'services') {
-                onViewServices();
-              } else if (v == 'share') {
-                onShare();
-              } else if (v == 'delete') {
-                onDelete();
-              }
-            },
-            itemBuilder: (_) => [
-              const PopupMenuItem(value: 'types', child: ListTile(
-                leading: Icon(Icons.account_tree_rounded), title: Text('View Service Types'), dense: true)),
-              const PopupMenuItem(value: 'services', child: ListTile(
-                leading: Icon(Icons.list_rounded), title: Text('View Services'), dense: true)),
-              const PopupMenuItem(value: 'share', child: ListTile(
-                leading: Icon(Icons.share_rounded), title: Text('Share on WhatsApp'), dense: true)),
-              const PopupMenuItem(value: 'edit', child: ListTile(
-                leading: Icon(Icons.edit_rounded), title: Text('Edit'), dense: true)),
-              PopupMenuItem(value: 'toggle', child: ListTile(
-                leading: Icon(category.isActive ? Icons.visibility_off_rounded : Icons.visibility_rounded),
-                title: Text(category.isActive ? 'Deactivate' : 'Activate'),
-                dense: true,
-              )),
-              PopupMenuItem(value: 'delete', child: ListTile(
-                leading: const Icon(Icons.delete_rounded, color: AppColors.error),
-                title: Text('Delete', style: AppText.row.copyWith(color: AppColors.error)),
-                dense: true,
-              )),
-            ],
-          ),
-        ],
-      ),
-      ),
     );
   }
 }

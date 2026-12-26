@@ -9,6 +9,8 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../services/service_row.dart';
+import '../../shared/widgets/design.dart';
 
 class PackagesScreen extends StatefulWidget {
   const PackagesScreen({super.key});
@@ -33,7 +35,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
       appBar: AppBar(title: const Text('Packages')),
       body: Consumer<PackageProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading) {
+          if (provider.isLoading && provider.packages.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
@@ -72,91 +74,66 @@ class _PackageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final start = DateTime.tryParse(package.startDate);
     final expiry = DateTime.tryParse(package.expiryDate);
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    const money = AppFormatters.formatCurrency;
+    void edit() => context.push('/package/${package.id}/edit');
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.xs, AppSpace.m),
+      onTap: edit,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(package.name,
-                    style: AppText.heading),
-                ),
-                _StatusChip(isActive: package.isActive),
-              ],
-            ),
-            if (package.description != null && package.description!.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(package.description!,
-                style: AppText.label),
-            ],
-            const SizedBox(height: 8),
-            Text('${package.services.length} service${package.services.length == 1 ? '' : 's'}',
-              style: AppText.label),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Text(AppFormatters.formatCurrency(package.normalTotal),
-                  style: AppText.body.copyWith(decoration: TextDecoration.lineThrough)),
-                const SizedBox(width: 8),
-                Text(AppFormatters.formatCurrency(package.packagePrice),
-                  style: AppText.heading.copyWith(color: context.brandColor)),
-                const Spacer(),
-                Text('Save ${AppFormatters.formatCurrency(package.discount)}',
-                  style: AppText.labelStrong.copyWith(color: AppColors.success)),
-              ],
-            ),
-            if (!package.priceMatchesServices) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Bills charge ${AppFormatters.formatCurrency(package.servicesTotal)}, the total of its '
-                'service amounts. Edit the package to correct this.',
-                style: AppText.label.copyWith(color: AppColors.error),
-              ),
-            ],
-            if (start != null && expiry != null) ...[
-              const SizedBox(height: 8),
-              Text('Valid: ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
-                style: AppText.label),
-            ],
-            const Divider(height: 20),
-            Row(
-              children: [
-                TextButton.icon(
-                  onPressed: () => context.push('/package/${package.id}/edit'),
-                  icon: const Icon(Icons.edit_rounded, size: 16),
-                  label: const Text('Edit'),
-                ),
-                TextButton.icon(
-                  onPressed: () {
+            Expanded(child: Text(package.name, style: AppText.heading)),
+            Text(money(package.packagePrice), style: AppText.heading),
+            PopupMenuButton<void>(
+              itemBuilder: (_) => [
+                PopupMenuItem(onTap: edit, child: const Text('Edit')),
+                PopupMenuItem(onTap: () => _share(context), child: const Text('Share on WhatsApp')),
+                PopupMenuItem(
+                  onTap: () {
                     final provider = context.read<PackageProvider>();
                     trySave(context, () => provider.toggleActive(package));
                   },
-                  icon: Icon(package.isActive ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 16),
-                  label: Text(package.isActive ? 'Deactivate' : 'Activate'),
+                  child: Text(package.isActive ? 'Deactivate' : 'Activate'),
                 ),
-                const Spacer(),
-                IconButton(
-                  icon: Icon(Icons.share_rounded, color: context.brandColor, size: 20),
-                  tooltip: 'Share on WhatsApp',
-                  onPressed: () => _share(context),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
-                  onPressed: () => _delete(context),
-                ),
+                PopupMenuItem(onTap: () => _delete(context), child: const Text('Delete')),
               ],
             ),
           ],
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.only(right: AppSpace.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if ((package.description ?? '').isNotEmpty)
+                Text(package.description!, style: AppText.body),
+              Text(package.services.map((s) => s.serviceNameSnapshot).join(', '),
+                  style: AppText.body),
+              if (package.discount > 0)
+                Text('Saves ${money(package.discount)} on ${money(package.normalTotal)}',
+                    style: AppText.label),
+              if (start != null && expiry != null)
+                Text('Valid ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
+                    style: AppText.label),
+              const SizedBox(height: AppSpace.xs),
+              if (!package.isActive)
+                inactiveLabel
+              else if (expiry != null && expiry.isBefore(DateUtils.dateOnly(DateTime.now())))
+                const StatusLabel('Expired', Icons.event_busy_rounded, AppColors.warning)
+              else
+                const StatusLabel('Active', Icons.check_circle_rounded, AppColors.success),
+              if (!package.priceMatchesServices) ...[
+                const SizedBox(height: AppSpace.s),
+                Notice(
+                  'Bills charge ${money(package.servicesTotal)}, the total of its '
+                  'service amounts. Edit the package to correct this.',
+                  tone: NoticeTone.problem,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -198,40 +175,9 @@ class _PackageCard extends StatelessWidget {
     return buffer.toString().trim();
   }
 
-  Future<void> _delete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Package?'),
-        content: Text('Are you sure you want to delete "${package.name}"?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
+  Future<void> _delete(BuildContext context) {
     final provider = context.read<PackageProvider>();
-    await trySave(context, () => provider.deletePackage(package),
-        failure: 'The package could not be deleted. Please try again.');
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  final bool isActive;
-  const _StatusChip({required this.isActive});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive ? AppColors.success : AppColors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.large),
-      ),
-      child: Text(isActive ? 'Active' : 'Inactive',
-        style: AppText.labelStrong.copyWith(color: color)),
-    );
+    return confirmDelete(context,
+        what: 'package', name: package.name, delete: () => provider.deletePackage(package));
   }
 }

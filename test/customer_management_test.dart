@@ -1,6 +1,7 @@
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/customer_models.dart';
 import 'package:beauty_parlour/core/providers/customer_provider.dart';
+import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/providers/visit_provider.dart';
 import 'package:beauty_parlour/features/customers/customer_form_screen.dart';
 import 'package:beauty_parlour/features/customers/customer_profile_screen.dart';
@@ -76,6 +77,7 @@ void main() {
         providers: [
           ChangeNotifierProvider(create: (_) => CustomerProvider()),
           ChangeNotifierProvider(create: (_) => VisitProvider()),
+          ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ],
         child: MaterialApp.router(routerConfig: router),
       ));
@@ -123,11 +125,11 @@ void main() {
       expect(find.text('9876543210 belongs to Asha.'), findsOneWidget);
       await tester.tap(find.text('Open Customer'));
       await settle(tester);
-      expect(find.text('Total Visits'), findsOneWidget);
+      expect(find.text('Billed'), findsOneWidget);
       expect((await tester.runAsync(_all)), hasLength(1));
 
       // Going back returns to the form with what was typed.
-      GoRouter.of(tester.element(find.text('Total Visits'))).pop();
+      GoRouter.of(tester.element(find.text('Billed'))).pop();
       await settle(tester);
       expect(find.text('Bina'), findsOneWidget);
       await save();

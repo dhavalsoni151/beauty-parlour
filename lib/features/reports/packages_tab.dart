@@ -27,203 +27,78 @@ class PackagesTab extends StatelessWidget {
     final normalValue = (discountSummary['normal_value'] as num? ?? 0).toDouble();
     final revenue = (discountSummary['revenue'] as num? ?? 0).toDouble();
     final discount = (discountSummary['discount'] as num? ?? 0).toDouble();
+    const money = AppFormatters.formatCurrency;
     final expiringSoon = expiry['expiringSoon'] ?? const <Package>[];
     final expired = expiry['expired'] ?? const <Package>[];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Package Discount Report
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                title: 'Normal Value',
-                value: AppFormatters.formatCurrency(normalValue),
-                icon: Icons.receipt_long_rounded,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatCard(
-                title: 'Package Revenue',
-                value: AppFormatters.formatCurrency(revenue),
-                icon: Icons.account_balance_wallet_rounded,
-                color: context.brandColor,
-              ),
-            ),
-          ],
+        ReportSummary(
+          label: 'Package sales',
+          value: money(revenue),
+          sentence: 'Customers saved ${money(discount)} on ${money(normalValue)}',
         ),
-        const SizedBox(height: 12),
-        StatCard(
-          title: 'Package Discount Given',
-          value: AppFormatters.formatCurrency(discount),
-          icon: Icons.percent_rounded,
-          color: AppColors.success,
-        ),
-        const SizedBox(height: 16),
-
-        // Package Sales
-        const Text(
-          'Package Sales',
-          style: AppText.heading,
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.xl),
+        const SectionHeader(title: 'Sold'),
+        const SizedBox(height: AppSpace.s),
         if (sales.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No package sales in this range.',
-              style: AppText.label,
-            ),
-          )
+          const Text('No package sales in this period.', style: AppText.body)
         else
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(color: AppColors.divider),
-            ),
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: sales.map((row) {
-                final used = (row['times_used'] as num? ?? 0).toInt();
-                final normal = (row['normal_value'] as num? ?? 0).toDouble();
-                final rev = (row['revenue'] as num? ?? 0).toDouble();
-                final disc = (row['discount'] as num? ?? 0).toDouble();
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              row['package_name'] as String? ?? 'Package',
-                              style: AppText.row,
-                            ),
-                          ),
-                          Text(
-                            '×$used',
-                            style: AppText.label,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      ValueRow('Normal Value', AppFormatters.formatCurrency(normal)),
-                      ValueRow('Revenue', AppFormatters.formatCurrency(rev)),
-                      ValueRow('Discount', AppFormatters.formatCurrency(disc)),
-                      const Divider(height: 16),
-                    ],
+          BarList([
+            for (final row in sales)
+              (
+                name: row['package_name'] as String? ?? 'Package',
+                value: money((row['revenue'] as num? ?? 0).toDouble()),
+                amount: (row['revenue'] as num? ?? 0).toDouble(),
+                detail: 'Sold ${row['times_used'] == 1 ? 'once' : '${row['times_used']} times'}, '
+                    'saved ${money((row['discount'] as num? ?? 0).toDouble())}',
+                onTap: null,
+              ),
+          ]),
+        if (expiringSoon.isNotEmpty || expired.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.xl),
+          const SectionHeader(title: 'Ending'),
+          const SizedBox(height: AppSpace.s),
+          AppCard(
+            divided: true,
+            children: [
+              for (final (packages, label, color) in [
+                (expiringSoon, 'Ends soon', AppColors.warning),
+                (expired, 'Expired', AppColors.textSecondary),
+              ])
+                for (final p in packages)
+                  AppRow(
+                    title: p.name,
+                    subtitle: 'Valid to ${AppFormatters.formatDate(DateTime.parse(p.expiryDate))}',
+                    trailing: StatusLabel(label, Icons.schedule_rounded, color),
                   ),
-                );
-              }).toList(),
-            ),
-          ),
-        const SizedBox(height: 16),
-
-        // Package Expiry Report
-        const Text(
-          'Package Expiry',
-          style: AppText.heading,
-        ),
-        const SizedBox(height: 8),
-        if (expiringSoon.isEmpty && expired.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No packages expiring soon or expired.',
-              style: AppText.label,
-            ),
-          )
-        else ...[
-          ...expiringSoon.map(
-            (p) => _PackageExpiryTile(package: p, label: 'Expiring Soon', color: AppColors.warning),
-          ),
-          ...expired.map(
-            (p) => _PackageExpiryTile(package: p, label: 'Expired', color: AppColors.error),
+            ],
           ),
         ],
-        const SizedBox(height: 16),
-
-        // Package Usage Report
-        const Text(
-          'Package Usage',
-          style: AppText.heading,
-        ),
-        const SizedBox(height: 8),
-        if (usage.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No package usage yet.',
-              style: AppText.label,
-            ),
-          )
-        else
-          ReportCard(
-            radius: 16,
-            child: Column(
-              children: usage.map((row) {
-                final date = DateTime.tryParse(row['visit_date'] as String? ?? '');
-                return ListTile(
-                  dense: true,
-                  title: Text(
-                    row['customer_name'] as String? ?? '',
-                    style: AppText.row,
-                  ),
-                  subtitle: Text(
-                    '${row['package_name']} · ${date != null ? AppFormatters.formatDate(date) : ''}',
-                    style: AppText.label,
-                  ),
-                  trailing: Text(
-                    AppFormatters.formatCurrency((row['amount'] as num? ?? 0).toDouble()),
-                    style: AppText.row.copyWith(color: context.brandColor),
-                  ),
+        if (usage.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.xl),
+          const SectionHeader(title: 'Every Sale'),
+          const SizedBox(height: AppSpace.s),
+          AppCard(
+            divided: true,
+            children: [
+              for (final row in usage)
+                AppRow(
+                  title: row['customer_name'] as String? ?? '',
+                  subtitle: [
+                    row['package_name'] as String? ?? '',
+                    if (DateTime.tryParse(row['visit_date'] as String? ?? '') case final date?)
+                      AppFormatters.formatDate(date),
+                  ].join(', '),
+                  trailing: Text(money((row['amount'] as num? ?? 0).toDouble()),
+                      style: AppText.row),
                   onTap: () => context.push('/visit/${row['visit_id']}'),
-                );
-              }).toList(),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _PackageExpiryTile extends StatelessWidget {
-  final Package package;
-  final String label;
-  final Color color;
-  const _PackageExpiryTile({required this.package, required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.card_giftcard_rounded, size: 16, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              package.name,
-              style: AppText.row,
-            ),
-          ),
-          Text(
-            '$label · ${package.expiryDate}',
-            style: AppText.labelStrong.copyWith(color: color),
+                ),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
 }

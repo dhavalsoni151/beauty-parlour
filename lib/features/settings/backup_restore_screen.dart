@@ -20,6 +20,7 @@ import '../../core/services/safety_backup_service.dart';
 import '../../core/utils/formatters.dart';
 import '../visits/unfinished_bill.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
   /// Replaceable in tests; the app uses the default.
@@ -72,96 +73,69 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Info banner
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.fill,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.info_rounded, color: AppColors.textSecondary, size: 20),
-                SizedBox(width: 12),
-                Expanded(child: Text(
-                  'Backup saves all your data as a JSON file. Store it safely in Google Drive or send it to yourself.',
-                  style: AppText.body,
-                )),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Backup section
-          const Text('BACKUP', style: AppText.labelStrong),
-          const SizedBox(height: 12),
-          _buildCard([
-            _buildActionTile(
-              Icons.cloud_upload_rounded,
-              'Create Backup',
-              'Export all data as a JSON file',
-              AppColors.textSecondary,
-              _createBackup,
-            ),
-          ]),
-          const SizedBox(height: 8),
+          const SectionHeader(title: 'Back Up'),
+          const SizedBox(height: AppSpace.s),
           Consumer<SettingsProvider>(
             builder: (context, settings, _) {
               final last = settings.lastBackupAt;
-              return Text(
-                last == null
-                    ? 'No backup made yet'
-                    : 'Last backup: ${AppFormatters.formatDateTime(last)}',
-                style: AppText.label,
-              );
+              return AppCard(children: [
+                Text(
+                  last == null
+                      ? 'No backup made yet'
+                      : 'Last backup: ${AppFormatters.formatDateTime(last)}',
+                  style: AppText.row,
+                ),
+                const SizedBox(height: AppSpace.xs),
+                const Text(
+                  'A backup is one file with all your data. Keep it away from this phone, such as '
+                  'in Google Drive, so nothing is lost if the phone is.',
+                  style: AppText.body,
+                ),
+                const SizedBox(height: AppSpace.m),
+                ElevatedButton.icon(
+                  onPressed: _isLoading ? null : _createBackup,
+                  icon: const Icon(Icons.cloud_upload_rounded, size: 18),
+                  label: const Text('Create Backup'),
+                ),
+              ]);
             },
           ),
-          const SizedBox(height: 24),
-
-          // Restore section
-          const Text('RESTORE', style: AppText.labelStrong),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.errorLight,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+          const SizedBox(height: AppSpace.xl),
+          const SectionHeader(title: 'Restore'),
+          const SizedBox(height: AppSpace.s),
+          AppCard(padding: EdgeInsets.zero, children: [
+            const Notice(
+              'Restoring replaces ALL the data in the app now with the data in the file.',
+              tone: NoticeTone.problem,
+              rounded: false,
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.warning_rounded, color: AppColors.error, size: 20),
-                const SizedBox(width: 12),
-                Expanded(child: Text(
-                  'Restoring replaces ALL existing data. A copy of your current data is kept on this phone first, so you can undo it.',
-                  style: AppText.body.copyWith(color: AppColors.error),
-                )),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildCard([
-            _buildActionTile(
-              Icons.cloud_download_rounded,
-              'Restore from Backup',
-              'Select a backup file to restore',
-              AppColors.error,
-              _restoreBackup,
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'A copy of your current data is kept on this phone first, so you can undo it.',
+                    style: AppText.body,
+                  ),
+                  const SizedBox(height: AppSpace.m),
+                  OutlinedButton.icon(
+                    onPressed: _isLoading ? null : _restoreBackup,
+                    icon: const Icon(Icons.restore_rounded, size: 18),
+                    label: const Text('Restore from a Backup'),
+                  ),
+                  if (_safetyCopy != null) ...[
+                    const SizedBox(height: AppSpace.s),
+                    TextButton.icon(
+                      onPressed: _isLoading ? null : _undoRestore,
+                      icon: const Icon(Icons.undo_rounded, size: 18),
+                      label: const Text('Undo Last Restore'),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ]),
-          if (_safetyCopy != null) ...[
-            const SizedBox(height: 12),
-            _buildCard([
-              _buildActionTile(
-                Icons.undo_rounded,
-                'Undo Last Restore',
-                'Bring back the data you had before it',
-                AppColors.warning,
-                _undoRestore,
-              ),
-            ]),
-          ],
         ],
       ),
     );
@@ -169,71 +143,12 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
 
   Widget? _buildStatus() {
     if (!_isLoading && _statusMessage.isEmpty) return null;
-    final color = _isError ? AppColors.error : AppColors.success;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: _isLoading
             ? const Center(heightFactor: 1, child: CircularProgressIndicator())
-            : Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: _isError ? AppColors.errorLight : AppColors.successLight,
-                  borderRadius: BorderRadius.circular(AppRadius.medium),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      _isError ? Icons.error_rounded : Icons.check_circle_rounded,
-                      color: color,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(_statusMessage,
-                          style: AppText.body.copyWith(color: color)),
-                    ),
-                  ],
-                ),
-              ),
-      ),
-    );
-  }
-
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(children: children),
-    );
-  }
-
-  Widget _buildActionTile(IconData icon, String title, String subtitle, Color color, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: _isLoading ? null : onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 44, height: 44,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.medium)),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.row),
-                Text(subtitle, style: AppText.label),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: _isLoading ? AppColors.textSecondary : color),
-        ],
+            : Notice(_statusMessage, tone: _isError ? NoticeTone.problem : NoticeTone.success),
       ),
     );
   }
@@ -361,11 +276,11 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         : AppFormatters.formatDateTime(summary.exportedAt!);
     return ConfirmDialog.show(
       context,
-      title: isUndo ? 'Undo Last Restore' : 'Restore Backup',
+      title: isUndo ? 'Undo Last Restore' : 'Replace All Data?',
       message: 'This data is from $date and has ${summary.customers} customers '
           'and ${summary.visits} visits.\n\nIt will REPLACE everything in the '
           'app now. Are you sure?',
-      confirmLabel: isUndo ? 'Undo Restore' : 'Restore',
+      confirmLabel: isUndo ? 'Undo Restore' : 'Replace All',
       confirmColor: AppColors.error,
     );
   }

@@ -3,13 +3,13 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/models/customer_models.dart';
-import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/service_dialog.dart';
+import 'service_row.dart';
+import '../../shared/widgets/design.dart';
 
-/// Lists the service types within a single category. Each type can be
-/// expanded to show its services. Services with no type are handled on the
-/// Services screen (directly under a category).
+/// The services of one category, under their service types.
 class ServiceTypesScreen extends StatefulWidget {
   final int categoryId;
   const ServiceTypesScreen({super.key, required this.categoryId});
@@ -34,6 +34,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
 
   Future<void> _fetch() async {
     final catProvider = context.read<CategoryProvider>();
+    final services = context.read<ServiceProvider>();
     if (catProvider.categories.isEmpty) {
       await catProvider.loadCategories();
       catProvider.throwIfLoadFailed();
@@ -43,46 +44,100 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
         .cast<Category?>()
         .firstWhere((c) => c != null, orElse: () => null);
     _types = await catProvider.loadServiceTypes(widget.categoryId);
+    await services.loadServices();
+    services.throwIfLoadFailed();
   }
+
+  void _addService([ServiceType? type]) =>
+      showServiceDialog(context, categoryId: widget.categoryId, typeId: type?.id);
 
   @override
   Widget build(BuildContext context) {
+    final services = context
+        .watch<ServiceProvider>()
+        .allServices
+        .where((s) => s.categoryId == widget.categoryId)
+        .toList();
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_category?.name ?? 'Service Types'),
+        title: Text(_category?.name ?? 'Services'),
+        actions: [
+          TextButton(onPressed: _showTypeDialog, child: const Text('Add Type')),
+        ],
       ),
-      body: whenLoaded(() => _types.isEmpty
-              ? EmptyState(
-                  title: 'No Service Types',
-                  subtitle:
-                      'Add service types (e.g. "Rica Wax") to group services under this category',
-                  icon: Icons.account_tree_rounded,
-                  actionLabel: 'Add Service Type',
-                  onAction: () => _showTypeDialog(),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-                  itemCount: _types.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) => _TypeCard(
-                    type: _types[i],
-                    onEdit: () => _showTypeDialog(_types[i]),
-                    onToggle: () async {
-                      final provider = context.read<CategoryProvider>();
-                      final saved = await trySave(
-                          context, () => provider.toggleServiceTypeActive(_types[i]));
-                      if (saved && mounted) _load();
-                    },
-                    onDelete: () => _deleteType(_types[i]),
-                  ),
-                )),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showTypeDialog(),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Type'),
-      ),
+      body: whenLoaded(() => services.isEmpty && _types.isEmpty
+          ? EmptyState(
+              title: 'No Services Yet',
+              subtitle: 'Add a service. To group services, such as under "Rica Wax", '
+                  'add a type first.',
+              icon: Icons.spa_rounded,
+              actionLabel: 'Add Service',
+              onAction: _addService,
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, 88),
+              children: [
+                _card(services.where((s) => !_types.any((t) => t.id == s.serviceTypeId))),
+                for (final type in _types) ...[
+                  _typeHeader(type),
+                  _card(services.where((s) => s.serviceTypeId == type.id), type: type),
+                ],
+              ],
+            )),
+      floatingActionButton: isLoading || loadFailed || _category?.isActive != true
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _addService,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add Service'),
+            ),
     );
+  }
+
+  Widget _card(Iterable<Service> services, {ServiceType? type}) => services.isEmpty
+      ? type == null
+          ? const SizedBox.shrink()
+          : AppCard(padding: EdgeInsets.zero, children: [
+              AppRow(
+                leading: const Icon(Icons.add_rounded, color: AppColors.textSecondary),
+                title: 'Add a Service Here',
+                onTap: () => _addService(type),
+              ),
+            ])
+      : AppCard(divided: true, children: [
+          for (final s in services) ServiceRow(s, key: ValueKey(s.id), showGroup: false),
+        ]);
+
+  Widget _typeHeader(ServiceType type) => Padding(
+        padding: const EdgeInsets.only(top: AppSpace.m, left: AppSpace.xs),
+        child: Row(
+          children: [
+            Expanded(child: Text(type.name, style: AppText.heading)),
+            if (!type.isActive) inactiveLabel,
+            PopupMenuButton<void>(
+              tooltip: 'Change ${type.name}',
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                    onTap: () => _addService(type), child: const Text('Add Service')),
+                PopupMenuItem(onTap: () => _showTypeDialog(type), child: const Text('Edit Type')),
+                PopupMenuItem(
+                    onTap: () => _changeType(
+                        (provider) => trySave(context, () => provider.toggleServiceTypeActive(type))),
+                    child: Text(type.isActive ? 'Deactivate Type' : 'Activate Type')),
+                PopupMenuItem(
+                    onTap: () => _changeType((provider) => confirmDelete(context,
+                        what: 'service type',
+                        name: type.name,
+                        delete: () => provider.deleteServiceType(type))),
+                    child: const Text('Delete Type')),
+              ],
+            ),
+          ],
+        ),
+      );
+
+  Future<void> _changeType(Future<bool> Function(CategoryProvider provider) change) async {
+    if (await change(context.read<CategoryProvider>()) && mounted) await _load();
   }
 
   Future<void> _showTypeDialog([ServiceType? existing]) async {
@@ -157,176 +212,6 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
               return true;
             },
           ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _deleteType(ServiceType type) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Service Type?'),
-        content: Text(
-            'Are you sure you want to delete "${type.name}"? This cannot be undone.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    if (!mounted) return;
-    final provider = context.read<CategoryProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-    final deleted = await trySave(context, () => provider.deleteServiceType(type),
-        failure: 'The service type could not be deleted. Please try again.');
-    if (!deleted) return;
-    messenger.showSnackBar(SnackBar(content: Text('"${type.name}" deleted')));
-    if (mounted) _load();
-  }
-}
-
-class _TypeCard extends StatefulWidget {
-  final ServiceType type;
-  final VoidCallback onEdit;
-  final VoidCallback onToggle;
-  final VoidCallback onDelete;
-
-  const _TypeCard(
-      {required this.type, required this.onEdit, required this.onToggle, required this.onDelete});
-
-  @override
-  State<_TypeCard> createState() => _TypeCardState();
-}
-
-class _TypeCardState extends State<_TypeCard> with LoadsData {
-  List<Service>? _services;
-  bool _expanded = false;
-
-  Future<void> _loadServices() async {
-    _services = await context
-        .read<ServiceProvider>()
-        .getServicesForCategory(widget.type.categoryId,
-            serviceTypeId: widget.type.id);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.type;
-    return Container(
-      decoration: BoxDecoration(
-        color: t.isActive ? Colors.white : AppColors.fill,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        children: [
-          ListTile(
-            leading: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: t.isActive
-                    ? context.brandTint
-                    : AppColors.divider,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-              child: Icon(Icons.account_tree_rounded,
-                  color: t.isActive ? context.brandColor : AppColors.textSecondary),
-            ),
-            title: Text(t.name,
-                style: AppText.row.copyWith(color: t.isActive ? AppColors.textPrimary : AppColors.textSecondary)),
-            subtitle: Text('${t.serviceCount} Services',
-                style: AppText.label),
-            trailing: PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded,
-                  color: AppColors.textSecondary),
-              onSelected: (v) {
-                if (v == 'edit') {
-                  widget.onEdit();
-                } else if (v == 'toggle') {
-                  widget.onToggle();
-                } else if (v == 'delete') {
-                  widget.onDelete();
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(
-                    value: 'edit',
-                    child: ListTile(
-                        leading: Icon(Icons.edit_rounded),
-                        title: Text('Edit'),
-                        dense: true)),
-                PopupMenuItem(
-                    value: 'toggle',
-                    child: ListTile(
-                      leading: Icon(t.isActive
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded),
-                      title: Text(t.isActive ? 'Deactivate' : 'Activate'),
-                      dense: true,
-                    )),
-                PopupMenuItem(
-                    value: 'delete',
-                    child: ListTile(
-                        leading: const Icon(Icons.delete_rounded, color: AppColors.error),
-                        title: Text('Delete', style: AppText.row.copyWith(color: AppColors.error)),
-                        dense: true)),
-              ],
-            ),
-            onTap: () {
-              setState(() => _expanded = !_expanded);
-              if (_expanded && _services == null) loadData(_loadServices);
-            },
-          ),
-          if (_expanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: loadFailed
-                  ? TextButton(
-                      onPressed: retryLoad,
-                      child: const Text('Could not load. Tap to retry.'))
-                  : _services == null
-                  ? const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: LinearProgressIndicator(),
-                    )
-                  : _services!.isEmpty
-                      ? const Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text('No services yet',
-                              style: AppText.label),
-                        )
-                      : Column(
-                          children: _services!
-                              .map((s) => Padding(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 4),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.circle,
-                                            size: 6,
-                                            color: AppColors.textSecondary),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                            child: Text(s.name,
-                                                style: AppText.body.copyWith(color: AppColors.textPrimary))),
-                                        Text(
-                                            AppFormatters.formatCurrency(
-                                                s.defaultPrice),
-                                            style: AppText.row.copyWith(color: context.brandColor)),
-                                      ],
-                                    ),
-                                  ))
-                              .toList(),
-                        ),
-            ),
         ],
       ),
     );

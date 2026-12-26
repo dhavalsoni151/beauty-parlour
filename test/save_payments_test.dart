@@ -230,6 +230,9 @@ void main() {
     final id = (await tester.runAsync(() => addBill(paid: 400)))!;
     await open(tester, const PendingPaymentsScreen());
     await tester.runAsync(() => failOn('UPDATE ON visits'));
+    await tester.tap(find.byTooltip('More for this bill'));
+    await settle(tester, until: find.text('Write Off'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Write Off'));
     await settle(tester);
     await tester.tap(find.text('Write Off').last);

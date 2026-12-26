@@ -8,10 +8,13 @@ import 'load_and_save.dart';
 
 const _typesNotLoaded = 'The service types could not be loaded. Please try again.';
 
-/// Adds a service, or edits [existing]. [brief] asks only for what a bill needs.
+/// Adds a service, with [categoryId] and [typeId] chosen to begin with, or edits
+/// [existing]. [brief] asks only for what a bill needs.
 Future<void> showServiceDialog(
   BuildContext context, {
   Service? existing,
+  int? categoryId,
+  int? typeId,
   bool brief = false,
 }) async {
   final catProvider = context.read<CategoryProvider>();
@@ -31,7 +34,8 @@ Future<void> showServiceDialog(
   );
   final returnCtrl = TextEditingController(text: existing?.returnAfterDays?.toString() ?? '');
   final durationCtrl = TextEditingController(text: existing?.durationMinutes?.toString() ?? '');
-  int? selectedCategoryId = existing?.categoryId ?? cats.first.id;
+  int? selectedCategoryId = existing?.categoryId ??
+      cats.firstWhere((c) => c.id == categoryId, orElse: () => cats.first).id;
   int? selectedTypeId = existing?.serviceTypeId;
   var types = <ServiceType>[];
   if (selectedCategoryId != null) {
@@ -41,6 +45,7 @@ Future<void> showServiceDialog(
       failure: _typesNotLoaded,
     );
     if (!loaded) return;
+    if (existing == null && types.any((t) => t.id == typeId)) selectedTypeId = typeId;
   }
   final formKey = GlobalKey<FormState>();
   final now = DateTime.now().toIso8601String();

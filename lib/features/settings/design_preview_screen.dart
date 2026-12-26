@@ -81,11 +81,6 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
           Figures([('Visits', '4'), ('Paid', '₹2,100'), ('Pending', '₹2,800')],
               colors: {2: AppColors.error}),
         ]),
-        const StatCard(
-            title: 'Collected',
-            value: '₹3,000',
-            icon: Icons.payments_rounded,
-            color: AppColors.success),
       ],
       'Notices': [for (final tone in NoticeTone.values) Notice(tone.name, tone: tone)],
       'Statuses': [

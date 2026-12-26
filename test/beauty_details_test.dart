@@ -105,12 +105,12 @@ void main() {
       await _add('Bina', referredBy: await _add('Asha', allergies: 'Ammonia'));
     });
     await openScreen(tester, const CustomerProfileScreen(customerId: 1));
-    expect(find.text('Ammonia'), findsOneWidget);
+    expect(find.text('Allergies: Ammonia'), findsOneWidget);
     expect(find.text('1 customer'), findsOneWidget);
     await openScreen(tester, const SizedBox());
     await openScreen(tester, const CustomerProfileScreen(customerId: 2));
     expect(find.text('Referred by'), findsOneWidget);
-    expect(find.text('Allergies'), findsNothing);
+    expect(find.textContaining('Allergies'), findsNothing);
   });
 
   testWidgets('allergies are shown when billing', (tester) async {

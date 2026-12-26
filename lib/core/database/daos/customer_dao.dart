@@ -1,5 +1,6 @@
 import '../app_database.dart';
 import '../../models/customer_models.dart';
+import 'bill_state.dart';
 import 'db_exceptions.dart';
 
 class CustomerDao {
@@ -23,6 +24,23 @@ class CustomerDao {
       orderBy: 'name ASC',
     );
     return rows.map((r) => Customer.fromMap(r)).toList();
+  }
+
+  /// The last visit of every customer who has one, and what they still owe.
+  Future<Map<int, ({DateTime lastVisit, double pending})>> getSummaries() async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT customer_id, MAX(visit_date) AS last_visit, SUM(pending_amount) AS pending
+      FROM visits WHERE ${notCancelled('visits')}
+      GROUP BY customer_id
+    ''');
+    return {
+      for (final r in rows)
+        r['customer_id'] as int: (
+          lastVisit: DateTime.parse(r['last_visit'] as String),
+          pending: (r['pending'] as num).toDouble(),
+        ),
+    };
   }
 
   Future<Customer?> get(int id) async {

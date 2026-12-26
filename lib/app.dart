@@ -41,6 +41,7 @@ import 'features/reminders/reminders_screen.dart';
 import 'features/settings/branding_screen.dart';
 import 'features/settings/design_preview_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/settings/parlour_details_screen.dart';
 import 'features/settings/backup_restore_screen.dart';
 import 'shared/widgets/main_scaffold.dart';
 import 'features/import/import_screen.dart';
@@ -241,6 +242,11 @@ final GoRouter _router = GoRouter(
       path: '/settings',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/parlour-details',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const ParlourDetailsScreen(),
     ),
     GoRoute(
       path: '/branding',

@@ -6,6 +6,7 @@ import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 /// This month's net sales against the monthly target, or a way to set one.
 class SalesTargetCard extends StatelessWidget {
@@ -27,15 +28,7 @@ class SalesTargetCard extends StatelessWidget {
     }
     final reached = sales >= target;
     final color = reached ? AppColors.success : context.brandColor;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
         children: [
           Row(
             children: [
@@ -72,7 +65,6 @@ class SalesTargetCard extends StatelessWidget {
           Text(reached ? 'Target reached. Well done!' : _toGo(target - sales),
               style: AppText.label),
         ],
-      ),
     );
   }
 

@@ -63,6 +63,10 @@ class VisitProvider extends ChangeNotifier with LoadState {
     return _visitDao.getVisits(customerId: customerId);
   }
 
+  /// See [VisitDao.getServiceNames].
+  Future<Map<int, List<String>>> getServiceNames(int customerId) =>
+      _visitDao.getServiceNames(customerId);
+
   /// Saves a new visit. With [appointmentId], also completes that appointment
   /// (see [VisitDao.insertVisit]).
   Future<int> saveVisit(

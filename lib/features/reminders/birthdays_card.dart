@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/utils/customer_message.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
+import '../../shared/widgets/design.dart';
 
 /// Card for greeting customers on or just before their birthday.
 class BirthdaysCard extends StatefulWidget {
@@ -56,20 +57,10 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
         children: [
           Row(
             children: [
-              Icon(Icons.cake_rounded, color: context.brandColor),
-              const SizedBox(width: 8),
               const Expanded(
                 child: Text('Birthdays',
                     style: AppText.heading),
@@ -107,13 +98,12 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
                   ),
                   TextButton.icon(
                     onPressed: () => _greet(birthday),
-                    icon: const Icon(Icons.chat_rounded, size: 16),
+                    icon: const Icon(Icons.chat_outlined, size: 18),
                     label: const Text('Greet'),
                   ),
                 ],
               ),
         ],
-      ),
     );
   }
 }

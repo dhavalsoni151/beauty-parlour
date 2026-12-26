@@ -227,6 +227,12 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
       AppointmentStatus.cancelled => AppColors.textSecondary,
     };
     final name = a.customerName ?? 'Customer';
+    // Seen without relying on the colour.
+    final mark = switch (a.status) {
+      AppointmentStatus.completed => '✓ ',
+      AppointmentStatus.notAttended => '✕ ',
+      _ => '',
+    };
     return Padding(
       padding: const EdgeInsets.all(1),
       child: Material(
@@ -244,9 +250,14 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
-                '$name\n${a.startTime} ${a.serviceNameSnapshot}',
+                '$mark$name\n${a.startTime} ${a.serviceNameSnapshot}',
                 overflow: TextOverflow.fade,
-                style: AppText.labelStrong.copyWith(color: AppColors.textPrimary),
+                style: AppText.labelStrong.copyWith(
+                  color: AppColors.textPrimary,
+                  decoration: a.status == AppointmentStatus.cancelled
+                      ? TextDecoration.lineThrough
+                      : null,
+                ),
               ),
             ),
           ),

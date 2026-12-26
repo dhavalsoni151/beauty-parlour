@@ -19,6 +19,7 @@ class FinancialTab extends StatelessWidget {
 
   /// Net sales for each day of the period.
   final List<Map<String, dynamic>> salesTrend;
+  final DateRange range;
 
   /// Whether [summary] is about this month, which the sales target is for.
   final bool isThisMonth;
@@ -33,6 +34,7 @@ class FinancialTab extends StatelessWidget {
     required this.previousDates,
     required this.paymentBreakdown,
     required this.salesTrend,
+    required this.range,
     required this.isThisMonth,
     this.showExpenses = true,
   });
@@ -48,137 +50,71 @@ class FinancialTab extends StatelessWidget {
     final expenses = (summary['total_expenses'] as num? ?? 0).toDouble();
     final profit = (summary['profit'] as num? ?? (collected - expenses)).toDouble();
 
+    final bills = (summary['visit_count'] as num? ?? 0).toInt();
+    const money = AppFormatters.formatCurrency;
+    const gap = SizedBox(height: AppSpace.l);
+
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.l),
       children: [
-        if (isThisMonth) ...[
-          SalesTargetCard(sales: netSales),
-          const SizedBox(height: 16),
-        ],
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.medium),
-            border: Border.all(color: AppColors.divider),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                showExpenses ? 'Profit & Loss' : 'Sales',
-                style: AppText.heading,
-              ),
-              const SizedBox(height: 12),
-              _PLRow('Gross Billed', grossSales, AppColors.textPrimary),
-              _PLRow('Discounts', 0 - discounts, AppColors.success),
-              _PLRow('Net Sales', netSales, AppColors.textPrimary, isDivider: true),
-              _PLRow('Collected (cash in)', collected, AppColors.success),
-              _PLRow('Pending Receivable', pending, AppColors.error),
-              _PLRow('Written Off', writtenOff, AppColors.textSecondary, isDivider: true),
-              if (showExpenses) ...[
-                _PLRow('Expenses', 0 - expenses, AppColors.error, isDivider: true),
-                _PLRow(
-                  'Profit (collected − expenses)',
-                  profit,
-                  profit >= 0 ? AppColors.success : AppColors.error,
-                  isTotal: true,
-                ),
-              ],
-              const SizedBox(height: 8),
-              const Text(
-                'Collected money counts on the day it was paid, so it can include '
-                'older bills. Pending and written-off amounts are NOT counted as '
-                'collected cash.',
-                style: AppText.label,
-              ),
-            ],
-          ),
+        ReportSummary(
+          label: !showExpenses ? 'Collected' : (profit < 0 ? 'Loss' : 'Profit'),
+          value: money(showExpenses ? profit.abs() : collected),
+          color: showExpenses && profit < 0 ? AppColors.error : null,
+          sentence: showExpenses ? '${money(collected)} collected, ${money(expenses)} spent' : null,
+          figures: [
+            ('Bills', '$bills'),
+            ('Average bill', money(bills == 0 ? 0 : netSales / bills)),
+            ('Still to pay', money(pending)),
+          ],
         ),
-        const SizedBox(height: 16),
-        if (salesTrend.length > 1) ...[
-          SalesTrendChart(data: salesTrend),
-          const SizedBox(height: 16),
-        ],
+        if (isThisMonth) ...[gap, SalesTargetCard(sales: netSales)],
+        if (salesTrend.isNotEmpty) ...[gap, SalesTrendChart(data: salesTrend, range: range)],
+        gap,
         _Comparison(
           current: summary,
           previous: previous,
           previousDates: previousDates,
           showExpenses: showExpenses,
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                title: 'Total Bills',
-                value: '${summary['visit_count'] ?? 0}',
-                icon: Icons.receipt_rounded,
-                color: context.brandColor,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatCard(
-                title: 'Avg Bill',
-                value: (summary['visit_count'] as num? ?? 0) > 0
-                    ? AppFormatters.formatCurrency(
-                        netSales / (summary['visit_count'] as num).toDouble(),
-                      )
-                    : '₹0',
-                icon: Icons.analytics_rounded,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
         if (paymentBreakdown.isNotEmpty) ...[
-          const Text(
-            'Payment Methods',
-            style: AppText.row,
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(color: AppColors.divider),
-            ),
-            child: Column(
-              children: paymentBreakdown.asMap().entries.map((e) {
-                final d = e.value;
-                final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          PaymentMethodX.fromString(
-                            d['payment_method'] as String? ?? 'OTHER',
-                          ).label,
-                          style: AppText.body.copyWith(color: AppColors.textPrimary),
-                        ),
-                      ),
-                      Text(
-                        AppFormatters.formatCurrency((d['total'] as num? ?? 0).toDouble()),
-                        style: AppText.row.copyWith(color: color),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
+          const SizedBox(height: AppSpace.xl),
+          const SectionHeader(title: 'How Customers Paid'),
+          const SizedBox(height: AppSpace.s),
+          BarList([
+            for (final d in paymentBreakdown)
+              (
+                name: PaymentMethodX.fromString(d['payment_method'] as String? ?? 'OTHER').label,
+                value: money((d['total'] as num? ?? 0).toDouble()),
+                amount: (d['total'] as num? ?? 0).toDouble(),
+                detail: null,
+                onTap: null,
+              ),
+          ]),
         ],
+        const SizedBox(height: AppSpace.xl),
+        const SectionHeader(title: 'Details'),
+        const SizedBox(height: AppSpace.s),
+        AppCard(children: [
+          ValueRow('Billed before discounts', money(grossSales)),
+          ValueRow('Discounts', '- ${money(discounts)}'),
+          ValueRow('Net sales', money(netSales)),
+          const Divider(height: AppSpace.l),
+          ValueRow('Collected', money(collected)),
+          ValueRow('Still to pay', money(pending), color: pending > 0 ? AppColors.error : null),
+          ValueRow('Written off', money(writtenOff)),
+          if (showExpenses) ...[
+            const Divider(height: AppSpace.l),
+            ValueRow('Expenses', '- ${money(expenses)}'),
+            ValueRow('Profit', '${profit < 0 ? '- ' : ''}${money(profit.abs())}', isTotal: true),
+          ],
+          const SizedBox(height: AppSpace.s),
+          Text(
+            'Collected money counts on the day it was paid, so it can include older bills.'
+            '${showExpenses ? ' Profit is collected money less expenses.' : ''}',
+            style: AppText.label,
+          ),
+        ]),
       ],
     );
   }
@@ -198,12 +134,7 @@ class _Comparison extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => ReportCard(
-    radius: 16,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => AppCard(
         children: [
           const Text(
             'Compared With Previous Period',
@@ -224,8 +155,6 @@ class _Comparison extends StatelessWidget {
               moreIsGood,
             ),
         ],
-      ),
-    ),
   );
 
   Widget _row(String label, double now, double before, bool moreIsGood) {
@@ -269,27 +198,4 @@ String changeLabel(double now, double before) {
   if (before <= 0) return '$sign${AppFormatters.formatCurrency((now - before).abs())}';
   final percent = (now - before).abs() / before * 100;
   return percent < 1 ? '${sign}under 1%' : '$sign${percent.round()}%';
-}
-
-/// One line of the profit and loss. A total stands out from the lines above it.
-class _PLRow extends StatelessWidget {
-  final String label;
-  final double value;
-  final Color color;
-  final bool isDivider;
-  final bool isTotal;
-  const _PLRow(this.label, this.value, this.color, {this.isDivider = false, this.isTotal = false});
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          if (isDivider) const Divider(height: 12),
-          ValueRow(
-            label,
-            '${value < 0 ? '- ' : ''}${AppFormatters.formatCurrency(value.abs())}',
-            color: color,
-            isTotal: isTotal,
-          ),
-        ],
-      );
 }

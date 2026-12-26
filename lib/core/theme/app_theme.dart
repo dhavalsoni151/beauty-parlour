@@ -23,17 +23,6 @@ class AppColors {
   static const Color divider = Color(0xFFE7E4EA);
   static const Color textPrimary = Color(0xFF1D1B20);
   static const Color textSecondary = Color(0xFF5F5B66);
-
-  static const List<Color> chartColors = [
-    Color(0xFFC2176F),
-    Color(0xFF7B1FA2),
-    Color(0xFF8A4B00),
-    Color(0xFF006978),
-    Color(0xFF1E6B34),
-    Color(0xFFBF360C),
-    Color(0xFF3F51B5),
-    Color(0xFF00695C),
-  ];
 }
 
 /// A parlour's colour, made easy to read. It is only for the main action, the

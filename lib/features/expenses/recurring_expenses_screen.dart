@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'recurring_expense_dialogs.dart';
+import '../../shared/widgets/design.dart';
 
 /// Expenses that come back, such as rent.
 class RecurringExpensesScreen extends StatefulWidget {
@@ -74,22 +75,23 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
                 children: [
-                  for (final item in _items)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        title: Text(item.description),
-                        subtitle: Text(
-                            '${AppFormatters.formatCurrencyExact(item.amount)} • ${item.categoryName}\n'
-                            '${item.repeat.label}, next on ${AppFormatters.formatDate(item.nextDate)}'),
+                  AppCard(divided: true, children: [
+                    for (final item in _items)
+                      InkWell(
                         onTap: () => _edit(item),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          tooltip: 'Delete ${item.description}',
-                          onPressed: () => _delete(item),
+                        child: AppRow(
+                          title: item.description,
+                          subtitle: '${AppFormatters.formatCurrencyExact(item.amount)}, '
+                              '${item.categoryName}\n${item.repeat.label}, next on '
+                              '${AppFormatters.formatDate(item.nextDate)}',
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            tooltip: 'Delete ${item.description}',
+                            onPressed: () => _delete(item),
+                          ),
                         ),
                       ),
-                    ),
+                  ]),
                 ],
               )),
         floatingActionButton: isLoading || loadFailed

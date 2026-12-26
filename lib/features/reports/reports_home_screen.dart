@@ -229,6 +229,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       previousDates: _currentRange.previous.datesLabel,
       paymentBreakdown: _paymentBreakdown,
       salesTrend: _salesTrend,
+      range: _currentRange,
       isThisMonth: _currentRange.label == 'This Month',
       showExpenses: context.shows(AppFeature.expenses),
     ),

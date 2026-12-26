@@ -7,6 +7,7 @@ import '../../core/services/starter_services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 /// Common services to choose from. Those given a price are added. Returns true
 /// once some were.
@@ -76,21 +77,13 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
         appBar: AppBar(title: const Text('Common Services')),
         bottomNavigationBar: _services.isEmpty
             ? null
-            : SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    12,
-                    16,
-                    12 + MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: ElevatedButton(
-                    onPressed: count == 0 || _isSaving ? null : _save,
-                    child: Text(
-                      count == 0
-                          ? 'Enter a Price to Add'
-                          : 'Add $count ${count == 1 ? 'Service' : 'Services'}',
-                    ),
+            : BottomActionBar(
+                button: ElevatedButton(
+                  onPressed: count == 0 || _isSaving ? null : _save,
+                  child: Text(
+                    count == 0
+                        ? 'Enter a Price to Add'
+                        : 'Add $count ${count == 1 ? 'Service' : 'Services'}',
                   ),
                 ),
               ),

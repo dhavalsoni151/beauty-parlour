@@ -5,9 +5,10 @@ import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
-import '../../shared/widgets/app_widgets.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/design.dart';
 
 class CustomerFormScreen extends StatefulWidget {
   final int? customerId;
@@ -159,17 +160,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Customer' : 'New Customer'),
-        actions: [
-          if (_existing?.isActive ?? false)
-            IconButton(
-              icon: const Icon(Icons.person_off_rounded),
-              onPressed: _confirmDelete,
-              tooltip: 'Deactivate',
-            ),
-        ],
       ),
       body: whenLoaded(() => Form(
         key: _formKey,
@@ -184,7 +176,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
               ),
               const SizedBox(height: 12),
             ],
-            _buildCard([
+            AppCard(children: [
               _buildField(
                 controller: _nameCtrl,
                 label: 'Customer Name *',
@@ -231,7 +223,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
             const Text('Beauty Details (Optional)',
                 style: AppText.row),
             const SizedBox(height: 8),
-            _buildCard([
+            AppCard(children: [
               _buildField(
                 controller: _allergiesCtrl,
                 label: 'Allergies, shown when billing',
@@ -265,31 +257,17 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
                 maxLines: 2,
               ),
             ]),
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _isSaving ? null : _save,
-                child: _isSaving
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(isEditing ? 'Save Changes' : 'Add Customer'),
-              ),
-            ),
           ],
         ),
       )),
-    );
-  }
-
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(children: children),
+      bottomNavigationBar: isLoading || loadFailed
+          ? null
+          : BottomActionBar(
+              button: ElevatedButton(
+                onPressed: _isSaving ? null : _save,
+                child: Text(isEditing ? 'Save Changes' : 'Add Customer'),
+              ),
+            ),
     );
   }
 
@@ -313,39 +291,24 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     );
   }
 
-  Widget _buildBirthDateField() {
-    return GestureDetector(
-      onTap: _pickBirthDate,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.divider),
+  Widget _buildBirthDateField() => InkWell(
+        onTap: _pickBirthDate,
+        child: InputDecorator(
+          isEmpty: _birthDate == null,
+          decoration: InputDecoration(
+            labelText: 'Birth Date (Optional)',
+            prefixIcon: const Icon(Icons.cake_rounded, size: 20),
+            suffixIcon: _birthDate == null
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear_rounded, size: 18),
+                    tooltip: 'Clear the birth date',
+                    onPressed: () => setState(() => _birthDate = null),
+                  ),
+          ),
+          child: _birthDate == null ? null : Text(AppFormatters.formatDate(_birthDate!)),
         ),
-        child: Row(
-          children: [
-            const Icon(Icons.cake_rounded, size: 20, color: AppColors.textSecondary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                _birthDate != null
-                    ? '${_birthDate!.day} ${_monthName(_birthDate!.month)} ${_birthDate!.year}'
-                    : 'Birth Date (Optional)',
-                style: AppText.body.copyWith(color: _birthDate != null ? AppColors.textPrimary : AppColors.textSecondary),
-              ),
-            ),
-            if (_birthDate != null)
-              GestureDetector(
-                onTap: () => setState(() => _birthDate = null),
-                child: const Icon(Icons.clear_rounded, size: 18, color: AppColors.textSecondary),
-              ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
+      );
 
   Future<void> _pickBirthDate() async {
     final picked = await showDatePicker(
@@ -361,26 +324,5 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       ),
     );
     if (picked != null) setState(() => _birthDate = picked);
-  }
-
-  String _monthName(int month) {
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return months[month - 1];
-  }
-
-  Future<void> _confirmDelete() async {
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Deactivate Customer',
-      message: 'This will hide the customer from the active list. Their history will be preserved.',
-      confirmLabel: 'Deactivate',
-      confirmColor: AppColors.error,
-    );
-    if (confirmed && mounted) {
-      final provider = context.read<CustomerProvider>();
-      final saved = await trySave(context, () => provider.setActive(widget.customerId!, false),
-          failure: 'The customer could not be deactivated. Please try again.');
-      if (saved && mounted) context.pop();
-    }
   }
 }

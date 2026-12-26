@@ -71,6 +71,21 @@ class VisitDao {
     return rows.isEmpty ? null : get(rows.first['id'] as int);
   }
 
+  /// The names of the services on each of the customer's bills, by bill.
+  Future<Map<int, List<String>>> getServiceNames(int customerId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT vs.visit_id, vs.service_name_snapshot AS name
+      FROM visit_services vs JOIN visits v ON v.id = vs.visit_id
+      WHERE v.customer_id = ? ORDER BY vs.id
+    ''', [customerId]);
+    final names = <int, List<String>>{};
+    for (final r in rows) {
+      (names[r['visit_id'] as int] ??= []).add(r['name'] as String);
+    }
+    return names;
+  }
+
   /// The customers with the latest visits, latest first.
   Future<List<int>> getRecentCustomerIds({int limit = 5}) async {
     final db = await AppDatabase.instance.database;

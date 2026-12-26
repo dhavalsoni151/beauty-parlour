@@ -8,20 +8,48 @@ import '../../shared/widgets/load_and_save.dart';
 import 'report_widgets.dart';
 
 const _serviceSortOptions = {
-  'revenue': 'Highest Revenue',
+  'revenue': 'Highest Sales',
   'quantity': 'Most Popular',
-  'avg': 'Highest Avg',
+  'avg': 'Highest Average',
 };
 
-/// The figure that [sort] orders by.
-double _metric(Map<String, dynamic> row, String sort) {
-  final column = switch (sort) {
-    'quantity' => 'quantity',
-    'avg' => 'avg_price',
-    _ => 'revenue',
+/// The bar for a category, type or service, by the figure [sort] orders by.
+BarItem _bar(Map<String, dynamic> row, String sort, {String? name, VoidCallback? onTap}) {
+  const money = AppFormatters.formatCurrency;
+  double figure(String column) => (row[column] as num? ?? 0).toDouble();
+  final quantity = figure('quantity').toInt();
+  final (amount, value) = switch (sort) {
+    'quantity' => (figure('quantity'), '$quantity times'),
+    'avg' => (figure('avg_price'), money(figure('avg_price'))),
+    _ => (figure('revenue'), money(figure('revenue'))),
   };
-  return (row[column] as num? ?? 0).toDouble();
+  return (
+    name: name ?? '${row['name']}',
+    value: value,
+    amount: amount,
+    detail: [
+      if (sort != 'quantity') quantity == 1 ? 'Done once' : 'Done $quantity times',
+      if (sort != 'revenue') '${money(figure('revenue'))} in all',
+      if (sort != 'avg' && row['avg_price'] != null) '${money(figure('avg_price'))} on average',
+    ].join(', '),
+    onTap: onTap,
+  );
 }
+
+/// A service with its category and type, unless the screen already says them.
+BarItem _serviceBar(Map<String, dynamic> row, String sort, {bool showPath = true}) => _bar(
+      row,
+      sort,
+      name: showPath
+          ? [
+              '${row['name']}',
+              [row['category'], row['service_type']]
+                  .whereType<String>()
+                  .where((t) => t.isNotEmpty)
+                  .join(', '),
+            ].where((t) => t.isNotEmpty).join(' · ')
+          : null,
+    );
 
 class ServicesTab extends StatelessWidget {
   final List<Map<String, dynamic>> topServices;
@@ -55,159 +83,32 @@ class ServicesTab extends StatelessWidget {
             icon: Icons.spa_rounded,
           )
         else ...[
-          const Text(
-            'Top Categories (tap to drill down)',
-            style: AppText.row,
-          ),
-          const SizedBox(height: 12),
-          ...topCategories.asMap().entries.map((e) {
-            final c = e.value;
-            final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
-            return _DrillTile(
-              data: c,
-              color: color,
-              amount: _metric(c, sort),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => _ServiceTypeDrillScreen(
-                    categoryName: '${c['name']}',
-                    startDate: startDate,
-                    endDate: endDate,
+          const SectionHeader(title: 'Categories'),
+          const Text('Tap a category to see its services.', style: AppText.label),
+          const SizedBox(height: AppSpace.s),
+          BarList([
+            for (final c in topCategories)
+              _bar(
+                c,
+                sort,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => _ServiceTypeDrillScreen(
+                      categoryName: '${c['name']}',
+                      startDate: startDate,
+                      endDate: endDate,
+                    ),
                   ),
                 ),
               ),
-            );
-          }),
-          const SizedBox(height: 16),
-          const Text(
-            'Top Services (overall)',
-            style: AppText.row,
-          ),
-          const SizedBox(height: 12),
-          ...topServices.asMap().entries.map((e) => _ServiceRow(rank: e.key, data: e.value)),
+          ]),
+          const SizedBox(height: AppSpace.xl),
+          const SectionHeader(title: 'Services'),
+          const SizedBox(height: AppSpace.s),
+          BarList([for (final row in topServices) _serviceBar(row, sort)]),
         ],
       ],
-    );
-  }
-}
-
-/// A category or service type that opens the next level of detail.
-class _DrillTile extends StatelessWidget {
-  final Map<String, dynamic> data;
-  final Color color;
-  final double amount;
-  final VoidCallback onTap;
-
-  const _DrillTile({
-    required this.data,
-    required this.color,
-    required this.amount,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: ReportCard(
-        radius: 12,
-        child: ListTile(
-          leading: Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          title: Text(
-            '${data['name']}',
-            style: AppText.row,
-          ),
-          subtitle: Text(
-            '${data['visits']} visits • ${data['quantity']} qty',
-            style: AppText.label,
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                AppFormatters.formatCurrency(amount),
-                style: AppText.row.copyWith(color: color),
-              ),
-              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-            ],
-          ),
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
-}
-
-class _ServiceRow extends StatelessWidget {
-  final int rank;
-  final Map<String, dynamic> data;
-
-  const _ServiceRow({required this.rank, required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = AppColors.chartColors[rank % AppColors.chartColors.length];
-    final revenue = (data['revenue'] as num? ?? 0).toDouble();
-    final qty = (data['quantity'] as num? ?? 0).toInt();
-    final visits = (data['visits'] as num? ?? 0).toInt();
-    final avg = (data['avg_price'] as num? ?? 0).toDouble();
-    final path = [
-      if ((data['category'] as String?)?.isNotEmpty ?? false) data['category'],
-      if ((data['service_type'] as String?)?.isNotEmpty ?? false) data['service_type'],
-      data['name'],
-    ].join(' → ');
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: Center(
-                  child: Text(
-                    '${rank + 1}',
-                    style: AppText.labelStrong.copyWith(color: Colors.white),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  path,
-                  style: AppText.row,
-                ),
-              ),
-              Text(
-                AppFormatters.formatCurrency(revenue),
-                style: AppText.row.copyWith(color: color),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.only(left: 24),
-            child: Text(
-              '$visits visits • $qty qty • avg ${AppFormatters.formatCurrency(avg)}',
-              style: AppText.label,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -268,11 +169,6 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
               },
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Service Types',
-              style: AppText.row,
-            ),
-            const SizedBox(height: 12),
             if (_types.isEmpty)
               const EmptyState(
                 title: 'No Data',
@@ -280,28 +176,28 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
                 icon: Icons.spa_rounded,
               )
             else
-              ..._types.asMap().entries.map((e) {
-                final t = e.value;
-                final isNoType = (t['is_no_type'] as num? ?? 0) == 1;
-                final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
-                return _DrillTile(
-                  data: t,
-                  color: color,
-                  amount: _metric(t, _sort),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => _ServiceListDrillScreen(
-                        categoryName: widget.categoryName,
-                        serviceTypeName: isNoType ? null : '${t['name']}',
-                        serviceTypeIsNull: isNoType,
-                        startDate: widget.startDate,
-                        endDate: widget.endDate,
-                      ),
-                    ),
+              BarList([
+                for (final t in _types)
+                  _bar(
+                    t,
+                    _sort,
+                    onTap: () {
+                      final isNoType = (t['is_no_type'] as num? ?? 0) == 1;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => _ServiceListDrillScreen(
+                            categoryName: widget.categoryName,
+                            serviceTypeName: isNoType ? null : '${t['name']}',
+                            serviceTypeIsNull: isNoType,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              }),
+              ]),
           ],
         ),
       ),
@@ -358,7 +254,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
   Widget build(BuildContext context) {
     final title = widget.serviceTypeIsNull
         ? '${widget.categoryName} (No Type)'
-        : '${widget.categoryName} → ${widget.serviceTypeName}';
+        : '${widget.categoryName} · ${widget.serviceTypeName}';
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(title)),
@@ -382,7 +278,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
                 icon: Icons.spa_rounded,
               )
             else
-              ..._services.asMap().entries.map((e) => _ServiceRow(rank: e.key, data: e.value)),
+              BarList([for (final row in _services) _serviceBar(row, _sort, showPath: false)]),
           ],
         ),
       ),
