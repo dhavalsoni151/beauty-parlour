@@ -38,7 +38,7 @@ class WhatsAppShare {
               children: [
                 const Text(
                   'Review the message below before sharing. You can edit it here.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: AppText.label,
                 ),
                 const SizedBox(height: 12),
                 TextField(

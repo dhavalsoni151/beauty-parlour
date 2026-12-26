@@ -221,8 +221,8 @@ class _TypeCardState extends State<_TypeCard> with LoadsData {
     final t = widget.type;
     return Container(
       decoration: BoxDecoration(
-        color: t.isActive ? Colors.white : const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(14),
+        color: t.isActive ? Colors.white : AppColors.fill,
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -235,23 +235,18 @@ class _TypeCardState extends State<_TypeCard> with LoadsData {
                 color: t.isActive
                     ? AppColors.primaryContainer
                     : AppColors.divider,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
               ),
               child: Icon(Icons.account_tree_rounded,
-                  color: t.isActive ? AppColors.primary : AppColors.textHint),
+                  color: t.isActive ? AppColors.primary : AppColors.textSecondary),
             ),
             title: Text(t.name,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: t.isActive ? AppColors.textPrimary : AppColors.textHint,
-                )),
+                style: AppText.row.copyWith(color: t.isActive ? AppColors.textPrimary : AppColors.textSecondary)),
             subtitle: Text('${t.serviceCount} Services',
-                style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary)),
+                style: AppText.label),
             trailing: PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded,
-                  color: AppColors.textHint),
+                  color: AppColors.textSecondary),
               onSelected: (v) {
                 if (v == 'edit') {
                   widget.onEdit();
@@ -277,11 +272,11 @@ class _TypeCardState extends State<_TypeCard> with LoadsData {
                       title: Text(t.isActive ? 'Deactivate' : 'Activate'),
                       dense: true,
                     )),
-                const PopupMenuItem(
+                PopupMenuItem(
                     value: 'delete',
                     child: ListTile(
-                        leading: Icon(Icons.delete_rounded, color: AppColors.error),
-                        title: Text('Delete', style: TextStyle(color: AppColors.error)),
+                        leading: const Icon(Icons.delete_rounded, color: AppColors.error),
+                        title: Text('Delete', style: AppText.row.copyWith(color: AppColors.error)),
                         dense: true)),
               ],
             ),
@@ -306,33 +301,26 @@ class _TypeCardState extends State<_TypeCard> with LoadsData {
                       ? const Align(
                           alignment: Alignment.centerLeft,
                           child: Text('No services yet',
-                              style: TextStyle(
-                                  fontSize: 12, color: AppColors.textHint)),
+                              style: AppText.label),
                         )
                       : Column(
                           children: _services!
                               .map((s) => Padding(
                                     padding:
-                                        const EdgeInsets.symmetric(vertical: 3),
+                                        const EdgeInsets.symmetric(vertical: 4),
                                     child: Row(
                                       children: [
                                         const Icon(Icons.circle,
                                             size: 6,
-                                            color: AppColors.textHint),
+                                            color: AppColors.textSecondary),
                                         const SizedBox(width: 8),
                                         Expanded(
                                             child: Text(s.name,
-                                                style: const TextStyle(
-                                                    fontSize: 13,
-                                                    color:
-                                                        AppColors.textPrimary))),
+                                                style: AppText.body.copyWith(color: AppColors.textPrimary))),
                                         Text(
                                             AppFormatters.formatCurrency(
                                                 s.defaultPrice),
-                                            style: const TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.primary)),
+                                            style: AppText.row.copyWith(color: AppColors.primary)),
                                       ],
                                     ),
                                   ))

@@ -106,7 +106,7 @@ class ServicesStep extends StatelessWidget {
                 children: [
                   if (context.shows(AppFeature.packages))
                     IconButton(
-                      icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.accent),
+                      icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.warning),
                       tooltip: 'Add Package',
                       onPressed: () => _addPackage(context),
                     ),
@@ -124,19 +124,15 @@ class ServicesStep extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Icons.person_rounded, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Text(
                     customer.name,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.row.copyWith(color: AppColors.primary),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: onChangeCustomer,
-                    child: const Text('Change', style: TextStyle(fontSize: 12)),
+                    child: const Text('Change'),
                   ),
                 ],
               ),
@@ -148,7 +144,7 @@ class ServicesStep extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.errorLight,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                 ),
                 child: Row(
                   children: [
@@ -157,11 +153,7 @@ class ServicesStep extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Allergies: ${customer.allergies}',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.error,
-                        ),
+                        style: AppText.row.copyWith(color: AppColors.error),
                       ),
                     ),
                   ],

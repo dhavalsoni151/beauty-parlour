@@ -32,13 +32,9 @@ class ExpensesTab extends StatelessWidget {
         else ...[
           const Text(
             'By Category',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ...expenseByCategory.asMap().entries.map((e) {
             final c = e.value;
             final amount = (c['total'] as num? ?? 0).toDouble();
@@ -49,7 +45,7 @@ class ExpensesTab extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
                 border: Border.all(color: AppColors.divider),
               ),
               child: Column(
@@ -66,27 +62,23 @@ class ExpensesTab extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${c['name']}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
+                          style: AppText.row,
                         ),
                       ),
                       Text(
                         AppFormatters.formatCurrency(amount),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                        style: AppText.row.copyWith(color: color),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Text(
                         '${(pct * 100).toStringAsFixed(0)}%',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                        style: AppText.label,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
                     child: LinearProgressIndicator(
                       value: pct,
                       backgroundColor: color.withValues(alpha: 0.15),

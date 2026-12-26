@@ -1,0 +1,106 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:beauty_parlour/core/theme/app_theme.dart';
+import 'package:beauty_parlour/features/settings/design_preview_screen.dart';
+import 'package:beauty_parlour/shared/widgets/design.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+double _contrast(Color a, Color b) {
+  final l = [a.computeLuminance(), b.computeLuminance()];
+  return (l.reduce(max) + 0.05) / (l.reduce(min) + 0.05);
+}
+
+void main() {
+  test('screens use the shared text styles, corners and colours', () {
+    // Printed documents have their own layout, in points, and a payment code
+    // must be black on white to scan.
+    const exempt = [
+      'price_list.dart',
+      'report_export.dart',
+      'bill_receipt.dart',
+      'brand_pdf.dart',
+      'upi_payment_code.dart',
+    ];
+    final rules = {
+      'its own font size': RegExp(r'fontSize:'),
+      'its own corner size': RegExp(r'Radius\.circular\(\d'),
+      'its own colour': RegExp(r'\bColor\(0x|\bColors\.(?!white|transparent)\w'),
+      'a shadow': RegExp('boxShadow'),
+    };
+    final broken = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart') ||
+          file.path.contains('core/theme/') ||
+          exempt.any(file.path.endsWith)) {
+        continue;
+      }
+      for (final (i, line) in file.readAsLinesSync().indexed) {
+        for (final MapEntry(key: name, value: rule) in rules.entries) {
+          if (rule.hasMatch(line)) broken.add('${file.path}:${i + 1} has $name');
+        }
+      }
+    }
+    expect(broken, isEmpty);
+  });
+
+  test('text is easy to read on every background it is used on', () {
+    const white = Colors.white;
+    for (final (text, background) in [
+      (white, AppColors.primary),
+      (white, AppColors.error),
+      (white, AppColors.textPrimary),
+      (AppColors.primary, AppColors.primaryContainer),
+      for (final background in [white, AppColors.background, AppColors.fill]) ...[
+        (AppColors.textPrimary, background),
+        (AppColors.textSecondary, background),
+        (AppColors.primary, background),
+        (AppColors.error, background),
+        (AppColors.warning, background),
+        (AppColors.success, background),
+      ],
+      for (final tone in NoticeTone.values) (tone.color, tone.background),
+      for (final color in AppColors.chartColors) (color, white),
+    ]) {
+      expect(_contrast(text, background), greaterThanOrEqualTo(4.5), reason: '$text on $background');
+    }
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('every component fits a small phone with ${scale}x text', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.lightTheme,
+        builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!),
+        home: const DesignPreviewScreen(),
+      ));
+      // An overflow anywhere on the way fails the test.
+      await tester.dragUntilVisible(
+          find.text('Open Sheet'), find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Sheet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Its content'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
+  }
+
+  testWidgets('initials and rows', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: AppCard(divided: true, children: [
+      const InitialsAvatar('  asha   verma rao '),
+      const InitialsAvatar(''),
+      AppRow(title: 'Row', onTap: () => taps++),
+    ]))));
+    expect(find.text('AV'), findsOneWidget);
+    await tester.tapAt(tester.getTopLeft(find.byType(AppRow)) + const Offset(2, 2));
+    expect(taps, 1);
+  });
+}

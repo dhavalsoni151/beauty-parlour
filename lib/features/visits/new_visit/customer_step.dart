@@ -6,6 +6,7 @@ import '../../../core/providers/customer_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/customer_dialogs.dart';
 import 'step_header.dart';
+import '../../../shared/widgets/design.dart';
 
 /// Step 1 of a new visit: choose the customer, or add one.
 class CustomerStep extends StatefulWidget {
@@ -55,13 +56,13 @@ class _CustomerStepState extends State<CustomerStep> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'Search by name or phone...',
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textHint),
+              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (_queryCtrl.text.isNotEmpty)
                     IconButton(
-                      icon: const Icon(Icons.clear_rounded, color: AppColors.textHint, size: 18),
+                      icon: const Icon(Icons.clear_rounded, color: AppColors.textSecondary, size: 18),
                       onPressed: () => setState(_queryCtrl.clear),
                     ),
                 ],
@@ -85,17 +86,13 @@ class _CustomerStepState extends State<CustomerStep> {
             _queryCtrl.text.isEmpty
                 ? '${customers.length} customers · tap to select'
                 : '${customers.length} results',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textHint,
-            ),
+            style: AppText.labelStrong,
           ),
         ),
         Expanded(
           child: customers.isEmpty
               ? const Center(
-                  child: Text('No customers found', style: TextStyle(color: AppColors.textHint)),
+                  child: Text('No customers found', style: AppText.body),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
@@ -103,48 +100,21 @@ class _CustomerStepState extends State<CustomerStep> {
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
                     final c = customers[i];
-                    final initials = c.name
-                        .trim()
-                        .split(' ')
-                        .map((w) => w.isNotEmpty ? w[0] : '')
-                        .take(2)
-                        .join()
-                        .toUpperCase();
-                    final avatarColor =
-                        AppColors.chartColors[c.name.hashCode.abs() % AppColors.chartColors.length];
                     return Material(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.medium),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.medium),
                         onTap: () => widget.onSelected(c),
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppRadius.medium),
                             border: Border.all(color: AppColors.divider),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
                           ),
                           child: Row(
                             children: [
-                              CircleAvatar(
-                                radius: 22,
-                                backgroundColor: avatarColor.withValues(alpha: 0.15),
-                                child: Text(
-                                  initials,
-                                  style: TextStyle(
-                                    color: avatarColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
+                              InitialsAvatar(c.name, radius: 22),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
@@ -152,25 +122,18 @@ class _CustomerStepState extends State<CustomerStep> {
                                   children: [
                                     Text(
                                       c.name,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
-                                      ),
+                                      style: AppText.row,
                                     ),
                                     if (c.phone != null && c.phone!.isNotEmpty)
                                       Text(
                                         c.phone!,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.textSecondary,
-                                        ),
+                                        style: AppText.label,
                                       ),
                                   ],
                                 ),
                               ),
                               Container(
-                                padding: const EdgeInsets.all(6),
+                                padding: const EdgeInsets.all(8),
                                 decoration: const BoxDecoration(
                                   color: AppColors.primaryContainer,
                                   shape: BoxShape.circle,

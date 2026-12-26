@@ -48,7 +48,7 @@ class PinPad extends StatelessWidget {
             );
           }),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
         SizedBox(
           width: 280,
           child: GridView.count(
@@ -78,7 +78,7 @@ class _PinKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(8),
       child: Material(
         color: Colors.transparent,
         shape: const CircleBorder(),
@@ -88,11 +88,7 @@ class _PinKey extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+              style: AppText.title,
             ),
           ),
         ),

@@ -586,7 +586,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   Widget _buildSelectedServiceRow(int index) {
     final item = _selectedServices[index];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
@@ -594,23 +594,22 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.isPackageItem ? '${item.serviceName} (Package)' : item.serviceName,
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13,
-                      color: item.isPackageItem ? AppColors.accent : AppColors.textPrimary)),
+                    style: AppText.row.copyWith(color: item.isPackageItem ? AppColors.warning : AppColors.textPrimary)),
                 Text(
                   AppFormatters.formatCurrency(item.price),
-                  style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                  style: AppText.label,
                 ),
               ],
             ),
           ),
           if (item.isPackageItem)
-            Text('×${item.quantity}', style: const TextStyle(fontWeight: FontWeight.w600))
+            Text('×${item.quantity}', style: AppText.row)
           else ...[
             IconButton(
               icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
               onPressed: () => _changeSelectedServiceQuantity(index, -1),
             ),
-            Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text('${item.quantity}', style: AppText.row),
             IconButton(
               icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
               onPressed: () => _changeSelectedServiceQuantity(index, 1),
@@ -636,19 +635,19 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+        color: AppColors.warningLight.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.card_giftcard_rounded, size: 16, color: AppColors.accent),
-              const SizedBox(width: 6),
+              const Icon(Icons.card_giftcard_rounded, size: 16, color: AppColors.warning),
+              const SizedBox(width: 8),
               Expanded(child: Text(pkg.name,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                style: AppText.row)),
             ],
           ),
           const SizedBox(height: 8),
@@ -662,17 +661,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   Widget _packageSummaryRow(String label, double value, {bool strike = false, Color? color, bool bold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
+          Expanded(child: Text(label, style: AppText.label)),
           Text(AppFormatters.formatCurrency(value),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: color ?? AppColors.textPrimary,
-              decoration: strike ? TextDecoration.lineThrough : null,
-            )),
+            style: AppText.body.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color ?? AppColors.textPrimary, decoration: strike ? TextDecoration.lineThrough : null)),
         ],
       ),
     );
@@ -746,7 +740,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                               alignment: Alignment.topLeft,
                               child: Material(
                                 elevation: 4,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(AppRadius.medium),
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(maxHeight: 240),
                                   child: SizedBox(
@@ -777,7 +771,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           Text(
                             '${_selectedCustomer!.name} has missed $missed '
                             '${missed == 1 ? 'appointment' : 'appointments'}.',
-                            style: const TextStyle(fontSize: 13, color: AppColors.error),
+                            style: AppText.body.copyWith(color: AppColors.error),
                           ),
                         ],
                         const SizedBox(height: 8),
@@ -801,9 +795,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           width: double.infinity,
                           child: OutlinedButton.icon(
                             onPressed: _addPackage,
-                            icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.accent),
+                            icon: const Icon(Icons.card_giftcard_rounded, color: AppColors.warning),
                             label: const Text('Add Package'),
-                            style: OutlinedButton.styleFrom(foregroundColor: AppColors.accent),
+                            style: OutlinedButton.styleFrom(foregroundColor: AppColors.warning),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -915,10 +909,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                             alignment: Alignment.centerRight,
                             child: Text(
                               'Total: ${AppFormatters.formatCurrency(_selectedServicesTotal)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: AppText.row,
                             ),
                           ),
                         ] else ...[
@@ -927,7 +918,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                             _selectedPackage == null
                                 ? 'No services added yet. Choose a category and service above, then tap "Add Service". You can add multiple services, just like on a visit.'
                                 : 'Add a package above, or choose a category and service to add individual services alongside it.',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                            style: AppText.label,
                           ),
                         ],
                       ],
@@ -958,7 +949,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                             _endTime == null
                                 ? 'To see an end time, set the time taken for these services.'
                                 : 'Ends at $_endTime ($_totalMinutes minutes)',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: AppText.label,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -1047,7 +1038,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -1055,11 +1046,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
           const SizedBox(height: 12),
           child,
@@ -1117,12 +1104,12 @@ class _PickerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.medium),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F0F5),
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.divider),
         ),
         child: Row(
@@ -1134,22 +1121,14 @@ class _PickerTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textHint,
-                        fontWeight: FontWeight.w600,
-                      )),
-                  const SizedBox(height: 2),
+                      style: AppText.labelStrong),
+                  const SizedBox(height: 4),
                   Text(value,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      )),
+                      style: AppText.row),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
           ],
         ),
       ),

@@ -252,13 +252,13 @@ class _AddDueExpenseDialogState extends State<_AddDueExpenseDialog> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                      color: AppColors.warningLight, borderRadius: BorderRadius.circular(12)),
+                      color: AppColors.warningLight, borderRadius: BorderRadius.circular(AppRadius.medium)),
                   child: Text(
                     'You already recorded "${similar.description}" for '
                     '${AppFormatters.formatCurrencyExact(similar.amount)} on '
                     '${AppFormatters.formatDate(DateTime.parse(similar.expenseDate))}. '
                     'If it is the same expense, cancel this and tap Skip.',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                    style: AppText.body.copyWith(color: AppColors.textPrimary),
                   ),
                 ),
                 const SizedBox(height: 16),

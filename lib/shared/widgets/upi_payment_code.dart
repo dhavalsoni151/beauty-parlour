@@ -40,17 +40,16 @@ class UpiPaymentCode extends StatelessWidget {
           ),
           Text(
             AppFormatters.formatCurrencyExact(amount),
-            style: const TextStyle(
-                fontSize: 18, fontWeight: FontWeight.w800, color: Colors.black),
+            style: AppText.title.copyWith(color: Colors.black),
           ),
           Text(settings.upiId,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: AppText.label.copyWith(color: Colors.black54),
               textAlign: TextAlign.center),
         ],
       );
     } else if (path != null && File(path).existsSync()) {
       code = ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         child: Image.file(File(path), height: 200, fit: BoxFit.contain),
       );
     } else {
@@ -62,21 +61,20 @@ class UpiPaymentCode extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
           const Text('Scan to Pay',
-              style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: AppText.row),
           const SizedBox(height: 8),
           code,
           const SizedBox(height: 8),
           const Text(
             'The app can\'t see whether the money arrived. '
             'Check your UPI app before you save.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: AppText.label,
             textAlign: TextAlign.center,
           ),
         ],

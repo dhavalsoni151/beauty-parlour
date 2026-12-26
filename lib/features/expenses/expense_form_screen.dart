@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -66,7 +68,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F0F5),
+      backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(widget.expenseId != null ? 'Edit Expense' : 'Add Expense')),
       body: whenLoaded(() => Consumer<ExpenseProvider>(
         builder: (context, provider, _) {
@@ -84,21 +86,21 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                   GestureDetector(
                     onTap: _pickDate,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8F0F5),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(AppRadius.medium),
+                        border: Border.all(color: AppColors.divider),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFF6B6B8A)),
+                          const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.textSecondary),
                           const SizedBox(width: 12),
                           Expanded(child: Text(
                             '${_date.day}/${_date.month}/${_date.year}',
-                            style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A2E)),
+                            style: AppText.body.copyWith(color: AppColors.textPrimary),
                           )),
-                          const Icon(Icons.chevron_right_rounded, color: Color(0xFF9E9EBB), size: 18),
+                          const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 18),
                         ],
                       ),
                     ),
@@ -183,8 +185,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE0E0E0)),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(children: children),
     );

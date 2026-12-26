@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'report_widgets.dart';
+import '../../shared/widgets/design.dart';
 
 class CustomersTab extends StatelessWidget {
   final List<Map<String, dynamic>> topCustomers;
@@ -36,7 +37,7 @@ class CustomersTab extends StatelessWidget {
                 title: 'New Customers',
                 value: '${summary['new_customers'] ?? 0}',
                 icon: Icons.person_add_rounded,
-                color: AppColors.secondary,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(width: 12),
@@ -45,7 +46,7 @@ class CustomersTab extends StatelessWidget {
                 title: 'Returning',
                 value: '${summary['returning_customers'] ?? 0}',
                 icon: Icons.replay_rounded,
-                color: AppColors.info,
+                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -58,7 +59,7 @@ class CustomersTab extends StatelessWidget {
               leading: const Icon(Icons.heart_broken_rounded, color: AppColors.primary),
               title: const Text('Lost Regular Customers'),
               subtitle: const Text('Who came regularly and has stopped'),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+              trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
               onTap: () => context.push('/lost-customers'),
             ),
           ),
@@ -73,7 +74,7 @@ class CustomersTab extends StatelessWidget {
           },
           onChanged: onSortChanged,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         if (topCustomers.isEmpty)
           const EmptyState(
             title: 'No Data',
@@ -91,7 +92,7 @@ class CustomersTab extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
                 border: Border.all(color: AppColors.divider),
               ),
               child: Row(
@@ -100,36 +101,28 @@ class CustomersTab extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [color.withValues(alpha: 0.7), color]),
+                      color: color,
                       shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: Text(
                         '${e.key + 1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppText.row.copyWith(color: Colors.white),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           '${c['name']}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
+                          style: AppText.row,
                         ),
                         Text(
                           '${c['visit_count']} visits • Last: ${c['last_visit'] != null ? AppFormatters.formatDate(DateTime.parse(c['last_visit'] as String)) : 'Never'}',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                          style: AppText.label,
                         ),
                       ],
                     ),
@@ -139,17 +132,17 @@ class CustomersTab extends StatelessWidget {
                     children: [
                       Text(
                         AppFormatters.formatCurrency((c['collected'] as num? ?? 0).toDouble()),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                        style: AppText.row.copyWith(color: color),
                       ),
                       if (pending > 0)
                         Text(
                           'Pending: ${AppFormatters.formatCurrency(pending)}',
-                          style: const TextStyle(fontSize: 10, color: AppColors.error),
+                          style: AppText.label.copyWith(color: AppColors.error),
                         ),
                       if (writtenOff > 0)
                         Text(
                           'W/off: ${AppFormatters.formatCurrency(writtenOff)}',
-                          style: const TextStyle(fontSize: 10, color: AppColors.writtenOff),
+                          style: AppText.label,
                         ),
                     ],
                   ),
@@ -163,10 +156,10 @@ class CustomersTab extends StatelessWidget {
           const SizedBox(height: 4),
           const Text(
             'Who referred the customers added in this period',
-            style: TextStyle(fontSize: 12, color: AppColors.textHint),
+            style: AppText.label,
           ),
           const SizedBox(height: 8),
-          for (final r in topReferrers) SummaryLine('${r['name']}', '${r['referred']}'),
+          for (final r in topReferrers) ValueRow('${r['name']}', '${r['referred']}'),
         ],
       ],
     );

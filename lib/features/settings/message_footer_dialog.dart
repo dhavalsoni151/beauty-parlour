@@ -34,7 +34,7 @@ class _MessageFooterDialogState extends State<_MessageFooterDialog> {
           children: [
             const Text(
               'Added to the end of bills, price lists, reminders and other messages.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: AppText.body,
             ),
             for (final detail in ContactDetail.values)
               CheckboxListTile(
@@ -56,8 +56,8 @@ class _MessageFooterDialogState extends State<_MessageFooterDialog> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                    color: AppColors.background, borderRadius: BorderRadius.circular(12)),
-                child: Text(preview, style: const TextStyle(fontSize: 13)),
+                    color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.medium)),
+                child: Text(preview, style: AppText.body.copyWith(color: AppColors.textPrimary)),
               ),
             ],
           ],

@@ -47,7 +47,7 @@ class ServicesTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         SortChips(value: sort, options: _serviceSortOptions, onChanged: onSortChanged),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         if (topCategories.isEmpty)
           const EmptyState(
             title: 'No Data',
@@ -57,13 +57,9 @@ class ServicesTab extends StatelessWidget {
         else ...[
           const Text(
             'Top Categories (tap to drill down)',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ...topCategories.asMap().entries.map((e) {
             final c = e.value;
             final color = AppColors.chartColors[e.key % AppColors.chartColors.length];
@@ -86,13 +82,9 @@ class ServicesTab extends StatelessWidget {
           const SizedBox(height: 16),
           const Text(
             'Top Services (overall)',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ...topServices.asMap().entries.map((e) => _ServiceRow(rank: e.key, data: e.value)),
         ],
       ],
@@ -128,24 +120,20 @@ class _DrillTile extends StatelessWidget {
           ),
           title: Text(
             '${data['name']}',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
           subtitle: Text(
             '${data['visits']} visits • ${data['quantity']} qty',
-            style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+            style: AppText.label,
           ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 AppFormatters.formatCurrency(amount),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                style: AppText.row.copyWith(color: color),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.textHint),
+              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],
           ),
           onTap: onTap,
@@ -178,7 +166,7 @@ class _ServiceRow extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
@@ -193,11 +181,7 @@ class _ServiceRow extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '${rank + 1}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppText.labelStrong.copyWith(color: Colors.white),
                   ),
                 ),
               ),
@@ -205,25 +189,21 @@ class _ServiceRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   path,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppText.row,
                 ),
               ),
               Text(
                 AppFormatters.formatCurrency(revenue),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                style: AppText.row.copyWith(color: color),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Padding(
-            padding: const EdgeInsets.only(left: 30),
+            padding: const EdgeInsets.only(left: 24),
             child: Text(
               '$visits visits • $qty qty • avg ${AppFormatters.formatCurrency(avg)}',
-              style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+              style: AppText.label,
             ),
           ),
         ],
@@ -287,16 +267,12 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
                 _load();
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             const Text(
               'Service Types',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+              style: AppText.row,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             if (_types.isEmpty)
               const EmptyState(
                 title: 'No Data',
@@ -398,7 +374,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
                 _load();
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             if (_services.isEmpty)
               const EmptyState(
                 title: 'No Data',

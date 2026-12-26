@@ -539,20 +539,20 @@ Make every screen look consistent, read easily and need fewer taps.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 14 task by task (14.1 → 14.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 14.1: Design direction** *(Depends on: Q20)* — 🔄 IN PROGRESS
+* **Task 14.1: Design direction** *(Depends on: Q20)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.1 (subtasks 14.1.1–14.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [x] ✅ DONE 14.1.1: Review the current screens
     * *Prompt:* "Capture every main screen and list problems with layout, wording, readability and number of taps. Rank them by effect on daily work. Update 14.1.1 status."
-  * [ ] 🧪 REVIEW 14.1.2: Agree the new look (mock-ups in [DESIGN.md](DESIGN.md), waiting for the owner's approval)
+  * [x] ✅ DONE 14.1.2: Agree the new look (approved mock-ups in [DESIGN.md](DESIGN.md))
     * *Prompt:* "Prepare mock-ups of Home, New Visit and Customer Profile in one or two styles, shown with at least two brand themes. Get approval before changing any screen. Update 14.1.2 status."
 
-* **Task 14.2: Design system** *(Depends on: 5.1, 14.1)* — ⬜ TODO
+* **Task 14.2: Design system** *(Depends on: 5.1, 14.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.2 (subtasks 14.2.1–14.2.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.2.1: Define text, spacing and shape rules
+  * [x] ✅ DONE 14.2.1: Define text, spacing and shape rules
     * *Prompt:* "Set about 6 text styles, one spacing scale and up to 3 corner sizes in the theme. The app now has 14 font sizes, 11 corner sizes and about 340 text styles written directly in screens. Update 14.2.1 status."
-  * [ ] ⬜ TODO 14.2.2: Build one set of shared components
+  * [x] ✅ DONE 14.2.2: Build one set of shared components
     * *Prompt:* "Create shared buttons, fields, cards, list rows, chips, money rows, sheets and dialogs. Replace duplicates such as _MiniStat, _StatTile, _InfoRow, _SummaryRow and _SummaryLine. Update 14.2.2 status."
-  * [ ] ⬜ TODO 14.2.3: Add a component preview screen
+  * [x] ✅ DONE 14.2.3: Add a component preview screen
     * *Prompt:* "Show every component in its different states and themes, in debug builds only. Add widget tests for the main ones. Update 14.2.3 status."
 
 * **Task 14.3: Navigation & home** *(Depends on: 14.2)* — ⬜ TODO

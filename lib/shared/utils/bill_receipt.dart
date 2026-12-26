@@ -60,7 +60,7 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
   final payments = visit.payments.where((p) => !p.isCancelled).toList();
 
   pw.Widget cell(String text, {pw.TextStyle? style, bool right = false}) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+    padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 4),
     child: pw.Text(text, style: style, textAlign: right ? pw.TextAlign.right : null),
   );
 
@@ -70,7 +70,7 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
     ),
     children: [
       pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+        padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
@@ -113,7 +113,7 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
           ),
         ],
       ),
-      pw.SizedBox(height: 14),
+      pw.SizedBox(height: 16),
       pw.Table(
         columnWidths: const {
           0: pw.FlexColumnWidth(5),
@@ -137,17 +137,17 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
       ),
       if (visit.hasPackage)
         pw.Padding(
-          padding: const pw.EdgeInsets.only(top: 6, left: 4),
+          padding: const pw.EdgeInsets.only(top: 8, left: 4),
           child: pw.Text(
             'Package: ${visit.packageNameSnapshot ?? 'Package'}'
             '${(visit.packageDiscount ?? 0) > 0 ? ', saving ${money(visit.packageDiscount!)}' : ''}',
             style: small,
           ),
         ),
-      pw.SizedBox(height: 10),
+      pw.SizedBox(height: 12),
       for (final (label, value) in receiptAmounts(visit))
         pw.Padding(
-          padding: const pw.EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+          padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
           child: pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.end,
             children: [
@@ -160,13 +160,13 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
           ),
         ),
       if (payments.isNotEmpty) ...[
-        pw.SizedBox(height: 14),
+        pw.SizedBox(height: 16),
         pw.Text('Payments', style: strong),
         pw.SizedBox(height: 4),
         for (final p in payments)
           pw.Text('${date(p.paymentDate)}   ${p.paymentMethod.label}   ${money(p.amount)}'),
       ],
-      pw.SizedBox(height: 20),
+      pw.SizedBox(height: 24),
       pw.Center(
         child: pw.Text(
           'Thank you for visiting ${brand.name}!',

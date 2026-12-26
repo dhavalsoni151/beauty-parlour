@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
+import 'design.dart';
 
 class MainScaffold extends StatelessWidget {
   final Widget child;
@@ -23,10 +24,8 @@ class MainScaffold extends StatelessWidget {
       body: child,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, -4)),
-          ],
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.divider)),
         ),
         child: SafeArea(
           child: SizedBox(
@@ -46,27 +45,16 @@ class MainScaffold extends StatelessWidget {
                       children: [
                         Container(
                           width: 52,
-                          height: 52,
+                          height: 36,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.primary, AppColors.primaryDark],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.4),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(AppRadius.medium),
                           ),
                           child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
                         ),
-                        const SizedBox(height: 2),
-                        const Text('New Visit',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                        const SizedBox(height: 4),
+                        Text('New Visit',
+                          style: AppText.labelStrong.copyWith(color: AppColors.primary)),
                       ],
                     ),
                   ),
@@ -112,20 +100,16 @@ class _NavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: selected ? AppColors.primaryContainer : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
               ),
               child: Icon(icon,
                 size: 24,
-                color: selected ? AppColors.primary : AppColors.textHint,
+                color: selected ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                color: selected ? AppColors.primary : AppColors.textHint,
-              ),
+              style: AppText.label.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.normal, color: selected ? AppColors.primary : AppColors.textSecondary),
             ),
           ],
         ),
@@ -146,10 +130,10 @@ class _MoreNavItem extends StatelessWidget {
           children: [
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Icon(Icons.grid_view_rounded, size: 24, color: AppColors.textHint),
+              child: Icon(Icons.grid_view_rounded, size: 24, color: AppColors.textSecondary),
             ),
-            SizedBox(height: 2),
-            Text('More', style: TextStyle(fontSize: 11, color: AppColors.textHint)),
+            SizedBox(height: 4),
+            Text('More', style: AppText.label),
           ],
         ),
       ),
@@ -164,10 +148,10 @@ class _MoreNavItem extends StatelessWidget {
       useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large)),
       ),
       builder: (sheet) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,12 +161,12 @@ class _MoreNavItem extends StatelessWidget {
                 width: 40, height: 4,
                 decoration: BoxDecoration(
                   color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppRadius.small),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            const Text('More', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            const SizedBox(height: 24),
+            const Text('More', style: AppText.title),
             const SizedBox(height: 16),
             _buildMenuGrid(sheet),
           ],
@@ -193,58 +177,53 @@ class _MoreNavItem extends StatelessWidget {
 
   Widget _buildMenuGrid(BuildContext context) {
     final items = [
-      ('Services', Icons.spa_rounded, '/categories', AppColors.secondary),
+      ('Services', Icons.spa_rounded, '/categories'),
       if (context.shows(AppFeature.packages))
-        ('Packages', Icons.card_giftcard_rounded, '/packages', AppColors.accent),
+        ('Packages', Icons.card_giftcard_rounded, '/packages'),
       if (context.shows(AppFeature.coupons))
-        ('Coupons', Icons.local_offer_rounded, '/coupons', AppColors.success),
+        ('Coupons', Icons.local_offer_rounded, '/coupons'),
       if (context.shows(AppFeature.appointments))
-        ('Appointments', Icons.event_rounded, '/appointments', AppColors.primary),
+        ('Appointments', Icons.event_rounded, '/appointments'),
       if (context.shows(AppFeature.reminders))
-        ('Reminders', Icons.notifications_active_rounded, '/reminders', AppColors.secondary),
+        ('Reminders', Icons.notifications_active_rounded, '/reminders'),
       if (context.shows(AppFeature.expenses))
-        ('Expenses', Icons.receipt_long_rounded, '/expenses', AppColors.warning),
-      ('Pending', Icons.pending_actions_rounded, '/pending-payments', AppColors.error),
+        ('Expenses', Icons.receipt_long_rounded, '/expenses'),
+      ('Pending', Icons.pending_actions_rounded, '/pending-payments'),
       if (context.shows(AppFeature.cashClosing))
-        ('Cash Closing', Icons.point_of_sale_rounded, '/cash-closing', AppColors.success),
-      ('Settings', Icons.settings_rounded, '/settings', AppColors.textSecondary),
-      ('Backup', Icons.cloud_upload_rounded, '/backup-restore', AppColors.info),
+        ('Cash Closing', Icons.point_of_sale_rounded, '/cash-closing'),
+      ('Settings', Icons.settings_rounded, '/settings'),
+      ('Backup', Icons.cloud_upload_rounded, '/backup-restore'),
     ];
-    return GridView.count(
+    return GridView(
       shrinkWrap: true,
-      crossAxisCount: 3,
-      childAspectRatio: 1.1,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        // Room for the icon and two lines of text, whatever the text size.
+        mainAxisExtent: 60 + MediaQuery.textScalerOf(context).scale(34),
+      ),
       physics: const NeverScrollableScrollPhysics(),
-      children: items.map((item) => _buildMenuCard(context, item.$1, item.$2, item.$3, item.$4)).toList(),
+      children: [for (final (label, icon, route) in items) _buildMenuCard(context, label, icon, route)],
     );
   }
 
-  Widget _buildMenuCard(BuildContext context, String label, IconData icon, String route, Color color) {
-    return GestureDetector(
+  Widget _buildMenuCard(BuildContext context, String label, IconData icon, String route) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       onTap: () {
         Navigator.pop(context);
         context.push(route);
       },
-      child: Container(
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
+      children: [
+        Icon(icon, color: AppColors.textPrimary, size: 24),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: AppText.labelStrong.copyWith(color: AppColors.textPrimary),
+          textAlign: TextAlign.center,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 6),
-            Text(label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

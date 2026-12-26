@@ -64,32 +64,21 @@ class _BillSummaryState extends State<BillSummary> {
   Widget build(BuildContext context) {
     final bill = widget.bill;
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Bill Summary',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           if (bill.package != null)
             _PackageBlock(bill: bill, onRemove: () => _change(bill.removePackage)),
           ...bill.lines.map(
@@ -100,24 +89,17 @@ class _BillSummaryState extends State<BillSummary> {
                   Expanded(
                     child: Text(
                       item.isPackageItem ? '${item.service.name} (Package)' : item.service.name,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: item.isPackageItem ? AppColors.accent : AppColors.textSecondary,
-                      ),
+                      style: AppText.body.copyWith(color: item.isPackageItem ? AppColors.warning : AppColors.textSecondary),
                     ),
                   ),
                   if (item.quantity > 1)
                     Text(
                       '×${item.quantity} ',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+                      style: AppText.label,
                     ),
                   Text(
                     AppFormatters.formatCurrency(item.total),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
+                    style: AppText.row,
                   ),
                 ],
               ),
@@ -128,23 +110,19 @@ class _BillSummaryState extends State<BillSummary> {
             Row(
               children: [
                 const Icon(Icons.local_offer_rounded, size: 16, color: AppColors.success),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Coupon ${coupon.code} (${coupon.offer})',
-                    style: const TextStyle(fontSize: 13, color: AppColors.success),
+                    style: AppText.body.copyWith(color: AppColors.success),
                   ),
                 ),
                 Text(
                   '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppText.row.copyWith(color: AppColors.success),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textHint),
+                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
                   tooltip: 'Remove Coupon',
                   onPressed: () => _change(bill.removeCoupon),
                 ),
@@ -153,7 +131,7 @@ class _BillSummaryState extends State<BillSummary> {
           else ...[
             Row(
               children: [
-                const Text('Discount', style: TextStyle(fontSize: 13, color: AppColors.success)),
+                Text('Discount', style: AppText.body.copyWith(color: AppColors.success)),
                 const SizedBox(width: 8),
                 _DiscountTypeToggle(
                   type: bill.discountType,
@@ -179,7 +157,7 @@ class _BillSummaryState extends State<BillSummary> {
                       ],
                       decoration: InputDecoration(
                         hintText: bill.discountType == DiscountType.percent ? '0%' : '₹0',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                         isDense: true,
                       ),
                       onChanged: (v) {
@@ -198,11 +176,7 @@ class _BillSummaryState extends State<BillSummary> {
                 const SizedBox(width: 8),
                 Text(
                   '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppText.row.copyWith(color: AppColors.success),
                 ),
               ],
             ),
@@ -222,20 +196,12 @@ class _BillSummaryState extends State<BillSummary> {
               const Expanded(
                 child: Text(
                   'TOTAL',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppText.heading,
                 ),
               ),
               Text(
                 AppFormatters.formatCurrency(bill.total),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
+                style: AppText.title.copyWith(color: AppColors.primary),
               ),
             ],
           ),
@@ -267,29 +233,25 @@ class _PackageBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+        color: AppColors.warningLight.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.card_giftcard_rounded, size: 16, color: AppColors.accent),
-              const SizedBox(width: 6),
+              const Icon(Icons.card_giftcard_rounded, size: 16, color: AppColors.warning),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   package.name,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppText.row,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textHint),
+                icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
                 tooltip: 'Remove Package',
                 onPressed: onRemove,
                 padding: EdgeInsets.zero,
@@ -309,23 +271,18 @@ class _PackageBlock extends StatelessWidget {
 
   Widget _row(String label, double value, {bool strike = false, Color? color, bool bold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: AppText.label,
             ),
           ),
           Text(
             AppFormatters.formatCurrency(value),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: color ?? AppColors.textPrimary,
-              decoration: strike ? TextDecoration.lineThrough : null,
-            ),
+            style: AppText.body.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color ?? AppColors.textPrimary, decoration: strike ? TextDecoration.lineThrough : null),
           ),
         ],
       ),
@@ -344,7 +301,7 @@ class _DiscountTypeToggle extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -374,16 +331,12 @@ class _ToggleButton extends StatelessWidget {
         height: 28,
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.small),
         ),
         child: Center(
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AppColors.textSecondary,
-            ),
+            style: AppText.labelStrong.copyWith(color: selected ? Colors.white : AppColors.textSecondary),
           ),
         ),
       ),

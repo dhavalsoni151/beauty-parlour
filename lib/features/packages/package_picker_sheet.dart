@@ -41,7 +41,7 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large)),
     ),
     builder: (ctx) {
       return DraggableScrollableSheet(
@@ -59,19 +59,19 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
                     width: 40, height: 4,
                     decoration: BoxDecoration(
                       color: AppColors.divider,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.small),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 const Text('Select Package',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  style: AppText.title),
                 const SizedBox(height: 12),
                 Expanded(
                   child: ListView.separated(
                     controller: scrollController,
                     itemCount: packages.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (ctx, i) => _PackageTile(
                       package: packages[i],
                       onTap: () => Navigator.pop(ctx, packages[i]),
@@ -98,46 +98,45 @@ class _PackageTile extends StatelessWidget {
     final expiry = DateTime.tryParse(package.expiryDate);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.medium),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.primaryContainer.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(package.name,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: AppText.heading),
             if (package.description != null && package.description!.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(package.description!,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: AppText.label),
             ],
             const SizedBox(height: 8),
             Row(
               children: [
                 Text(AppFormatters.formatCurrency(package.normalTotal),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textHint,
-                    decoration: TextDecoration.lineThrough)),
-                const SizedBox(width: 6),
-                const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.textHint),
-                const SizedBox(width: 6),
+                  style: AppText.body.copyWith(decoration: TextDecoration.lineThrough)),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.textSecondary),
+                const SizedBox(width: 8),
                 Text(AppFormatters.formatCurrency(package.packagePrice),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  style: AppText.heading.copyWith(color: AppColors.primary)),
               ],
             ),
             const SizedBox(height: 4),
             Text('Save ${AppFormatters.formatCurrency(package.discount)} · '
               '${package.services.length} service${package.services.length == 1 ? '' : 's'}',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
+              style: AppText.labelStrong.copyWith(color: AppColors.success)),
             if (start != null && expiry != null) ...[
               const SizedBox(height: 4),
               Text(
                 'Valid: ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
-                style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                style: AppText.label,
               ),
             ],
           ],

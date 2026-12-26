@@ -28,7 +28,7 @@ class RetryRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: [
           const Expanded(
-              child: Text('Could not load.', style: TextStyle(color: AppColors.textSecondary))),
+              child: Text('Could not load.', style: AppText.body)),
           TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       );

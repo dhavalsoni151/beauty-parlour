@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/utils/bill_share.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import 'review_button.dart';
+import '../../../shared/widgets/design.dart';
 
 /// Confirms that [visit] was saved as [visitId] and offers what to do next.
 /// [context] is that of the New Visit screen, which each choice replaces.
@@ -16,7 +17,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
     context: context,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.large)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -30,25 +31,21 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
             const SizedBox(height: 16),
             const Text(
               'Visit Saved!',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+              style: AppText.title,
             ),
             const SizedBox(height: 12),
-            _Row('Customer', customer.name),
-            _Row('Total', AppFormatters.formatCurrency(visit.finalTotal)),
-            _Row('Paid', AppFormatters.formatCurrency(visit.totalPaid)),
+            ValueRow('Customer', customer.name),
+            ValueRow('Total', AppFormatters.formatCurrency(visit.finalTotal)),
+            ValueRow('Paid', AppFormatters.formatCurrency(visit.totalPaid)),
             if (visit.pendingAmount > 0)
-              _Row(
+              ValueRow(
                 'Pending',
                 AppFormatters.formatCurrency(visit.pendingAmount),
-                valueColor: AppColors.error,
+                color: AppColors.error,
               ),
             const SizedBox(height: 4),
             PaymentStatusBadge(status: visit.paymentStatus),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             // Action buttons
             SizedBox(
               width: double.infinity,
@@ -99,7 +96,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
                 Navigator.pop(ctx);
                 context.go('/customers');
               },
-              child: const Text('Done', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text('Done'),
             ),
           ],
         ),
@@ -108,35 +105,3 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
   );
 }
 
-class _Row extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  const _Row(this.label, this.value, {this.valueColor});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: valueColor ?? AppColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

@@ -110,7 +110,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
       children: [
         const Text(
           'Tap a free time to book it.',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: AppText.label,
         ),
         const SizedBox(height: 8),
         Row(
@@ -128,7 +128,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                         top: (h - firstHour) * hourHeight,
                         child: Text(
                           Appointment.timeOf(h * 60),
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: AppText.label,
                         ),
                       ),
                   ],
@@ -151,13 +151,9 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                                 height: _headerHeight,
                                 child: Text(
                                   DateFormat('EEE d').format(day),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: DateUtils.isSameDay(day, DateTime.now())
+                                  style: AppText.labelStrong.copyWith(color: DateUtils.isSameDay(day, DateTime.now())
                                         ? AppColors.primary
-                                        : AppColors.textPrimary,
-                                  ),
+                                        : AppColors.textPrimary),
                                 ),
                               ),
                             _day(day, width, height, firstHour, lastHour),
@@ -228,7 +224,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
       AppointmentStatus.pending => AppColors.primary,
       AppointmentStatus.completed => AppColors.success,
       AppointmentStatus.notAttended => AppColors.error,
-      AppointmentStatus.cancelled => AppColors.textHint,
+      AppointmentStatus.cancelled => AppColors.textSecondary,
     };
     final name = a.customerName ?? 'Customer';
     return Padding(
@@ -236,7 +232,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
       child: Material(
         color: Color.alphaBlend(color.withValues(alpha: 0.15), Colors.white),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           side: BorderSide(color: color),
         ),
         clipBehavior: Clip.antiAlias,
@@ -246,15 +242,11 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
             label: '$name, ${a.startTime}, ${a.serviceNameSnapshot}, ${a.status.label}',
             excludeSemantics: true,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 '$name\n${a.startTime} ${a.serviceNameSnapshot}',
                 overflow: TextOverflow.fade,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppText.labelStrong.copyWith(color: AppColors.textPrimary),
               ),
             ),
           ),

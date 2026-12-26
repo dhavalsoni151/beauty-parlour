@@ -157,7 +157,7 @@ class _WaitingListScreenState extends State<WaitingListScreen> with LoadsData {
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ListTile(
                       title: Text(e.customerName,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                          style: AppText.row),
                       subtitle: Text([
                         e.serviceNames,
                         '${_dates(e)}${e.toDate.compareTo(today) < 0 ? ' (passed)' : ''}',
@@ -311,7 +311,7 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
               const SizedBox(height: 16),
               if (_services.isEmpty) const Text('Add a service first, under Services.'),
               for (final MapEntry(key: category, value: services) in _services.entries) ...[
-                Text(category, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(category, style: AppText.row),
                 Wrap(
                   spacing: 8,
                   children: [

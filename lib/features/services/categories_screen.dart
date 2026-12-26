@@ -243,13 +243,13 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.medium),
       onTap: onViewTypes,
       child: Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: category.isActive ? Colors.white : const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(14),
+        color: category.isActive ? Colors.white : AppColors.fill,
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -259,10 +259,10 @@ class _CategoryCard extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: category.isActive ? AppColors.primaryContainer : AppColors.divider,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
             child: Icon(Icons.spa_rounded,
-              color: category.isActive ? AppColors.primary : AppColors.textHint),
+              color: category.isActive ? AppColors.primary : AppColors.textSecondary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -270,19 +270,15 @@ class _CategoryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(category.name,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: category.isActive ? AppColors.textPrimary : AppColors.textHint,
-                  )),
+                  style: AppText.heading.copyWith(color: category.isActive ? AppColors.textPrimary : AppColors.textSecondary)),
                 Text(
                   '${category.serviceTypeCount} Types • ${category.serviceCount} Services',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: AppText.label),
               ],
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textHint),
+            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
             onSelected: (v) {
               if (v == 'edit') {
                 onEdit();
@@ -312,9 +308,9 @@ class _CategoryCard extends StatelessWidget {
                 title: Text(category.isActive ? 'Deactivate' : 'Activate'),
                 dense: true,
               )),
-              const PopupMenuItem(value: 'delete', child: ListTile(
-                leading: Icon(Icons.delete_rounded, color: AppColors.error),
-                title: Text('Delete', style: TextStyle(color: AppColors.error)),
+              PopupMenuItem(value: 'delete', child: ListTile(
+                leading: const Icon(Icons.delete_rounded, color: AppColors.error),
+                title: Text('Delete', style: AppText.row.copyWith(color: AppColors.error)),
                 dense: true,
               )),
             ],

@@ -25,13 +25,9 @@ class BirthdaysTab extends StatelessWidget {
         else ...[
           const Text(
             'Birthdays This Month 🎂',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.row,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ...birthdays.map((b) {
             final mmdd = b['mm_dd'] as String? ?? '';
             final isToday = mmdd == todayMmdd;
@@ -40,29 +36,25 @@ class BirthdaysTab extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isToday ? AppColors.primaryContainer : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
                 border: Border.all(color: isToday ? AppColors.primary : AppColors.divider),
               ),
               child: Row(
                 children: [
-                  const Text('🎂', style: TextStyle(fontSize: 24)),
-                  const SizedBox(width: 10),
+                  const Text('🎂', style: AppText.title),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           '${b['name']}',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: isToday ? AppColors.primary : AppColors.textPrimary,
-                          ),
+                          style: AppText.row.copyWith(color: isToday ? AppColors.primary : AppColors.textPrimary),
                         ),
                         if (b['phone'] != null && b['phone'].toString().isNotEmpty)
                           Text(
                             '${b['phone']}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: AppText.label,
                           ),
                       ],
                     ),
@@ -72,26 +64,18 @@ class BirthdaysTab extends StatelessWidget {
                     children: [
                       Text(
                         _formatMmdd(mmdd),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: isToday ? AppColors.primary : AppColors.textSecondary,
-                        ),
+                        style: AppText.row.copyWith(color: isToday ? AppColors.primary : AppColors.textSecondary),
                       ),
                       if (isToday)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.small),
                           ),
-                          child: const Text(
+                          child: Text(
                             'TODAY',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppText.labelStrong.copyWith(color: Colors.white),
                           ),
                         ),
                     ],

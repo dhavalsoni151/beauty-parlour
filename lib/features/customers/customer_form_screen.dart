@@ -229,7 +229,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
             ]),
             const SizedBox(height: 16),
             const Text('Beauty Details (Optional)',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                style: AppText.row),
             const SizedBox(height: 8),
             _buildCard([
               _buildField(
@@ -286,7 +286,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(children: children),
@@ -317,10 +317,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     return GestureDetector(
       onTap: _pickBirthDate,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F0F5),
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.divider),
         ),
         child: Row(
@@ -332,18 +332,15 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
                 _birthDate != null
                     ? '${_birthDate!.day} ${_monthName(_birthDate!.month)} ${_birthDate!.year}'
                     : 'Birth Date (Optional)',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: _birthDate != null ? AppColors.textPrimary : AppColors.textHint,
-                ),
+                style: AppText.body.copyWith(color: _birthDate != null ? AppColors.textPrimary : AppColors.textSecondary),
               ),
             ),
             if (_birthDate != null)
               GestureDetector(
                 onTap: () => setState(() => _birthDate = null),
-                child: const Icon(Icons.clear_rounded, size: 18, color: AppColors.textHint),
+                child: const Icon(Icons.clear_rounded, size: 18, color: AppColors.textSecondary),
               ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textHint, size: 18),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 18),
           ],
         ),
       ),

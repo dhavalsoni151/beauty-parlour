@@ -114,7 +114,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
       if (i == 0) {
         return const Text(
           'Enter your price beside each service you offer. The others are left out.',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: AppText.body,
         );
       }
       final service = _services[i - 1];
@@ -126,14 +126,10 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
         children: [
           if (isNewGroup)
             Padding(
-              padding: const EdgeInsets.only(top: 20, bottom: 4),
+              padding: const EdgeInsets.only(top: 24, bottom: 4),
               child: Text(
                 [service.category, ?service.type].join(' · '),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
+                style: AppText.heading.copyWith(color: AppColors.primary),
               ),
             ),
           _PriceRow(
@@ -162,7 +158,7 @@ class _PriceRow extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(name, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+          child: Text(name, style: AppText.body.copyWith(color: AppColors.textPrimary)),
         ),
         const SizedBox(width: 12),
         SizedBox(

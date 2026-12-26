@@ -125,18 +125,18 @@ class _RemindersScreenState extends State<RemindersScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Find customers to remind',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: AppText.row),
           const SizedBox(height: 4),
           const Text('Services with their own return time are listed when they are due, '
               'whatever the days and amount below.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: AppText.label),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +200,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         side: const BorderSide(color: AppColors.divider),
       ),
       child: Padding(
@@ -215,9 +215,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
               value: provider.showNeverVisited,
               activeThumbColor: AppColors.primary,
               title: const Text('Customers With No Visit',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  style: AppText.row),
               subtitle: const Text('Show customers who have never visited (separate list)',
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  style: AppText.label),
               onChanged: (v) => provider.setShowNeverVisited(v),
             ),
             if (!provider.showNeverVisited) ...[
@@ -295,10 +295,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
             Row(
               children: [
                 const Icon(Icons.sort_rounded, size: 16, color: AppColors.textSecondary),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 const Text('Sort by',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                const SizedBox(width: 10),
+                    style: AppText.labelStrong),
+                const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<ReminderSort>(
                     initialValue: provider.sort,
@@ -336,7 +336,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         SizedBox(
           width: 92,
           child: Text(label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+              style: AppText.labelStrong),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -345,21 +345,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
               children: values.map((v) {
                 final selected = isSelected(v);
                 return Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
                     label: Text(labelOf(v)),
                     selected: selected,
                     onSelected: (_) => onPick(v),
-                    selectedColor: AppColors.primary,
-                    labelStyle: TextStyle(
-                      fontSize: 11,
-                      color: selected ? Colors.white : AppColors.textSecondary,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
-                    ),
-                    backgroundColor: Colors.white,
-                    side: BorderSide(color: selected ? AppColors.primary : AppColors.divider),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 );
               }).toList(),
@@ -394,11 +384,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
           onTap: () =>
               provider.allSelected ? provider.clearSelection() : provider.selectAll(),
           child: const Text('Select All',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              style: AppText.row),
         ),
         const Spacer(),
         Text('${provider.candidates.length} found',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            style: AppText.label),
       ],
     );
   }
@@ -406,10 +396,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
   Widget _buildFooter(ReminderProvider provider) {
     final selected = provider.selectedCount;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, -4))],
       ),
       child: SafeArea(
         child: Column(
@@ -419,8 +408,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text('$selected Customer${selected == 1 ? '' : 's'} Selected',
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    style: AppText.row.copyWith(color: AppColors.primary)),
               ),
             SizedBox(
               width: double.infinity,
@@ -429,11 +417,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 onPressed: selected == 0 ? null : () => _startBulkReminders(provider),
                 icon: const Icon(Icons.send_rounded),
                 label: const Text('Send WhatsApp Reminder'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF25D366),
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppColors.divider,
-                ),
               ),
             ),
           ],
@@ -501,7 +484,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large))),
       builder: (ctx) => _MessagePreviewSheet(
         candidate: candidate,
         initialMessage: context.read<SettingsProvider>().brand.withFooter(initialMessage),
@@ -535,7 +518,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large))),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 20, right: 20, top: 20,
@@ -547,7 +530,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Reminder Settings',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  style: AppText.heading),
               const SizedBox(height: 16),
               TextField(
                 controller: suppressCtrl,
@@ -630,11 +613,11 @@ class _CustomerCardState extends State<_CustomerCard> {
   Widget build(BuildContext context) {
     final c = widget.candidate;
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(
           color: widget.selected ? AppColors.primary : AppColors.divider,
           width: widget.selected ? 1.5 : 1,
@@ -652,18 +635,17 @@ class _CustomerCardState extends State<_CustomerCard> {
               ),
               Expanded(
                 child: Text(c.customer.name,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
               ),
               if (c.hasPackage)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.accentLight.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(6),
+                    color: AppColors.warningLight.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
-                  child: const Text('PACKAGE',
-                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.accent)),
+                  child: Text('PACKAGE',
+                      style: AppText.labelStrong.copyWith(color: AppColors.warning)),
                 ),
             ],
           ),
@@ -671,45 +653,44 @@ class _CustomerCardState extends State<_CustomerCard> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  style: AppText.row.copyWith(color: AppColors.primary)),
             ),
           if (c.hasVisit) ...[
             _infoRow('Last Visit', AppFormatters.formatDate(c.lastVisitDate!)),
             _infoRow('Amount', AppFormatters.formatCurrency(c.lastVisitAmount ?? 0)),
             _infoRow('Days Since Visit', '${c.daysSinceVisit}'),
           ] else
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text('Never visited',
-                  style: TextStyle(fontSize: 12, color: AppColors.warning, fontWeight: FontWeight.w600)),
+                  style: AppText.labelStrong.copyWith(color: AppColors.warning)),
             ),
           if (c.hasPackage) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             _packageBlock(c),
           ],
           if (c.services.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             const Text('Services:',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-            const SizedBox(height: 2),
+                style: AppText.labelStrong),
+            const SizedBox(height: 4),
             ...c.services.map((s) => Padding(
                   padding: const EdgeInsets.only(left: 4, top: 1),
                   child: Text('• ${s.pathLabel} — ${AppFormatters.formatCurrency(s.total)}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: AppText.label),
                 )),
           ],
           if (c.hasVisit) ...[
             const SizedBox(height: 4),
             InkWell(
               onTap: () => setState(() => _expanded = !_expanded),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
                     Text('Last Visit Details',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
-                    Icon(Icons.expand_more, size: 18, color: AppColors.primary),
+                        style: AppText.labelStrong.copyWith(color: AppColors.primary)),
+                    const Icon(Icons.expand_more, size: 18, color: AppColors.primary),
                   ],
                 ),
               ),
@@ -730,7 +711,7 @@ class _CustomerCardState extends State<_CustomerCard> {
                 onPressed: widget.onWhatsApp,
                 icon: const Icon(Icons.chat_rounded, size: 16),
                 label: const Text('WhatsApp'),
-                style: TextButton.styleFrom(foregroundColor: const Color(0xFF25D366), padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary, padding: EdgeInsets.zero),
               ),
               if (context.shows(AppFeature.appointments)) ...[
                 const SizedBox(width: 8),
@@ -738,7 +719,7 @@ class _CustomerCardState extends State<_CustomerCard> {
                   onPressed: () => context.push('/appointment/new?customerId=${c.customer.id}'),
                   icon: const Icon(Icons.event_available_rounded, size: 16),
                   label: const Text('Book'),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.secondary, padding: EdgeInsets.zero),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary, padding: EdgeInsets.zero),
                 ),
               ],
             ],
@@ -750,17 +731,17 @@ class _CustomerCardState extends State<_CustomerCard> {
 
   Widget _packageBlock(ReminderCandidate c) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentLight.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+        color: AppColors.warningLight.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Package: ${c.packageName ?? 'Package'}',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: AppText.labelStrong.copyWith(color: AppColors.textPrimary)),
           const SizedBox(height: 4),
           _pkgRow('Normal Service Value', c.packageNormalTotal ?? 0, strike: true),
           _pkgRow('Package Price', c.packagePrice ?? 0, bold: true),
@@ -775,14 +756,9 @@ class _CustomerCardState extends State<_CustomerCard> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        Text(label, style: AppText.label),
         Text(AppFormatters.formatCurrency(value),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: color ?? AppColors.textPrimary,
-              decoration: strike ? TextDecoration.lineThrough : null,
-            )),
+            style: AppText.label.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color ?? AppColors.textPrimary, decoration: strike ? TextDecoration.lineThrough : null)),
       ],
     );
   }
@@ -796,16 +772,16 @@ class _CustomerCardState extends State<_CustomerCard> {
     }
     return Container(
       margin: const EdgeInsets.only(top: 4),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(AppFormatters.formatDate(c.lastVisitDate!),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: AppText.labelStrong.copyWith(color: AppColors.textPrimary)),
           const Divider(height: 12),
           ...byCategory.entries.map((entry) {
             // Sub-group by service type (skip a blank level).
@@ -815,21 +791,20 @@ class _CustomerCardState extends State<_CustomerCard> {
               byType.putIfAbsent(type, () => []).add(s);
             }
             return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(entry.key,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                      style: AppText.labelStrong),
                   ...byType.entries.map((te) => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (te.key.isNotEmpty)
                             Padding(
-                              padding: const EdgeInsets.only(left: 8, top: 2),
+                              padding: const EdgeInsets.only(left: 8, top: 4),
                               child: Text(te.key,
-                                  style: const TextStyle(
-                                      fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                                  style: AppText.labelStrong),
                             ),
                           ...te.value.map((s) => Padding(
                                 padding: EdgeInsets.only(left: te.key.isEmpty ? 8 : 16, top: 1),
@@ -839,10 +814,10 @@ class _CustomerCardState extends State<_CustomerCard> {
                                     Expanded(
                                       child: Text(
                                           '${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''}',
-                                          style: const TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                                          style: AppText.label.copyWith(color: AppColors.textPrimary)),
                                     ),
                                     Text(AppFormatters.formatCurrency(s.total),
-                                        style: const TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                                        style: AppText.label.copyWith(color: AppColors.textPrimary)),
                                   ],
                                 ),
                               )),
@@ -868,9 +843,9 @@ class _CustomerCardState extends State<_CustomerCard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(label, style: AppText.label),
           Text(value,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              style: AppText.labelStrong.copyWith(color: AppColors.textPrimary)),
         ],
       ),
     );
@@ -931,13 +906,13 @@ class _MessagePreviewSheetState extends State<_MessagePreviewSheet> {
           children: [
             if (widget.stepLabel != null)
               Text(widget.stepLabel!,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  style: AppText.labelStrong),
             const SizedBox(height: 4),
             Text('Message for ${c.customer.name}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                style: AppText.heading),
             if ((c.customer.phone ?? '').isNotEmpty)
               Text(c.customer.phone!,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: AppText.label),
             const SizedBox(height: 12),
             TextField(
               controller: _msgCtrl,
@@ -950,7 +925,7 @@ class _MessagePreviewSheetState extends State<_MessagePreviewSheet> {
             ),
             const SizedBox(height: 8),
             const Text('Opens WhatsApp — you press Send there. Nothing is sent automatically.',
-                style: TextStyle(fontSize: 11, color: AppColors.textHint)),
+                style: AppText.label),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -978,10 +953,6 @@ class _MessagePreviewSheetState extends State<_MessagePreviewSheet> {
                           },
                     icon: const Icon(Icons.chat_rounded),
                     label: Text(widget.isLast ? 'Open WhatsApp' : 'Open WhatsApp & Next'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF25D366),
-                      foregroundColor: Colors.white,
-                    ),
                   ),
                 ),
               ],
@@ -1005,7 +976,7 @@ class _HintCard extends StatelessWidget {
       child: Center(
         child: Text('Set the filters above and tap Search to find customers to remind.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            style: AppText.body),
       ),
     );
   }
@@ -1025,7 +996,7 @@ class _EmptyResults extends StatelessWidget {
               ? 'Every customer has visited at least once.'
               : 'No customers match these filters right now.',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: AppText.body,
         ),
       ),
     );

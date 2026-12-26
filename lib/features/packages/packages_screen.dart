@@ -50,7 +50,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
             itemCount: packages.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
             itemBuilder: (context, i) => _PackageCard(package: packages[i]),
           );
         },
@@ -75,11 +75,11 @@ class _PackageCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -87,7 +87,7 @@ class _PackageCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(package.name,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    style: AppText.heading),
                 ),
                 _StatusChip(isActive: package.isActive),
               ],
@@ -95,22 +95,22 @@ class _PackageCard extends StatelessWidget {
             if (package.description != null && package.description!.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(package.description!,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: AppText.label),
             ],
             const SizedBox(height: 8),
             Text('${package.services.length} service${package.services.length == 1 ? '' : 's'}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+              style: AppText.label),
             const SizedBox(height: 8),
             Row(
               children: [
                 Text(AppFormatters.formatCurrency(package.normalTotal),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textHint, decoration: TextDecoration.lineThrough)),
+                  style: AppText.body.copyWith(decoration: TextDecoration.lineThrough)),
                 const SizedBox(width: 8),
                 Text(AppFormatters.formatCurrency(package.packagePrice),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  style: AppText.heading.copyWith(color: AppColors.primary)),
                 const Spacer(),
                 Text('Save ${AppFormatters.formatCurrency(package.discount)}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
+                  style: AppText.labelStrong.copyWith(color: AppColors.success)),
               ],
             ),
             if (!package.priceMatchesServices) ...[
@@ -118,13 +118,13 @@ class _PackageCard extends StatelessWidget {
               Text(
                 'Bills charge ${AppFormatters.formatCurrency(package.servicesTotal)}, the total of its '
                 'service amounts. Edit the package to correct this.',
-                style: const TextStyle(fontSize: 12, color: AppColors.error),
+                style: AppText.label.copyWith(color: AppColors.error),
               ),
             ],
             if (start != null && expiry != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text('Valid: ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
-                style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
+                style: AppText.label),
             ],
             const Divider(height: 20),
             Row(
@@ -223,15 +223,15 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive ? AppColors.success : AppColors.textHint;
+    final color = isActive ? AppColors.success : AppColors.textSecondary;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.large),
       ),
       child: Text(isActive ? 'Active' : 'Inactive',
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+        style: AppText.labelStrong.copyWith(color: color)),
     );
   }
 }

@@ -12,6 +12,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/message_template_dialog.dart';
+import '../../shared/widgets/design.dart';
 
 class PendingPaymentsScreen extends StatefulWidget {
   const PendingPaymentsScreen({super.key});
@@ -60,12 +61,8 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFC62828), Color(0xFFE53935)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
+                    color: AppColors.error,
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
                   ),
                   child: Row(
                     children: [
@@ -74,13 +71,13 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Total Pending', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                          Text('Total Pending', style: AppText.label.copyWith(color: Colors.white70)),
                           Text(AppFormatters.formatCurrency(totalPending),
-                            style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                            style: AppText.title.copyWith(color: Colors.white)),
                         ],
                       ),
                       const Spacer(),
-                      Text('${visits.length} bills', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      Text('${visits.length} bills', style: AppText.body.copyWith(color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -127,10 +124,10 @@ class _PendingCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => context.push('/visit/${visit.id}').then((_) => onRefresh()),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.divider),
         ),
         child: Column(
@@ -143,45 +140,34 @@ class _PendingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(visit.customerName ?? 'Unknown',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                        style: AppText.heading),
                       Text(AppFormatters.formatDate(DateTime.parse(visit.visitDate)),
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: AppText.label),
                     ],
                   ),
                 ),
                 PaymentStatusBadge(status: visit.paymentStatus),
               ],
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _MiniStat('Bill', AppFormatters.formatCurrency(visit.finalTotal), AppColors.textPrimary),
-                _MiniStat('Paid', AppFormatters.formatCurrency(visit.totalPaid), AppColors.success),
-                _MiniStat('Pending', AppFormatters.formatCurrency(visit.pendingAmount), AppColors.error),
-              ],
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
+            Figures([
+              ('Bill', AppFormatters.formatCurrency(visit.finalTotal)),
+              ('Paid', AppFormatters.formatCurrency(visit.totalPaid)),
+              ('Pending', AppFormatters.formatCurrency(visit.pendingAmount)),
+            ], colors: const {2: AppColors.error}),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => _showPaymentDialog(context),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      textStyle: const TextStyle(fontSize: 13),
-                    ),
                     child: const Text('Receive'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton(
                   onPressed: () => _showWriteOffDialog(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.writtenOff,
-                    side: const BorderSide(color: AppColors.writtenOff),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                  ),
-                  child: const Text('Write Off', style: TextStyle(fontSize: 13)),
+                  child: const Text('Write Off'),
                 ),
               ],
             ),
@@ -192,7 +178,7 @@ class _PendingCard extends StatelessWidget {
                     lastReminded == null
                         ? 'Not reminded yet'
                         : 'Last reminded ${AppFormatters.formatDate(lastReminded!)}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: AppText.label,
                   ),
                 ),
                 TextButton.icon(
@@ -236,24 +222,3 @@ class _PendingCard extends StatelessWidget {
   }
 }
 
-class _MiniStat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _MiniStat(this.label, this.value, this.color);
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textHint)),
-          const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
-            overflow: TextOverflow.ellipsis),
-        ],
-      ),
-    );
-  }
-}

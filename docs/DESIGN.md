@@ -2,7 +2,14 @@
 
 The app's style is **clean and calm** (Q20): white space, clear numbers, and the brand colour used only for the main action and the current selection.
 
-**Status:** the style is chosen. The mock-ups below are waiting for the owner's approval, and no screen changes until then.
+**Status:** the owner approved the mock-ups below on 27 December 2026. The text styles, colours and shared components are in place; the screens move to the new layouts in Tasks 14.3 to 14.5.
+
+## In the code
+
+* Colours, text styles, corners and spacing are in `lib/core/theme/app_theme.dart`: `AppColors`, `AppText`, `AppRadius` and `AppSpace`.
+* Shared components are in `lib/shared/widgets/design.dart`: cards, rows, figures, notices, statuses, initials, sheets and the bottom action bar. Buttons, chips and fields get their look from the theme.
+* To see every component, open **Settings → Design Preview** in a debug build.
+* `test/design_test.dart` fails when a screen sets its own font size, corner size, colour or shadow, when a text colour is hard to read, or when a component doesn't fit a small phone with 200% text. Printed documents and payment codes are left out.
 
 ## Mock-ups
 
@@ -14,7 +21,7 @@ The same screens with another parlour's colour:
 
 ![Mock-ups in teal](design/mockups-teal.png)
 
-### What would change
+### What changes
 
 * **Home** starts with money collected today, then what needs attention, then today's appointments. Charts and monthly figures move to Reports.
 * **Bottom bar:** appointments replace Reports, which moves to More. If a parlour switches appointments off, Reports takes that place again.
@@ -24,7 +31,7 @@ The same screens with another parlour's colour:
 
 Billing rules stay the same.
 
-## Proposed rules
+## Rules
 
 | Item | Rule |
 | --- | --- |

@@ -55,7 +55,7 @@ class PaymentStep extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColors.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
                   ),
                   child: Column(
                     children: [
@@ -64,54 +64,43 @@ class PaymentStep extends StatelessWidget {
                           const Expanded(
                             child: Text(
                               'Customer',
-                              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                              style: AppText.body,
                             ),
                           ),
                           Text(
                             customer.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
+                            style: AppText.row,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
                           const Expanded(
                             child: Text(
                               'Services',
-                              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                              style: AppText.body,
                             ),
                           ),
                           Text(
                             '${bill.lines.length} services',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                              fontSize: 13,
-                            ),
+                            style: AppText.row,
                           ),
                         ],
                       ),
                       if (bill.discountAmount > 0) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Discount',
-                                style: TextStyle(color: AppColors.success, fontSize: 13),
+                                style: AppText.body.copyWith(color: AppColors.success),
                               ),
                             ),
                             Text(
                               '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
-                              style: const TextStyle(
-                                color: AppColors.success,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
+                              style: AppText.row.copyWith(color: AppColors.success),
                             ),
                           ],
                         ),
@@ -122,27 +111,19 @@ class PaymentStep extends StatelessWidget {
                           const Expanded(
                             child: Text(
                               'TOTAL',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: AppText.heading,
                             ),
                           ),
                           Text(
                             AppFormatters.formatCurrency(bill.total),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 20,
-                              color: AppColors.primary,
-                            ),
+                            style: AppText.title.copyWith(color: AppColors.primary),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 if (bill.isEditing)
                   _PaidAlready(bill.paid)
@@ -168,15 +149,15 @@ class PaymentStep extends StatelessWidget {
                       ),
                     ),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // Pending info
                 if (bill.total > 0)
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: bill.pending > 0 ? AppColors.errorLight : AppColors.successLight,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.medium),
                     ),
                     child: Row(
                       children: [
@@ -186,23 +167,19 @@ class PaymentStep extends StatelessWidget {
                               : Icons.check_circle_rounded,
                           color: bill.pending > 0 ? AppColors.error : AppColors.success,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 bill.status.label,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: bill.pending > 0 ? AppColors.error : AppColors.success,
-                                ),
+                                style: AppText.row.copyWith(color: bill.pending > 0 ? AppColors.error : AppColors.success),
                               ),
                               if (bill.pending > 0)
                                 Text(
                                   'Pending: ${AppFormatters.formatCurrency(bill.pending)}',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.error),
+                                  style: AppText.label.copyWith(color: AppColors.error),
                                 ),
                             ],
                           ),
@@ -229,7 +206,6 @@ class PaymentStep extends StatelessWidget {
                             isSaved
                                 ? 'Bill Saved'
                                 : (bill.isEditing ? 'Update Bill' : 'Save Bill'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                           ),
                   ),
                 ),
@@ -253,7 +229,7 @@ class _PaidAlready extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -263,7 +239,7 @@ class _PaidAlready extends StatelessWidget {
           Expanded(
             child: Text(
               'Amount paid (${AppFormatters.formatCurrency(paid)}) is unchanged here — use "Receive" on the bill to record new payments.',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: AppText.label,
             ),
           ),
         ],
@@ -325,11 +301,7 @@ class _PaymentEntryState extends State<_PaymentEntry> {
             Expanded(
               child: Text(
                 isFirst ? 'Payment Method' : 'Another Payment Method',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppText.row,
               ),
             ),
             if (!isFirst)
@@ -343,7 +315,7 @@ class _PaymentEntryState extends State<_PaymentEntry> {
               ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _PaymentMethodSelector(
           methods: bill.methodsFor(payment),
           selected: payment.method,
@@ -387,7 +359,7 @@ class _PaymentEntryState extends State<_PaymentEntry> {
                 _showAmount();
               },
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               ),
               child: Text(isFirst ? 'Full' : 'Rest'),
             ),
@@ -423,33 +395,29 @@ class _VisitDate extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onChanged == null ? null : () => _pick(context),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.medium),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.medium),
           border: Border.all(color: AppColors.divider),
         ),
         child: Row(
           children: [
             const Icon(Icons.event_rounded, size: 20, color: AppColors.primary),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             const Text(
               'Visit Date',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: AppText.body,
             ),
             const Spacer(),
             Text(
               AppFormatters.formatDate(date),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+              style: AppText.row,
             ),
-            const SizedBox(width: 6),
-            const Icon(Icons.edit_calendar_rounded, size: 18, color: AppColors.textHint),
+            const SizedBox(width: 8),
+            const Icon(Icons.edit_calendar_rounded, size: 18, color: AppColors.textSecondary),
           ],
         ),
       ),
@@ -479,19 +447,15 @@ class _PaymentMethodSelector extends StatelessWidget {
           onTap: () => onChanged(m),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: isSelected ? AppColors.primary : Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
               border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider),
             ),
             child: Text(
               m.label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
-              ),
+              style: AppText.row.copyWith(color: isSelected ? Colors.white : AppColors.textSecondary),
             ),
           ),
         );

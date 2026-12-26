@@ -46,14 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Container(
         width: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppColors.primary,
-              AppColors.primaryDark,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: AppColors.primary,
         ),
         child: SafeArea(
           child: Center(
@@ -64,34 +57,27 @@ class _SplashScreenState extends State<SplashScreen> {
                 Container(
                   width: 120,
                   height: 120,
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(AppRadius.large),
                   ),
                   child: BrandLogo(brand: brand, iconSize: 56),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
 
                 Text(
                   brand.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+                  style: AppText.amount.copyWith(color: Colors.white),
                 ),
 
                 const SizedBox(height: 8),
 
                 Text(
                   brand.tagline,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
+                  style: AppText.body.copyWith(color: Colors.white.withValues(alpha: 0.85)),
                 ),
 
                 const SizedBox(height: 40),

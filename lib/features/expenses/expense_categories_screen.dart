@@ -11,7 +11,7 @@ class ExpenseCategoriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F0F5),
+      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Expense Categories')),
       body: Consumer<ExpenseProvider>(
         builder: (context, provider, _) {
@@ -24,12 +24,12 @@ class ExpenseCategoriesScreen extends StatelessWidget {
             itemBuilder: (ctx, i) => Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE0E0E0)),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+                border: Border.all(color: AppColors.divider),
               ),
               child: ListTile(
                 leading: const Icon(Icons.label_rounded, color: AppColors.warning),
-                title: Text(cats[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(cats[i].name, style: AppText.row),
                 trailing: PopupMenuButton<String>(
                   onSelected: (v) {
                     if (v == 'edit') {
