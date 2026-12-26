@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 18;
+  static const int schemaVersion = 19;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -75,7 +75,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV18(db);
+    await _createTablesV19(db);
     await _createIndexesV7(db);
   }
 
@@ -99,6 +99,33 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV19(DatabaseExecutor db) async {
+    await _createTablesV18(db);
+    await _addCoupons(db);
+  }
+
+  /// Coupons, and the one used on a bill as it was then. Like the package, it
+  /// has no foreign key because the column is added to an existing table.
+  Future<void> _addCoupons(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS coupons (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        code TEXT NOT NULL UNIQUE,
+        discount_type TEXT NOT NULL,
+        discount_value REAL NOT NULL,
+        start_date TEXT NOT NULL,
+        expiry_date TEXT NOT NULL,
+        min_bill REAL NOT NULL DEFAULT 0,
+        usage_limit INTEGER,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_date TEXT NOT NULL
+      )
+    ''');
+    for (final column in ['coupon_id INTEGER', 'coupon_code TEXT', 'coupon_value REAL']) {
+      await _addColumn(db, 'visits', column);
+    }
+  }
 
   Future<void> _createTablesV18(DatabaseExecutor db) async {
     await _createTablesV17(db);
@@ -707,6 +734,9 @@ class AppDatabase {
     }
     if (oldVersion < 18) {
       await _createWaitingList(db);
+    }
+    if (oldVersion < 19) {
+      await _addCoupons(db);
     }
   }
 

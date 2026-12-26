@@ -41,6 +41,7 @@ class BackupService {
     'cash_closings',
     'waiting_list',
     'waiting_list_services',
+    'coupons',
   ];
 
   /// Settings that belong to this phone's lock. They are never written to a

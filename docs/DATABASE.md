@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **18**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **19**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -23,7 +23,7 @@ erDiagram
     expense_categories ||--o{ expenses : groups
 ```
 
-Foreign keys are enforced: SQLite refuses a row that points to a missing record. They are turned on each time the database opens, after any upgrade. `package_id` columns are the exception, because they were added without a foreign key. The DAOs still check before deleting, so the user gets a clear message.
+Foreign keys are enforced: SQLite refuses a row that points to a missing record. They are turned on each time the database opens, after any upgrade. `package_id` columns and `visits.coupon_id` are the exception, because they were added without a foreign key. The DAOs still check before deleting, so the user gets a clear message.
 
 Older data can contain broken links. The upgrade to version 9 and every restore repair them with `repairBrokenLinks` in `broken_links.dart`, which never deletes a row. It clears optional links and adds back a missing customer or category as an inactive "Unknown" record. A payment or bill line whose bill is gone is left as it is.
 
@@ -38,6 +38,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `appointments`, `appointment_services` | Bookings and their services |
 | `visits` | Bill totals, discount, balance and status. A cancelled visit has the status `CANCELLED`, a `cancelled_date` and a `cancel_reason` |
 | `visit_services` | Bill lines |
+| `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
 | `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals. So must a payment with a `cancelled_date` |
 | `expense_categories`, `expenses` | Spending |
 | `reminders` | Log of reminder actions |
@@ -78,17 +79,18 @@ Things to know:
 | 16 | How long a service takes (`services.duration_minutes`) |
 | 17 | Repeat bookings (`appointments.series_id`, the id of the first one) |
 | 18 | Waiting list (`waiting_list`, `waiting_list_services`) |
+| 19 | Discount coupons (`coupons`), and the coupon used on a bill |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV19`, calling `_createTablesV18` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 19`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV20`, calling `_createTablesV19` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 20`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 18. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from version 19. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 

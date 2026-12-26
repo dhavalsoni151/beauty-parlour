@@ -243,16 +243,16 @@ Know customers better and run a fuller diary.
 
 ---
 
-## Phase 9: Marketing & Loyalty — ⬜ TODO
+## Phase 9: Marketing & Loyalty — 🔄 IN PROGRESS
 Bring customers back and win new ones.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 9 task by task (9.1 → 9.5) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
-* **Task 9.1: Discount coupons** *(Depends on: 1.3)* — ⬜ TODO
+* **Task 9.1: Discount coupons** *(Depends on: 1.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 9.1 (subtasks 9.1.1–9.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 9.1.1: Create coupons
+  * [x] ✅ DONE 9.1.1: Create coupons
     * *Prompt:* "Add code, discount, dates, minimum bill and usage limit, with a migration and backup support. Update 9.1.1 status."
-  * [ ] ⬜ TODO 9.1.2: Use coupons when billing
+  * [x] ✅ DONE 9.1.2: Use coupons when billing
     * *Prompt:* "Check the rules when applying and again when saving, and store the coupon details on the bill. Add tests. Update 9.1.2 status."
 
 * **Task 9.2: Gift vouchers** *(Depends on: 7.4, Q11, Q12)* — ⬜ TODO

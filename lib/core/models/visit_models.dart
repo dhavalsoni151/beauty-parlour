@@ -205,6 +205,12 @@ class Visit {
   final double? packagePrice;
   final double? packageDiscount;
 
+  /// The coupon that gave the discount, as it was then; null without one.
+  /// [couponValue] can be more than [discountValue], which is limited to the bill.
+  final int? couponId;
+  final String? couponCode;
+  final double? couponValue;
+
   /// Set only by `VisitDao.cancelVisit`; null while the visit counts.
   final String? cancelledDate;
   final String? cancelReason;
@@ -234,6 +240,9 @@ class Visit {
     this.packageNormalTotal,
     this.packagePrice,
     this.packageDiscount,
+    this.couponId,
+    this.couponCode,
+    this.couponValue,
     this.cancelledDate,
     this.cancelReason,
     this.customerName,
@@ -265,6 +274,9 @@ class Visit {
       packageNormalTotal: (map['package_normal_total'] as num?)?.toDouble(),
       packagePrice: (map['package_price'] as num?)?.toDouble(),
       packageDiscount: (map['package_discount'] as num?)?.toDouble(),
+      couponId: map['coupon_id'] as int?,
+      couponCode: map['coupon_code'] as String?,
+      couponValue: (map['coupon_value'] as num?)?.toDouble(),
       cancelledDate: map['cancelled_date'] as String?,
       cancelReason: map['cancel_reason'] as String?,
       customerName: map['customer_name'] as String?,
@@ -292,6 +304,9 @@ class Visit {
       'package_normal_total': packageNormalTotal,
       'package_price': packagePrice,
       'package_discount': packageDiscount,
+      'coupon_id': couponId,
+      'coupon_code': couponCode,
+      'coupon_value': couponValue,
     };
   }
 
@@ -321,6 +336,9 @@ class Visit {
       packageNormalTotal: packageNormalTotal,
       packagePrice: packagePrice,
       packageDiscount: packageDiscount,
+      couponId: couponId,
+      couponCode: couponCode,
+      couponValue: couponValue,
       cancelledDate: cancelledDate,
       cancelReason: cancelReason,
       customerName: customerName,

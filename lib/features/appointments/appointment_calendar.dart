@@ -5,9 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/models/appointment_models.dart';
 import '../../core/theme/app_theme.dart';
-
-/// A date as stored on appointments, such as `2026-01-15`.
-String isoDate(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
+import '../../core/utils/formatters.dart';
 
 /// Places appointments that share some time side by side. Gives each one its
 /// column and how many columns its group needs.

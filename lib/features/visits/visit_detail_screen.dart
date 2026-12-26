@@ -264,7 +264,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
           if (v.discountAmount > 0) ...[
             const SizedBox(height: 4),
             Row(children: [
-              Expanded(child: Text('Discount (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
+              Expanded(child: Text('${v.couponCode == null ? 'Discount' : 'Coupon ${v.couponCode}'} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
                 style: const TextStyle(color: AppColors.success, fontSize: 13))),
               Text('- ${AppFormatters.formatCurrency(v.discountAmount)}',
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.success)),

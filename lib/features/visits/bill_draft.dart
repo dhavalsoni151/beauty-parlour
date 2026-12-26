@@ -1,4 +1,5 @@
 import '../../core/models/appointment_models.dart';
+import '../../core/models/coupon.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/models/visit_models.dart';
@@ -81,6 +82,9 @@ class BillDraft {
   DiscountType discountType = DiscountType.fixed;
   double discountValue = 0;
 
+  /// Gives the discount while set, in place of one typed in.
+  Coupon? coupon;
+
   /// How a new bill is paid, with each method at most once.
   final List<BillPayment> payments;
 
@@ -92,6 +96,18 @@ class BillDraft {
       discountType = visit.discountType,
       discountValue = limitDiscountValue(visit.discountType, visit.discountValue, visit.subtotal),
       payments = [] {
+    if (visit.couponId != null) {
+      // As it was when the bill was saved. Only its discount matters here.
+      applyCoupon(Coupon(
+        id: visit.couponId,
+        code: visit.couponCode ?? '',
+        type: visit.discountType,
+        value: visit.couponValue ?? visit.discountValue,
+        startDate: '',
+        expiryDate: '',
+        createdDate: '',
+      ));
+    }
     if (visit.hasPackage) {
       package = _savedPackage(
         visit.packageId,
@@ -246,6 +262,17 @@ class BillDraft {
     return paid > 0 ? PaymentStatus.partiallyPaid : PaymentStatus.pending;
   }
 
+  void applyCoupon(Coupon chosen) {
+    coupon = chosen;
+    discountType = chosen.type;
+    discountValue = chosen.value;
+  }
+
+  void removeCoupon() {
+    coupon = null;
+    discountValue = 0;
+  }
+
   void setDiscountType(DiscountType type) {
     discountType = type;
     discountValue = 0;
@@ -325,6 +352,9 @@ class BillDraft {
       packageNormalTotal: amounts?.normal,
       packagePrice: amounts?.charged,
       packageDiscount: amounts?.discount,
+      couponId: coupon?.id,
+      couponCode: coupon?.code,
+      couponValue: coupon?.value,
     );
   }
 }

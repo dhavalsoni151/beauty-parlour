@@ -5,16 +5,19 @@ import '../../../core/models/visit_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/bill_math.dart';
 import '../../../core/utils/formatters.dart';
+import '../../coupons/coupon_dialog.dart';
 import '../bill_draft.dart';
 
 /// The services on the bill, the discount and the total.
 class BillSummary extends StatefulWidget {
   final BillDraft bill;
+  final DateTime visitDate;
   final VoidCallback onChanged;
   final VoidCallback onProceed;
   const BillSummary({
     super.key,
     required this.bill,
+    required this.visitDate,
     required this.onChanged,
     required this.onProceed,
   });
@@ -28,7 +31,7 @@ class _BillSummaryState extends State<BillSummary> {
 
   String get _discountText {
     final value = widget.bill.discountValue;
-    if (value == 0) return '';
+    if (value == 0 || widget.bill.coupon != null) return '';
     final whole = widget.bill.discountType == DiscountType.fixed || value == value.roundToDouble();
     return whole ? value.toStringAsFixed(0) : '$value';
   }
@@ -37,6 +40,17 @@ class _BillSummaryState extends State<BillSummary> {
   void dispose() {
     _discountCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _applyCoupon() async {
+    final coupon = await showApplyCouponDialog(
+      context,
+      date: widget.visitDate,
+      subtotal: widget.bill.subtotal,
+    );
+    if (coupon == null || !mounted) return;
+    _discountCtrl.clear();
+    _change(() => widget.bill.applyCoupon(coupon));
   }
 
   void _change(VoidCallback change) {
@@ -108,62 +122,97 @@ class _BillSummaryState extends State<BillSummary> {
             ),
           ),
           const Divider(height: 16),
-          // Discount row
-          Row(
-            children: [
-              const Text('Discount', style: TextStyle(fontSize: 13, color: AppColors.success)),
-              const SizedBox(width: 8),
-              _DiscountTypeToggle(
-                type: bill.discountType,
-                onChanged: (t) {
-                  _discountCtrl.clear();
-                  _change(() => bill.setDiscountType(t));
-                },
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SizedBox(
-                  height: 36,
-                  child: TextField(
-                    controller: _discountCtrl,
-                    keyboardType: TextInputType.numberWithOptions(
-                      decimal: bill.discountType == DiscountType.percent,
-                    ),
-                    inputFormatters: [
-                      if (bill.discountType == DiscountType.percent)
-                        percentInputFormatter
-                      else
-                        FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    decoration: InputDecoration(
-                      hintText: bill.discountType == DiscountType.percent ? '0%' : '₹0',
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                      isDense: true,
-                    ),
-                    onChanged: (v) {
-                      final val = double.tryParse(v) ?? 0;
-                      _change(() => bill.setDiscount(val));
-                      if (bill.discountType == DiscountType.fixed && val > bill.subtotal) {
-                        _discountCtrl.text = bill.subtotal.toStringAsFixed(0);
-                        _discountCtrl.selection = TextSelection.collapsed(
-                          offset: _discountCtrl.text.length,
-                        );
-                      }
-                    },
+          if (bill.coupon case final coupon?)
+            Row(
+              children: [
+                const Icon(Icons.local_offer_rounded, size: 16, color: AppColors.success),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Coupon ${coupon.code} (${coupon.offer})',
+                    style: const TextStyle(fontSize: 13, color: AppColors.success),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.success,
-                  fontWeight: FontWeight.w600,
+                Text(
+                  '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textHint),
+                  tooltip: 'Remove Coupon',
+                  onPressed: () => _change(bill.removeCoupon),
+                ),
+              ],
+            )
+          else ...[
+            Row(
+              children: [
+                const Text('Discount', style: TextStyle(fontSize: 13, color: AppColors.success)),
+                const SizedBox(width: 8),
+                _DiscountTypeToggle(
+                  type: bill.discountType,
+                  onChanged: (t) {
+                    _discountCtrl.clear();
+                    _change(() => bill.setDiscountType(t));
+                  },
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SizedBox(
+                    height: 36,
+                    child: TextField(
+                      controller: _discountCtrl,
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: bill.discountType == DiscountType.percent,
+                      ),
+                      inputFormatters: [
+                        if (bill.discountType == DiscountType.percent)
+                          percentInputFormatter
+                        else
+                          FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      decoration: InputDecoration(
+                        hintText: bill.discountType == DiscountType.percent ? '0%' : '₹0',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                        isDense: true,
+                      ),
+                      onChanged: (v) {
+                        final val = double.tryParse(v) ?? 0;
+                        _change(() => bill.setDiscount(val));
+                        if (bill.discountType == DiscountType.fixed && val > bill.subtotal) {
+                          _discountCtrl.text = bill.subtotal.toStringAsFixed(0);
+                          _discountCtrl.selection = TextSelection.collapsed(
+                            offset: _discountCtrl.text.length,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _applyCoupon,
+                icon: const Icon(Icons.local_offer_rounded, size: 16),
+                label: const Text('Apply Coupon'),
               ),
-            ],
-          ),
+            ),
+          ],
           const Divider(height: 16),
           Row(
             children: [

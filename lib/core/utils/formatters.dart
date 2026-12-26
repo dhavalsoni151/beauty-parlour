@@ -1,5 +1,8 @@
 import 'package:intl/intl.dart';
 
+/// A date without a time as stored, such as `2026-01-15`.
+String isoDate(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
+
 class AppFormatters {
   static final _currencyFormatter = NumberFormat.currency(
     locale: 'en_IN',
