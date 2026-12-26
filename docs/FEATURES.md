@@ -71,6 +71,14 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 - Bills saved before this rule can contain paise and are not changed. Paying the suggested amount clears them exactly, and editing one that is fully paid keeps it fully paid.
 - Displayed amounts are rounded to whole rupees, except the balance shown when receiving a payment.
 
+### Sharing a bill
+
+A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.
+
+- **Message**: the visit date, services, total and anything still owed. It can be edited before sending.
+- **PDF receipt**: the parlour's name, logo, address and phone from Settings, the bill lines, discount, payments, write-off and balance. Cancelled payments are left out. It is a receipt, not a tax invoice.
+- The PDF's font covers English and other Latin letters and ₹. Other scripts, such as Hindi, and emoji appear as boxes.
+
 ## Cash closing
 
 **More → Cash Closing** checks the cash in the drawer against the records of a day. Today or any earlier day can be closed.

@@ -20,6 +20,8 @@ To have your usual payment method already chosen, set **Default Payment Method**
 
 You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as pending.
 
+To share a bill later, open it and tap the share icon. Choose a message or a PDF receipt.
+
 ## Receive money owed
 
 1. Tap **More**, then **Pending**.

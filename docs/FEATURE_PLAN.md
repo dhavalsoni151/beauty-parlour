@@ -174,11 +174,11 @@ More ways to take money, with accurate records of what is owed.
   * [ ] ⬜ TODO 7.5.4: Show remaining sessions
     * *Prompt:* "Show balances on the customer profile and list packages that expire soon. Update 7.5.4 status."
 
-* **Task 7.6: Bill sharing & PDF receipts** *(Depends on: 1.3)* — ⬜ TODO
+* **Task 7.6: Bill sharing & PDF receipts** *(Depends on: 1.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 7.6 (subtasks 7.6.1–7.6.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 7.6.1: Share a bill at any time
+  * [x] ✅ DONE 7.6.1: Share a bill at any time
     * *Prompt:* "Add sharing to the visit detail screen. Review the unmerged branch copilot/generate-invoice-receipt for reusable work. Update 7.6.1 status."
-  * [ ] ⬜ TODO 7.6.2: Create a PDF receipt
+  * [x] ✅ DONE 7.6.2: Create a PDF receipt
     * *Prompt:* "Propose a design, then build it with parlour details, bill lines, discount, payments and balance. Get approval before adding a package. Update 7.6.2 status."
 
 * **Task 7.7: GST invoices** *(Depends on: 7.6, Q13)* — ⬜ TODO

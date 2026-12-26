@@ -7,6 +7,7 @@ import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
+import '../../shared/utils/bill_share.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -54,6 +55,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       appBar: AppBar(
         title: Text('Bill #${v.id}'),
         actions: [
+          if (!v.isCancelled) IconButton(
+            onPressed: () => showShareBill(context, v.id!),
+            icon: const Icon(Icons.share_rounded, size: 20),
+            tooltip: 'Share bill',
+          ),
           if (!v.isCancelled) IconButton(
             onPressed: () async {
               if (_isWrittenOff) {
