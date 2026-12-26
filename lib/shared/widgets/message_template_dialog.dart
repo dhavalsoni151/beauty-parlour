@@ -50,7 +50,7 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
                 TextField(
                   controller: _offer,
                   decoration: const InputDecoration(
-                    labelText: 'Offer (optional)',
+                    labelText: 'Offer (Optional)',
                     hintText: '20% off any facial',
                   ),
                 ),
@@ -63,7 +63,7 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
                     LengthLimitingTextInputFormatter(3),
                   ],
                   decoration: const InputDecoration(
-                    labelText: 'Offer valid for (optional)',
+                    labelText: 'Offer Valid For (Optional)',
                     helperText: 'Counted from the birthday',
                     suffixText: 'days',
                   ),

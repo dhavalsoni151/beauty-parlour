@@ -48,7 +48,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     if (!isReady) {
       return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
-    if (_visit == null) return const Scaffold(body: Center(child: Text('Visit not found')));
+    if (_visit == null) return const Scaffold(body: Center(child: Text('Bill not found')));
     final v = _visit!;
 
     return Scaffold(
@@ -71,7 +71,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
               if (updated == true) _loadVisit();
             },
             icon: const Icon(Icons.edit_rounded, size: 20),
-            tooltip: 'Edit visit',
+            tooltip: 'Edit bill',
           ),
         ],
       ),
@@ -116,7 +116,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
           if (!v.isCancelled)
             TextButton.icon(
               onPressed: () => _changeBill(showCancelVisitDialog(context, v)),
-              icon: const Icon(Icons.cancel_outlined, size: 20),
+              icon: const Icon(Icons.cancel_rounded, size: 20),
               label: const Text('Cancel This Bill'),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
             ),
@@ -183,7 +183,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       );
 
   Widget _buildCancelledCard(Visit v) => _record(
-        title: 'Cancelled',
+        title: 'Why It Was Cancelled',
         children: [
           if (v.cancelledDate != null)
             ValueRow('Date', AppFormatters.formatDateTime(DateTime.parse(v.cancelledDate!))),
@@ -202,9 +202,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             ValueRow(
               w.reversedDate == null ? 'Amount' : 'Amount (reversed)',
               AppFormatters.formatCurrencyExact(w.amount),
-              color: w.reversedDate == null
-                  ? AppColors.textSecondary
-                  : AppColors.textSecondary,
+              color: AppColors.textSecondary,
             ),
             const SizedBox(height: 8),
             ValueRow('Date', AppFormatters.formatDateTime(DateTime.parse(w.writeOffDate))),
@@ -339,8 +337,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       builder: (ctx) => AlertDialog(
         title: const Text('Reverse Write-Off?'),
         content: Text(balance > 0
-            ? '${AppFormatters.formatCurrency(balance)} will be pending on this bill again.'
-            : 'This bill is fully paid, so nothing will be pending.'),
+            ? 'This bill will have ${AppFormatters.formatCurrency(balance)} still to pay again.'
+            : 'This bill is fully paid, so nothing will be left to pay.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reverse')),

@@ -129,7 +129,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
               children: [
                 OutlinedButton.icon(
                   onPressed: _chooseLogo,
-                  icon: const Icon(Icons.image_outlined, size: 18),
+                  icon: const Icon(Icons.image_rounded, size: 18),
                   label: Text(_brand.hasLogo ? 'Replace Logo' : 'Add Logo'),
                 ),
                 if (_brand.hasLogo)

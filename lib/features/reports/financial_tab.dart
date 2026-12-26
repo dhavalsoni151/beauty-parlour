@@ -144,7 +144,7 @@ class _Comparison extends StatelessWidget {
           Text(previousDates, style: AppText.label),
           const SizedBox(height: 8),
           for (final (label, key, moreIsGood) in [
-            ('Net Sales', 'net_sales', true),
+            ('Net sales', 'net_sales', true),
             ('Collected', 'collected', true),
             if (showExpenses) ('Expenses', 'total_expenses', false),
           ])

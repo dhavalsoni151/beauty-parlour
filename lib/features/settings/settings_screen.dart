@@ -89,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'Add customers or services from Excel', () => context.push('/import')),
               ]),
               ..._group('Security', [
-                _switch('App PIN Lock', 'Require a PIN every time the app is opened',
+                _switch('PIN Lock', 'Require a PIN every time the app is opened',
                     settings.isPinEnabled, (enable) => _onPinToggle(context, settings, enable)),
                 if (settings.isPinEnabled)
                   _row(Icons.password_rounded, 'Change PIN', 'Set a new app-unlock PIN',
@@ -119,7 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Where Your Data Is',
                     subtitle: 'Only on this phone. The app works without the internet.'),
                 if (kDebugMode)
-                  _row(Icons.palette_outlined, 'Design Preview',
+                  _row(Icons.palette_rounded, 'Design Preview',
                       'Every component. Only in debug builds', () => context.push('/design-preview')),
               ]),
             ],
@@ -188,7 +188,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _uploadScannerImage(settings),
                   icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                  label: Text(image == null ? 'Upload Scanner Image' : 'Replace Image'),
+                  label: Text(image == null ? 'Add Payment Code Image' : 'Replace Image'),
                 ),
               ),
               if (image != null) ...[
@@ -216,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       uploaded = true;
     }, failure: 'The image could not be uploaded. Please try again.');
     if (uploaded && mounted) {
-      showMessage(context, 'Scanner image uploaded');
+      showMessage(context, 'Payment code image added');
     }
   }
 
@@ -224,7 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (enable) {
       final created = await context.push<bool>('/pin-setup');
       if (created == true && context.mounted) {
-        showMessage(context, 'App PIN lock enabled');
+        showMessage(context, 'PIN lock is on');
       }
       return;
     }
@@ -235,7 +235,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final saved = await trySave(context, settings.disablePin,
         failure: 'The PIN lock could not be turned off. Please try again.');
     if (saved && context.mounted) {
-      showMessage(context, 'App PIN lock disabled');
+      showMessage(context, 'PIN lock is off');
     }
   }
 

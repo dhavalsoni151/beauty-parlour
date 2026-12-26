@@ -98,7 +98,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
                   ),
                   TextButton.icon(
                     onPressed: () => _greet(birthday),
-                    icon: const Icon(Icons.chat_outlined, size: 18),
+                    icon: const Icon(Icons.chat_rounded, size: 18),
                     label: const Text('Greet'),
                   ),
                 ],

@@ -24,6 +24,7 @@ void main() {
       'its own corner size': RegExp(r'Radius\.circular\(\d'),
       'its own colour': RegExp(r'\bColor\(0x|\bColors\.(?!white|transparent)\w'),
       'a shadow': RegExp('boxShadow'),
+      'an icon that is not rounded': RegExp(r'\bIcons\.(?!\w+_rounded\b)\w'),
     };
     final broken = <String>[];
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {

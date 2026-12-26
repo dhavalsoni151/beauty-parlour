@@ -71,7 +71,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: AppSearchBar(
-              hint: 'Search by name or phone...',
+              hint: 'Search by name or phone',
               onChanged: (q) => context.read<CustomerProvider>().search(q),
             ),
           ),
@@ -107,7 +107,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                   return const EmptyState(
                     title: 'No Inactive Customers',
                     subtitle: 'Customers you deactivate appear here',
-                    icon: Icons.people_outline,
+                    icon: Icons.people_rounded,
                   );
                 }
                 if (customers.isEmpty && provider.allCustomers.isNotEmpty) {
@@ -118,13 +118,10 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                   );
                 }
                 if (customers.isEmpty) {
-                  return EmptyState(
+                  return const EmptyState(
                     title: 'No Customers Yet',
                     subtitle: 'Add your first customer to get started',
                     icon: Icons.people_rounded,
-                    actionLabel: 'Add Customer',
-                    onAction: () =>
-                        context.push('/customer/new').then((_) => _loadCustomers()),
                   );
                 }
                 return RefreshIndicator(

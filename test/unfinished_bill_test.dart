@@ -136,7 +136,7 @@ void main() {
     expect(find.widgetWithText(TextField, '300'), findsOneWidget);
     await tester.tap(find.text('Save Bill'));
     await settleApp(tester);
-    expect(find.text('Visit Saved!'), findsOneWidget);
+    expect(find.text('Bill Saved'), findsOneWidget);
 
     final rows = (await tester.runAsync(
         () async => (await AppDatabase.instance.database).query('visits')))!;

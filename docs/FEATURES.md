@@ -37,7 +37,7 @@ Services sit under Category → Service Type → Service. The service type is op
 - Active category names must be unique. Service names must be unique within their category and type. Both checks ignore case.
 - A category, service or package that is in use can't be deleted; deactivate it instead. "In use" includes past visits, appointments and packages.
 - Favourite services appear first when billing.
-- **Share price list**, on the Service Categories screen, makes a PDF of the active services in the chosen categories, with the parlour's details and the date. Like the receipt, it can't show Hindi or other Indian scripts, or emoji; they appear as boxes.
+- **Share price list**, on the Service Categories screen, makes a PDF of the active services in the chosen categories, with the parlour's details and the date. Like the PDF bill, it can't show Hindi or other Indian scripts, or emoji; they appear as boxes.
 - A service can have a **Time Taken** in minutes, used for appointment end times.
 - A service can have a **Return After** number of days, for when a customer usually needs it again. It is used for reminders.
 
@@ -62,7 +62,7 @@ A package bundles services at a special price between a start date and an expiry
 
 ## Appointments
 
-Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
+Statuses are `PENDING` (shown as Booked), `COMPLETED`, `NOT_ATTENDED` (shown as Missed) and `CANCELLED`.
 
 - An appointment needs a customer and at least one service.
 - The end time is worked out from the **Time Taken** of the services, times their quantity. Services without one add nothing. If none has one, there is no end time, and the appointment counts as 30 minutes long. Times never run past the end of the day.
@@ -73,9 +73,9 @@ Statuses are `PENDING`, `COMPLETED`, `NOT_ATTENDED` and `CANCELLED`.
 - Editing, cancelling or deleting a repeat booking asks whether to include the later ones. Only later ones that are still pending are changed. They move by the same number of days and take the same time, services, notes and reminder. Completed and missed ones never change.
 - After booking or moving a coming appointment, the app offers an editable confirmation with the date, time and services. The user sends it; nothing is sent by itself. **Send Confirmation** in an appointment's menu offers it again, and the wording can be changed from the Appointments screen.
 - The **waiting list** holds a customer, the services they want and the first and last date that suit them. When a coming appointment is cancelled or deleted, the app lists everyone waiting for that date, whatever their services. Booking one of them fills in the form, and they leave the list once it is saved. Dates that have passed stay on the list, marked, until removed.
-- Appointments marked not attended are counted on the customer's profile and shown when booking for them. The count never blocks a booking.
+- Appointments marked as missed are counted on the customer's profile and shown when booking for them. The count never blocks a booking.
 - Reminders can be 15, 30 or 60 minutes before, or off. The default is 30.
-- **Start the Bill** on an appointment, or "Mark Completed" in its menu, opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
+- **Start the Bill** on an appointment, or "Mark as Completed" in its menu, opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.
 
 ### Home screen widget
@@ -104,13 +104,13 @@ New Visit has three steps: customer, services and payment. The total and the mai
 | Subtotal | Sum of price × quantity |
 | Discount | A fixed amount up to the subtotal, or a percentage up to 100% |
 | Final total | Subtotal − discount, rounded to the nearest rupee. The stored discount is adjusted to match |
-| Pending | Final total − paid, never below 0 |
+| Still to pay | Final total − paid, never below 0 |
 
 | Status | Meaning |
 | --- | --- |
 | `PAID` | Nothing is owed |
-| `PARTIALLY_PAID` | Something is paid and something is owed |
-| `PENDING` | Nothing is paid yet |
+| `PARTIALLY_PAID` | Shown as Partly paid. Something is paid and something is owed |
+| `PENDING` | Shown as Not paid. Nothing is paid yet |
 | `WRITTEN_OFF` | The remaining balance was cancelled, with a reason |
 | `CANCELLED` | The whole bill was entered by mistake; it is kept but never counted |
 
@@ -137,7 +137,7 @@ New Visit has three steps: customer, services and payment. The total and the mai
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.
 
 - **Message**: the visit date, services, total and anything still owed. It can be edited before sending.
-- **PDF receipt**: the parlour's name, logo, address and phone from Settings, the bill lines, discount, payments, write-off and balance. Cancelled payments are left out. It is a receipt, not a tax invoice.
+- **PDF bill**: the parlour's name, logo, address and phone from Settings, the bill lines, discount, payments, write-off and balance. Cancelled payments are left out. It is not a tax invoice.
 - The PDF's font covers English and other Latin letters and ₹. Other scripts, such as Hindi, and emoji appear as boxes.
 
 ## Cash closing
@@ -168,7 +168,7 @@ Expenses such as rent can repeat every week, month or year. The home screen list
 
 - *Pending payments* counts every bill that isn't fully paid, of any date.
 - *Customers to contact* counts customers who are due for a visit, came on this date last month or have a birthday soon. Someone in two of these groups counts once.
-- An appointment stays on the list after its time has passed, until it is completed, cancelled or marked as not attended. When there are none today, the next three are shown.
+- An appointment stays on the list after its time has passed, until it is completed, cancelled or marked as missed. When there are none today, the next three are shown.
 
 **Navigation.** The bottom bar has Home, Bookings, New Visit, Customers and More. Reports is in More, and takes the place of Bookings when appointments are hidden. Back on these screens returns to Home first.
 
@@ -269,7 +269,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 - With a **UPI ID** set, choosing UPI while billing or receiving a payment shows a QR code with the payee, amount and bill reference filled in. The amount is what was entered, or the rest of the bill. Without a UPI ID, the uploaded image is shown.
 - The app can't tell whether a UPI payment arrived, and says so beside the code. Staff check their UPI app and record the payment.
 - Instagram, a website and a map link are optional. **Message Footer** chooses which contact details end every shared message; it is empty at first. It can still be edited in each preview. A detail that the message already contains isn't repeated.
-- PDF receipts and price lists always show the address and phone, and also Instagram and the website when chosen for the footer.
+- PDF bills and price lists always show the address and phone, and also Instagram and the website when chosen for the footer.
 - **Settings → Branding** sets the parlour's name, tagline, logo and colour, with a preview. **Reset** goes back to the app's own look but keeps the name. The logo appears when the app opens, on the PIN screen and in PDFs.
 - The logo is stored at up to 512 pixels each way and the payment QR image at up to 800, so both fit in a backup.
 - The colour can be one of 8 ready-made ones or any other. One that is too light for white text is shown in a darker shade, in the app and in printed documents. The colours for paid, pending and problems never change.

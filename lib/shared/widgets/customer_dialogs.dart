@@ -49,7 +49,7 @@ Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> 
               children: [
                 TextField(
                   decoration: const InputDecoration(
-                      hintText: 'Search by name or phone...',
+                      hintText: 'Search by name or phone',
                       prefixIcon: Icon(Icons.search_rounded)),
                   onChanged: (v) => setState(() => query = v),
                 ),

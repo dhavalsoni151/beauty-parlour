@@ -41,12 +41,10 @@ class _PackagesScreenState extends State<PackagesScreen> {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final packages = provider.packages;
           if (packages.isEmpty) {
-            return EmptyState(
+            return const EmptyState(
               title: 'No Packages Yet',
               subtitle: 'Bundle multiple services at a special price',
               icon: Icons.card_giftcard_rounded,
-              actionLabel: 'Add Package',
-              onAction: () => context.push('/package/new'),
             );
           }
           return ListView.separated(

@@ -55,12 +55,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           if (cats.isEmpty) {
-            return EmptyState(
+            return const EmptyState(
               title: 'No Categories',
-              subtitle: 'Add categories to organize your services',
+              subtitle: 'Add categories to group your services',
               icon: Icons.category_rounded,
-              actionLabel: 'Add Category',
-              onAction: () => _showCategoryDialog(context, provider),
             );
           }
           return ListView(

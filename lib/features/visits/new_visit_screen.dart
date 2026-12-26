@@ -336,7 +336,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       if (!mounted) return;
       setState(() => _isSaving = false);
       _showMessage(
-        e is UserMessageException ? e.message : 'The visit could not be saved. Please try again.',
+        e is UserMessageException ? e.message : 'The bill could not be saved. Please try again.',
       );
     }
   }

@@ -84,7 +84,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/birthday_test.dart` | Upcoming birthdays, greetings and offers |
 | `test/service_reminder_test.dart` | Who is due for a service again, the return time and the message |
 | `test/cash_closing_test.dart` | Expected cash, closing a day and noticing later changes |
-| `test/bill_share_test.dart` | Bill messages and PDF receipts |
+| `test/bill_share_test.dart` | Bill messages and PDF bills |
 | `test/beauty_details_test.dart` | Beauty details, allergies when billing, and referrals |
 | `test/phone_service_test.dart` | WhatsApp numbers, calling, and choosing a contact |
 | `test/appointment_calendar_test.dart` | End times, overlapping bookings, and the day and week views |

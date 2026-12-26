@@ -183,7 +183,7 @@ void main() {
     await tap(find.text('Apply Coupon'));
     await tap(find.text('DIWALI10 (10% off)'));
     await tap(find.text('Save Bill'));
-    expect(find.text('Visit Saved!'), findsOneWidget);
+    expect(find.text('Bill Saved'), findsOneWidget);
     final visit = (await tester.runAsync(() => VisitDao().get(1)))!;
     expect([visit.couponCode, visit.finalTotal], ['DIWALI10', 720]);
   });

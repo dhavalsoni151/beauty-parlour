@@ -102,7 +102,7 @@ class _MessageSheetState extends State<_MessageSheet> {
           const SizedBox(height: AppSpace.l),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(context, _text.text.trim()),
-            icon: const Icon(Icons.chat_outlined, size: 20),
+            icon: const Icon(Icons.chat_rounded, size: 20),
             label: Text(widget.sendLabel),
           ),
           const SizedBox(height: AppSpace.xs),

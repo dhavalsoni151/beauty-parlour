@@ -20,7 +20,7 @@ Future<void> showServiceDialog(
   final catProvider = context.read<CategoryProvider>();
   final cats = catProvider.activeCategories;
   if (cats.isEmpty) {
-    showMessage(context, 'Please add a service category first from Settings');
+    showMessage(context, 'Add a category first, under Services');
     return;
   }
 
@@ -129,7 +129,7 @@ Future<void> showServiceDialog(
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Required';
                       final parsed = double.tryParse(v);
-                      if (parsed == null) return 'Invalid';
+                      if (parsed == null) return 'Enter a number';
                       if (parsed < 0) return 'Must be >= 0';
                       return null;
                     },

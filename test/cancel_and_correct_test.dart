@@ -292,11 +292,11 @@ void main() {
       await tester.tap(find.text('Cancel Bill'));
       await settle(tester);
       expect(find.text('Entered twice'), findsOneWidget);
-      expect(find.text('CANCELLED'), findsOneWidget);
+      expect(find.text('Cancelled'), findsOneWidget);
       for (final gone in ['Cancel This Bill', 'Receive Payment', 'Write Off', 'Receive']) {
         expect(find.text(gone), findsNothing);
       }
-      expect(find.byTooltip('Edit visit'), findsNothing);
+      expect(find.byTooltip('Edit bill'), findsNothing);
       expect(find.byTooltip('Change payment'), findsNothing);
       expect((await tester.runAsync(() => _bill(id)))!.isCancelled, isTrue);
     });

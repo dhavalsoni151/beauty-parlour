@@ -54,7 +54,7 @@ class CustomersTab extends StatelessWidget {
           options: const {
             'revenue': 'Highest Spending',
             'visits': 'Most Frequent',
-            'pending': 'Pending Balance',
+            'pending': 'Most Still to Pay',
             'written_off': 'Written Off',
           },
           onChanged: onSortChanged,

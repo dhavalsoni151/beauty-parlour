@@ -266,7 +266,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     if (!mounted) return;
     await _showReport(report);
     _setStatus(report.financialMatches
-        ? (isUndo ? 'Your previous data is back.' : 'Backup restored successfully!')
+        ? (isUndo ? 'Your previous data is back.' : 'Backup restored')
         : 'Restored, but financial totals did not reconcile. Please review the report.');
   }
 
@@ -321,7 +321,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restore Report'),
+        title: const Text('What Was Restored'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
               style: AppText.label.copyWith(color: AppColors.textPrimary)),

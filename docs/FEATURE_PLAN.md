@@ -604,11 +604,11 @@ Make every screen look consistent, read easily and need fewer taps.
   * [x] ✅ DONE 14.7.3: Support small phones and tablets
     * *Prompt:* "Test narrow phones, landscape and tablets. Use wider layouts, such as list beside details, where they help. Update 14.7.3 status."
 
-* **Task 14.8: Wording & icons** *(Depends on: 14.2)* — ⬜ TODO
+* **Task 14.8: Wording & icons** *(Depends on: 14.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 14.8 (subtasks 14.8.1–14.8.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 14.8.1: Use clear, consistent wording
+  * [x] ✅ DONE 14.8.1: Use clear, consistent wording
     * *Prompt:* "Review labels, messages and buttons for simple English and one name per thing. For example, choose either Bill or Visit for each meaning. Update 14.8.1 status."
-  * [ ] ⬜ TODO 14.8.2: Use one icon style
+  * [x] ✅ DONE 14.8.2: Use one icon style
     * *Prompt:* "Use a single icon family and simple pictures for empty screens. Get approval before adding a package. Update 14.8.2 status."
 
 * **Task 14.9: Test with real users** *(Depends on: 14.4, 14.5, 14.7)* — ⬜ TODO

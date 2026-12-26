@@ -4,13 +4,13 @@ extension AppointmentStatusX on AppointmentStatus {
   String get label {
     switch (this) {
       case AppointmentStatus.pending:
-        return 'PENDING';
+        return 'Booked';
       case AppointmentStatus.completed:
-        return 'COMPLETED';
+        return 'Completed';
       case AppointmentStatus.notAttended:
-        return 'NOT ATTENDED';
+        return 'Missed';
       case AppointmentStatus.cancelled:
-        return 'CANCELLED';
+        return 'Cancelled';
     }
   }
 

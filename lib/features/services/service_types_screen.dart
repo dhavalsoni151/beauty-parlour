@@ -66,13 +66,11 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
         ],
       ),
       body: whenLoaded(() => services.isEmpty && _types.isEmpty
-          ? EmptyState(
+          ? const EmptyState(
               title: 'No Services Yet',
               subtitle: 'Add a service. To group services, such as under "Rica Wax", '
                   'add a type first.',
               icon: Icons.spa_rounded,
-              actionLabel: 'Add Service',
-              onAction: _addService,
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, 88),

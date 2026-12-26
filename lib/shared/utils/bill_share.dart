@@ -25,7 +25,7 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
           ),
           ListTile(
             leading: const Icon(Icons.picture_as_pdf_rounded),
-            title: const Text('Send a PDF Receipt'),
+            title: const Text('Send as a PDF'),
             onTap: () => Navigator.pop(ctx, true),
           ),
         ],
@@ -53,8 +53,8 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(pdf, mimeType: 'application/pdf')],
-        fileNameOverrides: ['Receipt-$visitId.pdf'],
-        subject: '${brand.name} receipt',
+        fileNameOverrides: ['Bill-$visitId.pdf'],
+        subject: '${brand.name} bill',
       ),
     );
   } catch (e) {

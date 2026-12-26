@@ -104,7 +104,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Edit birthday message'));
     await settleApp(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Offer (optional)'), 'Free manicure');
+    await tester.enterText(find.widgetWithText(TextField, 'Offer (Optional)'), 'Free manicure');
     await tester.tap(find.text('Save'));
     await settleApp(tester);
 
