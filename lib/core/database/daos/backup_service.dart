@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../app_database.dart';
+import '../broken_links.dart';
 import '../migration_mapping.dart';
 import 'db_exceptions.dart';
 
@@ -177,6 +178,23 @@ class BackupService {
         : _migrateLegacyJson(data);
   }
 
+  /// Runs [load] in one transaction with foreign keys off, because backups made
+  /// before they were enforced can contain broken links. Those are repaired
+  /// before the transaction ends.
+  Future<void> _replaceData(
+      Database db, Future<void> Function(Transaction txn) load) async {
+    // SQLite ignores this setting inside a transaction.
+    await db.execute('PRAGMA foreign_keys = OFF');
+    try {
+      await db.transaction((txn) async {
+        await load(txn);
+        await repairBrokenLinks(txn);
+      });
+    } finally {
+      await db.execute('PRAGMA foreign_keys = ON');
+    }
+  }
+
   Future<void> _clearAll(Transaction txn) async {
     // Children first.
     for (final table in _tables.reversed) {
@@ -192,7 +210,7 @@ class BackupService {
   Future<MigrationReport> _restoreNewSchema(Map<String, dynamic> data) async {
     final db = await AppDatabase.instance.database;
     final report = MigrationReport();
-    await db.transaction((txn) async {
+    await _replaceData(db, (txn) async {
       await _clearAll(txn);
       for (final table in _tables) {
         final rows = (data[table] as List<dynamic>? ?? const []);
@@ -240,7 +258,7 @@ class BackupService {
     // name(lower) -> new category id (kept categories & created parents).
     final Map<String, int> categoryIdByName = {};
 
-    await db.transaction((txn) async {
+    await _replaceData(db, (txn) async {
       await _clearAll(txn);
 
       // settings / customers / expense categories & expenses / write-offs: 1:1.

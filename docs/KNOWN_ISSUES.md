@@ -20,9 +20,6 @@ Task 1.2 stops bills being edited while written off or reduced below the amount 
 | --- | --- | --- |
 | A package's service amounts don't have to add up to its price | The bill charges the sum of the service amounts, not the package price | `package_form_screen.dart`, `_save`; `new_visit_screen.dart`, `_addPackage` |
 | Collected and profit use the visit date | Money received today for an old visit is missing from today's figures | `report_dao.dart` |
-| Foreign keys are not enforced | Records can point to rows that no longer exist | `app_database.dart` |
-| Migration errors are ignored | A failed upgrade can go unnoticed | `app_database.dart` |
-| Services used only in packages or appointments can be deleted | Those records point to a missing service | `service_dao.dart` |
 | Most providers don't handle load errors | A screen can stay on its loading spinner | `lib/core/providers/` |
 
 ## Missing actions

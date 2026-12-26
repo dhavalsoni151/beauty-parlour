@@ -66,10 +66,11 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/bill_math_test.dart` | Discounts, rounding, clearing balances and amount fields |
 | `test/save_payments_test.dart` | Payments, write-offs and appointment visits saving completely or not at all |
 | `test/pin_lock_test.dart` | PIN storage, waiting after wrong PINs, and keeping the PIN out of backups |
+| `test/database_integrity_test.dart` | Upgrades from version 1, broken links, foreign keys and delete checks |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 
-For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. `test/support/bills.dart` adds a sample bill. There are no tests yet for upgrades from versions before 7 or for creating a new bill.
+For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. `test/support/bills.dart` adds a sample bill. `test/support/version1_schema.dart` has the first version's tables, for testing upgrades.
 
 ## Release signing
 

@@ -7,7 +7,7 @@ This describes what the code does today. Bugs are listed separately in [Known is
 Services sit under Category → Service Type → Service. The service type is optional. For example: Wax → Rica Wax → Full Arms.
 
 - Active category names must be unique. Service names must be unique within their category and type. Both checks ignore case.
-- A category, service or package that is in use can't be deleted; deactivate it instead. For services, "in use" means it appears in a past visit.
+- A category, service or package that is in use can't be deleted; deactivate it instead. "In use" includes past visits, appointments and packages.
 - Favourite services appear first when billing.
 
 ## Packages

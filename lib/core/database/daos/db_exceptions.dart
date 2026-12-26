@@ -1,3 +1,16 @@
+import 'package:sqflite/sqflite.dart';
+
+/// True when a row in any of [tables] has [column] set to [id].
+Future<bool> isLinked(
+    DatabaseExecutor db, String column, int id, List<String> tables) async {
+  for (final table in tables) {
+    final rows = await db.query(table,
+        columns: ['id'], where: '$column = ?', whereArgs: [id], limit: 1);
+    if (rows.isNotEmpty) return true;
+  }
+  return false;
+}
+
 /// Thrown by DAOs when a uniqueness constraint would be violated, so the UI can
 /// show a friendly validation message instead of a raw SQLite error.
 class DuplicateException implements Exception {
