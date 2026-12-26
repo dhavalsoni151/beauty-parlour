@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
+import 'broken_links.dart';
 import 'migration_mapping.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────
@@ -34,7 +35,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 8;
+  static const int schemaVersion = 9;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -57,6 +58,8 @@ class AppDatabase {
       version: schemaVersion,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
+      // Runs after an upgrade, so upgrades work with foreign keys off.
+      onOpen: (db) => db.execute('PRAGMA foreign_keys = ON'),
     );
   }
 
@@ -75,14 +78,11 @@ class AppDatabase {
     await _createIndexesV7(db);
   }
 
-  static const _addWriteOffReversedDate =
-      'ALTER TABLE write_offs ADD COLUMN reversed_date TEXT';
-
   /// Write-offs can be reversed. A reversed one is kept as a record, with the
   /// date in `reversed_date`, and is left out of every report total.
   Future<void> _createTablesV8(DatabaseExecutor db) async {
     await _createTablesV7(db);
-    await db.execute(_addWriteOffReversedDate);
+    await _addColumn(db, 'write_offs', 'reversed_date TEXT');
   }
 
   /// Customer Reminders module: `reminders` records each marketing/reminder
@@ -156,33 +156,29 @@ class AppDatabase {
     // package lines), so existing revenue aggregates keep working
     // unmodified; `normal_price_snapshot` and `is_package_item`/`package_id`
     // are additive and only consumed by package-aware reports.
-    for (final col in <String>[
-      'ALTER TABLE visits ADD COLUMN package_id INTEGER',
-      'ALTER TABLE visits ADD COLUMN package_name_snapshot TEXT',
-      'ALTER TABLE visits ADD COLUMN package_normal_total REAL',
-      'ALTER TABLE visits ADD COLUMN package_price REAL',
-      'ALTER TABLE visits ADD COLUMN package_discount REAL',
-      'ALTER TABLE visit_services ADD COLUMN is_package_item INTEGER NOT NULL DEFAULT 0',
-      'ALTER TABLE visit_services ADD COLUMN package_id INTEGER',
-      'ALTER TABLE visit_services ADD COLUMN normal_price_snapshot REAL',
-      'ALTER TABLE appointments ADD COLUMN package_id INTEGER',
-      'ALTER TABLE appointments ADD COLUMN package_name_snapshot TEXT',
-      'ALTER TABLE appointments ADD COLUMN package_normal_total REAL',
-      'ALTER TABLE appointments ADD COLUMN package_price REAL',
-      'ALTER TABLE appointments ADD COLUMN package_discount REAL',
-      'ALTER TABLE appointment_services ADD COLUMN is_package_item INTEGER NOT NULL DEFAULT 0',
-      'ALTER TABLE appointment_services ADD COLUMN package_id INTEGER',
-      'ALTER TABLE appointment_services ADD COLUMN normal_price_snapshot REAL',
-    ]) {
-      try {
-        await db.execute(col);
-      } catch (_) {
-        // Column may already exist (fresh-install path defines the table
-        // without these columns first, then adds them here in both the
-        // create and upgrade paths — see the try/catch note below).
-      }
+    for (final (table, column) in _packageColumns) {
+      await _addColumn(db, table, column);
     }
   }
+
+  static const _packageColumns = [
+    ('visits', 'package_id INTEGER'),
+    ('visits', 'package_name_snapshot TEXT'),
+    ('visits', 'package_normal_total REAL'),
+    ('visits', 'package_price REAL'),
+    ('visits', 'package_discount REAL'),
+    ('visit_services', 'is_package_item INTEGER NOT NULL DEFAULT 0'),
+    ('visit_services', 'package_id INTEGER'),
+    ('visit_services', 'normal_price_snapshot REAL'),
+    ('appointments', 'package_id INTEGER'),
+    ('appointments', 'package_name_snapshot TEXT'),
+    ('appointments', 'package_normal_total REAL'),
+    ('appointments', 'package_price REAL'),
+    ('appointments', 'package_discount REAL'),
+    ('appointment_services', 'is_package_item INTEGER NOT NULL DEFAULT 0'),
+    ('appointment_services', 'package_id INTEGER'),
+    ('appointment_services', 'normal_price_snapshot REAL'),
+  ];
 
   Future<void> _createTablesV5(DatabaseExecutor db) async {
     await _createTablesV4(db);
@@ -242,6 +238,27 @@ class AppDatabase {
       )
     ''');
   }
+
+  static const _visitServicesTable = '''
+      CREATE TABLE visit_services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        visit_id INTEGER NOT NULL,
+        service_id INTEGER,
+        category_id INTEGER,
+        service_type_id INTEGER,
+        category_name_snapshot TEXT NOT NULL DEFAULT '',
+        service_type_name_snapshot TEXT,
+        service_name_snapshot TEXT NOT NULL,
+        price REAL NOT NULL,
+        quantity INTEGER NOT NULL DEFAULT 1,
+        total REAL NOT NULL,
+        created_at TEXT,
+        FOREIGN KEY (visit_id) REFERENCES visits(id),
+        FOREIGN KEY (service_id) REFERENCES services(id),
+        FOREIGN KEY (category_id) REFERENCES categories(id),
+        FOREIGN KEY (service_type_id) REFERENCES service_types(id)
+      )
+    ''';
 
   Future<void> _createTablesV2(DatabaseExecutor db) async {
     await db.execute('''
@@ -326,26 +343,7 @@ class AppDatabase {
       )
     ''');
 
-    await db.execute('''
-      CREATE TABLE visit_services (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        visit_id INTEGER NOT NULL,
-        service_id INTEGER,
-        category_id INTEGER,
-        service_type_id INTEGER,
-        category_name_snapshot TEXT NOT NULL DEFAULT '',
-        service_type_name_snapshot TEXT,
-        service_name_snapshot TEXT NOT NULL,
-        price REAL NOT NULL,
-        quantity INTEGER NOT NULL DEFAULT 1,
-        total REAL NOT NULL,
-        created_at TEXT,
-        FOREIGN KEY (visit_id) REFERENCES visits(id),
-        FOREIGN KEY (service_id) REFERENCES services(id),
-        FOREIGN KEY (category_id) REFERENCES categories(id),
-        FOREIGN KEY (service_type_id) REFERENCES service_types(id)
-      )
-    ''');
+    await db.execute(_visitServicesTable);
 
     await db.execute('''
       CREATE TABLE payments (
@@ -398,9 +396,6 @@ class AppDatabase {
     ''');
   }
 
-  /// Every index required by the spec. Each statement is guarded so that on an
-  /// upgrade with legacy data a single failing (e.g. duplicate) index does not
-  /// abort the whole migration.
   Future<void> _createIndexesV7(DatabaseExecutor db) async {
     await _createIndexesV6(db);
     final statements = <String>[
@@ -408,11 +403,7 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_reminders_date ON reminders(reminder_date)',
     ];
     for (final stmt in statements) {
-      try {
-        await db.execute(stmt);
-      } catch (_) {
-        // Ignore.
-      }
+      await _createIndex(db, stmt);
     }
   }
 
@@ -429,11 +420,7 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_as_package ON appointment_services(package_id)',
     ];
     for (final stmt in statements) {
-      try {
-        await db.execute(stmt);
-      } catch (_) {
-        // Ignore.
-      }
+      await _createIndex(db, stmt);
     }
   }
 
@@ -444,11 +431,7 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_as_service ON appointment_services(service_id)',
     ];
     for (final stmt in statements) {
-      try {
-        await db.execute(stmt);
-      } catch (_) {
-        // Ignore.
-      }
+      await _createIndex(db, stmt);
     }
   }
 
@@ -462,11 +445,7 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_appointments_visit ON appointments(visit_id)',
     ];
     for (final stmt in statements) {
-      try {
-        await db.execute(stmt);
-      } catch (_) {
-        // Ignore.
-      }
+      await _createIndex(db, stmt);
     }
   }
 
@@ -520,16 +499,33 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_expenses_cat_date ON expenses(expense_category_id, expense_date)',
     ];
     for (final stmt in statements) {
-      try {
-        await db.execute(stmt);
-      } catch (_) {
-        // Ignore (e.g. a unique index over pre-existing duplicate legacy data).
-      }
+      await _createIndex(db, stmt);
     }
   }
 
-  // ── Upgrade from the legacy flat schema (v1) ─────────────────────────────
+  /// Adds a column unless the table already has it. [column] is its name
+  /// followed by its type.
+  Future<void> _addColumn(DatabaseExecutor db, String table, String column) async {
+    final existing = await db.rawQuery('PRAGMA table_info($table)');
+    final name = column.split(' ').first;
+    if (existing.any((c) => c['name'] == name)) return;
+    await db.execute('ALTER TABLE $table ADD COLUMN $column');
+  }
 
+  /// Old data can contain duplicates that a unique index doesn't allow. The app
+  /// works without that index, so only that failure is ignored.
+  Future<void> _createIndex(DatabaseExecutor db, String statement) async {
+    try {
+      await db.execute(statement);
+    } on DatabaseException catch (e) {
+      if (!e.isUniqueConstraintError()) rethrow;
+    }
+  }
+
+  // ── Upgrades ─────────────────────────────────────────────────────────────
+
+  /// Any error here rolls the whole upgrade back. The app shows it at startup
+  /// and the upgrade runs again on the next try, so don't ignore errors.
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _upgradeV1toV2(db);
@@ -552,37 +548,60 @@ class AppDatabase {
     if (oldVersion < 8) {
       await _upgradeV7toV8(db);
     }
+    if (oldVersion < 9) {
+      await _upgradeV8toV9(db);
+    }
   }
 
-  /// Errors are not swallowed here: reports read this column, so opening with
-  /// a half-finished upgrade would break them. A failure rolls the upgrade back
-  /// and it runs again on the next launch.
+  /// Prepares older data for foreign keys, which were not enforced before.
+  Future<void> _upgradeV8toV9(Database db) async {
+    // Version 1 required a service on every bill line. Clearing a broken link
+    // needs it to be optional, as it is in new installs.
+    final columns = await db.rawQuery('PRAGMA table_info(visit_services)');
+    if (columns.any((c) => c['name'] == 'service_id' && c['notnull'] == 1)) {
+      await _rebuildVisitServices(db);
+    }
+    await repairBrokenLinks(db);
+  }
+
+  Future<void> _rebuildVisitServices(Database db) async {
+    await db.execute('ALTER TABLE visit_services RENAME TO old_visit_services');
+    await db.execute(_visitServicesTable);
+    for (final (table, column) in _packageColumns) {
+      if (table == 'visit_services') await _addColumn(db, table, column);
+    }
+    final names = (await db.rawQuery('PRAGMA table_info(visit_services)'))
+        .map((c) => c['name'])
+        .join(', ');
+    await db.execute('INSERT INTO visit_services ($names) '
+        'SELECT $names FROM old_visit_services');
+    // This also drops the old table's indexes, so they are created again.
+    await db.execute('DROP TABLE old_visit_services');
+    await _createIndexesV7(db);
+  }
+
   Future<void> _upgradeV7toV8(Database db) async {
-    final columns = await db.rawQuery('PRAGMA table_info(write_offs)');
-    if (columns.any((c) => c['name'] == 'reversed_date')) return;
-    await db.execute(_addWriteOffReversedDate);
+    await _addColumn(db, 'write_offs', 'reversed_date TEXT');
   }
 
   /// Adds the Customer Reminders module (`reminders` table). Purely additive —
   /// no existing customer/visit/payment/package row is touched, so all
   /// historical financial data and reports are unaffected.
   Future<void> _upgradeV6toV7(Database db) async {
-    try {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS reminders (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          customer_id INTEGER NOT NULL,
-          reminder_date TEXT NOT NULL,
-          status TEXT NOT NULL DEFAULT 'SUGGESTED',
-          reason TEXT,
-          last_visit_id INTEGER,
-          days_since_visit INTEGER,
-          created_date TEXT,
-          FOREIGN KEY (customer_id) REFERENCES customers(id),
-          FOREIGN KEY (last_visit_id) REFERENCES visits(id)
-        )
-      ''');
-    } catch (_) {}
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS reminders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER NOT NULL,
+        reminder_date TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'SUGGESTED',
+        reason TEXT,
+        last_visit_id INTEGER,
+        days_since_visit INTEGER,
+        created_date TEXT,
+        FOREIGN KEY (customer_id) REFERENCES customers(id),
+        FOREIGN KEY (last_visit_id) REFERENCES visits(id)
+      )
+    ''');
     await _createIndexesV7(db);
   }
 
@@ -592,66 +611,41 @@ class AppDatabase {
   /// row/column is touched, so all existing visits, appointments, payments
   /// and reports are unaffected.
   Future<void> _upgradeV5toV6(Database db) async {
-    try {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS packages (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          name TEXT NOT NULL,
-          description TEXT,
-          package_price REAL NOT NULL,
-          start_date TEXT NOT NULL,
-          expiry_date TEXT NOT NULL,
-          is_active INTEGER NOT NULL DEFAULT 1,
-          created_date TEXT NOT NULL,
-          updated_date TEXT
-        )
-      ''');
-    } catch (_) {}
-    try {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS package_services (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          package_id INTEGER NOT NULL,
-          service_id INTEGER,
-          category_id INTEGER,
-          service_type_id INTEGER,
-          category_name_snapshot TEXT NOT NULL DEFAULT '',
-          service_type_name_snapshot TEXT,
-          service_name_snapshot TEXT NOT NULL,
-          normal_price REAL NOT NULL,
-          package_service_amount REAL NOT NULL,
-          quantity INTEGER NOT NULL DEFAULT 1,
-          created_date TEXT,
-          FOREIGN KEY (package_id) REFERENCES packages(id),
-          FOREIGN KEY (service_id) REFERENCES services(id),
-          FOREIGN KEY (category_id) REFERENCES categories(id),
-          FOREIGN KEY (service_type_id) REFERENCES service_types(id)
-        )
-      ''');
-    } catch (_) {}
-    for (final col in <String>[
-      'ALTER TABLE visits ADD COLUMN package_id INTEGER',
-      'ALTER TABLE visits ADD COLUMN package_name_snapshot TEXT',
-      'ALTER TABLE visits ADD COLUMN package_normal_total REAL',
-      'ALTER TABLE visits ADD COLUMN package_price REAL',
-      'ALTER TABLE visits ADD COLUMN package_discount REAL',
-      'ALTER TABLE visit_services ADD COLUMN is_package_item INTEGER NOT NULL DEFAULT 0',
-      'ALTER TABLE visit_services ADD COLUMN package_id INTEGER',
-      'ALTER TABLE visit_services ADD COLUMN normal_price_snapshot REAL',
-      'ALTER TABLE appointments ADD COLUMN package_id INTEGER',
-      'ALTER TABLE appointments ADD COLUMN package_name_snapshot TEXT',
-      'ALTER TABLE appointments ADD COLUMN package_normal_total REAL',
-      'ALTER TABLE appointments ADD COLUMN package_price REAL',
-      'ALTER TABLE appointments ADD COLUMN package_discount REAL',
-      'ALTER TABLE appointment_services ADD COLUMN is_package_item INTEGER NOT NULL DEFAULT 0',
-      'ALTER TABLE appointment_services ADD COLUMN package_id INTEGER',
-      'ALTER TABLE appointment_services ADD COLUMN normal_price_snapshot REAL',
-    ]) {
-      try {
-        await db.execute(col);
-      } catch (_) {
-        // Column may already exist.
-      }
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS packages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT,
+        package_price REAL NOT NULL,
+        start_date TEXT NOT NULL,
+        expiry_date TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_date TEXT NOT NULL,
+        updated_date TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS package_services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        package_id INTEGER NOT NULL,
+        service_id INTEGER,
+        category_id INTEGER,
+        service_type_id INTEGER,
+        category_name_snapshot TEXT NOT NULL DEFAULT '',
+        service_type_name_snapshot TEXT,
+        service_name_snapshot TEXT NOT NULL,
+        normal_price REAL NOT NULL,
+        package_service_amount REAL NOT NULL,
+        quantity INTEGER NOT NULL DEFAULT 1,
+        created_date TEXT,
+        FOREIGN KEY (package_id) REFERENCES packages(id),
+        FOREIGN KEY (service_id) REFERENCES services(id),
+        FOREIGN KEY (category_id) REFERENCES categories(id),
+        FOREIGN KEY (service_type_id) REFERENCES service_types(id)
+      )
+    ''');
+    for (final (table, column) in _packageColumns) {
+      await _addColumn(db, table, column);
     }
     await _createIndexesV6(db);
   }
@@ -659,13 +653,7 @@ class AppDatabase {
   /// Adds the `is_favorite` flag to `services` so frequently-used services can
   /// be pinned to the top of the picker in New Visit / Services screens.
   Future<void> _upgradeV4toV5(Database db) async {
-    try {
-      await db.execute('''
-        ALTER TABLE services ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0
-      ''');
-    } catch (_) {
-      // Column may already exist (e.g. re-run after a partial upgrade).
-    }
+    await _addColumn(db, 'services', 'is_favorite INTEGER NOT NULL DEFAULT 0');
   }
 
   /// Adds the `appointment_services` table (multi-service appointments) and
@@ -673,151 +661,135 @@ class AppDatabase {
   /// `service_id`/`service_name_snapshot` columns, so upgraded installs keep
   /// their appointment history intact.
   Future<void> _upgradeV3toV4(Database db) async {
-    try {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS appointment_services (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          appointment_id INTEGER NOT NULL,
-          service_id INTEGER,
-          category_id INTEGER,
-          service_type_id INTEGER,
-          category_name_snapshot TEXT NOT NULL DEFAULT '',
-          service_type_name_snapshot TEXT,
-          service_name_snapshot TEXT NOT NULL,
-          price REAL NOT NULL,
-          quantity INTEGER NOT NULL DEFAULT 1,
-          total REAL NOT NULL,
-          created_at TEXT,
-          FOREIGN KEY (appointment_id) REFERENCES appointments(id),
-          FOREIGN KEY (service_id) REFERENCES services(id),
-          FOREIGN KEY (category_id) REFERENCES categories(id),
-          FOREIGN KEY (service_type_id) REFERENCES service_types(id)
-        )
-      ''');
-    } catch (_) {}
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS appointment_services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        appointment_id INTEGER NOT NULL,
+        service_id INTEGER,
+        category_id INTEGER,
+        service_type_id INTEGER,
+        category_name_snapshot TEXT NOT NULL DEFAULT '',
+        service_type_name_snapshot TEXT,
+        service_name_snapshot TEXT NOT NULL,
+        price REAL NOT NULL,
+        quantity INTEGER NOT NULL DEFAULT 1,
+        total REAL NOT NULL,
+        created_at TEXT,
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id),
+        FOREIGN KEY (service_id) REFERENCES services(id),
+        FOREIGN KEY (category_id) REFERENCES categories(id),
+        FOREIGN KEY (service_type_id) REFERENCES service_types(id)
+      )
+    ''');
     await _createIndexesV4(db);
 
-    try {
-      final legacy = await db.rawQuery('''
-        SELECT a.id AS appointment_id, a.service_id, a.category_id, a.service_type_id,
-               a.service_name_snapshot, s.default_price AS price,
-               c.name AS category_name, st.name AS service_type_name
-        FROM appointments a
-        LEFT JOIN services s ON s.id = a.service_id
-        LEFT JOIN categories c ON c.id = a.category_id
-        LEFT JOIN service_types st ON st.id = a.service_type_id
-        WHERE a.service_name_snapshot IS NOT NULL AND a.service_name_snapshot != ''
-          AND NOT EXISTS (
-            SELECT 1 FROM appointment_services aps WHERE aps.appointment_id = a.id
-          )
-      ''');
-      final now = DateTime.now().toIso8601String();
-      for (final row in legacy) {
-        final price = (row['price'] as num?)?.toDouble() ?? 0.0;
-        await db.insert('appointment_services', {
-          'appointment_id': row['appointment_id'],
-          'service_id': row['service_id'],
-          'category_id': row['category_id'],
-          'service_type_id': row['service_type_id'],
-          'category_name_snapshot': row['category_name'] as String? ?? '',
-          'service_type_name_snapshot': row['service_type_name'] as String?,
-          'service_name_snapshot': row['service_name_snapshot'],
-          'price': price,
-          'quantity': 1,
-          'total': price,
-          'created_at': now,
-        });
-      }
-    } catch (_) {
-      // Best-effort backfill; legacy single-service columns remain readable.
+    final legacy = await db.rawQuery('''
+      SELECT a.id AS appointment_id, a.service_id, a.category_id, a.service_type_id,
+             a.service_name_snapshot, s.default_price AS price,
+             c.name AS category_name, st.name AS service_type_name
+      FROM appointments a
+      LEFT JOIN services s ON s.id = a.service_id
+      LEFT JOIN categories c ON c.id = a.category_id
+      LEFT JOIN service_types st ON st.id = a.service_type_id
+      WHERE a.service_name_snapshot IS NOT NULL AND a.service_name_snapshot != ''
+        AND NOT EXISTS (
+          SELECT 1 FROM appointment_services aps WHERE aps.appointment_id = a.id
+        )
+    ''');
+    final now = DateTime.now().toIso8601String();
+    for (final row in legacy) {
+      final price = (row['price'] as num?)?.toDouble() ?? 0.0;
+      await db.insert('appointment_services', {
+        'appointment_id': row['appointment_id'],
+        'service_id': row['service_id'],
+        'category_id': row['category_id'],
+        'service_type_id': row['service_type_id'],
+        'category_name_snapshot': row['category_name'] as String? ?? '',
+        'service_type_name_snapshot': row['service_type_name'] as String?,
+        'service_name_snapshot': row['service_name_snapshot'],
+        'price': price,
+        'quantity': 1,
+        'total': price,
+        'created_at': now,
+      });
     }
   }
 
   Future<void> _upgradeV2toV3(Database db) async {
-    try {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS appointments (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          customer_id INTEGER NOT NULL,
-          service_id INTEGER,
-          category_id INTEGER,
-          service_type_id INTEGER,
-          service_name_snapshot TEXT,
-          appointment_date TEXT NOT NULL,
-          start_time TEXT NOT NULL,
-          end_time TEXT,
-          status TEXT NOT NULL DEFAULT 'PENDING',
-          notes TEXT,
-          visit_id INTEGER,
-          reminder_minutes_before INTEGER,
-          created_date TEXT NOT NULL,
-          updated_date TEXT,
-          FOREIGN KEY (customer_id) REFERENCES customers(id),
-          FOREIGN KEY (service_id) REFERENCES services(id),
-          FOREIGN KEY (category_id) REFERENCES categories(id),
-          FOREIGN KEY (service_type_id) REFERENCES service_types(id),
-          FOREIGN KEY (visit_id) REFERENCES visits(id)
-        )
-      ''');
-    } catch (_) {}
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS appointments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER NOT NULL,
+        service_id INTEGER,
+        category_id INTEGER,
+        service_type_id INTEGER,
+        service_name_snapshot TEXT,
+        appointment_date TEXT NOT NULL,
+        start_time TEXT NOT NULL,
+        end_time TEXT,
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        notes TEXT,
+        visit_id INTEGER,
+        reminder_minutes_before INTEGER,
+        created_date TEXT NOT NULL,
+        updated_date TEXT,
+        FOREIGN KEY (customer_id) REFERENCES customers(id),
+        FOREIGN KEY (service_id) REFERENCES services(id),
+        FOREIGN KEY (category_id) REFERENCES categories(id),
+        FOREIGN KEY (service_type_id) REFERENCES service_types(id),
+        FOREIGN KEY (visit_id) REFERENCES visits(id)
+      )
+    ''');
     await _createIndexesV3(db);
   }
 
   Future<void> _upgradeV1toV2(Database db) async {
     // 1. Add the new nullable columns to existing tables (ADD COLUMN is safe
     //    and never rewrites existing rows, so historical bills never change).
-    final alters = <String>[
-      'ALTER TABLE categories ADD COLUMN updated_date TEXT',
-      'ALTER TABLE services ADD COLUMN service_type_id INTEGER',
-      'ALTER TABLE services ADD COLUMN display_order INTEGER NOT NULL DEFAULT 0',
-      'ALTER TABLE services ADD COLUMN updated_date TEXT',
-      'ALTER TABLE visits ADD COLUMN updated_date TEXT',
-      'ALTER TABLE visit_services ADD COLUMN category_id INTEGER',
-      'ALTER TABLE visit_services ADD COLUMN service_type_id INTEGER',
-      'ALTER TABLE visit_services ADD COLUMN service_type_name_snapshot TEXT',
-      'ALTER TABLE visit_services ADD COLUMN created_at TEXT',
-      'ALTER TABLE payments ADD COLUMN created_date TEXT',
-      'ALTER TABLE write_offs ADD COLUMN created_date TEXT',
-      'ALTER TABLE expense_categories ADD COLUMN created_date TEXT',
-      'ALTER TABLE expenses ADD COLUMN updated_date TEXT',
+    const columns = [
+      ('categories', 'updated_date TEXT'),
+      ('services', 'service_type_id INTEGER'),
+      ('services', 'display_order INTEGER NOT NULL DEFAULT 0'),
+      ('services', 'updated_date TEXT'),
+      ('visits', 'updated_date TEXT'),
+      ('visit_services', 'category_id INTEGER'),
+      ('visit_services', 'service_type_id INTEGER'),
+      ('visit_services', 'service_type_name_snapshot TEXT'),
+      ('visit_services', 'created_at TEXT'),
+      ('payments', 'created_date TEXT'),
+      ('write_offs', 'created_date TEXT'),
+      ('expense_categories', 'created_date TEXT'),
+      ('expenses', 'updated_date TEXT'),
     ];
-    for (final stmt in alters) {
-      try {
-        await db.execute(stmt);
-      } catch (_) {
-        // Column may already exist if a partial upgrade ran before.
-      }
+    for (final (table, column) in columns) {
+      await _addColumn(db, table, column);
     }
 
     // 2. Create the new service_types table.
-    try {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS service_types (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          category_id INTEGER NOT NULL,
-          name TEXT NOT NULL,
-          description TEXT,
-          is_active INTEGER NOT NULL DEFAULT 1,
-          display_order INTEGER NOT NULL DEFAULT 0,
-          created_date TEXT NOT NULL,
-          updated_date TEXT,
-          FOREIGN KEY (category_id) REFERENCES categories(id)
-        )
-      ''');
-    } catch (_) {}
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS service_types (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        description TEXT,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        display_order INTEGER NOT NULL DEFAULT 0,
+        created_date TEXT NOT NULL,
+        updated_date TEXT,
+        FOREIGN KEY (category_id) REFERENCES categories(id)
+      )
+    ''');
 
     // 3. Back-fill visit_services snapshot category/service ids from the
     //    original snapshot text + service_id so aggregation keys exist. We do
     //    NOT recompute snapshot NAMES (those stay exactly as billed).
-    try {
-      await db.execute('''
-        UPDATE visit_services
-        SET category_id = (
-          SELECT s.category_id FROM services s WHERE s.id = visit_services.service_id
-        )
-        WHERE category_id IS NULL AND service_id IS NOT NULL
-      ''');
-    } catch (_) {}
+    await db.execute('''
+      UPDATE visit_services
+      SET category_id = (
+        SELECT s.category_id FROM services s WHERE s.id = visit_services.service_id
+      )
+      WHERE category_id IS NULL AND service_id IS NOT NULL
+    ''');
 
     // 4. Fix the Category -> ServiceType hierarchy for legacy master data.
     final report = await _migrateLegacyHierarchy(db);
@@ -827,13 +799,11 @@ class AppDatabase {
 
     // 6. Persist a short report so the UI can show it once on next launch.
     lastAutoMigrationReport = report;
-    try {
-      await db.insert(
-        'settings',
-        {'key': 'pending_migration_report', 'value': jsonEncode(report.toJson())},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    } catch (_) {}
+    await db.insert(
+      'settings',
+      {'key': 'pending_migration_report', 'value': jsonEncode(report.toJson())},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   /// Re-points legacy top-level categories that are really service types (e.g.

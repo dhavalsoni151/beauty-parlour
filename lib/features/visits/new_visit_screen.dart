@@ -1478,7 +1478,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> {
       final visitServices = _billItems.map((item) => VisitService(
         visitId: 0,
         serviceId: item.service.id,
-        categoryId: item.service.categoryId,
+        // 0 stands for a category that no longer exists.
+        categoryId: item.service.categoryId == 0 ? null : item.service.categoryId,
         serviceTypeId: item.service.serviceTypeId,
         serviceNameSnapshot: item.service.name,
         categoryNameSnapshot: item.service.categoryName ?? '',

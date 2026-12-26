@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 3 — Security & Data Integrity
-**Last Completed:** Task 3.1 (Stronger PIN lock), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 3.2 (Database integrity). Subtasks 2.1.1 and 2.2.2 wait for the owner
+**Last Completed:** Task 3.2 (Database integrity), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 3.3 (Money collected by date). Subtasks 2.1.1 and 2.2.2 wait for the owner
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 8
+* **Database / Storage:** SQLite through `sqflite`, schema version 9
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 162 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (95 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 163 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (109 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -270,7 +270,7 @@ A task is only ✅ DONE when:
 | ------ | ------ | ------ | ------ |
 | Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
-| Phase 3 | Security & Data Integrity | 🔄 IN PROGRESS | 1/3 tasks |
+| Phase 3 | Security & Data Integrity | 🔄 IN PROGRESS | 2/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
 | Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
@@ -392,13 +392,13 @@ Protect customer data and make figures dependable.
   * [x] ✅ DONE 3.1.3: Reduce other data exposure
     * *Prompt:* "Apply the decision from Q8 on Android's automatic backup, hide app content in the recent apps view, and remove old backup files from app storage. Update 3.1.3 status."
 
-* **Task 3.2: Database integrity** *(Depends on: 1.1.1)* — ⬜ TODO
+* **Task 3.2: Database integrity** *(Depends on: 1.1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 3.2 (subtasks 3.2.1–3.2.3) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 3.2.1: Turn on foreign keys
+  * [x] ✅ DONE 3.2.1: Turn on foreign keys
     * *Prompt:* "Check existing data for broken links first, then enable foreign keys. Test deletes, restore and upgrades. Update 3.2.1 status."
-  * [ ] ⬜ TODO 3.2.2: Stop hiding migration errors
+  * [x] ✅ DONE 3.2.2: Stop hiding migration errors
     * *Prompt:* "Ignore only expected errors such as a column that already exists, and report the rest. Test an upgrade from an older schema. Update 3.2.2 status."
-  * [ ] ⬜ TODO 3.2.3: Complete the delete checks
+  * [x] ✅ DONE 3.2.3: Complete the delete checks
     * *Prompt:* "Block deleting services and service types that are used in packages or appointments, as well as past visits. Add tests. Update 3.2.3 status."
 
 * **Task 3.3: Money collected by date** *(Depends on: 1.4, Q3)* — ⬜ TODO

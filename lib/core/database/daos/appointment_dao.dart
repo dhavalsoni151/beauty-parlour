@@ -186,9 +186,11 @@ class AppointmentDao {
         'This appointment is already linked to a visit and cannot be deleted.',
       );
     }
-    await db.delete('appointment_services',
-        where: 'appointment_id = ?', whereArgs: [id]);
-    await db.delete('appointments', where: 'id = ?', whereArgs: [id]);
+    await db.transaction((txn) async {
+      await txn.delete('appointment_services',
+          where: 'appointment_id = ?', whereArgs: [id]);
+      await txn.delete('appointments', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<bool> isSlotTaken(DateTime date, String startTime, {int? excludeId}) async {

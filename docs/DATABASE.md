@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **8**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **9**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -22,7 +22,9 @@ erDiagram
     expense_categories ||--o{ expenses : groups
 ```
 
-SQLite foreign keys are declared but **not enforced**, because the app doesn't turn on `PRAGMA foreign_keys`. The delete checks in the DAOs are the only protection.
+Foreign keys are enforced: SQLite refuses a row that points to a missing record. They are turned on each time the database opens, after any upgrade. `package_id` columns are the exception, because they were added without a foreign key. The DAOs still check before deleting, so the user gets a clear message.
+
+Older data can contain broken links. The upgrade to version 9 and every restore repair them with `repairBrokenLinks` in `broken_links.dart`, which never deletes a row. It clears optional links and adds back a missing customer or category as an inactive "Unknown" record. A payment or bill line whose bill is gone is left as it is.
 
 ## Tables
 
@@ -61,17 +63,19 @@ Things to know:
 | 5 | Favourite services |
 | 6 | Packages |
 | 7 | Customer reminders |
+| 8 | Reversing write-offs |
+| 9 | Broken links repaired so foreign keys can be enforced |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV9`, calling `_createTablesV8` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add `_upgradeV8toV9` and call it from `_onUpgrade` when `oldVersion < 9`. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV10`, calling `_createTablesV8` first (version 9 added no tables), and call it from `_onCreate`. Do the same for indexes.
+3. Add `_upgradeV9toV10` and call it from `_onUpgrade` when `oldVersion < 10`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 8. `test/bill_editing_test.dart` has an example.
+6. Test both a new install and an upgrade from version 9. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 
