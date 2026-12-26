@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/providers/app_lock_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import 'pin_pad.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -38,6 +39,9 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
 
     if (v == _firstPin) {
       final settings = context.read<SettingsProvider>();
+      // Whoever chooses the PIN is already in; it is asked for from the next
+      // time the app is opened.
+      context.read<AppLockProvider>().unlock();
       if (await trySave(context, () => settings.setPin(v),
           failure: 'The PIN could not be saved. Please try again.')) {
         if (mounted) Navigator.pop(context, true);
