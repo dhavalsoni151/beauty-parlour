@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 12 — White Labelling (first release waits for phone testing)
-**Last Completed:** Task 7.2 (Day-end cash closing), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 7.6 (Bill sharing & PDF receipts; the PDF part needs a new package approved), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, and Task 14.1 needs approval of the new look
+**Last Completed:** Task 7.6 (Bill sharing & PDF receipts), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 8.1 (Beauty notes & referrals), then other tasks that don't depend on the new look. Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner, Tasks 7.3–7.5 need answers to Q11 and Q12, Task 7.7 needs Q13, and Task 14.1 needs approval of the new look
 
 ---
 
@@ -22,7 +22,7 @@
 * **Database / Storage:** SQLite through `sqflite`, schema version 14
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
-  * Files and sharing: `path_provider`, `file_picker`, `share_plus`
+  * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
   * Notifications: `flutter_local_notifications`, `timezone`
   * Other: `intl`, `path`, `crypto`, `cupertino_icons`
   * Tests only: `sqflite_common_ffi`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 73 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (240 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 74 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (245 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -63,6 +63,7 @@ All of these are already built. The prompts are for checking and improving them,
 ##### Feature 5: Visits & Billing — built
 * Create a bill in three steps: customer, services, payment. Discounts, part payments, several payment methods on one bill and write-offs are supported.
 * A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
+* Share a bill at any time as a message or a PDF receipt.
 * New visits can't be in the future. Totals never go below zero. Old bills keep their original names and prices.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 5 (Visits & Billing) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
@@ -281,7 +282,7 @@ A task is only ✅ DONE when:
 | Phase 4 | Everyday Workflow Gaps | ✅ DONE | 4/4 tasks |
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
-| Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/7 tasks |
+| Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/9 tasks |

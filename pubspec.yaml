@@ -47,6 +47,9 @@ dependencies:
   # PIN hashing (app lock)
   crypto: ^3.0.5
 
+  # PDF receipts
+  pdf: ^3.12.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -57,3 +60,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    # For PDF receipts, which need a font with the rupee sign
+    - assets/fonts/

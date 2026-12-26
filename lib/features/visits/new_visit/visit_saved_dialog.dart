@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/visit_models.dart';
-import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../shared/utils/bill_share.dart';
 import '../../../shared/widgets/app_widgets.dart';
 
 /// Confirms that [visit] was saved as [visitId] and offers what to do next.
@@ -65,9 +63,9 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => _share(context, visit, customer),
+                onPressed: () => showShareBill(ctx, visitId),
                 icon: const Icon(Icons.share_rounded),
-                label: const Text('Share on WhatsApp'),
+                label: const Text('Share Bill'),
               ),
             ),
             const SizedBox(height: 8),
@@ -106,45 +104,6 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
       ),
     ),
   );
-}
-
-String _message(BuildContext context, Visit visit, Customer customer) {
-  final customerName = customer.name.trim();
-  final parlourName = context.read<SettingsProvider>().parlourName.trim();
-  final opening = customerName.isNotEmpty
-      ? 'Hi $customerName, thank you for visiting ${parlourName.isNotEmpty ? parlourName : 'us'}!'
-      : 'Thank you for visiting ${parlourName.isNotEmpty ? parlourName : 'us'}!';
-
-  final lines = visit.services.map((item) {
-    final quantitySuffix = item.quantity > 1 ? ' ×${item.quantity}' : '';
-    return '• ${item.serviceNameSnapshot}$quantitySuffix — ${AppFormatters.formatCurrency(item.total)}';
-  });
-
-  final buffer = StringBuffer()
-    ..writeln(opening)
-    ..writeln('Your visit summary:')
-    ..writeln(lines.join('\n'))
-    ..writeln('Total: ${AppFormatters.formatCurrency(visit.finalTotal)}');
-
-  if (visit.pendingAmount > 0) {
-    buffer.writeln('Pending: ${AppFormatters.formatCurrency(visit.pendingAmount)}');
-  }
-
-  buffer.write('See you again soon!');
-  return buffer.toString();
-}
-
-Future<void> _share(BuildContext context, Visit visit, Customer customer) async {
-  try {
-    await SharePlus.instance.share(
-        ShareParams(text: _message(context, visit, customer), subject: 'Visit Summary'));
-  } catch (e) {
-    debugPrint('Sharing a bill failed: $e');
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('The bill could not be shared. Please try again.')),
-    );
-  }
 }
 
 class _Row extends StatelessWidget {
