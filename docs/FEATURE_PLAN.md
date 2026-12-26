@@ -372,9 +372,9 @@ Make the app faster and nicer to use.
   * [ ] ⬜ TODO 11.2.1: Unlock with fingerprint
     * *Prompt:* "Offer it only when a PIN is set, and always allow the PIN instead. Get approval before adding a package. Update 11.2.1 status."
 
-* **Task 11.3: Home screen widget** *(Depends on: 3.1)* — ⬜ TODO
+* **Task 11.3: Home screen widget** *(Depends on: 3.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 11.3 (subtask 11.3.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 11.3.1: Show today's appointments
+  * [x] ✅ DONE 11.3.1: Show today's appointments
     * *Prompt:* "Build an Android widget that updates when appointments change. Hide customer names by default for privacy. Get approval before adding a package. Update 11.3.1 status."
 
 * **Task 11.4: Dark theme** *(Depends on: 12.2)* — ⬜ TODO

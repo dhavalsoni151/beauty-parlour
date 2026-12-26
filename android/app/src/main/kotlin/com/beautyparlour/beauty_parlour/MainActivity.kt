@@ -105,6 +105,12 @@ class MainActivity : FlutterActivity() {
         super.onPause()
     }
 
+    // The home screen shows next, so this is when its widget must be right.
+    override fun onStop() {
+        super.onStop()
+        TodayWidget.refresh(this)
+    }
+
     override fun onResume() {
         super.onResume()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
