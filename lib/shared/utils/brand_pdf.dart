@@ -78,6 +78,10 @@ class BrandPdf {
             ),
             if (brand.address.isNotEmpty) pw.Text(brand.address, style: small),
             if (brand.phone.isNotEmpty) pw.Text('Phone: ${brand.phone}', style: small),
+            // The address and phone are always shown, the others when chosen.
+            for (final detail in const [ContactDetail.instagram, ContactDetail.website])
+              if (brand.footer.contains(detail) && brand.contact(detail).isNotEmpty)
+                pw.Text('${detail.label}: ${brand.contact(detail)}', style: small),
           ],
         ),
       ),

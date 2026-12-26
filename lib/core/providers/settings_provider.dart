@@ -217,15 +217,17 @@ class SettingsProvider extends ChangeNotifier {
     required String ownerName,
     required String phone,
     required String address,
+    required String instagram,
+    required String website,
+    required String mapLink,
   }) async {
-    await _settingsDao.setSetting('parlour_name', parlourName);
-    await _settingsDao.setSetting('owner_name', ownerName);
-    await _settingsDao.setSetting('phone', phone);
-    await _settingsDao.setSetting('address', address);
-    _settings['parlour_name'] = parlourName;
-    _settings['owner_name'] = ownerName;
-    _settings['phone'] = phone;
-    _settings['address'] = address;
+    await _save('parlour_name', parlourName);
+    await _save('owner_name', ownerName);
+    await _save('phone', phone);
+    await _save('address', address);
+    await _save('instagram', instagram);
+    await _save('website', website);
+    await _save('map_link', mapLink);
     notifyListeners();
   }
 }

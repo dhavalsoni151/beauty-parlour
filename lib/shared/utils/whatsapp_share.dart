@@ -14,7 +14,7 @@ class WhatsAppShare {
 
   /// Shows a preview dialog with the given [message] (editable) and shares
   /// it through the device share sheet when the user taps "Share on
-  /// WhatsApp". Returns false if they cancelled here or in the share sheet.
+  /// WhatsApp". The parlour's message footer is added first. Returns false if they cancelled here or in the share sheet.
   static Future<bool> previewAndSend(
     BuildContext context, {
     required String title,
@@ -22,8 +22,9 @@ class WhatsAppShare {
     String? subject,
     String cancelLabel = 'Cancel',
   }) async {
-    subject ??= context.read<SettingsProvider>().parlourName;
-    final controller = TextEditingController(text: message);
+    final brand = context.read<SettingsProvider>().brand;
+    subject ??= brand.name;
+    final controller = TextEditingController(text: brand.withFooter(message));
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
