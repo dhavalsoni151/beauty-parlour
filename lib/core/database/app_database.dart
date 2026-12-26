@@ -35,7 +35,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 9;
+  static const int schemaVersion = 10;
   static const String _dbFileName = 'beauty_parlour.db';
 
   Database? _database;
@@ -74,8 +74,26 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV8(db);
+    await _createTablesV10(db);
     await _createIndexesV7(db);
+  }
+
+  /// Visits and payments can be cancelled. They are kept, with the date and
+  /// reason, and are left out of every total. A cancelled visit also has the
+  /// payment status CANCELLED.
+  static const _cancelColumns = [
+    ('visits', 'cancelled_date TEXT'),
+    ('visits', 'cancel_reason TEXT'),
+    ('payments', 'cancelled_date TEXT'),
+    ('payments', 'cancel_reason TEXT'),
+  ];
+
+  /// Version 9 added no tables or columns.
+  Future<void> _createTablesV10(DatabaseExecutor db) async {
+    await _createTablesV8(db);
+    for (final (table, column) in _cancelColumns) {
+      await _addColumn(db, table, column);
+    }
   }
 
   /// Write-offs can be reversed. A reversed one is kept as a record, with the
@@ -550,6 +568,11 @@ class AppDatabase {
     }
     if (oldVersion < 9) {
       await _upgradeV8toV9(db);
+    }
+    if (oldVersion < 10) {
+      for (final (table, column) in _cancelColumns) {
+        await _addColumn(db, table, column);
+      }
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
 import '../../core/models/visit_models.dart';
+import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/bill_math.dart';
@@ -12,7 +13,7 @@ import '../../core/utils/formatters.dart';
 /// Asks for a payment on [visit] and records it. Returns once the bill may have
 /// changed, so the caller can reload it; false means the user cancelled.
 ///
-/// Both dialogs here close before saving, so tapping twice can't save twice.
+/// The dialogs here close before saving, so tapping twice can't save twice.
 Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
   final provider = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
@@ -36,22 +37,11 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
                   fontSize: 14, color: AppColors.error, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              initialValue: amountText,
-              decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: validatePayment,
-              onChanged: (v) => amountText = v,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<PaymentMethod>(
-              initialValue: method,
-              decoration: const InputDecoration(labelText: 'Payment Method'),
-              items: PaymentMethodX.all
-                  .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
-                  .toList(),
-              onChanged: (m) => method = m!,
+            _PaymentFields(
+              amount: amountText,
+              method: method,
+              onAmount: (v) => amountText = v,
+              onMethod: (m) => method = m,
             ),
           ],
         ),
@@ -84,54 +74,215 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
 Future<bool> showWriteOffDialog(BuildContext context, Visit visit) async {
   final provider = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
+  final reason = await _askReason(
+    context,
+    title: 'Write Off',
+    message: 'Write off ${AppFormatters.formatCurrencyExact(visit.pendingAmount)} '
+        'pending from ${visit.customerName ?? 'Unknown'}?',
+    confirm: 'Write Off',
+  );
+  if (reason == null) return false;
+
+  await _save(messenger, 'The write-off could not be saved. Please try again.', () async {
+    await provider.writeOffVisit(visit.id!, reason);
+    return null;
+  });
+  return true;
+}
+
+/// Asks for a reason and cancels [visit]. See [showReceivePaymentDialog] for
+/// the return value.
+Future<bool> showCancelVisitDialog(BuildContext context, Visit visit) async {
+  final provider = context.read<VisitProvider>();
+  final appointments = context.read<AppointmentProvider>();
+  final messenger = ScaffoldMessenger.of(context);
+  final reason = await _askReason(
+    context,
+    title: 'Cancel This Bill?',
+    message: 'The bill stays in the history but is left out of all totals. '
+        'This cannot be undone.'
+        '${visit.totalPaid > 0 ? '\n\n${AppFormatters.formatCurrencyExact(visit.totalPaid)} '
+            'recorded as paid will no longer count as collected. Return it to '
+            'the customer if you received it.' : ''}',
+    confirm: 'Cancel Bill',
+  );
+  if (reason == null) return false;
+
+  await _save(messenger, 'The bill could not be cancelled. Please try again.', () async {
+    final appointmentId = await provider.cancelVisit(visit.id!, reason);
+    if (appointmentId == null) return 'Bill cancelled';
+    // The bill is already cancelled, so a failure here must not hide that.
+    try {
+      await appointments.onReopened(appointmentId);
+    } catch (e) {
+      debugPrint('Refreshing appointments failed: $e');
+    }
+    return 'Bill cancelled. Its appointment is pending again.';
+  });
+  return true;
+}
+
+/// Asks for a reason and cancels [payment]. See [showReceivePaymentDialog] for
+/// the return value.
+Future<bool> showCancelPaymentDialog(BuildContext context, Payment payment) async {
+  final provider = context.read<VisitProvider>();
+  final messenger = ScaffoldMessenger.of(context);
+  final amount = AppFormatters.formatCurrencyExact(payment.amount);
+  final reason = await _askReason(
+    context,
+    title: 'Cancel This Payment?',
+    message: '$amount will be pending on this bill again. '
+        'The cancelled payment stays in the history.',
+    confirm: 'Cancel Payment',
+  );
+  if (reason == null) return false;
+
+  await _save(messenger, 'The payment could not be cancelled. Please try again.', () async {
+    await provider.cancelPayment(payment.id!, reason);
+    return 'Payment cancelled';
+  });
+  return true;
+}
+
+/// Asks for the right amount and method of [payment], and a reason. See
+/// [showReceivePaymentDialog] for the return value.
+Future<bool> showCorrectPaymentDialog(BuildContext context, Payment payment) async {
+  final provider = context.read<VisitProvider>();
+  final messenger = ScaffoldMessenger.of(context);
+  var amountText = payment.amount.toStringAsFixed(0);
+  var method = payment.paymentMethod;
   var reason = '';
   final formKey = GlobalKey<FormState>();
 
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Write Off'),
+      title: const Text('Correct Payment'),
+      scrollable: true,
       content: Form(
         key: formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'Write off ${AppFormatters.formatCurrencyExact(visit.pendingAmount)} '
-              'pending from ${visit.customerName ?? 'Unknown'}?',
-              style: const TextStyle(color: AppColors.textSecondary),
+            _PaymentFields(
+              amount: amountText,
+              method: method,
+              onAmount: (v) => amountText = v,
+              onMethod: (m) => method = m,
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              decoration: const InputDecoration(labelText: 'Reason *'),
-              maxLines: 2,
-              autofocus: true,
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Please enter a reason' : null,
-              onChanged: (v) => reason = v,
-            ),
+            _ReasonField(onChanged: (v) => reason = v),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
         ElevatedButton(
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
           },
-          style: ElevatedButton.styleFrom(backgroundColor: AppColors.writtenOff),
-          child: const Text('Write Off'),
+          child: const Text('Save'),
         ),
       ],
     ),
   );
   if (confirmed != true) return false;
 
-  await _save(messenger, 'The write-off could not be saved. Please try again.', () async {
-    await provider.writeOffVisit(visit.id!, reason.trim());
-    return null;
+  await _save(messenger, 'The payment could not be corrected. Please try again.', () async {
+    await provider.correctPayment(
+        payment.id!, reason.trim(), double.parse(amountText), method);
+    return 'Payment corrected';
   });
   return true;
+}
+
+/// Returns the reason entered, or null if the user went back.
+Future<String?> _askReason(BuildContext context,
+    {required String title, required String message, required String confirm}) async {
+  var reason = '';
+  final formKey = GlobalKey<FormState>();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      scrollable: true,
+      content: Form(
+        key: formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, style: const TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 12),
+            _ReasonField(autofocus: true, onChanged: (v) => reason = v),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        ElevatedButton(
+          onPressed: () {
+            if (formKey.currentState!.validate()) _confirm(ctx);
+          },
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.writtenOff),
+          child: Text(confirm),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true ? reason.trim() : null;
+}
+
+class _ReasonField extends StatelessWidget {
+  final ValueChanged<String> onChanged;
+  final bool autofocus;
+  const _ReasonField({required this.onChanged, this.autofocus = false});
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+        decoration: const InputDecoration(labelText: 'Reason *'),
+        maxLines: 2,
+        autofocus: autofocus,
+        validator: (v) =>
+            v == null || v.trim().isEmpty ? 'Please enter a reason' : null,
+        onChanged: onChanged,
+      );
+}
+
+class _PaymentFields extends StatelessWidget {
+  final String amount;
+  final PaymentMethod method;
+  final ValueChanged<String> onAmount;
+  final ValueChanged<PaymentMethod> onMethod;
+  const _PaymentFields({
+    required this.amount,
+    required this.method,
+    required this.onAmount,
+    required this.onMethod,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextFormField(
+            initialValue: amount,
+            decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            validator: validatePayment,
+            onChanged: onAmount,
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<PaymentMethod>(
+            initialValue: method,
+            decoration: const InputDecoration(labelText: 'Payment Method'),
+            items: PaymentMethodX.all
+                .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
+                .toList(),
+            onChanged: (m) => onMethod(m!),
+          ),
+        ],
+      );
 }
 
 /// Closes the dialog, ignoring a second tap that arrives while it is closing.

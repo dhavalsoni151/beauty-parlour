@@ -97,6 +97,37 @@ class VisitDao {
     });
   }
 
+  /// Cancels a visit that was entered by mistake. The visit, its payments and
+  /// its write-offs are kept as a record but no longer count anywhere.
+  ///
+  /// The appointment it came from, if any, is pending again so it can be billed
+  /// correctly. Returns that appointment's id.
+  Future<int?> cancelVisit(int visitId, String reason) async {
+    final db = await AppDatabase.instance.database;
+    return db.transaction((txn) async {
+      final bill = await BillState.read(txn, visitId);
+      await BillState.save(txn, visitId,
+          paid: bill.paid, pending: 0, status: PaymentStatus.cancelled);
+      final now = DateTime.now().toIso8601String();
+      await txn.update('visits', {'cancelled_date': now, 'cancel_reason': reason},
+          where: 'id = ?', whereArgs: [visitId]);
+      final appointments = await txn.query('appointments',
+          columns: ['id'], where: 'visit_id = ?', whereArgs: [visitId]);
+      if (appointments.isEmpty) return null;
+      await txn.update(
+        'appointments',
+        {
+          'status': AppointmentStatus.pending.dbValue,
+          'visit_id': null,
+          'updated_date': now,
+        },
+        where: 'visit_id = ?',
+        whereArgs: [visitId],
+      );
+      return appointments.first['id'] as int;
+    });
+  }
+
   static const writtenOffMessage =
       'This balance was written off. Reverse the write-off before editing the bill.';
 

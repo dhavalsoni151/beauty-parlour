@@ -1,4 +1,4 @@
-enum PaymentStatus { paid, partiallyPaid, pending, writtenOff }
+enum PaymentStatus { paid, partiallyPaid, pending, writtenOff, cancelled }
 
 extension PaymentStatusX on PaymentStatus {
   String get label {
@@ -7,6 +7,7 @@ extension PaymentStatusX on PaymentStatus {
       case PaymentStatus.partiallyPaid: return 'PARTIALLY PAID';
       case PaymentStatus.pending: return 'PENDING';
       case PaymentStatus.writtenOff: return 'WRITTEN OFF';
+      case PaymentStatus.cancelled: return 'CANCELLED';
     }
   }
 
@@ -22,6 +23,7 @@ extension PaymentStatusX on PaymentStatus {
       case 'PAID': return PaymentStatus.paid;
       case 'PARTIALLY_PAID': return PaymentStatus.partiallyPaid;
       case 'WRITTEN_OFF': return PaymentStatus.writtenOff;
+      case 'CANCELLED': return PaymentStatus.cancelled;
       default: return PaymentStatus.pending;
     }
   }
@@ -32,6 +34,7 @@ extension PaymentStatusX on PaymentStatus {
       case PaymentStatus.partiallyPaid: return 'PARTIALLY_PAID';
       case PaymentStatus.pending: return 'PENDING';
       case PaymentStatus.writtenOff: return 'WRITTEN_OFF';
+      case PaymentStatus.cancelled: return 'CANCELLED';
     }
   }
 }
@@ -202,6 +205,10 @@ class Visit {
   final double? packagePrice;
   final double? packageDiscount;
 
+  /// Set only by `VisitDao.cancelVisit`; null while the visit counts.
+  final String? cancelledDate;
+  final String? cancelReason;
+
   // Joined fields
   String? customerName;
   String? customerPhone;
@@ -227,6 +234,8 @@ class Visit {
     this.packageNormalTotal,
     this.packagePrice,
     this.packageDiscount,
+    this.cancelledDate,
+    this.cancelReason,
     this.customerName,
     this.customerPhone,
     this.services = const [],
@@ -234,6 +243,7 @@ class Visit {
   });
 
   bool get hasPackage => packageId != null;
+  bool get isCancelled => paymentStatus == PaymentStatus.cancelled;
 
   factory Visit.fromMap(Map<String, dynamic> map) {
     return Visit(
@@ -255,6 +265,8 @@ class Visit {
       packageNormalTotal: (map['package_normal_total'] as num?)?.toDouble(),
       packagePrice: (map['package_price'] as num?)?.toDouble(),
       packageDiscount: (map['package_discount'] as num?)?.toDouble(),
+      cancelledDate: map['cancelled_date'] as String?,
+      cancelReason: map['cancel_reason'] as String?,
       customerName: map['customer_name'] as String?,
       customerPhone: map['customer_phone'] as String?,
     );
@@ -309,6 +321,8 @@ class Visit {
       packageNormalTotal: packageNormalTotal,
       packagePrice: packagePrice,
       packageDiscount: packageDiscount,
+      cancelledDate: cancelledDate,
+      cancelReason: cancelReason,
       customerName: customerName,
       customerPhone: customerPhone,
       services: services,
@@ -325,6 +339,10 @@ class Payment {
   final PaymentMethod paymentMethod;
   final String? notes;
 
+  /// Set only by `PaymentDao.cancel` and `correct`; null while it counts.
+  final String? cancelledDate;
+  final String? cancelReason;
+
   const Payment({
     this.id,
     required this.visitId,
@@ -332,7 +350,11 @@ class Payment {
     required this.amount,
     required this.paymentMethod,
     this.notes,
+    this.cancelledDate,
+    this.cancelReason,
   });
+
+  bool get isCancelled => cancelledDate != null;
 
   factory Payment.fromMap(Map<String, dynamic> map) {
     return Payment(
@@ -342,6 +364,8 @@ class Payment {
       amount: (map['amount'] as num).toDouble(),
       paymentMethod: PaymentMethodX.fromString(map['payment_method'] as String? ?? 'CASH'),
       notes: map['notes'] as String?,
+      cancelledDate: map['cancelled_date'] as String?,
+      cancelReason: map['cancel_reason'] as String?,
     );
   }
 

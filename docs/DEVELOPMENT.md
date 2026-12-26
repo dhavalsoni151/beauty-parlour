@@ -68,6 +68,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/pin_lock_test.dart` | PIN storage, waiting after wrong PINs, and keeping the PIN out of backups |
 | `test/database_integrity_test.dart` | Upgrades from version 1, broken links, foreign keys and delete checks |
 | `test/collected_by_payment_date_test.dart` | Money counted in the period it was paid |
+| `test/cancel_and_correct_test.dart` | Cancelling visits, correcting payments, and leaving both out of every report |
 | `test/bill_editing_test.dart` | Reversing write-offs, editing rules, report totals and the upgrade from version 7 |
 | `test/bill_editing_screen_test.dart` | Editing a bill, discounts, receiving a payment and reversing a write-off from the screens |
 

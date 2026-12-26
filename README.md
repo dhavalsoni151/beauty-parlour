@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 4 — Everyday Workflow Gaps
-**Last Completed:** Task 3.3 (Money collected by date), merged into `dev`. Nothing has been tried on a real phone yet
-**Next Action:** Task 4.1 (Fix mistakes in bills). Subtasks 2.1.1 and 2.2.2 wait for the owner
+**Last Completed:** Task 4.1 (Fix mistakes in bills), merged into `dev`. Nothing has been tried on a real phone yet
+**Next Action:** Task 4.2 (Customer management). Subtasks 2.1.1 and 2.2.2 wait for the owner
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 9
+* **Database / Storage:** SQLite through `sqflite`, schema version 10
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`
@@ -34,7 +34,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 163 info notes on Flutter 3.50.1. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (112 passing)
+* **Test:** `flutter test` (125 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -62,6 +62,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 5: Visits & Billing — built
 * Create a bill in three steps: customer, services, payment. Discounts, part payments and write-offs are supported.
+* A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
 * New visits can't be in the future. Totals never go below zero. Old bills keep their original names and prices.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 5 (Visits & Billing) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
@@ -119,12 +120,12 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * **Relationships:** Belongs to a customer, has many services, and links to one visit when completed
 
 ##### Visit (`visits`, `visit_services`)
-* visits: id, customer_id, visit_date, subtotal, final_total (all required), discount_type (default `FIXED`), discount_value, discount_amount, total_paid, pending_amount, payment_status (default `PENDING`), notes, package snapshot fields, created_date, updated_date
+* visits: id, customer_id, visit_date, subtotal, final_total (all required), discount_type (default `FIXED`), discount_value, discount_amount, total_paid, pending_amount, payment_status (default `PENDING`), notes, package snapshot fields, cancelled_date, cancel_reason, created_date, updated_date
 * visit_services: visit_id, service_id, name snapshots, price, quantity, total, is_package_item
 * **Relationships:** Belongs to a customer; has many services, payments and write-offs
 
 ##### Payment and write-off (`payments`, `write_offs`)
-* payments: id, visit_id, payment_date, amount, payment_method (default `CASH`), notes, created_date
+* payments: id, visit_id, payment_date, amount, payment_method (default `CASH`), notes, cancelled_date, cancel_reason, created_date
 * write_offs: id, visit_id, write_off_date, amount, reason, notes, created_date, reversed_date (empty while the write-off applies)
 * **Relationships:** Each belongs to one visit
 
@@ -143,7 +144,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
   1. Home: today's and this month's figures, charts, upcoming appointments, customers to remind
   2. Customers: list and search, profile, add/edit form
   3. New Visit: three-step billing, also used to edit a bill
-  4. Visit Detail: the bill, receive payment, write off, edit
+  4. Visit Detail: the bill, receive or correct a payment, write off, edit, cancel
   5. Reports: seven tabs with a date filter
   6. Appointments: list, filters, add/edit form
   7. Services: categories, service types and services
@@ -271,7 +272,7 @@ A task is only ✅ DONE when:
 | Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
 | Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
 | Phase 3 | Security & Data Integrity | ✅ DONE | 3/3 tasks |
-| Phase 4 | Everyday Workflow Gaps | ⬜ TODO | 0/4 tasks |
+| Phase 4 | Everyday Workflow Gaps | 🔄 IN PROGRESS | 1/4 tasks |
 | Phase 5 | Testing, Polish & Release | ⬜ TODO | 0/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | ⬜ TODO | 0/7 tasks |
@@ -408,16 +409,16 @@ Protect customer data and make figures dependable.
 
 ---
 
-##### Phase 4: Everyday Workflow Gaps — ⬜ TODO
+##### Phase 4: Everyday Workflow Gaps — 🔄 IN PROGRESS
 Fill the gaps staff are likely to meet in daily use.
 
 **Phase AI Prompt:** "Read README.md. Execute Phase 4 task by task in order (4.1 → 4.4) on branches per Section 9. Pause after each task for review, run verification commands, and update Phase 4 statuses and the top handoff block."
 
-* **Task 4.1: Fix mistakes in bills** *(Depends on: 1.2, 1.4, Q7)* — ⬜ TODO
+* **Task 4.1: Fix mistakes in bills** *(Depends on: 1.2, 1.4, Q7)* — ✅ DONE
   **Task Prompt:** "Complete Task 4.1 (subtasks 4.1.1–4.1.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
-  * [ ] ⬜ TODO 4.1.1: Cancel a visit or correct a payment
+  * [x] ✅ DONE 4.1.1: Cancel a visit or correct a payment
     * *Prompt:* "Apply the decision from Q7. Keep a record of the change and make every report agree. Add tests. Update 4.1.1 status."
-  * [ ] ⬜ TODO 4.1.2: Show write-offs on the bill
+  * [x] ✅ DONE 4.1.2: Show write-offs on the bill
     * *Prompt:* "Load and show the write-off amount, date and reason on the visit detail screen. Update 4.1.2 status."
 
 * **Task 4.2: Customer management** — ⬜ TODO
@@ -474,7 +475,7 @@ Make the code easier to maintain, then release.
 * [ ] **Q4:** Is the out-of-scope list in Section 5 correct?
 * [ ] **Q5:** Once `prod` exists, should `main` be kept, renamed or removed? *Suggested: remove it after releases build from `prod`.*
 * [x] **Q6:** Should bills use whole rupees or allow paise? **Answer: whole rupees only, rounding the final total.**
-* [ ] **Q7:** How should a wrong visit or payment be corrected? *Suggested: cancel it with a reason instead of deleting it, so there is a record.* Neither is possible today.
+* [x] **Q7:** How should a wrong visit or payment be corrected? **Provisional answer (the suggestion): cancel it with a reason instead of deleting it, so there is a record.**
 * [x] **Q8:** May Android's automatic backup copy the app's data to the user's Google account? **Provisional answer (the suggestion): no, it is switched off.**
 * [x] **Q9:** May the app use the cloud for Google Drive backup or several phones? **Answer: no. The app stays offline only for now.**
 * [ ] **Q10:** Does the parlour sell products or have staff? *This decides whether Tasks 10.5–10.8 are worth building.*

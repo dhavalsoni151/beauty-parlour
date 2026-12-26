@@ -76,6 +76,25 @@ class VisitProvider extends ChangeNotifier {
     await _refreshLists();
   }
 
+  /// Cancels a visit. Returns the appointment that is pending again, if any
+  /// (see [VisitDao.cancelVisit]).
+  Future<int?> cancelVisit(int visitId, String reason) async {
+    final appointmentId = await _visitDao.cancelVisit(visitId, reason);
+    await _refreshLists();
+    return appointmentId;
+  }
+
+  Future<void> cancelPayment(int paymentId, String reason) async {
+    await _paymentDao.cancel(paymentId, reason);
+    await _refreshLists();
+  }
+
+  Future<void> correctPayment(
+      int paymentId, String reason, double amount, PaymentMethod method) async {
+    await _paymentDao.correct(paymentId, reason, amount, method);
+    await _refreshLists();
+  }
+
   /// Reloads the lists after a change that is already saved. A failure here
   /// must not look like a failed save, or the user would enter it again.
   Future<void> _refreshLists() async {
@@ -89,11 +108,9 @@ class VisitProvider extends ChangeNotifier {
     }
   }
 
-  /// Write-offs that still apply to a visit (reversed ones are left out).
-  Future<List<WriteOff>> getActiveWriteOffs(int visitId) async {
-    final all = await _writeOffDao.getForVisit(visitId);
-    return all.where((w) => w.reversedDate == null).toList();
-  }
+  /// All write-offs on a visit, including reversed ones.
+  Future<List<WriteOff>> getWriteOffs(int visitId) =>
+      _writeOffDao.getForVisit(visitId);
 
   /// Puts a written-off balance back on the bill.
   Future<void> reverseWriteOff(int visitId) async {

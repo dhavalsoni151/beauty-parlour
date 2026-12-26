@@ -45,6 +45,7 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 | `PARTIALLY_PAID` | Something is paid and something is owed |
 | `PENDING` | Nothing is paid yet |
 | `WRITTEN_OFF` | The remaining balance was cancelled, with a reason |
+| `CANCELLED` | The whole bill was entered by mistake; it is kept but never counted |
 
 - Payment methods are cash, UPI, card, bank transfer and other.
 - A write-off clears the pending balance and is never counted as money collected.
@@ -53,6 +54,9 @@ Creating a visit has three steps: customer, services, payment. New visits can't 
 - A payment can't be received on a written-off bill until the write-off is reversed.
 - A written-off bill can't be edited until the write-off is reversed.
 - A bill's total can't be reduced below the amount already paid.
+- **Cancel This Bill** needs a reason and can't be undone. The bill, its payments and its write-offs stay in the history but are left out of every total, list of money owed and reminder, including for past months. If the bill came from an appointment, that appointment is pending again.
+- A payment can be corrected (amount or method) or cancelled from the menu beside it, with a reason. A corrected payment keeps its original date. The old one stays in the history, crossed out. Neither is possible while the bill is written off.
+- The bill shows each write-off's amount, date and reason, including reversed ones.
 - Editing a visit replaces its services and discount, and keeps its notes. Payments are added with **Receive** on the bill, not by editing.
 - Prices, fixed discounts and payments are entered in whole rupees. Percentages can have two decimals.
 - Bills saved before this rule can contain paise and are not changed. Paying the suggested amount clears them exactly, and editing one that is fully paid keeps it fully paid.

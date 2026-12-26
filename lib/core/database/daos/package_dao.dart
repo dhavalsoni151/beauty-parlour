@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../app_database.dart';
 import '../../models/package_models.dart';
+import 'bill_state.dart';
 import 'db_exceptions.dart';
 
 class PackageDao {
@@ -161,7 +162,7 @@ class PackageDao {
     String? endDate,
   }) async {
     final db = await AppDatabase.instance.database;
-    final wheres = <String>['v.package_id IS NOT NULL'];
+    final wheres = <String>['v.package_id IS NOT NULL', notCancelled('v')];
     final args = <dynamic>[];
     if (startDate != null) {
       wheres.add('v.visit_date >= ?');
@@ -191,7 +192,7 @@ class PackageDao {
   /// is null), for the "Package Usage Report".
   Future<List<Map<String, dynamic>>> getPackageUsageReport({int? packageId}) async {
     final db = await AppDatabase.instance.database;
-    final wheres = <String>['v.package_id IS NOT NULL'];
+    final wheres = <String>['v.package_id IS NOT NULL', notCancelled('v')];
     final args = <dynamic>[];
     if (packageId != null) {
       wheres.add('v.package_id = ?');
@@ -216,7 +217,7 @@ class PackageDao {
     String? endDate,
   }) async {
     final db = await AppDatabase.instance.database;
-    final wheres = <String>['package_id IS NOT NULL'];
+    final wheres = <String>['package_id IS NOT NULL', notCancelled('visits')];
     final args = <dynamic>[];
     if (startDate != null) {
       wheres.add('visit_date >= ?');
@@ -286,6 +287,7 @@ class PackageDao {
         COALESCE(SUM(package_discount), 0) AS package_discount
       FROM visits
       WHERE package_id IS NOT NULL AND visit_date >= ? AND visit_date < ?
+        AND ${notCancelled('visits')}
     ''', [startDate, endDate]);
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final soon = DateTime.now()

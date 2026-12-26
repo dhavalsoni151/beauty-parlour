@@ -207,6 +207,15 @@ class AppointmentProvider extends ChangeNotifier {
     await _reloadCurrentLists();
   }
 
+  /// Call after cancelling a visit made its appointment pending again.
+  Future<void> onReopened(int appointmentId) async {
+    final appointment = await getAppointment(appointmentId);
+    if (appointment != null) {
+      await _notifications.scheduleAppointmentReminder(appointment);
+    }
+    await _reloadCurrentLists();
+  }
+
   Future<void> deleteAppointment(int id) async {
     await _appointmentDao.delete(id);
     await _notifications.cancelReminder(id);
