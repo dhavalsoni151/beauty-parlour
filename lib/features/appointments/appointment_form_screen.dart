@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/appointment_models.dart';
+import '../../core/models/booking.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/providers/appointment_provider.dart';
@@ -33,6 +35,9 @@ class AppointmentFormScreen extends StatefulWidget {
   /// When set, the customer and services come from this waiting list entry.
   final int? waitingId;
 
+  /// Adds the appointment as an event of this bridal booking.
+  final int? bookingId;
+
   /// The day and time a new appointment starts with, when booked from the
   /// calendar.
   final DateTime? initialDate;
@@ -43,6 +48,7 @@ class AppointmentFormScreen extends StatefulWidget {
     this.appointmentId,
     this.preselectedCustomerId,
     this.waitingId,
+    this.bookingId,
     this.initialDate,
     this.initialTime,
   });
@@ -54,6 +60,14 @@ class AppointmentFormScreen extends StatefulWidget {
 class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     with LoadsData {
   final _notesController = TextEditingController();
+
+  /// Only for an event of a bridal booking. Its agreed price is shared between
+  /// its services, and is their usual price until one is typed.
+  Booking? _booking;
+  final _eventName = TextEditingController();
+  final _agreed = TextEditingController();
+  bool _hasOwnPrice = false;
+  static const _eventNames = ['Trial', 'Mehendi', 'Haldi', 'Sangeet', 'Wedding', 'Reception'];
 
   final _serviceDao = ServiceDao();
 
@@ -102,6 +116,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   @override
   void dispose() {
     _notesController.dispose();
+    _eventName.dispose();
+    _agreed.dispose();
     super.dispose();
   }
 
@@ -142,7 +158,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     }
 
     // Preselect a customer when opened from a reminder or the waiting list.
-    final preselected = waiting?.customerId ?? widget.preselectedCustomerId;
+    if (widget.bookingId != null) {
+      _booking = await BookingDao().get(widget.bookingId!);
+      if (_booking == null) throw StateError('Booking not found');
+    }
+    final preselected =
+        _booking?.customerId ?? waiting?.customerId ?? widget.preselectedCustomerId;
     if (widget.appointmentId == null && preselected != null) {
       final pre = await customerProvider.getCustomer(preselected);
       if (pre != null) {
@@ -159,6 +180,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       if (appointment == null) throw StateError('Appointment not found');
       if (mounted) {
         _existingAppointment = appointment;
+        if (appointment.bookingId case final id?) {
+          _booking = await BookingDao().get(id);
+          _eventName.text = appointment.eventName ?? '';
+          _hasOwnPrice = true;
+        }
         _selectedCustomer = await customerProvider.getCustomer(appointment.customerId);
         if (_selectedCustomer != null &&
             !_customers.any((c) => c.id == _selectedCustomer!.id)) {
@@ -186,6 +212,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           serviceTypeName: s.serviceTypeNameSnapshot,
           serviceName: s.serviceNameSnapshot,
           price: s.price,
+          usualPrice: serviceProvider.allServices
+              .where((service) => service.id == s.serviceId)
+              .firstOrNull
+              ?.defaultPrice,
           quantity: s.quantity,
           packageId: s.isPackageItem ? s.packageId : null,
           normalPrice: s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null,
@@ -216,9 +246,18 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               .toList(),
         );
       }
+      if (_booking != null) _agreed.text = _selectedServicesTotal.toStringAsFixed(0);
     }
-
   }
+
+  /// Called after the services of an event changed.
+  void _suggestPrice() {
+    if (_booking == null || _hasOwnPrice) return;
+    _agreed.text =
+        _selectedServices.fold(0.0, (sum, s) => sum + s.usualPrice).toStringAsFixed(0);
+  }
+
+  double get _agreedPrice => double.tryParse(_agreed.text) ?? 0;
 
   /// Converts a pre-multi-service appointment's legacy single-service columns
   /// into the same shape as [AppointmentService] so old data still displays.
@@ -273,6 +312,17 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       _showMessage('Please add at least one service.');
       return;
     }
+    if (_booking != null) {
+      if (_eventName.text.trim().isEmpty) {
+        _showMessage('Please enter the name of the event.');
+        return;
+      }
+      final prices =
+          sharePrice(_agreedPrice, [for (final s in _selectedServices) s.usualPrice]);
+      for (final (i, s) in _selectedServices.indexed) {
+        s.price = prices[i];
+      }
+    }
 
     setState(() => _isSaving = true);
     try {
@@ -319,6 +369,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         packagePrice: packagePrice,
         packageDiscount: packageDiscount,
         seriesId: _existingAppointment?.seriesId,
+        bookingId: _booking?.id,
+        eventName: _booking == null ? null : _eventName.text.trim(),
       );
 
       final serviceRows = _selectedServices
@@ -495,7 +547,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   void _toggleService(Service service) {
     final index = _selectedServices.indexWhere((s) => s.serviceId == service.id);
     if (index != -1) return _removeSelectedService(index);
-    setState(() => _selectedServices.add(_AppointmentServiceEntry(
+    setState(() {
+      _selectedServices.add(_AppointmentServiceEntry(
           serviceId: service.id,
           categoryId: service.categoryId,
           serviceTypeId: service.serviceTypeId,
@@ -503,7 +556,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           serviceTypeName: service.serviceTypeName,
           serviceName: service.name,
           price: service.defaultPrice,
-        )));
+        ));
+      _suggestPrice();
+    });
   }
 
   Future<void> _chooseServices() {
@@ -561,6 +616,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       } else {
         _selectedServices.removeAt(index);
       }
+      _suggestPrice();
     });
   }
 
@@ -574,6 +630,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       } else {
         item.quantity = next;
       }
+      _suggestPrice();
     });
   }
 
@@ -634,7 +691,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 Text(item.serviceName, style: context.text.row),
                 Text(
                   [
-                    AppFormatters.formatCurrency(item.price),
+                    if (_booking == null)
+                      AppFormatters.formatCurrency(item.price)
+                    else
+                      'Usually ${AppFormatters.formatCurrency(item.usualPrice)}',
                     if (item.isPackageItem) 'in the package',
                     if (item.isPackageItem && item.quantity > 1) '×${item.quantity}',
                   ].join(', '),
@@ -653,12 +713,14 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               tooltip: item.quantity == 1 ? 'Remove ${item.serviceName}' : 'One less',
               onPressed: () => _changeSelectedServiceQuantity(index, -1),
             ),
+            if (_booking == null) ...[
             Text('${item.quantity}', style: context.text.row),
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 20),
               tooltip: 'One more',
               onPressed: () => _changeSelectedServiceQuantity(index, 1),
             ),
+            ],
           ],
         ],
       ),
@@ -696,11 +758,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: Text(widget.appointmentId == null ? 'New Appointment' : 'Edit Appointment'),
+        title: Text('${widget.appointmentId == null ? 'New' : 'Edit'} '
+            '${_booking == null && widget.bookingId == null ? 'Appointment' : 'Event'}'),
       ),
       body: whenLoaded(() => ListView(
             padding: const EdgeInsets.all(AppSpace.l),
             children: [
+              if (_booking != null) ..._eventFields(),
               const SectionHeader(title: 'Customer'),
               const SizedBox(height: AppSpace.s),
               _buildCustomer(),
@@ -720,13 +784,31 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                   icon: const Icon(Icons.add_rounded, size: 20),
                   label: const Text('Add Service'),
                 ),
-                if (context.shows(AppFeature.packages))
+                if (_booking == null && context.shows(AppFeature.packages))
                   OutlinedButton.icon(
                     onPressed: _addPackage,
                     icon: const Icon(Icons.card_giftcard_rounded, size: 20),
                     label: const Text('Package'),
                   ),
               ]),
+              if (_booking != null) ...[
+                const SizedBox(height: AppSpace.l),
+                TextField(
+                  controller: _agreed,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(7),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Agreed Price',
+                    prefixText: '₹ ',
+                    helperText: 'For the whole event. The bill comes to this price.',
+                    helperMaxLines: 2,
+                  ),
+                  onChanged: (_) => setState(() => _hasOwnPrice = true),
+                ),
+              ],
               const SizedBox(height: AppSpace.xl),
               const SectionHeader(title: 'Date and Time'),
               const SizedBox(height: AppSpace.s),
@@ -759,7 +841,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               ],
               onChanged: (value) => setState(() => _reminderMinutesBefore = value),
             ),
-            if (widget.appointmentId == null) ...[
+            if (widget.appointmentId == null && _booking == null) ...[
               const SizedBox(height: 12),
               DropdownButtonFormField<int?>(
                 isExpanded: true,
@@ -812,14 +894,35 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         label: 'Total',
         value: _selectedServices.isEmpty
             ? null
-            : AppFormatters.formatCurrency(_selectedServicesTotal),
+            : AppFormatters.formatCurrency(
+                _booking == null ? _selectedServicesTotal : _agreedPrice),
         button: ElevatedButton(
           onPressed: _isSaving || isLoading || loadFailed ? null : _save,
-          child: Text(_isSaving ? 'Saving...' : 'Save Appointment'),
+          child: Text(_isSaving
+              ? 'Saving...'
+              : _booking == null
+                  ? 'Save Appointment'
+                  : 'Save Event'),
         ),
       ),
     );
   }
+
+  List<Widget> _eventFields() => [
+        TextField(
+          controller: _eventName,
+          textCapitalization: TextCapitalization.words,
+          maxLength: 40,
+          decoration: const InputDecoration(labelText: 'Event *', counterText: ''),
+        ),
+        const SizedBox(height: AppSpace.s),
+        Wrap(spacing: AppSpace.s, children: [
+          for (final name in _eventNames)
+            ActionChip(
+                label: Text(name), onPressed: () => setState(() => _eventName.text = name)),
+        ]),
+        const SizedBox(height: AppSpace.xl),
+      ];
 
   Widget _buildCustomer() {
     final customer = _selectedCustomer;
@@ -830,7 +933,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             : InitialsAvatar(customer.name),
         title: customer?.name ?? 'Choose Customer',
         subtitle: (customer?.phone ?? '').isEmpty ? null : customer!.phone,
-        onTap: _chooseCustomer,
+        onTap: _booking == null ? _chooseCustomer : null,
       ),
       if (_missed[customer?.id] case final int missed)
         Notice(
@@ -889,8 +992,11 @@ class _AppointmentServiceEntry {
   final String categoryName;
   final String? serviceTypeName;
   final String serviceName;
-  final double price;
+  double price;
   int quantity;
+
+  /// The service's own price, by which an event's agreed price is shared.
+  final double usualPrice;
 
   /// Set when this entry was auto-added as part of a package; [normalPrice]
   /// preserves the service's own default price alongside the (possibly
@@ -907,10 +1013,11 @@ class _AppointmentServiceEntry {
     this.serviceTypeName,
     required this.serviceName,
     required this.price,
+    double? usualPrice,
     this.quantity = 1,
     this.packageId,
     this.normalPrice,
-  });
+  }) : usualPrice = usualPrice ?? price;
 
   double get total => price * quantity;
 }

@@ -85,6 +85,16 @@ The money counts as collected on the day you receive it, not again when it pays 
 
 **Start the Bill** takes it off by itself. If the appointment is cancelled or missed, the app asks whether to keep the money as credit, give it back or keep it. To decide later, close the question and tap **Settle** on the appointment when you are ready.
 
+## Take a bridal booking
+
+1. Tap **More**, **Bridal**, then **New Booking**. Choose the customer and the occasion.
+2. Tap **Add Event** for each day, such as Haldi or Wedding. Choose its services, date and time, and type the price you agreed for it.
+3. Tap **Receive Payment** whenever the customer pays something.
+
+The booking shows what was agreed, what was received and what is still to pay. The events are in the calendar too. On the day, open the event and tap **Start the Bill**. The money already received is taken off by itself.
+
+If plans change, use **Cancel Booking** in the menu. The app then asks what happens to the money it still holds.
+
 ## Sell several sessions in advance
 
 1. Open the customer, tap the three dots and **Sell Prepaid Package**.

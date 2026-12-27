@@ -2,6 +2,7 @@
 /// only takes it off menus and screens; its records stay and still count.
 enum AppFeature {
   appointments('Appointments', 'Bookings, the calendar and the waiting list'),
+  bridal('Bridal Bookings', 'One booking with several events, such as a wedding'),
   packages('Packages', 'Sets of services at one price'),
   prepaid('Prepaid', 'Packages of sessions and gift vouchers, paid in advance'),
   coupons('Coupons', 'Discount codes for bills'),

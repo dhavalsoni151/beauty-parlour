@@ -423,8 +423,9 @@ class BillDraft {
 
   /// Offers what the customer paid earlier, in place of anyone else's. With
   /// [useAdvance], an advance for this appointment is used from the start. A
-  /// session is always used when its service is on the bill.
-  void offer(List<Prepaid> usable, {bool useAdvance = false}) {
+  /// session is always used when its service is on the bill, unless [useSessions]
+  /// is false because the prices were agreed.
+  void offer(List<Prepaid> usable, {bool useAdvance = false, bool useSessions = true}) {
     prepaid = [
       // Vouchers go first, because other money doesn't expire.
       for (final p in [
@@ -433,8 +434,9 @@ class BillDraft {
       ])
         BillPrepaid(p,
             isUsed: p.kind == PrepaidKind.package
-                ? !_refused.contains(p.id)
-                : _wanted.contains(p.id) || (useAdvance && p.kind == PrepaidKind.advance)),
+                ? useSessions && !_refused.contains(p.id)
+                : _wanted.contains(p.id) || (useAdvance &&
+                        (p.kind == PrepaidKind.advance || p.kind == PrepaidKind.booking))),
     ];
     _wanted = {};
     _refused = {};

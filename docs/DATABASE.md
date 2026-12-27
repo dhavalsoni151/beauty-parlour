@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **22**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **23**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -20,6 +20,11 @@ erDiagram
     visits ||--o{ write_offs : "cancelled by"
     visits |o--o{ appointments : completes
     appointments ||--o{ appointment_services : lists
+    customers ||--o{ bookings : makes
+    bookings |o--o{ appointments : "has events"
+    customers |o--o{ prepaid : "pays early"
+    prepaid ||--o{ prepaid_entries : lists
+    prepaid |o--o{ payments : "used by"
     expense_categories ||--o{ expenses : groups
     expense_categories ||--o{ recurring_expenses : groups
 ```
@@ -37,6 +42,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `categories`, `service_types`, `services` | Service catalogue |
 | `packages`, `package_services` | Package definitions |
 | `appointments`, `appointment_services` | Bookings and their services |
+| `bookings` | Bridal bookings. Their events are the appointments with this `booking_id`. The agreed price and what is still to pay are worked out from those and their bills, never stored |
 | `visits` | Bill totals, discount, balance and status. A cancelled visit has the status `CANCELLED`, a `cancelled_date` and a `cancel_reason` |
 | `visit_services` | Bill lines |
 | `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
@@ -86,14 +92,15 @@ Things to know:
 | 20 | Recurring expenses (`recurring_expenses`) |
 | 21 | The logo and payment QR image (`images`), as base64 text |
 | 22 | Money received before the service (`prepaid`, `prepaid_entries`, `payments.prepaid_id`) |
+| 23 | Bridal bookings (`bookings`, `booking_id` and `event_name` on `appointments`, `prepaid.booking_id`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV23`, calling `_createTablesV22` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 23`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV24`, calling `_createTablesV23` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 24`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.

@@ -16,11 +16,17 @@ import '../../shared/widgets/prepaid_history.dart';
 /// can also be decided later, on the appointment's screen.
 Future<void> askSettleAdvance(BuildContext context, Appointment appointment) async {
   final advance = await PrepaidDao().getAdvance(appointment.id!);
-  if (advance == null || advance.balance < 1 || !context.mounted) return;
+  if (advance == null || !context.mounted) return;
+  await askSettle(context, advance,
+      note: 'Advance for ${AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate))}');
+}
+
+/// Asks what to do with all that is left of [advance]. Its history says [note].
+Future<void> askSettle(BuildContext context, Prepaid advance, {required String note}) async {
+  if (advance.balance < 1) return;
   final messenger = ScaffoldMessenger.of(context);
-  final name = appointment.customerName ?? 'the customer';
+  final name = advance.customerName ?? 'the customer';
   final amount = AppFormatters.formatCurrency(advance.balance);
-  final note = 'Advance for ${AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate))}';
 
   final choice = await showAppSheet<PrepaidEntryType>(
     context,

@@ -346,13 +346,13 @@ Understand and grow the business.
   * [ ] ⬜ TODO 10.8.2: Report service profit
     * *Prompt:* "Show sales minus product cost, and label clearly that rent, salaries and other expenses aren't included. Update 10.8.2 status."
 
-* **Task 10.9: Bridal bookings** *(Depends on: 7.3, 8.4)* — ⬜ TODO
+* **Task 10.9: Bridal bookings** *(Depends on: 7.3, 8.4)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.9 (subtasks 10.9.1–10.9.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.9.1: Design and store bridal bookings
+  * [x] ✅ DONE 10.9.1: Design and store bridal bookings
     * *Prompt:* "Propose a schema for one booking with several event dates, services and payments. Get approval, then add a migration and backup support. Update 10.9.1 status."
-  * [ ] ⬜ TODO 10.9.2: Build the booking screens
+  * [x] ✅ DONE 10.9.2: Build the booking screens
     * *Prompt:* "Show events, agreed price, payments received and balance, with events in the calendar. Update 10.9.2 status."
-  * [ ] ⬜ TODO 10.9.3: Create bills from a booking
+  * [x] ✅ DONE 10.9.3: Create bills from a booking
     * *Prompt:* "Turn events into visits without counting advances twice. Add tests. Update 10.9.3 status."
 
 ---

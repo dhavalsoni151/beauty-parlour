@@ -11,6 +11,7 @@ class AppointmentDao {
     String? startDate,
     String? endDate,
     int? customerId,
+    int? bookingId,
     AppointmentStatus? status,
   }) async {
     final db = await AppDatabase.instance.database;
@@ -32,6 +33,10 @@ class AppointmentDao {
     if (customerId != null) {
       wheres.add('a.customer_id = ?');
       args.add(customerId);
+    }
+    if (bookingId != null) {
+      wheres.add('a.booking_id = ?');
+      args.add(bookingId);
     }
     if (status != null) {
       wheres.add('a.status = ?');
@@ -111,6 +116,7 @@ class AppointmentDao {
     return db.transaction((txn) async {
       final ids = <int>[];
       for (final appointment in appointments) {
+        await _checkBooking(txn, appointment);
         final id = await txn.insert('appointments', appointment.toMap());
         ids.add(id);
         await _insertServices(txn, id, services);
@@ -121,6 +127,18 @@ class AppointmentDao {
       }
       return ids;
     });
+  }
+
+  /// The money of a booking is its customer's, so its events are too.
+  Future<void> _checkBooking(DatabaseExecutor db, Appointment appointment) async {
+    if (appointment.bookingId == null) return;
+    final same = await db.query('bookings',
+        columns: ['id'],
+        where: 'id = ? AND customer_id = ?',
+        whereArgs: [appointment.bookingId, appointment.customerId]);
+    if (same.isEmpty) {
+      throw const BillException('An event belongs to the customer of its booking.');
+    }
   }
 
   Future<void> _insertServices(
@@ -141,6 +159,7 @@ class AppointmentDao {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       for (final appointment in appointments) {
+        await _checkBooking(txn, appointment);
         final advance = await txn.query('prepaid',
             columns: ['id'],
             where: 'appointment_id = ? AND customer_id != ?',

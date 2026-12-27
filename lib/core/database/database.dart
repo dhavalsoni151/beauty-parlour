@@ -11,6 +11,7 @@ export 'daos/category_dao.dart';
 export 'daos/service_type_dao.dart';
 export 'daos/service_dao.dart';
 export 'daos/appointment_dao.dart';
+export 'daos/booking_dao.dart';
 export 'daos/waiting_list_dao.dart';
 export 'daos/coupon_dao.dart';
 export 'daos/visit_dao.dart';

@@ -273,7 +273,17 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
             const SizedBox(height: 8),
             _AppointmentCard(appointment: appointment, onActionComplete: () async {}),
             const SizedBox(height: AppSpace.xl),
-            AdvanceSection(appointment: appointment, onChanged: _refreshLists),
+            if (appointment.bookingId case final booking?)
+              AppCard(divided: true, children: [
+                AppRow(
+                  leading: Icon(Icons.celebration_rounded, color: context.colors.textSecondary),
+                  title: 'Part of a Bridal Booking',
+                  subtitle: 'Its payments are on the booking',
+                  onTap: () => context.push('/bridal-booking/$booking'),
+                ),
+              ])
+            else
+              AdvanceSection(appointment: appointment, onChanged: _refreshLists),
           ],
         );
       }),
@@ -441,6 +451,8 @@ class _AppointmentCard extends StatelessWidget {
                 children: [
                   Text(appointment.customerName ?? 'Customer #${appointment.customerId}',
                       style: context.text.heading),
+                  if (appointment.eventName != null)
+                    Text(appointment.eventName!, style: context.text.labelStrong),
                   Text(
                     appointment.services.isEmpty
                         ? appointment.serviceNameSnapshot
