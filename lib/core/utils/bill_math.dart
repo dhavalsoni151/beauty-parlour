@@ -32,6 +32,10 @@ double limitDiscountValue(DiscountType type, double value, double subtotal) {
   return math.min(value, type == DiscountType.percent ? 100.0 : subtotal);
 }
 
+/// What a bill of [total] earns the customer at [percent], in whole rupees.
+double rewardFor(double total, double? percent) =>
+    percent == null ? 0 : (total * percent / 100).roundToDouble();
+
 /// The whole-rupee amount to suggest for clearing [pending].
 double amountToClear(double pending) => math.max(1.0, pending.roundToDouble());
 

@@ -10,6 +10,7 @@ import 'coupon_dao.dart';
 import 'db_exceptions.dart';
 import 'prepaid_dao.dart';
 import 'product_dao.dart';
+import 'reward_dao.dart';
 import 'staff_dao.dart';
 
 /// Money received above the total of a bill.
@@ -36,7 +37,8 @@ class VisitDao {
     return db.transaction((txn) async {
       await CouponDao.verify(txn, visit, sessions: await PrepaidDao.sessionsIn(txn, payments));
       final createdAt = DateTime.now().toIso8601String();
-      final visitId = await txn.insert('visits', visit.toMap());
+      final visitId = await txn.insert(
+          'visits', {...visit.toMap(), ...await RewardDao.settle(txn, visit)});
       await _insertServices(txn, visitId, services);
       await ProductDao.saveOnBill(txn, visitId, visit.products);
       for (final p in payments) {
@@ -178,6 +180,7 @@ class VisitDao {
         'visits',
         {
           ...visit.toMap(),
+          ...await RewardDao.settle(txn, visit),
           'total_paid': paid,
           'pending_amount': pending,
           'payment_status': PaymentStatusX.fromAmounts(paid, pending).dbValue,

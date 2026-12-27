@@ -254,8 +254,11 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   Future<void> _offerPrepaid({bool useAdvance = false}) async {
     final customer = _customer;
     if (customer == null) return;
+    final percent = context.read<SettingsProvider>().loyaltyPercent;
+    var reward = 0.0;
     var usable = const <Prepaid>[];
     try {
+      if (percent != null) reward = await RewardDao().getBalance(customer.id!);
       usable = [
         ...await PrepaidDao().getOpenPackages(customerId: customer.id),
         ...await PrepaidDao().getUsable(customer.id!,
@@ -267,6 +270,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (!mounted || _customer?.id != customer.id) return;
     setState(() {
       _bill.visitDate = _visitDate;
+      _bill.rewardPercent = percent;
+      _bill.rewardBalance = reward < 0 ? 0 : reward;
       _bill.offer(usable,
           useAdvance: useAdvance, useSessions: _appointment?.bookingId == null);
     });
@@ -462,6 +467,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   setState(() {
                     _customer = chosen;
                     _bill.offer(const []);
+                    if (!_isEditing) _bill.useReward = false;
                     _lastVisit = null;
                     _step = 1;
                   });

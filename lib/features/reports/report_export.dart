@@ -87,6 +87,7 @@ Future<List<ReportSheet>> loadReportSheets(
               ('Billed before discounts', 'gross_sales'),
               ('Of which products', 'product_sales'),
               ('Discounts', 'total_discounts'),
+              ('Loyalty rewards used', 'total_rewards'),
               ('Net sales', 'net_sales'),
               ('Collected', 'collected'),
               ('Of which paid in advance', 'prepaid_received'),

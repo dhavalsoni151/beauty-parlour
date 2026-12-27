@@ -239,6 +239,11 @@ class PaymentStep extends StatelessWidget {
                 child: Text(AppFormatters.formatCurrency(bill.total), style: context.text.amount),
               ),
               Text('${customer.name}, ${bill.servicesLabel}', style: context.text.label),
+              if (bill.rewardEarned > 0)
+                Text(
+                  'Earns a reward of ${AppFormatters.formatCurrency(bill.rewardEarned)} once paid',
+                  style: context.text.label,
+                ),
             ],
           ),
         ),
@@ -278,6 +283,21 @@ class PaymentStep extends StatelessWidget {
                     visitDate: visitDate,
                     onChanged: onChanged,
                   ),
+          ),
+        if (bill.rewardBalance > 0)
+          SwitchListTile(
+            title: const Text('Loyalty Reward'),
+            subtitle: Text(bill.rewardUsed > 0
+                ? '- ${AppFormatters.formatCurrency(bill.rewardUsed)} of '
+                    '${AppFormatters.formatCurrency(bill.rewardBalance)}'
+                : '${AppFormatters.formatCurrency(bill.rewardBalance)} to use'),
+            value: bill.useReward,
+            onChanged: isSaved
+                ? null
+                : (use) {
+                    bill.useReward = use;
+                    onChanged();
+                  },
           ),
         if (bill.lines.isNotEmpty)
           ...staffRow(

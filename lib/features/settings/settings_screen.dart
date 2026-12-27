@@ -13,11 +13,13 @@ import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/demo_mode.dart';
 import '../../core/services/setup_file.dart';
+import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../security/pin_pad.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/load_and_save.dart';
+import 'loyalty_dialog.dart';
 import 'message_footer_dialog.dart';
 import 'payment_settings.dart';
 import 'review_link_dialog.dart';
@@ -52,6 +54,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: AppSpace.s),
               const PaymentSettings(),
               const SizedBox(height: AppSpace.s),
+              ..._group('Loyalty', [
+                _switch(
+                    'Loyalty Reward',
+                    'Every paid bill earns the customer something to take off a later one',
+                    settings.loyaltyPercent != null,
+                    (on) => trySave(context, () => settings.setLoyaltyPercent(on ? 2 : null))),
+                if (settings.loyaltyPercent case final percent?)
+                  _row(Icons.redeem_rounded, 'Reward Size',
+                      '${plainNumber(percent)}% of each bill, so '
+                      '${AppFormatters.formatCurrency(rewardFor(1000, percent))} on a bill of '
+                      '${AppFormatters.formatCurrency(1000)}',
+                      () => showLoyaltyDialog(context)),
+              ]),
               ..._group('Messages', [
                 _row(Icons.short_text_rounded, 'Message Footer', _footerText(settings.brand),
                     () => showMessageFooterDialog(context)),

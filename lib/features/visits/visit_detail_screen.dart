@@ -253,17 +253,27 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             ),
           for (final p in v.products)
             _line(p.name, 'Product${p.quantity > 1 ? ', ×${p.quantity}' : ''}', p.total),
-          if (v.discountAmount > 0) ...[
+          if (v.discountAmount > 0 || v.rewardUsed > 0) ...[
             const Divider(height: AppSpace.l),
             ValueRow('Subtotal', AppFormatters.formatCurrency(v.subtotal)),
-            ValueRow(
+            if (v.discountAmount > 0) ValueRow(
               '${v.couponCode == null ? 'Discount' : 'Coupon ${v.couponCode}'} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
               '- ${AppFormatters.formatCurrency(v.discountAmount)}',
               color: context.colors.success,
             ),
+            if (v.rewardUsed > 0)
+              ValueRow('Loyalty reward', '- ${AppFormatters.formatCurrency(v.rewardUsed)}',
+                  color: context.colors.success),
           ],
           const Divider(height: AppSpace.l),
           ValueRow('Total', AppFormatters.formatCurrency(v.finalTotal), isTotal: true),
+          if (v.rewardEarned > 0 && !v.isCancelled && !_isWrittenOff)
+            Text(
+              v.paymentStatus == PaymentStatus.paid
+                  ? 'Earned a reward of ${AppFormatters.formatCurrency(v.rewardEarned)}'
+                  : 'Earns a reward of ${AppFormatters.formatCurrency(v.rewardEarned)} once paid',
+              style: context.text.label,
+            ),
         ],
       );
 

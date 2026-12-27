@@ -48,6 +48,12 @@ class SettingsProvider extends ChangeNotifier {
     return target > 0 ? target : null;
   }
 
+  /// The share of every bill the customer can use later, or null when off.
+  double? get loyaltyPercent => RewardDao.percentFrom(_settings[RewardDao.setting]);
+
+  Future<void> setLoyaltyPercent(double? percent) =>
+      updateSetting(RewardDao.setting, percent == null ? '' : '$percent');
+
   /// Whether the home screen widget shows customers' names. Anyone near the
   /// phone can read them. The widget reads this setting from the database.
   bool get widgetShowsNames => _settings['widget_show_names'] == 'true';

@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 10.8 (Profit per service), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Task 9.3 (Loyalty), followed by 7.7, 11.2, 8.2, 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Task 9.3 (Loyalty rewards), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 7.7 (GST invoices), followed by 11.2, 8.2, 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 27
+* **Database / Storage:** SQLite through `sqflite`, schema version 28
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 173 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (478 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 175 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (487 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -70,6 +70,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Create a bill in three steps: customer, services, payment. Discounts, coupons, part payments, several payment methods on one bill and write-offs are supported.
 * A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
 * Share a bill at any time as a message or a PDF.
+* An optional loyalty reward: every paid bill earns the customer a share, 2% at first, to take off a later one.
 * New visits can't be in the future. Totals never go below zero. Old bills keep their original names and prices.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 5 (Visits & Billing) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
@@ -153,6 +154,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 ##### Visit (`visits`, `visit_services`)
 * visits: id, customer_id, visit_date, subtotal, final_total (all required), discount_type (default `FIXED`), discount_value, discount_amount, total_paid, pending_amount, payment_status (default `PENDING`), notes, package snapshot fields, cancelled_date, cancel_reason, created_date, updated_date
 * visits also has the coupon used: coupon_id, coupon_code, coupon_value
+* and the loyalty reward: reward_used, reward_earned, reward_percent. A customer's reward is added up from their bills
 * visit_services: visit_id, service_id, name snapshots, price, quantity, total, is_package_item
 * **Relationships:** Belongs to a customer; has many services, payments and write-offs
 
@@ -326,7 +328,7 @@ A task is only ✅ DONE when:
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ✅ DONE | 5/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
-| Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
+| Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ✅ DONE | 5/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |

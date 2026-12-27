@@ -59,6 +59,7 @@ class SetupFile {
       'payment method',
       (v) => PaymentMethodX.all.any((m) => m.dbValue == v),
     ),
+    RewardDao.setting: ('loyalty reward', (v) => RewardDao.percentFrom(v) != null),
     Brand.footerKey: ('message footer', _namesFrom(ContactDetail.values)),
     'hidden_features': ('hidden features', _namesFrom(AppFeature.values)),
     for (final t in MessageTemplate.values) t.settingKey: (t.title.toLowerCase(), _upTo(3000)),

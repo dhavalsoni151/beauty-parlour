@@ -197,6 +197,13 @@ Open **Services** from **More** and tap the PDF icon at the top. Choose the cate
 1. Tap **More**, then **Coupons**, then **Add Coupon**. Enter a code, the discount and the dates.
 2. When making a bill, tap **Discount**, then **Apply Coupon**, and type the code, or tap one that is listed.
 
+## Reward customers for every visit
+
+1. Open **Settings** and turn on **Loyalty Reward**. Each paid bill then earns the customer 2%, so ₹20 on a bill of ₹1,000. Tap **Reward Size** to change it.
+2. When the customer comes again, turn on **Loyalty Reward** on the Payment step to take it off the bill.
+
+The customer's page shows how much they have.
+
 ## Remind customers to come back
 
 1. Tap **Customers to contact** on the home screen, then **View Reminders**. The list shows who is due and, where it applies, for which service.

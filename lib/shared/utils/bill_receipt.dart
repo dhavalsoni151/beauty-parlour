@@ -16,10 +16,9 @@ List<(String, String)> receiptAmounts(Visit visit) {
   final writtenOff = visit.finalTotal - visit.totalPaid - visit.pendingAmount;
   String money(double amount) => AppFormatters.formatCurrencyExact(amount);
   return [
-    if (visit.discountAmount > 0) ...[
-      ('Subtotal', money(visit.subtotal)),
-      (_discountLabel(visit), '- ${money(visit.discountAmount)}'),
-    ],
+    if (visit.discountAmount > 0 || visit.rewardUsed > 0) ('Subtotal', money(visit.subtotal)),
+    if (visit.discountAmount > 0) (_discountLabel(visit), '- ${money(visit.discountAmount)}'),
+    if (visit.rewardUsed > 0) ('Loyalty reward', '- ${money(visit.rewardUsed)}'),
     ('Total', money(visit.finalTotal)),
     ('Paid', money(visit.totalPaid)),
     if (writtenOff >= 0.01) ('Written off', money(writtenOff)),
@@ -41,11 +40,14 @@ String billMessage(Visit visit, String parlourName) {
     for (final p in visit.products)
       '• ${p.name}${p.quantity > 1 ? ' ×${p.quantity}' : ''} — ${money(p.total)}',
     if (visit.discountAmount > 0) '${_discountLabel(visit)}: ${money(visit.discountAmount)}',
+    if (visit.rewardUsed > 0) 'Loyalty reward: ${money(visit.rewardUsed)}',
     'Total: ${money(visit.finalTotal)}',
     if (visit.pendingAmount > 0) ...[
       if (visit.totalPaid > 0) 'Paid: ${money(visit.totalPaid)}',
       'Still to pay: ${money(visit.pendingAmount)}',
     ],
+    if (visit.rewardEarned > 0 && visit.paymentStatus == PaymentStatus.paid)
+      'You earned a reward of ${money(visit.rewardEarned)} for a later visit.',
     'See you again soon!',
   ].join('\n');
 }
