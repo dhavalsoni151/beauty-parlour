@@ -1,11 +1,15 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/brand.dart';
 import '../../core/models/setup_step.dart';
+import '../../core/providers/category_provider.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/services/setup_file.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../settings/branding_screen.dart';
@@ -15,7 +19,15 @@ import '../settings/payment_settings.dart';
 /// Sets up a new, empty install, or restores a backup. The splash screen opens
 /// it when `SettingsProvider.pendingSetup` says so.
 class SetupScreen extends StatefulWidget {
-  const SetupScreen({super.key});
+  /// Lets tests supply a setup file.
+  final Future<List<int>?> Function() pickSetupFile;
+  const SetupScreen({super.key, this.pickSetupFile = _pickSetupFile});
+
+  static Future<List<int>?> _pickSetupFile() async {
+    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+    return file?.readAsBytes();
+  }
+
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -89,6 +101,52 @@ class _SetupScreenState extends State<SetupScreen> {
     if (restored && mounted) context.go('/');
   }
 
+  /// Loads what was prepared on another phone, once the user has seen what it
+  /// is. The next steps then show it, ready to be changed.
+  Future<void> _useSetupFile() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    var isLoaded = false;
+    await trySave(context, () async {
+      final bytes = await widget.pickSetupFile();
+      if (bytes == null) return;
+      final file = await SetupFile.read(bytes);
+      if (!mounted || !await _confirmSetupFile(file) || !mounted) return;
+      final categories = context.read<CategoryProvider>();
+      final services = context.read<ServiceProvider>();
+      await file.save();
+      isLoaded = true;
+      await _settings.loadSettings();
+      await Future.wait([categories.loadCategories(), services.loadServices()]);
+    }, failure: 'The setup file could not be used. Nothing was changed.');
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!isLoaded) return;
+    _look = null;
+    _name.text = _settings.brand.name;
+    _owner.text = _settings.ownerName;
+    _phone.text = _settings.phone;
+    _address.text = _settings.address;
+    await _goTo(SetupStep.details);
+  }
+
+  Future<bool> _confirmSetupFile(SetupFile file) => ConfirmDialog.show(
+        context,
+        title: 'Use This Setup?',
+        message: [
+          file.parlourName,
+          switch (file.services.length) {
+            0 => 'No services',
+            1 => '1 service',
+            final n => '$n services',
+          },
+          if (file.logo != null) 'A logo',
+          if (file.upiId case final id?)
+            'UPI ID: $id\nCustomers will pay to this ID, so check that it is yours.',
+        ].join('\n\n'),
+        confirmLabel: 'Use It',
+      );
+
   @override
   Widget build(BuildContext context) {
     final previous = _step.previous;
@@ -158,6 +216,13 @@ class _SetupScreenState extends State<SetupScreen> {
           title: 'I Have a Backup',
           text: 'Bring back your records from another phone.',
           onTap: _restore,
+        ),
+        const SizedBox(height: 12),
+        _Choice(
+          icon: Icons.file_open_rounded,
+          title: 'I Have a Setup File',
+          text: 'Use the logo, services and settings prepared for you.',
+          onTap: _useSetupFile,
         ),
         const SizedBox(height: 12),
         _Choice(
@@ -311,9 +376,17 @@ class _SetupScreenState extends State<SetupScreen> {
     if (await context.push('/starter-services') == true && mounted) await _goTo(_step.next);
   }
 
-  List<Widget> _services() => [
-        ..._heading('Your Services', 'Choose from a list of common services and enter your own '
-            'prices. You can change them or add others at any time, from More and then Services.'),
+  List<Widget> _services() {
+    final count = context.watch<ServiceProvider>().allServices.length;
+    return [
+        ..._heading(
+            'Your Services',
+            count > 0
+                ? 'You have ${count == 1 ? '1 service' : '$count services'}. You can add more from '
+                    'a list of common ones, now or later from More and then Services.'
+                : 'Choose from a list of common services and enter your own '
+                    'prices. You can change them or add others at any time, from More and then '
+                    'Services.'),
         OutlinedButton(
           onPressed: _isSaving ? null : _chooseServices,
           child: const Text('Choose Services'),
@@ -321,9 +394,10 @@ class _SetupScreenState extends State<SetupScreen> {
         const SizedBox(height: 12),
         ElevatedButton(
           onPressed: _isSaving ? null : () => _goTo(_step.next),
-          child: const Text('Skip and Start'),
+          child: Text(count > 0 ? 'Start' : 'Skip and Start'),
         ),
       ];
+  }
 }
 
 class _Choice extends StatelessWidget {

@@ -13,7 +13,15 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 5. Tap **Set a PIN** to keep others out, or **Skip**.
 6. Tap **Choose Services** and enter your price beside each service you offer, then tap **Add**. Or tap **Skip and Start** and do it later: open the service categories and tap the list icon at the top.
 
+If the person who gave you the app also sent you a setup file, save it on the phone and tap **I Have a Setup File** in step 1. Check that the UPI ID shown is yours, then tap **Use It**. Your details, logo and services are filled in, and you can change them as you go.
+
 The home screen then shows your first steps. Each one is ticked when it is done, and **Hide** removes the list.
+
+## Prepare the app for another parlour
+
+1. Set up the app on your own phone the way the other parlour needs it, with their name, logo, UPI ID and services.
+2. Tap **More**, then **Settings**, and under **About** tap **Make a Setup File**.
+3. Tap **Share** and send the file to them. Customers, bills and your PIN are not in it.
 
 ## Show the app to someone
 

@@ -1,14 +1,21 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/brand.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/demo_mode.dart';
+import '../../core/services/setup_file.dart';
 import '../../core/utils/formatters.dart';
 import '../security/pin_pad.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'message_footer_dialog.dart';
@@ -92,6 +99,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ]),
               ..._group('About', [
                 if (!demoMode.value)
+                  _row(Icons.file_present_rounded, 'Make a Setup File',
+                      'Set up another phone like this one, without your customers.',
+                      _shareSetupFile),
+                if (!demoMode.value)
                   _row(Icons.visibility_rounded, 'See a Demo',
                       'Show the app with made-up records. Yours stay as they are.',
                       () => showDemo(GoRouter.of(context), true)),
@@ -141,6 +152,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (brand.contact(d).isNotEmpty) d.label,
     ];
     return shown.isEmpty ? 'Add your contact details to everything you share' : shown.join(', ');
+  }
+
+  Future<void> _shareSetupFile() async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Make a Setup File?',
+      message: 'It holds this parlour\'s name, contact details, logo, colour, UPI ID, messages, '
+          'features and services with prices. Customers, bills and the PIN are left out.\n\n'
+          'On the other phone, choose I Have a Setup File when the app first opens.',
+      confirmLabel: 'Share',
+    );
+    if (!confirmed || !mounted) return;
+    await trySave(context, () async {
+      final text = await SetupFile.create();
+      final folder = await getTemporaryDirectory();
+      final file = await File(p.join(folder.path, 'parlour_setup.json')).writeAsString(text, flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    }, failure: 'The setup file could not be made. Please try again.');
   }
 
   Future<void> _onPinToggle(BuildContext context, SettingsProvider settings, bool enable) async {
