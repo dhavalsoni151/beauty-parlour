@@ -23,7 +23,7 @@ class ExpensesTab extends StatelessWidget {
         if (expenseByCategory.isEmpty)
           const EmptyState(
             title: 'No Expenses',
-            subtitle: 'No expenses in this period',
+            subtitle: 'No expenses in this period. Choose another one above.',
             icon: Icons.receipt_rounded,
           )
         else ...[

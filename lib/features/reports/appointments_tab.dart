@@ -17,8 +17,8 @@ class AppointmentsTab extends StatelessWidget {
     final total = count('total_appointments');
     if (total == 0) {
       return const EmptyState(
-        title: 'No Data',
-        subtitle: 'No appointments in this period',
+        title: 'Nothing to Show',
+        subtitle: 'No appointments in this period. Choose another one above.',
         icon: Icons.event_rounded,
       );
     }

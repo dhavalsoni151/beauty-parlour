@@ -77,7 +77,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 if (expenses.isEmpty) {
                   return const EmptyState(
                     title: 'No Expenses',
-                    subtitle: 'None in this period',
+                    subtitle: 'Add one, or choose another period above.',
                     icon: Icons.receipt_rounded,
                   );
                 }

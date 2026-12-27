@@ -20,6 +20,7 @@ import '../../shared/widgets/load_and_save.dart';
 import '../settings/backup_reminder_card.dart';
 import '../visits/unfinished_bill.dart';
 import 'due_expenses_card.dart';
+import 'first_steps_card.dart';
 
 /// Today at a glance: money collected, what needs attention, and today's
 /// appointments. Charts and longer periods are in Reports.
@@ -131,6 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
   List<Widget> _content(DashboardProvider home) => [
         const BackupReminderCard(),
+        FirstStepsCard(onOpen: _open),
         _TodayCard(stats: home.todayStats),
         const SizedBox(height: AppSpace.xl),
         const SectionHeader(title: 'Needs attention'),

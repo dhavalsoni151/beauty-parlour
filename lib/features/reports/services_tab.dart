@@ -79,8 +79,8 @@ class ServicesTab extends StatelessWidget {
         const SizedBox(height: 16),
         if (topCategories.isEmpty)
           const EmptyState(
-            title: 'No Data',
-            subtitle: 'No visits in this period',
+            title: 'Nothing to Show',
+            subtitle: 'No visits in this period. Choose another one above.',
             icon: Icons.spa_rounded,
           )
         else ...[
@@ -172,8 +172,8 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
             const SizedBox(height: 16),
             if (_types.isEmpty)
               const EmptyState(
-                title: 'No Data',
-                subtitle: 'No services billed in this period',
+                title: 'Nothing to Show',
+                subtitle: 'No services billed in this period. Choose another one above.',
                 icon: Icons.spa_rounded,
               )
             else
@@ -274,8 +274,8 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
             const SizedBox(height: 16),
             if (_services.isEmpty)
               const EmptyState(
-                title: 'No Data',
-                subtitle: 'No services billed in this period',
+                title: 'Nothing to Show',
+                subtitle: 'No services billed in this period. Choose another one above.',
                 icon: Icons.spa_rounded,
               )
             else

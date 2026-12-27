@@ -6,6 +6,7 @@ import '../../core/models/brand.dart';
 import '../../core/models/setup_step.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../settings/branding_screen.dart';
 import '../settings/colour_picker.dart';
@@ -157,6 +158,13 @@ class _SetupScreenState extends State<SetupScreen> {
           title: 'I Have a Backup',
           text: 'Bring back your records from another phone.',
           onTap: _restore,
+        ),
+        const SizedBox(height: 12),
+        _Choice(
+          icon: Icons.visibility_rounded,
+          title: 'See a Demo',
+          text: 'Try the app with made-up records first.',
+          onTap: () => showDemo(GoRouter.of(context), true),
         ),
       ];
 

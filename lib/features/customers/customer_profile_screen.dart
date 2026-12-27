@@ -229,7 +229,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     if (_visits.isEmpty) {
       return const EmptyState(
         title: 'No Visits Yet',
-        subtitle: 'Start a new visit for this customer',
+        subtitle: 'Tap New Visit to make their first bill.',
         icon: Icons.spa_rounded,
       );
     }

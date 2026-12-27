@@ -13,6 +13,14 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 5. Tap **Set a PIN** to keep others out, or **Skip**.
 6. Tap **Choose Services** and enter your price beside each service you offer, then tap **Add**. Or tap **Skip and Start** and do it later: open the service categories and tap the list icon at the top.
 
+The home screen then shows your first steps. Each one is ticked when it is done, and **Hide** removes the list.
+
+## Show the app to someone
+
+1. Tap **More**, then **Settings**, and under **About** tap **See a Demo**.
+2. Use it freely. The names and amounts are made up, and your own records stay as they are.
+3. Tap **Leave Demo** at the top when you are finished.
+
 ## Make a bill
 
 1. Tap **New Visit** at the bottom of the screen.

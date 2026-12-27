@@ -39,7 +39,21 @@ class AppDatabase {
   static const int schemaVersion = 21;
   static const String _dbFileName = 'beauty_parlour.db';
 
+  /// The demo's made-up records. A file of its own, so they never mix with the
+  /// parlour's.
+  static const String _demoFileName = 'demo.db';
+
   Database? _database;
+  bool _isDemo = false;
+  bool get isDemo => _isDemo;
+
+  /// Goes to the demo's database, empty, or back to the parlour's own. The
+  /// demo's file is deleted either way.
+  Future<void> switchTo({required bool demo}) async {
+    await close();
+    await deleteDatabase(join(await getDatabasesPath(), _demoFileName));
+    _isDemo = demo;
+  }
 
   /// Set by the onUpgrade hierarchy migration; surfaced to the UI on next
   /// launch (stored in settings) so the user sees what changed.
@@ -53,7 +67,7 @@ class AppDatabase {
 
   Future<Database> _open() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, _dbFileName);
+    final path = join(dbPath, _isDemo ? _demoFileName : _dbFileName);
     return openDatabase(
       path,
       version: schemaVersion,

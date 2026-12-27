@@ -119,7 +119,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
             child: whenLoaded(() => shown.isEmpty
                 ? const EmptyState(
                     title: 'No Customers Found',
-                    subtitle: 'Active customers are listed here.',
+                    subtitle: 'Your active customers are listed here. Add one, or change the search.',
                     icon: Icons.people_outline_rounded,
                   )
                 : ListView.builder(

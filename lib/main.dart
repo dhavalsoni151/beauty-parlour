@@ -15,32 +15,45 @@ import 'core/providers/dashboard_provider.dart';
 import 'core/providers/package_provider.dart';
 import 'core/providers/reminder_provider.dart';
 import 'core/services/backup_files.dart';
+import 'core/services/demo_mode.dart';
 import 'core/services/notification_service.dart';
+import 'features/visits/unfinished_bill.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(
-    MultiProvider(
-      providers: [
-        // App-wide providers live above the router exactly once, so neither
-        // the splash screen nor the app shell ever rebuilds MaterialApp or
-        // runs without the providers it consumes.
-        ChangeNotifierProvider(create: (_) => SettingsProvider()),
-        ChangeNotifierProvider(create: (_) => AppLockProvider()),
-        ChangeNotifierProvider(create: (_) => CustomerProvider()),
-        ChangeNotifierProvider(create: (_) => CategoryProvider()),
-        ChangeNotifierProvider(create: (_) => ServiceProvider()),
-        ChangeNotifierProvider(create: (_) => VisitProvider()),
-        ChangeNotifierProvider(create: (_) => AppointmentProvider()),
-        ChangeNotifierProvider(create: (_) => ExpenseProvider()),
-        ChangeNotifierProvider(create: (_) => DashboardProvider()),
-        ChangeNotifierProvider(create: (_) => PackageProvider()),
-        ChangeNotifierProvider(create: (_) => ReminderProvider()),
-      ],
-      child: const _StartupRoot(),
-    ),
-  );
+  runApp(const AppRoot());
+}
+
+/// The app and everything it has loaded. Going to the demo or back replaces it
+/// all, so nothing loaded from one database is ever saved in the other.
+class AppRoot extends StatelessWidget {
+  const AppRoot({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: demoMode,
+        builder: (context, isDemo, _) => MultiProvider(
+          key: ValueKey(isDemo),
+          providers: [
+            // App-wide providers live above the router exactly once, so neither
+            // the splash screen nor the app shell ever rebuilds MaterialApp or
+            // runs without the providers it consumes.
+            ChangeNotifierProvider(create: (_) => SettingsProvider()),
+            ChangeNotifierProvider(create: (_) => AppLockProvider()),
+            ChangeNotifierProvider(create: (_) => CustomerProvider()),
+            ChangeNotifierProvider(create: (_) => CategoryProvider()),
+            ChangeNotifierProvider(create: (_) => ServiceProvider()),
+            ChangeNotifierProvider(create: (_) => VisitProvider()),
+            ChangeNotifierProvider(create: (_) => AppointmentProvider()),
+            ChangeNotifierProvider(create: (_) => ExpenseProvider()),
+            ChangeNotifierProvider(create: (_) => DashboardProvider()),
+            ChangeNotifierProvider(create: (_) => PackageProvider()),
+            ChangeNotifierProvider(create: (_) => ReminderProvider()),
+          ],
+          child: const _StartupRoot(),
+        ),
+      );
 }
 
 /// Gates the single [BeautyParlourApp] instance: local database +
@@ -57,6 +70,14 @@ class _StartupRootState extends State<_StartupRoot> {
   Future<void>? _localInitialization;
 
   Future<void> _initializeLocal(BuildContext context) async {
+    final isDemo = demoMode.value;
+    if (AppDatabase.instance.isDemo != isDemo) {
+      // Lets anything the closed screens were still saving finish first.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await AppDatabase.instance.switchTo(demo: isDemo);
+      UnfinishedBill.current.value = null;
+      if (isDemo) await addDemoRecords();
+    }
     await AppDatabase.instance.database;
     await NotificationService.instance.initialize();
     unawaited(BackupFiles().deleteOld().catchError(

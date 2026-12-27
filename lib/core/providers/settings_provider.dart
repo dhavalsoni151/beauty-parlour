@@ -70,6 +70,15 @@ class SettingsProvider extends ChangeNotifier {
     return await BackupService().hasRecords() ? null : savedSetupStep;
   }
 
+  // ── Getting started ──────────────────────────────────────────────────────
+
+  /// Whether the home screen shows the first things to do. Only after the
+  /// set-up, so a parlour that already used the app never sees them.
+  bool get showsFirstSteps =>
+      _settings[_setupKey] == SetupStep.done && _settings['first_steps_hidden'] != 'true';
+
+  Future<void> hideFirstSteps() => updateSetting('first_steps_hidden', 'true');
+
   // ── Features ─────────────────────────────────────────────────────────────
 
   /// Everything is shown until the user hides it.

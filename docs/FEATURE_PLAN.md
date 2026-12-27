@@ -518,13 +518,13 @@ Take a new parlour from first open to first bill in about ten minutes.
   * [x] ✅ DONE 13.4.2: Import services from a file
     * *Prompt:* "Use the same process for categories, services and prices. Update 13.4.2 status."
 
-* **Task 13.5: Guided first use** *(Depends on: 13.2)* — ⬜ TODO
+* **Task 13.5: Guided first use** *(Depends on: 13.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 13.5 (subtasks 13.5.1–13.5.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 13.5.1: Add a getting started checklist
+  * [x] ✅ DONE 13.5.1: Add a getting started checklist
     * *Prompt:* "Show add a service, add a customer, create a bill and make a backup on the home screen. Hide it when finished or dismissed. Update 13.5.1 status."
-  * [ ] ⬜ TODO 13.5.2: Improve empty screens
+  * [x] ✅ DONE 13.5.2: Improve empty screens
     * *Prompt:* "Give each empty screen a short explanation and one clear action. Update 13.5.2 status."
-  * [ ] ⬜ TODO 13.5.3: Add a demo mode
+  * [x] ✅ DONE 13.5.3: Add a demo mode
     * *Prompt:* "Open sample data in a separate database so sales demos never mix with real records. Label it clearly as a demo and make leaving it easy. Update 13.5.3 status."
 
 * **Task 13.6: Seller setup file** *(Depends on: 12.3, 13.3)* — ⬜ TODO

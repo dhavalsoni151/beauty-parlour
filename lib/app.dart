@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/providers/app_lock_provider.dart';
+import 'core/services/demo_mode.dart';
 import 'core/services/notification_service.dart';
 import 'features/security/pin_lock_screen.dart';
 import 'features/security/pin_setup_screen.dart';
@@ -48,6 +49,7 @@ import 'features/import/import_screen.dart';
 import 'features/services/starter_services_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/splash/splash_screen.dart';
+import 'shared/widgets/demo_bar.dart';
 import 'shared/widgets/design.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -268,7 +270,8 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/backup-restore',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const PageWidth(BackupRestoreScreen()),
+      builder: (c, s) => PageWidth(
+          demoMode.value ? const NoBackupInDemo() : const BackupRestoreScreen()),
     ),
     GoRoute(
       path: '/packages',
@@ -304,7 +307,7 @@ class BeautyParlourApp extends StatelessWidget {
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
-          _AppLockGate(child: child ?? const SizedBox.shrink()),
+          _AppLockGate(child: DemoFrame(onLeave: () => showDemo(_router, false), child: child ?? const SizedBox.shrink())),
     );
   }
 }
@@ -340,7 +343,8 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
   /// PIN, and for the splash screen, which would replace it.
   void _openTappedAppointment() {
     final id = _tapped.value;
-    if (id == null || !_settings.isLoaded || _showLock) return;
+    // It belongs to the parlour's own records, so it waits for the demo to end.
+    if (id == null || !_settings.isLoaded || _showLock || demoMode.value) return;
     final route = _router.routerDelegate.currentConfiguration;
     if (route.isEmpty || route.last.matchedLocation == '/splash') return;
     _tapped.value = null;
