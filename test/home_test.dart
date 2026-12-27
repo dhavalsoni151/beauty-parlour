@@ -6,8 +6,10 @@ import 'package:beauty_parlour/core/utils/formatters.dart';
 import 'package:beauty_parlour/features/appointments/appointments_screen.dart';
 import 'package:beauty_parlour/features/customers/customers_list_screen.dart';
 import 'package:beauty_parlour/features/dashboard/dashboard_screen.dart';
+import 'package:beauty_parlour/features/dashboard/home_cards.dart';
 import 'package:beauty_parlour/features/expenses/expense_form_screen.dart';
 import 'package:beauty_parlour/features/reports/reports_home_screen.dart';
+import 'package:beauty_parlour/shared/widgets/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +22,8 @@ import 'support/whole_app.dart';
 void main() {
   useTestDatabase();
 
-  Finder rowOf(String title) => find.ancestor(of: find.text(title), matching: find.byType(Row)).first;
+  Finder cardOf(String title) =>
+      find.ancestor(of: find.text(title).first, matching: find.byType(StatCard)).first;
 
   Future<int> book(int customer, DateTime day, String time) => AppointmentDao().insert(Appointment(
       customerId: customer,
@@ -41,28 +44,65 @@ void main() {
     expect((bills, total), (listed.length, listed.fold(0.0, (sum, v) => sum + v.pendingAmount)));
   });
 
-  testWidgets('home shows what was collected, what is owed and who to contact', (tester) async {
+  testWidgets('home shows today, what is owed, who to contact and the month', (tester) async {
     final now = DateTime.now();
     await tester.runAsync(() async {
       await addBill(date: now.toIso8601String(), paid: 400);
+      await (await AppDatabase.instance.database)
+          .update('payments', {'payment_date': now.toIso8601String()});
       // The leap year makes this work on 29 February too.
       await CustomerDao().insert(Customer(
           name: 'Bina', birthDate: '1992-${isoDate(now).substring(5)}', createdDate: billDate));
     });
     await openScreen(tester, const DashboardScreen());
-    expect(find.text('Collected today'), findsOneWidget);
-    expect(find.descendant(of: rowOf('Pending payments'), matching: find.text('₹600')),
+    expect(find.descendant(of: cardOf('Collected'), matching: find.text('₹400')), findsOneWidget);
+    expect(find.descendant(of: cardOf('Pending payments'), matching: find.text('₹600')),
         findsOneWidget);
     expect(find.text('1 bill'), findsOneWidget);
-    expect(find.text('1 birthday'), findsOneWidget);
+    expect(find.text('Greet'), findsOneWidget);
+    expect(find.descendant(of: cardOf('Net sales'), matching: find.text('₹1,000')), findsOneWidget);
+    expect(find.text('Top Services This Month'), findsOneWidget);
+    expect(find.text('How Customers Paid This Month'), findsOneWidget);
+    // In the order the parlour asked for.
+    final tops = [
+      for (final part in [
+        'New Visit', 'Today', 'Last 5 Visits', "Today's appointments", 'Not Visited for a While', //
+        'Came on This Date Last Month', 'Birthdays', 'This Month', 'Packages This Month',
+      ])
+        tester.getTopLeft(find.text(part).first).dy,
+    ];
+    expect(tops, [...tops]..sort());
     expect(find.text('No appointments to come.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('home says so when nothing needs attention', (tester) async {
+  testWidgets('home says so when there is nothing yet', (tester) async {
     await openScreen(tester, const DashboardScreen());
     expect(find.text('Every bill is paid'), findsOneWidget);
-    expect(find.text('No one right now'), findsOneWidget);
+    expect(find.text('No visits yet'), findsOneWidget);
+    expect(find.text('Top Services This Month'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home lists the last 5 visits by date, newest first', (tester) async {
+    await tester.runAsync(() async {
+      // Not in the order of their dates, as when an old bill is added later.
+      for (final (name, day) in [
+        ('Chitra', 12), ('Asha', 10), ('Gita', 16), ('Bina', 11), ('Esha', 14), //
+        ('Divya', 13), ('Farah', 15),
+      ]) {
+        final customer = await CustomerDao().insert(Customer(name: name, createdDate: billDate));
+        final bill = await addBill(customerId: customer, date: '2026-01-${day}T10:00:00.000');
+        if (name == 'Gita') await VisitDao().cancelVisit(bill, 'Mistake');
+      }
+    });
+    await openScreen(tester, const DashboardScreen());
+    final names = tester
+        .widgetList<AppRow>(
+            find.descendant(of: find.byType(RecentVisits), matching: find.byType(AppRow)))
+        .map((row) => row.title);
+    expect(names, ['Farah', 'Esha', 'Divya', 'Chitra', 'Bina']);
+    expect(find.text('15-Jan-2026\nCut'), findsOneWidget);
   });
 
   testWidgets("today's appointments are listed even when their time has passed", (tester) async {
@@ -96,7 +136,7 @@ void main() {
         (await AppDatabase.instance.database).execute('ALTER TABLE gone RENAME TO payments'));
     await tester.tap(find.text('Retry'));
     await settleApp(tester);
-    expect(find.text('Collected today'), findsOneWidget);
+    expect(find.text('Last 5 Visits'), findsOneWidget);
   });
 
   testWidgets('the bottom bar and Back move between the main screens', (tester) async {

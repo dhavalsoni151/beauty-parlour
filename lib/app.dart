@@ -51,7 +51,6 @@ import 'features/products/product_screen.dart';
 import 'features/products/products_screen.dart';
 import 'features/products/service_products_screen.dart';
 import 'features/staff/staff_screen.dart';
-import 'features/reminders/contact_customers_screen.dart';
 import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
 import 'features/settings/branding_screen.dart';
@@ -118,11 +117,6 @@ final GoRouter _router = GoRouter(
       path: '/reminders',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PageWidth(RemindersScreen()),
-    ),
-    GoRoute(
-      path: '/contact-customers',
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (c, s) => const PageWidth(ContactCustomersScreen()),
     ),
     GoRoute(
       path: '/lost-customers',

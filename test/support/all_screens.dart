@@ -56,7 +56,6 @@ const _screens = [
   '/bridal-booking/1/edit',
   '/appointment/new?bookingId=1',
   '/reminders',
-  '/contact-customers',
   '/lost-customers',
   '/campaigns',
   '/categories',

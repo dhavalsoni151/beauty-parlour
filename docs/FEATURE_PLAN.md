@@ -652,11 +652,11 @@ What the parlour asked for after trying the app, on 2026-12-28.
     * *Prompt:* "Attach the PDF bill in the customer's chat, with the share sheet as a fallback. Update 15.1.2 status."
   > Not tried on a phone yet. WhatsApp has no official way to attach a file in a chosen chat, so check the PDF first.
 
-* **Task 15.2: Earlier home page, with the last 5 visits** *(Depends on: 14.3)* — ⬜ TODO
+* **Task 15.2: Earlier home page, with the last 5 visits** *(Depends on: 14.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 15.2 (subtasks 15.2.1–15.2.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 15.2.1: Bring back the earlier home page
+  * [x] ✅ DONE 15.2.1: Bring back the earlier home page
     * *Prompt:* "Show the sections the home page had before Task 14.3, in the same order, with today's design components. Keep what was added since. Update 15.2.1 status."
-  * [ ] ⬜ TODO 15.2.2: Show the last 5 visits
+  * [x] ✅ DONE 15.2.2: Show the last 5 visits
     * *Prompt:* "List the 5 latest visits by visit date, newest first, without cancelled ones. A tap opens the bill. Update 15.2.2 status."
 
 * **Task 15.3: Customer groups** — ⬜ TODO

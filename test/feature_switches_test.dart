@@ -71,7 +71,7 @@ void main() {
 
   testWidgets('hidden features leave the home screen', (tester) async {
     await openScreen(tester, const DashboardScreen());
-    const parts = ['Expenses', 'Profit', 'Customers to contact', "Today's appointments"];
+    const parts = ['Expenses', 'Profit', 'Birthdays', "Today's appointments", 'Packages This Month'];
     for (final part in parts) {
       expect(find.text(part, skipOffstage: false), findsWidgets, reason: part);
     }

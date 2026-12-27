@@ -58,7 +58,7 @@ Tapping an appointment notification sets `NotificationService.tappedAppointment`
 | `VisitProvider` | Visits, payments, write-offs and report queries |
 | `AppointmentProvider` | Appointments and their notifications |
 | `ExpenseProvider` | Expenses |
-| `DashboardProvider` | Today's figures and what needs attention, for the home screen |
+| `DashboardProvider` | Today's and this month's figures and the latest visits, for the home screen |
 | `ReminderProvider` | Reminder search, selection and message template |
 
 ## Navigation

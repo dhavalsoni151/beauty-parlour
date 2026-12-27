@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 Working on the client's feedback of 2026-12-28 (Phase 15). Everything else is ⏸️ ON HOLD since 2026-12-27, at the owner's request. Start no other features until the owner says so. Everything built so far is on `dev`
 **Active Phase:** Phase 15 — Client Feedback
-**Last Completed:** Task 15.1 (a customer's WhatsApp chat opens directly). Before that, Task 12.10 (each parlour's own logo) and Subtask 12.7.1 (neutral app name), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Tasks 15.2 and 15.3. After that, the rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 5.2.1 (fingerprint, camera and home screen widget are left to try on a phone) and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Tasks 15.1 (a customer's WhatsApp chat opens directly) and 15.2 (the earlier home page, with the last 5 visits). Before that, Task 12.10 (each parlour's own logo) and Subtask 12.7.1 (neutral app name), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 15.3. After that, the rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 5.2.1 (fingerprint, camera and home screen widget are left to try on a phone) and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -32,8 +32,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 193 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (541 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 194 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (542 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -197,7 +197,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 #### 7. UI / UX & Navigation
 * **Primary Navigation:** Bottom bar with Home, Bookings, New Visit, Customers and More
 * **Screens:**
-  1. Home: today's money, what needs attention, today's appointments
+  1. Home: shortcuts, today, last 5 visits, appointments, customers to contact, this month
   2. Customers: list and search, profile, add/edit form
   3. New Visit: three-step billing, also used to edit a bill
   4. Visit Detail: the bill, receive or correct a payment, write off, edit, cancel
@@ -337,7 +337,7 @@ A task is only ✅ DONE when:
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/10 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
-| Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/3 tasks |
+| Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/3 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 

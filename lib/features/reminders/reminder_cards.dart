@@ -10,41 +10,21 @@ import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/utils/whatsapp_share.dart';
 import '../../shared/widgets/load_and_save.dart';
-import 'birthdays_card.dart';
 import '../../shared/widgets/design.dart';
-
-/// Everyone worth a message today: customers due for a visit, those who came
-/// on this date last month, and birthdays. Opened from the home screen.
-class ContactCustomersScreen extends StatelessWidget {
-  const ContactCustomersScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr('Customers to Contact'))),
-        body: ListView(
-          padding: const EdgeInsets.all(AppSpace.l),
-          children: const [
-            _CustomerRemindersCard(),
-            SizedBox(height: AppSpace.l),
-            BirthdaysCard(),
-            SizedBox(height: AppSpace.l),
-            _MonthlyAnniversaryRemindersCard(),
-          ],
-        ),
-      );
-}
 
 /// How many customers the Reminders
 /// screen lists and for which services, and how many last visited 25, 60
 /// and 90 days ago or more.
-class _CustomerRemindersCard extends StatefulWidget {
-  const _CustomerRemindersCard();
+class CustomerRemindersCard extends StatefulWidget {
+  /// The card is loaded again whenever this is another object.
+  final Object? loadedWith;
+  const CustomerRemindersCard({super.key, this.loadedWith});
 
   @override
-  State<_CustomerRemindersCard> createState() => _CustomerRemindersCardState();
+  State<CustomerRemindersCard> createState() => CustomerRemindersCardState();
 }
 
-class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with LoadsData {
+class CustomerRemindersCardState extends State<CustomerRemindersCard> with LoadsData {
   static const _periods = [25, 60, 90];
 
   Map<int, int> _counts = {};
@@ -59,10 +39,15 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
     loadData(_fetch);
   }
 
+  @override
+  void didUpdateWidget(CustomerRemindersCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.loadedWith, widget.loadedWith)) loadData(_fetch);
+  }
+
   Future<void> _fetch() async {
-    final provider = context.read<ReminderProvider>();
     _counts = await ReminderDao().getDueCounts(_periods);
-    final due = await provider.findDueNow();
+    final due = await ReminderDao().findDueNow();
     _dueNow = due.length;
     final services = <String, int>{};
     for (final name in due.expand((c) => c.dueServices.map((s) => s.name).toSet())) {
@@ -108,22 +93,30 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
 /// Customers whose latest visit was on this same calendar
 /// date, one month ago (the "monthly anniversary" reminder). Lets the user
 /// send a WhatsApp reminder from here.
-class _MonthlyAnniversaryRemindersCard extends StatefulWidget {
-  const _MonthlyAnniversaryRemindersCard();
+class MonthlyRemindersCard extends StatefulWidget {
+  /// The card is loaded again whenever this is another object.
+  final Object? loadedWith;
+  const MonthlyRemindersCard({super.key, this.loadedWith});
 
   @override
-  State<_MonthlyAnniversaryRemindersCard> createState() =>
-      _MonthlyAnniversaryRemindersCardState();
+  State<MonthlyRemindersCard> createState() =>
+      MonthlyRemindersCardState();
 }
 
-class _MonthlyAnniversaryRemindersCardState
-    extends State<_MonthlyAnniversaryRemindersCard> with LoadsData {
+class MonthlyRemindersCardState
+    extends State<MonthlyRemindersCard> with LoadsData {
   List<ReminderCandidate> _candidates = const [];
 
   @override
   void initState() {
     super.initState();
     loadData(_fetch);
+  }
+
+  @override
+  void didUpdateWidget(MonthlyRemindersCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.loadedWith, widget.loadedWith)) loadData(_fetch);
   }
 
   Future<void> _fetch() async {

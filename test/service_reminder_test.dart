@@ -5,7 +5,7 @@ import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/core/providers/category_provider.dart';
 import 'package:beauty_parlour/core/providers/reminder_provider.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
-import 'package:beauty_parlour/features/reminders/contact_customers_screen.dart';
+import 'package:beauty_parlour/features/reminders/reminder_cards.dart';
 import 'package:beauty_parlour/features/reminders/reminders_screen.dart';
 import 'package:beauty_parlour/shared/widgets/service_dialog.dart';
 import 'package:flutter/material.dart';
@@ -213,8 +213,7 @@ void main() {
     });
     await openScreen(
         tester,
-        ChangeNotifierProvider(
-            create: (_) => ReminderProvider(), child: const ContactCustomersScreen()));
+        const Scaffold(body: SingleChildScrollView(child: CustomerRemindersCard())));
     expect(find.text('Due for: Facial (2)'), findsOneWidget);
     final bucket = find.ancestor(of: find.text('Due Now'), matching: find.byType(Column)).first;
     expect(find.descendant(of: bucket, matching: find.text('3')), findsOneWidget);

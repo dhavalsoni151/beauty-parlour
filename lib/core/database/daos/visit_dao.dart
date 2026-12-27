@@ -296,6 +296,25 @@ class VisitDao {
     return rows.map((r) => Visit.fromMap(r)).toList();
   }
 
+  /// The [count] latest visits that weren't cancelled, newest first, with their
+  /// services.
+  Future<List<Visit>> getRecentVisits(int count) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT v.*, c.name AS customer_name, c.phone AS customer_phone
+      FROM visits v
+      JOIN customers c ON c.id = v.customer_id
+      WHERE ${notCancelled('v')}
+      ORDER BY v.visit_date DESC, v.id DESC
+      LIMIT ?
+    ''', [count]);
+    final visits = rows.map(Visit.fromMap).toList();
+    for (final visit in visits) {
+      visit.services = await getVisitServices(visit.id!);
+    }
+    return visits;
+  }
+
   Future<List<Visit>> getPendingVisits() async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
