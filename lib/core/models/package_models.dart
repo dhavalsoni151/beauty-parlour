@@ -87,15 +87,18 @@ class PackageService {
 double packageServicesTotal(List<PackageService> services) =>
     services.fold(0.0, (sum, s) => sum + s.packageServiceAmount * s.quantity);
 
-/// Shares [price] between [services] in proportion to their normal prices, in
-/// whole rupees that add up to exactly [price].
-List<double> sharePackagePrice(double price, List<PackageService> services) {
-  final normalTotal = services.fold(0.0, (sum, s) => sum + s.normalPrice);
+List<double> sharePackagePrice(double price, List<PackageService> services) =>
+    sharePrice(price, [for (final s in services) s.normalPrice]);
+
+/// Shares [price] in proportion to the [normalPrices], in whole rupees that add
+/// up to exactly [price].
+List<double> sharePrice(double price, List<double> normalPrices) {
+  final normalTotal = normalPrices.fold(0.0, (sum, p) => sum + p);
   final amounts = <double>[];
   var normal = 0.0, shared = 0.0;
-  for (final (i, s) in services.indexed) {
-    normal += s.normalPrice;
-    final part = normalTotal > 0 ? normal / normalTotal : (i + 1) / services.length;
+  for (final (i, p) in normalPrices.indexed) {
+    normal += p;
+    final part = normalTotal > 0 ? normal / normalTotal : (i + 1) / normalPrices.length;
     final upToHere = (price * part).roundToDouble();
     amounts.add(upToHere - shared);
     shared = upToHere;

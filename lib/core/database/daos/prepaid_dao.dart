@@ -52,13 +52,15 @@ class PrepaidDao {
   }
 
   /// Everything a bill of this customer can be paid with. With [appointmentId],
-  /// that includes the advance for that appointment, and with [vouchers] those
+  /// that includes the advance for that appointment or its booking, and with [vouchers] those
   /// with these ids, whoever bought them.
   Future<List<Prepaid>> getUsable(int customerId,
       {int? appointmentId, Set<int> vouchers = const {}}) async {
     final db = await AppDatabase.instance.database;
     final all = await _find(db, """
-      x.customer_id = ?1 AND (x.kind = 'CREDIT' OR (x.kind = 'ADVANCE' AND x.appointment_id = ?2))
+      x.customer_id = ?1 AND (x.kind = 'CREDIT' OR (x.kind = 'ADVANCE' AND x.appointment_id = ?2)
+        OR (x.kind = 'BOOKING' AND x.booking_id =
+          (SELECT a.booking_id FROM appointments a WHERE a.id = ?2)))
         OR (x.kind = 'VOUCHER' AND x.id IN (${vouchers.join(',')}))
     """, [customerId, appointmentId]);
     return [for (final p in all) if (p.balance > BillState.tolerance) p];
@@ -254,6 +256,40 @@ class PrepaidDao {
     COALESCE((SELECT balance FROM (SELECT ${_figures('x')} FROM prepaid x
       WHERE x.kind = 'ADVANCE' AND x.appointment_id = $a.id)), 0) AS advance
   ''';
+
+  /// What is held for the bridal booking [b], an alias in a query.
+  static String heldFor(String b) => '''
+    COALESCE((SELECT balance FROM (SELECT ${_figures('x')} FROM prepaid x
+      WHERE x.kind = 'BOOKING' AND x.booking_id = $b.id)), 0) AS held
+  ''';
+
+  /// The money received for a bridal booking, or null when none was.
+  Future<Prepaid?> getBookingMoney(int bookingId) async =>
+      _bookingMoney(await AppDatabase.instance.database, bookingId);
+
+  static Future<Prepaid?> _bookingMoney(DatabaseExecutor db, int bookingId) async =>
+      (await _find(db, "x.kind = 'BOOKING' AND x.booking_id = ?", [bookingId])).firstOrNull;
+
+  /// Takes money for a bridal booking. The bills of its events use it.
+  Future<void> addBookingMoney(int bookingId, double amount, PaymentMethod method,
+      {String? note}) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      _checkAmount(amount);
+      final id = (await _bookingMoney(txn, bookingId))?.id ??
+          await txn.insert(
+              'prepaid',
+              Prepaid(
+                kind: PrepaidKind.booking,
+                customerId: (await txn.query('bookings',
+                        columns: ['customer_id'], where: 'id = ?', whereArgs: [bookingId]))
+                    .single['customer_id'] as int,
+                bookingId: bookingId,
+                createdDate: DateTime.now().toIso8601String(),
+              ).toMap());
+      await record(txn, id, PrepaidEntryType.received, amount, method: method, note: note);
+    });
+  }
 
   /// The advance for an appointment, or null when none was taken.
   Future<Prepaid?> getAdvance(int appointmentId) async =>

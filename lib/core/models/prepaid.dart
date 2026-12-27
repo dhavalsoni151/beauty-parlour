@@ -12,6 +12,9 @@ enum PrepaidKind {
   /// Received for one appointment.
   advance('Advance'),
 
+  /// Received for a bridal booking, for the bills of any of its events.
+  booking('Booking advance'),
+
   /// Several sessions of one service, sold together.
   package('Prepaid package'),
 
@@ -35,6 +38,7 @@ class Prepaid {
   /// Null for a voucher bought by someone who isn't a customer.
   final int? customerId;
   final int? appointmentId;
+  final int? bookingId;
 
   /// A voucher's code and who bought it.
   final String? code;
@@ -67,6 +71,7 @@ class Prepaid {
     required this.kind,
     this.customerId,
     this.appointmentId,
+    this.bookingId,
     this.code,
     this.buyer,
     this.serviceId,
@@ -87,6 +92,7 @@ class Prepaid {
         kind: PrepaidKind.fromString(map['kind'] as String),
         customerId: map['customer_id'] as int?,
         appointmentId: map['appointment_id'] as int?,
+        bookingId: map['booking_id'] as int?,
         code: map['code'] as String?,
         buyer: map['buyer'] as String?,
         serviceId: map['service_id'] as int?,
@@ -172,6 +178,7 @@ class Prepaid {
         'kind': kind.dbValue,
         'customer_id': customerId,
         'appointment_id': appointmentId,
+        'booking_id': bookingId,
         'code': code,
         'buyer': buyer,
         'service_id': serviceId,

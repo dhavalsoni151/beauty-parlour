@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 9.2 (Gift vouchers), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Task 10.9 (Bridal bookings). After these, the rest waits for the owner: Q10, Q13, Q15 and Q17–Q19 in Section 12, a camera package and a backup format for photos (Task 8.2), a fingerprint package (Task 11.2), the reward rule (Task 9.3), the language (Task 11.5), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2
+**Last Completed:** Task 10.9 (Bridal bookings), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Nothing can start without the owner. Open: Q10, Q13, Q15 and Q17–Q19 in Section 12, a camera package and a backup format for photos (Task 8.2), a fingerprint package (Task 11.2), the reward rule (Task 9.3), the language (Task 11.5), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 22
+* **Database / Storage:** SQLite through `sqflite`, schema version 23
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 154 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (443 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 158 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (450 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -306,7 +306,7 @@ A task is only ✅ DONE when:
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
-| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/9 tasks |
+| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |

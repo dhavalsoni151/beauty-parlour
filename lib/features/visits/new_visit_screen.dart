@@ -261,7 +261,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (!mounted || _customer?.id != customer.id) return;
     setState(() {
       _bill.visitDate = _visitDate;
-      _bill.offer(usable, useAdvance: useAdvance);
+      _bill.offer(usable,
+          useAdvance: useAdvance, useSessions: _appointment?.bookingId == null);
     });
   }
 

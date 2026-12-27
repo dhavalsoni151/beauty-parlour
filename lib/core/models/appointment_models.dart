@@ -198,6 +198,10 @@ class Appointment {
   /// Shared by appointments booked together as a repeat; null for others.
   final int? seriesId;
 
+  /// Set for an event of a bridal booking, with its name, such as `Haldi`.
+  final int? bookingId;
+  final String? eventName;
+
   String? customerName;
   String? customerPhone;
 
@@ -232,6 +236,8 @@ class Appointment {
     this.packagePrice,
     this.packageDiscount,
     this.seriesId,
+    this.bookingId,
+    this.eventName,
     this.customerName,
     this.customerPhone,
     this.advance = 0,
@@ -295,6 +301,8 @@ class Appointment {
       packagePrice: (map['package_price'] as num?)?.toDouble(),
       packageDiscount: (map['package_discount'] as num?)?.toDouble(),
       seriesId: map['series_id'] as int?,
+      bookingId: map['booking_id'] as int?,
+      eventName: map['event_name'] as String?,
       customerName: map['customer_name'] as String?,
       customerPhone: map['customer_phone'] as String?,
       advance: (map['advance'] as num? ?? 0).toDouble(),
@@ -324,6 +332,8 @@ class Appointment {
       'package_price': packagePrice,
       'package_discount': packageDiscount,
       'series_id': seriesId,
+      'booking_id': bookingId,
+      'event_name': eventName,
     };
   }
 
@@ -376,6 +386,8 @@ class Appointment {
       packagePrice: packagePrice ?? this.packagePrice,
       packageDiscount: packageDiscount ?? this.packageDiscount,
       seriesId: seriesId ?? this.seriesId,
+      bookingId: bookingId,
+      eventName: eventName,
       customerName: customerName ?? this.customerName,
       customerPhone: customerPhone ?? this.customerPhone,
       advance: advance,

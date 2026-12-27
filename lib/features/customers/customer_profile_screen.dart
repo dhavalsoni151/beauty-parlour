@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/models/app_feature.dart';
+import '../../core/models/booking.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
@@ -12,6 +13,7 @@ import '../../core/models/prepaid.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/database/daos/appointment_dao.dart';
+import '../../core/database/daos/booking_dao.dart';
 import '../../core/database/daos/prepaid_dao.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/utils/formatters.dart';
@@ -19,6 +21,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import '../bookings/bookings_screen.dart';
 import '../prepaid/prepaid_screen.dart';
 
 class CustomerProfileScreen extends StatefulWidget {
@@ -46,6 +49,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   Prepaid? _credit;
   List<Prepaid> _advances = const [];
   List<Prepaid> _packages = const [];
+  List<Booking> _bookings = const [];
 
   @override
   void initState() {
@@ -69,6 +73,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     _credit = await PrepaidDao().getCredit(widget.customerId);
     _advances = await PrepaidDao().getOpenAdvances(widget.customerId);
     _packages = await PrepaidDao().getOpenPackages(customerId: widget.customerId);
+    _bookings = [
+      for (final b in await BookingDao().getAll(customerId: widget.customerId)) if (b.isOpen) b,
+    ];
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
     _serviceNames = await visits.getServiceNames(widget.customerId);
@@ -98,6 +105,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final id = widget.customerId;
     final lastVisit = _stats?['last_visit'] as String?;
     final pending = (_stats?['total_pending'] as num? ?? 0).toDouble();
+    final takesBookings =
+        context.shows(AppFeature.appointments) && context.shows(AppFeature.bridal);
     final sellsPrepaid = context.shows(AppFeature.prepaid);
     const gap = SizedBox(height: AppSpace.xl);
     return Scaffold(
@@ -114,6 +123,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               itemBuilder: (_) => [
                 PopupMenuItem(
                     onTap: () => _open('/customer/$id/credit'), child: const Text('Credit')),
+                if (takesBookings)
+                  PopupMenuItem(
+                      onTap: () => _open('/bridal-booking/new?customerId=$id'),
+                      child: const Text('New Bridal Booking')),
                 if (sellsPrepaid) ...[
                   PopupMenuItem(
                       onTap: () => _open('/customer/$id/sell-package'),
@@ -244,6 +257,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             trailing: Text(AppFormatters.formatCurrency(advance.balance), style: context.text.row),
             onTap: () => _open('/appointment/${advance.appointmentId}'),
           ),
+        for (final booking in _bookings)
+          BookingRow(booking, onTap: () => _open('/bridal-booking/${booking.id}')),
         for (final package in _packages)
           PrepaidPackageRow(package, onTap: () => _open('/prepaid-package/${package.id}')),
         Padding(

@@ -32,6 +32,9 @@ import 'features/reports/reports_home_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/appointments/appointments_screen.dart';
 import 'features/appointments/waiting_list_screen.dart';
+import 'features/bookings/booking_form_screen.dart';
+import 'features/bookings/booking_screen.dart';
+import 'features/bookings/bookings_screen.dart';
 import 'features/appointments/appointment_form_screen.dart';
 import 'features/campaigns/campaigns_screen.dart';
 import 'features/coupons/coupons_screen.dart';
@@ -128,6 +131,7 @@ final GoRouter _router = GoRouter(
         final time = int.tryParse(s.uri.queryParameters['time'] ?? '');
         return PageWidth(AppointmentFormScreen(
           preselectedCustomerId: customerId != null ? int.tryParse(customerId) : null,
+          bookingId: int.tryParse(s.uri.queryParameters['bookingId'] ?? ''),
           waitingId: int.tryParse(s.uri.queryParameters['waitingId'] ?? ''),
           initialDate: DateTime.tryParse(s.uri.queryParameters['date'] ?? ''),
           initialTime: time == null
@@ -135,6 +139,27 @@ final GoRouter _router = GoRouter(
               : TimeOfDay(hour: time ~/ 60, minute: time % 60),
         ));
       },
+    ),
+    GoRoute(
+      path: '/bridal-bookings',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const PageWidth(BookingsScreen()),
+    ),
+    GoRoute(
+      path: '/bridal-booking/new',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(BookingFormScreen(
+          customerId: int.tryParse(s.uri.queryParameters['customerId'] ?? ''))),
+    ),
+    GoRoute(
+      path: '/bridal-booking/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(BookingScreen(id: int.parse(s.pathParameters['id']!))),
+    ),
+    GoRoute(
+      path: '/bridal-booking/:id/edit',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(BookingFormScreen(bookingId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/appointment/:id',

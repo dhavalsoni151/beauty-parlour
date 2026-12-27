@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/appointment_models.dart';
+import 'package:beauty_parlour/core/models/booking.dart';
 import 'package:beauty_parlour/core/models/coupon.dart';
 import 'package:beauty_parlour/core/models/customer_models.dart';
 import 'package:beauty_parlour/core/models/recurring_expense.dart';
@@ -37,13 +38,18 @@ const _screens = [
   '/prepaid',
   '/prepaid-package/3',
   '/voucher/new',
-  '/voucher/6',
+  '/voucher/7',
   '/search',
   '/pending-payments',
   '/appointment/new',
   '/appointment/1',
   '/appointment/1/edit',
   '/waiting-list',
+  '/bridal-bookings',
+  '/bridal-booking/new',
+  '/bridal-booking/1',
+  '/bridal-booking/1/edit',
+  '/appointment/new?bookingId=1',
   '/reminders',
   '/contact-customers',
   '/lost-customers',
@@ -122,6 +128,33 @@ Future<void> _addData() async {
         price: 1234567,
         paid: 234567,
         expiryDate: expiry);
+  }
+  final booking = await BookingDao().save(const Booking(
+      customerId: 1,
+      name: 'Wedding and reception in Hyderabad',
+      notes: 'Six bridesmaids too',
+      createdDate: billDate));
+  await PrepaidDao().addBookingMoney(booking, 1234567, PaymentMethod.bankTransfer);
+  for (final status in [AppointmentStatus.pending, AppointmentStatus.notAttended]) {
+    await AppointmentDao().insert(
+        Appointment(
+            customerId: 1,
+            serviceNameSnapshot: 'Hair colour, cut and blow dry',
+            appointmentDate: today,
+            startTime: '06:00',
+            status: status,
+            bookingId: booking,
+            eventName: 'Wedding day, before the ceremony',
+            createdDate: billDate),
+        services: const [
+          AppointmentService(
+              appointmentId: 0,
+              serviceId: 2,
+              categoryNameSnapshot: 'Hair',
+              serviceNameSnapshot: 'Hair colour, cut and blow dry',
+              price: 7654321,
+              total: 7654321),
+        ]);
   }
   await PrepaidDao().sellVoucher(
       value: 1234567,

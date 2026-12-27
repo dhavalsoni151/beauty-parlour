@@ -133,6 +133,8 @@ class MainScaffold extends StatelessWidget {
         ('Prepaid', Icons.confirmation_number_rounded, '/prepaid'),
       if (context.shows(AppFeature.coupons))
         ('Coupons', Icons.local_offer_rounded, '/coupons'),
+      if (context.shows(AppFeature.appointments) && context.shows(AppFeature.bridal))
+        ('Bridal', Icons.celebration_rounded, '/bridal-bookings'),
       if (context.shows(AppFeature.appointments))
         (_Tab.reports.label, _Tab.reports.icon, _Tab.reports.route),
       if (context.shows(AppFeature.reminders))

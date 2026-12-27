@@ -69,6 +69,8 @@ void main() {
     await settleApp(tester);
     await tester.scrollUntilVisible(find.text('See a Demo'), 300,
         scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('See a Demo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('See a Demo'));
     await _start(tester);
     expect(find.text('Demo Parlour'), findsOneWidget);

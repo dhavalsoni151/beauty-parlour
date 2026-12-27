@@ -102,6 +102,18 @@ Statuses are `PENDING` (shown as Booked), `COMPLETED`, `NOT_ATTENDED` (shown as 
 - **Start the Bill** on an appointment, or "Mark as Completed" in its menu, opens a pre-filled visit. The appointment is completed only when that visit is saved, and both are saved together. If the appointment is no longer pending, the visit isn't saved.
 - An appointment linked to a visit can't be deleted.
 
+### Bridal bookings
+
+A bridal booking keeps all the events of one occasion, such as a trial, a haldi and a wedding, in one place. It is under **Bridal** in the More menu and in the menu on a customer's profile.
+
+- Each event is an appointment with a name, so it is in the calendar, has reminders and becomes a bill like any other. It belongs to the booking's customer, can't be repeated and doesn't use a package.
+- The agreed price is for a whole event. It starts as the usual price of its services. A price that is typed is shared between them in whole rupees, in proportion to their usual prices, and the bill comes to exactly that.
+- **Agreed** is the agreed price of the events still to come plus the bills of the others. A cancelled or missed event doesn't count. **Received** is what was paid on those bills plus what is still held.
+- Money received for the booking counts as collected on that day. The bill of any of its events uses it from the start, up to the whole bill, and it never counts again. Bills outside the booking can't use it.
+- What is held stays with the booking until its bills use it. When no event is to come, the app asks to settle it like an advance: as credit, given back or kept.
+- Cancelling a bill opens its event again and puts the money back on the booking.
+- Cancelling a booking cancels the events still to come. Only a booking without events and payments can be deleted.
+
 ### Home screen widget
 
 An Android widget lists today's appointments that aren't completed, missed or cancelled: the time and services of the first four, and how many more there are. Tapping it opens the app.
@@ -320,7 +332,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 ## Turning features off
 
-**Settings → Features** hides what a parlour doesn't use: appointments, packages, coupons, reminders, expenses or cash closing. Everything is shown at first.
+**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, coupons, reminders, expenses or cash closing. Everything is shown at first.
 
 - A hidden feature leaves the More menu, the home screen, billing and the reports. Hiding expenses also hides profit, and hiding reminders also hides birthdays.
 - Nothing is deleted. Records still count, old bills still show their package or coupon, and appointment notifications already set still arrive.
