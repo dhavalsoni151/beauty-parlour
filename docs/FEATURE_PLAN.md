@@ -478,7 +478,7 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [ ] ⬜ TODO 12.9.5: Run the closed test and publish
     * *Prompt:* "Upload an app bundle. If the developer account is a personal one created after 13 November 2023, run a closed test with at least 12 testers for 14 days in a row before applying for production. Update 12.9.5 status."
 
-* **Task 12.10: Each parlour's own logo** *(Depends on: 12.3, 12.7)* — 🔄 IN PROGRESS
+* **Task 12.10: Each parlour's own logo** *(Depends on: 12.3, 12.7)* — ✅ DONE
   > Asked for by the owner on 2026-12-27, and the only feature allowed while the project is on hold. Android fixes the app's own icon when the app is built, so the logo becomes an extra icon on the home screen. "Powered By Elite Code Technologies" is only on the app's own screens, never on bills or anything else a customer receives.
   **Task Prompt:** "Complete Task 12.10 (subtasks 12.10.1–12.10.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [x] ✅ DONE 12.10.1: Guide the user to a good logo
@@ -487,8 +487,9 @@ Turn the app into a product that any beauty parlour can use under its own name, 
     * *Prompt:* "Put the logo on appointment reminders and the home screen widget, and offer an icon on the home screen with the parlour's logo and name. Update 12.10.2 status."
   * [x] ✅ DONE 12.10.3: Name the maker of the app
     * *Prompt:* "Show 'Powered By Elite Code Technologies' below the logo when the app opens, in the set-up and on the PIN screen, and in Settings. Keep it off everything customers receive. Update 12.10.3 status."
-  * [ ] ⬜ TODO 12.10.4: Try it on a phone
+  * [x] ✅ DONE 12.10.4: Try it on a phone
     * *Prompt:* "With made-up data, check the home screen icon, its update after a new logo, the widget and a reminder on a real phone. Ask the owner first, because it changes their home screen. Update 12.10.4 status."
+  > Result, 2026-12-27, moto g73 with Android 14: the icon, its new name, a removed logo, the widget and a reminder all work. The phone adds a small app icon to the corner. Not tried on a phone: choosing and fitting a picture.
 
 ---
 
