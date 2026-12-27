@@ -255,11 +255,11 @@ Bring customers back and win new ones.
   * [x] ✅ DONE 9.1.2: Use coupons when billing
     * *Prompt:* "Check the rules when applying and again when saving, and store the coupon details on the bill. Add tests. Update 9.1.2 status."
 
-* **Task 9.2: Gift vouchers** *(Depends on: 7.4, Q11, Q12)* — ⬜ TODO
+* **Task 9.2: Gift vouchers** *(Depends on: 7.4, Q11, Q12)* — ✅ DONE
   **Task Prompt:** "Complete Task 9.2 (subtasks 9.2.1–9.2.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 9.2.1: Sell vouchers
+  * [x] ✅ DONE 9.2.1: Sell vouchers
     * *Prompt:* "Create a unique code with value, buyer and expiry, and record the payment. Include a migration and backup support. Update 9.2.1 status."
-  * [ ] ⬜ TODO 9.2.2: Redeem vouchers
+  * [x] ✅ DONE 9.2.2: Redeem vouchers
     * *Prompt:* "Allow full or part use on a bill, and block expired or used-up vouchers. Add tests. Update 9.2.2 status."
 
 * **Task 9.3: Loyalty rewards** *(Depends on: 4.1)* — ⬜ TODO

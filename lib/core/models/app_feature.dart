@@ -3,7 +3,7 @@
 enum AppFeature {
   appointments('Appointments', 'Bookings, the calendar and the waiting list'),
   packages('Packages', 'Sets of services at one price'),
-  prepaid('Prepaid Packages', 'Several sessions of a service, paid in advance'),
+  prepaid('Prepaid', 'Packages of sessions and gift vouchers, paid in advance'),
   coupons('Coupons', 'Discount codes for bills'),
   reminders('Reminders', 'Come-back reminders, birthdays and festival messages'),
   expenses('Expenses', 'Spending, recurring expenses and profit'),

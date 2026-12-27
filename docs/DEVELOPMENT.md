@@ -109,6 +109,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/starter_services_test.dart` | Adding common services with the parlour's own prices |
 | `test/prepaid_credit_test.dart` | Customer credit: counted once, never below zero, and given back when a bill is cancelled |
 | `test/prepaid_package_test.dart` | Prepaid packages: sessions come to exactly the price, only paid ones can be used, and a cancelled bill returns its session |
+| `test/gift_voucher_test.dart` | Gift vouchers: unique codes, full and part use by anyone, and expired or used-up ones refused |
 | `test/advance_test.dart` | Advances for appointments: used on the bill, and settled when the appointment is cancelled |
 | `test/first_use_test.dart` | The first steps on the home screen, and that the demo never touches real records |
 | `test/setup_file_test.dart` | Setup files: what they hold, what is refused, and loading one in the set-up |

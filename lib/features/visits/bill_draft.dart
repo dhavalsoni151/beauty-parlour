@@ -106,6 +106,7 @@ class BillPrepaid {
   BillPrepaid(this.source, {this.isUsed = false});
 
   bool get isPackage => source.kind == PrepaidKind.package;
+  bool get isVoucher => source.kind == PrepaidKind.voucher;
 }
 
 /// A bill while it is being made or edited, and the rules for its amounts.
@@ -135,6 +136,7 @@ class BillDraft {
   /// until they are offered again.
   Set<int> _wanted = {};
   Set<int> _refused = {};
+  Set<int> _vouchers = {};
 
   /// Decides whether a package has expired.
   DateTime visitDate = DateTime.now();
@@ -218,6 +220,7 @@ class BillDraft {
       ],
       _wanted = {...?(json['prepaid'] as List?)?.cast<int>()},
       _refused = {...?(json['prepaid_off'] as List?)?.cast<int>()},
+      _vouchers = {...?(json['vouchers'] as List?)?.cast<int>()},
       extra = (json['extra'] as num? ?? 0).toDouble() {
     if (json['package'] case {'id': final int id, 'name': final String name, 'price': final num price}) {
       package = _savedPackage(id, name, price.toDouble(), DateTime.now().toIso8601String());
@@ -236,6 +239,7 @@ class BillDraft {
       for (final p in payments) {'method': p.method.dbValue, 'amount': p.amount},
     ],
     'prepaid': [..._wanted, for (final p in prepaid) if (p.isUsed) p.source.id!],
+    'vouchers': [...voucherIds],
     'prepaid_off': [
       ..._refused,
       for (final p in prepaid) if (p.isPackage && !p.isUsed) p.source.id!,
@@ -422,7 +426,11 @@ class BillDraft {
   /// session is always used when its service is on the bill.
   void offer(List<Prepaid> usable, {bool useAdvance = false}) {
     prepaid = [
-      for (final p in usable)
+      // Vouchers go first, because other money doesn't expire.
+      for (final p in [
+        ...usable.where((p) => p.kind == PrepaidKind.voucher),
+        ...usable.where((p) => p.kind != PrepaidKind.voucher),
+      ])
         BillPrepaid(p,
             isUsed: p.kind == PrepaidKind.package
                 ? !_refused.contains(p.id)
@@ -430,6 +438,22 @@ class BillDraft {
     ];
     _wanted = {};
     _refused = {};
+    _vouchers = {};
+    limitPayments();
+  }
+
+  /// The vouchers on this bill. An unfinished bill needs them offered again.
+  Set<int> get voucherIds => {
+    ..._vouchers,
+    for (final p in prepaid) if (p.isVoucher) p.source.id!,
+  };
+
+  /// Adds a voucher that was found by its code. It is used before other money,
+  /// which doesn't expire.
+  void addVoucher(Prepaid voucher) {
+    prepaid
+      ..removeWhere((p) => p.source.id == voucher.id)
+      ..insert(0, BillPrepaid(voucher, isUsed: true));
     limitPayments();
   }
 
@@ -442,9 +466,9 @@ class BillDraft {
   Iterable<BillPrepaid> packagesFor(Service service) =>
       prepaid.where((p) => p.isPackage && p.source.serviceId == service.id);
 
-  /// Why [package] can't pay for its service on this bill, or null if it can.
-  String? problemWith(BillPrepaid package) =>
-      package.source.sessionProblem(visitDate.toIso8601String());
+  /// Why a package or voucher can't be used on this bill, or null if it can.
+  String? problemWith(BillPrepaid prepaid) =>
+      prepaid.source.problemOn(visitDate.toIso8601String());
 
   /// Puts one session on each line that a package covers.
   void _useSessions() {
@@ -473,7 +497,7 @@ class BillDraft {
     _useSessions();
     var left = discountable - discountAmount;
     for (final p in prepaid.where((p) => !p.isPackage)) {
-      p.amount = p.isUsed ? p.source.balance.clamp(0.0, left) : 0;
+      p.amount = p.isUsed && problemWith(p) == null ? p.source.balance.clamp(0.0, left) : 0;
       left -= p.amount;
     }
     for (final p in payments) {

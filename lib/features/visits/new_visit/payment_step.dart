@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/models/app_feature.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/prepaid.dart';
 import '../../../core/models/visit_models.dart';
+import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/amount_field.dart';
 import '../../../shared/widgets/bill_dialogs.dart';
 import '../../../shared/widgets/design.dart';
 import '../../../shared/widgets/upi_payment_code.dart';
+import '../../prepaid/voucher_code_dialog.dart';
 import '../bill_draft.dart';
 import 'discount_sheet.dart';
 import 'services_step.dart';
@@ -65,6 +68,17 @@ class PaymentStep extends StatelessWidget {
           _prepaid(context),
           const SizedBox(height: AppSpace.xl),
         ],
+        if (!isSaved && bill.pending > 0 && context.shows(AppFeature.prepaid)) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _useVoucher(context),
+              icon: const Icon(Icons.redeem_rounded, size: 20),
+              label: const Text('Use a Gift Voucher'),
+            ),
+          ),
+          const SizedBox(height: AppSpace.s),
+        ],
         if (!isAllPrepaid)
           for (final payment in bill.payments)
           _PaymentEntry(
@@ -119,6 +133,13 @@ class PaymentStep extends StatelessWidget {
         ),
     ],
   );
+
+  Future<void> _useVoucher(BuildContext context) async {
+    final voucher = await showVoucherCodeDialog(context, date: visitDate);
+    if (voucher == null) return;
+    bill.addVoucher(voucher);
+    onChanged();
+  }
 
   /// Asks how much more than the bill was paid.
   Future<void> _keepExtra(BuildContext context) async {
@@ -175,8 +196,8 @@ class PaymentStep extends StatelessWidget {
         children: [
           for (final p in _offered)
             if (p.isPackage) _packageTile(p) else SwitchListTile(
-              title: Text(p.source.kind.label),
-              subtitle: Text((p.amount > 0
+              title: Text(p.isVoucher ? 'Voucher ${p.source.codeLabel}' : p.source.kind.label),
+              subtitle: Text(bill.problemWith(p) ?? (p.amount > 0
                   ? 'Using ${AppFormatters.formatCurrency(p.amount)} of '
                       '${AppFormatters.formatCurrency(p.source.balance)}'
                   : '${AppFormatters.formatCurrency(p.source.balance)} to use') +

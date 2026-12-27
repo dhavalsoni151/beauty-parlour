@@ -125,6 +125,9 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
   required String message,
   required String confirm,
   double? initial,
+
+  /// With [min] and [max] the same, the amount can't be changed.
+  double? min,
   double? max,
   bool allowZero = false,
 
@@ -154,6 +157,7 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
             _PaymentFields(
               amount: amountText,
               method: askMethod ? method : null,
+              min: min,
               max: max,
               allowZero: allowZero,
               onAmount: (v) => amountText = v,
@@ -380,6 +384,7 @@ class _PaymentFields extends StatefulWidget {
 
   /// Null when only the amount is asked.
   final PaymentMethod? method;
+  final double? min;
   final double? max;
   final bool allowZero;
   final ValueChanged<String> onAmount;
@@ -392,6 +397,7 @@ class _PaymentFields extends StatefulWidget {
     required this.method,
     required this.onAmount,
     required this.onMethod,
+    this.min,
     this.max,
     this.allowZero = false,
     this.upiNote,
@@ -411,6 +417,7 @@ class _PaymentFieldsState extends State<_PaymentFields> {
         children: [
           TextFormField(
             initialValue: _amount,
+            readOnly: widget.min != null && widget.min == widget.max,
             decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],

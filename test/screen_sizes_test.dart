@@ -36,6 +36,8 @@ const _screens = [
   '/customer/1/sell-package',
   '/prepaid',
   '/prepaid-package/3',
+  '/voucher/new',
+  '/voucher/6',
   '/search',
   '/pending-payments',
   '/appointment/new',
@@ -121,6 +123,11 @@ Future<void> _addData() async {
         paid: 234567,
         expiryDate: expiry);
   }
+  await PrepaidDao().sellVoucher(
+      value: 1234567,
+      expiryDate: '2099-01-01',
+      method: PaymentMethod.bankTransfer,
+      buyer: 'Venkatanarasimharajuvaripeta Lakshmi Subramaniam');
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
   await ExpenseDao().insert(Expense(

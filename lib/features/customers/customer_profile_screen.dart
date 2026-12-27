@@ -98,7 +98,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final id = widget.customerId;
     final lastVisit = _stats?['last_visit'] as String?;
     final pending = (_stats?['total_pending'] as num? ?? 0).toDouble();
-    final sellsPackages = context.shows(AppFeature.prepaid);
+    final sellsPrepaid = context.shows(AppFeature.prepaid);
     const gap = SizedBox(height: AppSpace.xl);
     return Scaffold(
       appBar: AppBar(
@@ -114,10 +114,14 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               itemBuilder: (_) => [
                 PopupMenuItem(
                     onTap: () => _open('/customer/$id/credit'), child: const Text('Credit')),
-                if (sellsPackages)
+                if (sellsPrepaid) ...[
                   PopupMenuItem(
                       onTap: () => _open('/customer/$id/sell-package'),
                       child: const Text('Sell Prepaid Package')),
+                  PopupMenuItem(
+                      onTap: () => _open('/voucher/new?customerId=$id'),
+                      child: const Text('Sell Gift Voucher')),
+                ],
                 if (customer.isActive)
                 PopupMenuItem(onTap: () => _setActive(false), child: const Text('Deactivate Customer')),
               ],

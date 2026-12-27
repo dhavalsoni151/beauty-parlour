@@ -126,7 +126,7 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
               ),
         body: whenLoaded(() {
           final p = _package;
-          final problem = p.sessionsLeft == 0 ? null : p.sessionProblem(isoDate(DateTime.now()));
+          final problem = p.sessionsLeft == 0 ? null : p.problemOn(isoDate(DateTime.now()));
           final day = AppFormatters.formatDate(DateTime.parse(p.expiryDate!));
           return ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
             AppCard(children: [

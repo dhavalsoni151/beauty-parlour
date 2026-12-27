@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../utils/formatters.dart';
 import 'visit_models.dart';
 
@@ -124,13 +126,40 @@ class Prepaid {
   String get sessionsLabel =>
       isEnded ? 'Ended' : '$sessionsLeft of $sessions ${sessions == 1 ? 'session' : 'sessions'} left';
 
-  /// Why the next session can't be used on [date], or null when it can.
-  String? sessionProblem(String date) {
+  // ── Vouchers ─────────────────────────────────────────────────────────────
+
+  /// Without 0, O, 1, I and L, which are easy to mix up.
+  static const _codeLetters = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+  /// A code no one can guess from another, such as `7KQ4XW2M`.
+  static String newCode() {
+    final random = Random.secure();
+    return [for (var i = 0; i < 8; i++) _codeLetters[random.nextInt(_codeLetters.length)]].join();
+  }
+
+  /// A typed code as it is stored, whatever its case, spaces and dashes.
+  static String normaliseCode(String typed) =>
+      typed.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
+
+  /// The code in two halves, which is easier to read out.
+  String get codeLabel => '${code!.substring(0, 4)}-${code!.substring(4)}';
+
+  String? get buyerName => customerName ?? buyer;
+
+  // ── Use ──────────────────────────────────────────────────────────────────
+
+  /// Why this, or the next session of a package, can't be used on [date]. Null
+  /// when it can.
+  String? problemOn(String date) {
+    final isPackage = kind == PrepaidKind.package;
+    if (!isPackage && kind != PrepaidKind.voucher) return null;
     if (isEnded) return 'This package was ended.';
-    if (sessionsLeft == 0) return 'All sessions are used.';
+    if (isPackage && sessionsLeft == 0) return 'All sessions are used.';
+    if (!isPackage && balance < 0.01) return 'Nothing is left on this voucher.';
     if (isExpiredOn(date)) {
       return 'It expired on ${AppFormatters.formatDate(DateTime.parse(expiryDate!))}.';
     }
+    if (!isPackage) return null;
     final missing = sessionValue - balance;
     if (missing >= 0.01) {
       return '${AppFormatters.formatCurrency(missing)} more must be paid for the next session.';

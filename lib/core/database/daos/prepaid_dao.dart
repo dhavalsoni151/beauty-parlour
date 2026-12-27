@@ -52,11 +52,14 @@ class PrepaidDao {
   }
 
   /// Everything a bill of this customer can be paid with. With [appointmentId],
-  /// that includes the advance for that appointment.
-  Future<List<Prepaid>> getUsable(int customerId, {int? appointmentId}) async {
+  /// that includes the advance for that appointment, and with [vouchers] those
+  /// with these ids, whoever bought them.
+  Future<List<Prepaid>> getUsable(int customerId,
+      {int? appointmentId, Set<int> vouchers = const {}}) async {
     final db = await AppDatabase.instance.database;
     final all = await _find(db, """
       x.customer_id = ?1 AND (x.kind = 'CREDIT' OR (x.kind = 'ADVANCE' AND x.appointment_id = ?2))
+        OR (x.kind = 'VOUCHER' AND x.id IN (${vouchers.join(',')}))
     """, [customerId, appointmentId]);
     return [for (final p in all) if (p.balance > BillState.tolerance) p];
   }
@@ -156,6 +159,70 @@ class PrepaidDao {
   Future<Prepaid?> getLastPackage(int serviceId) async {
     final db = await AppDatabase.instance.database;
     return (await _find(db, "x.kind = 'PACKAGE' AND x.service_id = ?", [serviceId])).lastOrNull;
+  }
+
+  // ── Vouchers ─────────────────────────────────────────────────────────────
+
+  /// Sells a voucher for [value], paid in full, and returns its id. The buyer is
+  /// a customer or just a name, and anyone with the code can use it.
+  Future<int> sellVoucher({
+    required double value,
+    required String expiryDate,
+    required PaymentMethod method,
+    int? customerId,
+    String? buyer,
+    String Function() newCode = Prepaid.newCode,
+  }) async {
+    _checkAmount(value);
+    final db = await AppDatabase.instance.database;
+    return db.transaction((txn) async {
+      var code = newCode();
+      while ((await _find(txn, 'x.code = ?', [code])).isNotEmpty) {
+        code = newCode();
+      }
+      final id = await txn.insert(
+          'prepaid',
+          Prepaid(
+            kind: PrepaidKind.voucher,
+            customerId: customerId,
+            code: code,
+            buyer: buyer,
+            price: value,
+            expiryDate: expiryDate,
+            createdDate: DateTime.now().toIso8601String(),
+          ).toMap());
+      await record(txn, id, PrepaidEntryType.received, value, method: method);
+      return id;
+    });
+  }
+
+  /// The voucher with a code as someone typed it, or null.
+  Future<Prepaid?> findVoucher(String code) async {
+    final db = await AppDatabase.instance.database;
+    return (await _find(db, "x.kind = 'VOUCHER' AND x.code = ?", [Prepaid.normaliseCode(code)]))
+        .firstOrNull;
+  }
+
+  /// Vouchers with money left, the first to expire first.
+  Future<List<Prepaid>> getOpenVouchers() async {
+    final db = await AppDatabase.instance.database;
+    final all = await _find(db, "x.kind = 'VOUCHER'", const []);
+    return [for (final p in all) if (p.balance > BillState.tolerance) p]
+      ..sort((a, b) => a.expiryDate!.compareTo(b.expiryDate!));
+  }
+
+  /// Returns the whole value of a voucher that no bill has used.
+  Future<void> giveBackVoucher(int id, PaymentMethod method, String reason) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      final voucher = await _get(txn, id);
+      if (voucher.uses > 0) {
+        throw const BillException('Part of this voucher was used, so it cannot be given back.');
+      }
+      _checkAmount(voucher.balance);
+      await record(txn, id, PrepaidEntryType.refunded, -voucher.balance,
+          method: method, note: reason);
+    });
   }
 
   /// How much of [payments] is package sessions. No discount applies to those.
@@ -362,20 +429,21 @@ class PrepaidDao {
     if (prepaid.kind != PrepaidKind.voucher && prepaid.customerId != customerId) {
       throw const BillException('This prepaid money belongs to another customer.');
     }
-    if (prepaid.kind == PrepaidKind.package) {
-      // As it was before this payment.
-      final before = Prepaid.fromMap({
-        ...prepaid.toMap(),
-        'balance': prepaid.balance + amount,
-        'uses': prepaid.uses - 1,
-        'used': prepaid.used - amount,
-        'is_ended': prepaid.isEnded ? 1 : 0,
-      });
-      final problem = before.sessionProblem(date);
-      if (problem != null) throw BillException('${prepaid.serviceName}: $problem');
-      if ((amount - before.sessionValue).abs() > BillState.tolerance) {
-        throw const BillException('The package was changed. Please choose its session again.');
-      }
+    // As it was before this payment.
+    final before = Prepaid.fromMap({
+      ...prepaid.toMap(),
+      'balance': prepaid.balance + amount,
+      'uses': prepaid.uses - 1,
+      'used': prepaid.used - amount,
+      'is_ended': prepaid.isEnded ? 1 : 0,
+    });
+    final problem = before.problemOn(date);
+    if (problem != null) {
+      throw BillException('${prepaid.serviceName ?? 'Voucher ${prepaid.codeLabel}'}: $problem');
+    }
+    if (prepaid.kind == PrepaidKind.package &&
+        (amount - before.sessionValue).abs() > BillState.tolerance) {
+      throw const BillException('The package was changed. Please choose its session again.');
     }
     await _checkBalance(txn, id);
   }
