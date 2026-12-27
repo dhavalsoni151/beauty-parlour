@@ -43,6 +43,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   int _referred = 0;
   int _missed = 0;
   Prepaid? _credit;
+  List<Prepaid> _advances = const [];
 
   @override
   void initState() {
@@ -64,6 +65,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     _referred = await customers.countReferred(widget.customerId);
     _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _credit = await PrepaidDao().getCredit(widget.customerId);
+    _advances = await PrepaidDao().getOpenAdvances(widget.customerId);
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
     _serviceNames = await visits.getServiceNames(widget.customerId);
@@ -222,6 +224,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             subtitle: 'Paid earlier, for the next bill',
             trailing: Text(AppFormatters.formatCurrency(credit.balance), style: context.text.row),
             onTap: () => _open('/customer/${widget.customerId}/credit'),
+          ),
+        for (final advance in _advances)
+          AppRow(
+            title: 'Advance',
+            subtitle: 'Paid for an appointment',
+            trailing: Text(AppFormatters.formatCurrency(advance.balance), style: context.text.row),
+            onTap: () => _open('/appointment/${advance.appointmentId}'),
           ),
         Padding(
           padding: const EdgeInsets.all(AppSpace.l),

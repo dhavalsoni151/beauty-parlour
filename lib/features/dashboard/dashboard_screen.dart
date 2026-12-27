@@ -78,7 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         title: const Text('Your Data Was Updated'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
-              style: context.text.body.copyWith(color: context.colors.textPrimary)),
+              style: ctx.text.body.copyWith(color: ctx.colors.textPrimary)),
         ),
         actions: [
           TextButton(

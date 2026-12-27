@@ -78,6 +78,13 @@ If a customer will never pay, open the bill and tap **Write Off**. You can undo 
 
 The money counts as collected on the day you receive it, not again when it pays a bill.
 
+## Take an advance for a booking
+
+1. Open the appointment and tap **Take an Advance**.
+2. Enter the amount and how it was paid.
+
+**Start the Bill** takes it off by itself. If the appointment is cancelled or missed, the app asks whether to keep the money as credit, give it back or keep it. To decide later, close the question and tap **Settle** on the appointment when you are ready.
+
 ## Close the day
 
 1. Tap **More**, then **Cash Closing**.

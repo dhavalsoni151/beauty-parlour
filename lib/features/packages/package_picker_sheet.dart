@@ -57,14 +57,14 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
                   child: Container(
                     width: 40, height: 4,
                     decoration: BoxDecoration(
-                      color: context.colors.divider,
+                      color: ctx.colors.divider,
                       borderRadius: BorderRadius.circular(AppRadius.small),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text('Select Package',
-                  style: context.text.title),
+                  style: ctx.text.title),
                 const SizedBox(height: 12),
                 Expanded(
                   child: ListView.separated(

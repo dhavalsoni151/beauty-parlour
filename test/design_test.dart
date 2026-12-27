@@ -117,6 +117,48 @@ void main() {
     });
   }
 
+  test('a dialog reads its styles from itself, not from the screen below', () {
+    // The screen can be gone while its dialog is still closing.
+    final opens = RegExp(r'show(AppSheet|ModalBottomSheet|Dialog)(<[^(]*>)?\(');
+    final wrong = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final source = file.readAsStringSync();
+      for (final open in opens.allMatches(source)) {
+        var end = open.end;
+        for (var depth = 1; depth > 0 && end < source.length; end++) {
+          if (source[end] == '(') depth++;
+          if (source[end] == ')') depth--;
+        }
+        final call = source.substring(open.start, end);
+        final builder = RegExp(r'builder: \((\w+)\)').firstMatch(call);
+        if (builder == null || builder[1] == 'context') continue;
+        if (RegExp(r'(?<!\w)context\.(text|colors|brand)').hasMatch(call)) wrong.add(file.path);
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  testWidgets('leaving a screen while its sheet is open', (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(MaterialApp(navigatorKey: navigator, home: const Text('Home')));
+    navigator.currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => const DesignPreviewScreen()))
+        .ignore();
+    await tester.pumpAndSettle();
+    final screen = tester.element(find.byType(ListView));
+    showAppSheet<void>(screen, title: 'Sheet', builder: (_) => const Text('Inside')).ignore();
+    await tester.pumpAndSettle();
+    // Only the screen goes; its sheet stays and is built again.
+    navigator.currentState!.removeRoute(ModalRoute.of(screen)!);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(900, 1200);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(find.text('Inside'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a screen reader reads each row by itself', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(MaterialApp(

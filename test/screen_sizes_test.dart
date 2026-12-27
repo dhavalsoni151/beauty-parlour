@@ -107,6 +107,7 @@ Future<void> _addData() async {
   }
   await PrepaidDao().addCredit(1, 1234567, PaymentMethod.bankTransfer,
       note: 'Paid by her sister for the wedding');
+  await PrepaidDao().addAdvance(1, 234567, PaymentMethod.bankTransfer);
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
   await ExpenseDao().insert(Expense(

@@ -6,6 +6,7 @@ import '../../core/models/appointment_models.dart';
 import '../../core/models/message_template.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/theme/app_theme.dart';
+import 'advance_section.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -245,6 +246,9 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
     if (mounted) setState(() {});
   }
 
+  /// The list behind this screen shows the advance too.
+  Future<void> _refreshLists() => _provider.reload();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -268,6 +272,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
             ),
             const SizedBox(height: 8),
             _AppointmentCard(appointment: appointment, onActionComplete: () async {}),
+            const SizedBox(height: AppSpace.xl),
+            AdvanceSection(appointment: appointment, onChanged: _refreshLists),
           ],
         );
       }),
@@ -443,6 +449,9 @@ class _AppointmentCard extends StatelessWidget {
                   ),
                   if ((appointment.customerPhone ?? '').isNotEmpty)
                     Text(appointment.customerPhone!, style: context.text.label),
+                  if (appointment.advance > 0)
+                    Text('${AppFormatters.formatCurrency(appointment.advance)} paid in advance',
+                        style: context.text.label.copyWith(color: context.colors.success)),
                   if ((appointment.notes ?? '').trim().isNotEmpty)
                     Text(appointment.notes!.trim(), style: context.text.label),
                   const SizedBox(height: AppSpace.xs),
@@ -528,7 +537,13 @@ class _AppointmentCard extends StatelessWidget {
       } else if (value == 'notAttended') {
         final id = appointment.id!;
         await provider.markNotAttended(id);
-        messenger.say('Marked as missed', undo: () => provider.undoNotAttended(id));
+        if (appointment.advance > 0) {
+          // Taking it back after the advance was settled would lose the advance.
+          if (context.mounted) await askSettleAdvance(context, appointment);
+          await provider.reload();
+        } else {
+          messenger.say('Marked as missed', undo: () => provider.undoNotAttended(id));
+        }
       } else if (value == 'cancel') {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
@@ -549,6 +564,10 @@ class _AppointmentCard extends StatelessWidget {
           if (all) ...later.map((a) => a.id!),
         ]);
         messenger.say(all ? '${later.length + 1} appointments cancelled' : 'Appointment cancelled');
+        for (final a in [appointment, if (all) ...later]) {
+          if (a.advance > 0 && context.mounted) await askSettleAdvance(context, a);
+        }
+        await provider.reload();
         if (context.mounted) await offerFreedTimes(context, [appointment, if (all) ...later]);
       } else if (value == 'delete') {
         final later = await provider.getLaterInSeries(appointment);

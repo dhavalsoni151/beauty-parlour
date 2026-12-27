@@ -324,7 +324,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         title: const Text('What Was Restored'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
-              style: context.text.label.copyWith(color: context.colors.textPrimary)),
+              style: ctx.text.label.copyWith(color: ctx.colors.textPrimary)),
         ),
         actions: [
           TextButton(

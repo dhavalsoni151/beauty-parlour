@@ -133,7 +133,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     }
     if (!_isEditing) {
       _bill.payments.first.method = method;
-      await _offerPrepaid();
+      await _offerPrepaid(useAdvance: true);
     }
     _firstStep = _step;
   }
@@ -162,12 +162,11 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     _visitDate = found.visitDate;
     _step = found.step.clamp(1, _bill.lines.isEmpty ? 1 : 2);
     _isChanged = true;
-    await _offerPrepaid();
-    if (!mounted) return true;
     if (found.appointmentId != null) {
       final booked = await context.read<AppointmentProvider>().getAppointment(found.appointmentId!);
       if (booked?.status == AppointmentStatus.pending) _appointment = booked;
     }
+    await _offerPrepaid();
     if (missing.isNotEmpty && mounted) {
       _showMessage(
         'Left out because no longer offered: ${missing.map((l) => l.service.name).join(', ')}',
@@ -184,7 +183,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         canPop: false,
         child: AlertDialog(
           title: const Text('Unfinished Bill'),
-          content: Text('This bill was not saved: $summary.', style: context.text.body),
+          content: Text('This bill was not saved: $summary.', style: ctx.text.body),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Discard It')),
             ElevatedButton(
@@ -245,16 +244,16 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   }
 
   /// Finds what the customer paid earlier, so the bill can use it.
-  Future<void> _offerPrepaid() async {
+  Future<void> _offerPrepaid({bool useAdvance = false}) async {
     final customer = _customer;
     if (customer == null) return;
     var usable = const <Prepaid>[];
     try {
-      usable = await PrepaidDao().getUsable(customer.id!);
+      usable = await PrepaidDao().getUsable(customer.id!, appointmentId: _appointment?.id);
     } catch (e) {
       debugPrint('Finding prepaid money failed: $e'); // the bill works without it
     }
-    if (mounted && _customer?.id == customer.id) setState(() => _bill.offer(usable));
+    if (mounted && _customer?.id == customer.id) setState(() => _bill.offer(usable, useAdvance: useAdvance));
   }
 
   void _repeatLastVisit() {
@@ -451,7 +450,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                     _step = 1;
                   });
                   _keep();
-                  if (!_isEditing) _offerPrepaid();
+                  if (!_isEditing) _offerPrepaid(useAdvance: true);
                   if (!_isEditing && _appointment == null) _findLastVisit(chosen);
                 },
               ),

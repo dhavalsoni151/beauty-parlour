@@ -96,7 +96,7 @@ class MainScaffold extends StatelessWidget {
               child: Container(
                 width: 40, height: 4,
                 decoration: BoxDecoration(
-                  color: context.colors.divider,
+                  color: sheet.colors.divider,
                   borderRadius: BorderRadius.circular(AppRadius.small),
                 ),
               ),
@@ -104,7 +104,7 @@ class MainScaffold extends StatelessWidget {
             const SizedBox(height: 24),
             Row(
               children: [
-                Expanded(child: Text('More', style: context.text.title)),
+                Expanded(child: Text('More', style: sheet.text.title)),
                 if (sheet.shows(AppFeature.expenses))
                   TextButton.icon(
                     onPressed: () {

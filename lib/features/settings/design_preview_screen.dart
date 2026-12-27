@@ -91,7 +91,7 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
         Wrap(spacing: 8, children: [
           OutlinedButton(
             onPressed: () => showAppSheet<void>(context,
-                title: 'Sheet', builder: (_) => Text('Its content', style: context.text.body)),
+                title: 'Sheet', builder: (dialog) => Text('Its content', style: dialog.text.body)),
             child: const Text('Open Sheet'),
           ),
           OutlinedButton(

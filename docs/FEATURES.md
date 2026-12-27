@@ -168,6 +168,13 @@ A customer's **credit** is money they paid that no bill has used yet.
 - What is left is worked out from the history each time and never stored. An entry made by mistake is cancelled with a reason and stays in the history.
 - A bill that used or added credit can't be moved to another customer.
 
+An **advance** is money taken for one booked appointment, on that appointment's screen. It can be taken in parts and follows the same rules for collected money.
+
+- The bill made from the appointment uses it from the start. What is left over, or all of it when it is switched off, becomes the customer's credit when the bill is saved. Cancelling that bill puts it back on the appointment.
+- When the appointment is cancelled or marked as missed, the app asks what happens to the money: keep it as credit, give it back, or the parlour keeps it. This can be decided later; until then, the appointment and the customer's profile show it.
+- Money the parlour keeps stays in collected money, but is never a sale.
+- An appointment with an advance can't be deleted or moved to another customer.
+
 ### Sharing a bill
 
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.

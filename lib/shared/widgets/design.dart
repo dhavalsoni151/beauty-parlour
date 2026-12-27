@@ -438,7 +438,7 @@ Future<T?> showAppSheet<T>(BuildContext context, {required String title, require
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: context.text.title),
+              Text(title, style: sheet.text.title),
               const SizedBox(height: AppSpace.l),
               builder(sheet),
             ],
