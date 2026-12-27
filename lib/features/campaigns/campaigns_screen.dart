@@ -75,7 +75,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
         if (c.name.toLowerCase().contains(query) || (c.phone ?? '').contains(query)) c,
     ];
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Festival Messages'),
         actions: [

@@ -7,22 +7,23 @@ import 'package:beauty_parlour/shared/widgets/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 void main() {
   test('screens use the shared text styles, corners and colours', () {
-    // Printed documents have their own layout, in points, and a payment code
-    // must be black on white to scan.
+    // Printed documents have their own layout, in points. Payment codes and
+    // logos are on white in the dark theme too.
     const exempt = [
       'price_list.dart',
       'report_export.dart',
       'bill_receipt.dart',
       'brand_pdf.dart',
       'upi_payment_code.dart',
+      'payment_settings.dart',
+      'brand_logo.dart',
     ];
     final rules = {
       'its own font size': RegExp(r'fontSize:'),
       'its own corner size': RegExp(r'Radius\.circular\(\d'),
-      'its own colour': RegExp(r'\bColor\(0x|\bColors\.(?!white|transparent)\w'),
+      'its own colour': RegExp(r'\bColor\(0x|\bColors\.(?!transparent)\w'),
       'a shadow': RegExp('boxShadow'),
       'an icon that is not rounded': RegExp(r'\bIcons\.(?!\w+_rounded\b)\w'),
     };
@@ -42,37 +43,51 @@ void main() {
     expect(broken, isEmpty);
   });
 
-  test('text is easy to read on every background it is used on', () {
-    const white = Colors.white;
-    for (final (text, background) in [
-      (white, AppColors.error),
-      (white, AppColors.textPrimary),
-      for (final background in [white, AppColors.background, AppColors.fill]) ...[
-        (AppColors.textPrimary, background),
-        (AppColors.textSecondary, background),
-        (AppColors.error, background),
-        (AppColors.warning, background),
-        (AppColors.success, background),
-      ],
-      for (final tone in NoticeTone.values) (tone.color, tone.background),
-    ]) {
-      expect(BrandPalette.contrast(text, background), greaterThanOrEqualTo(4.5), reason: '$text on $background');
-    }
-  });
+  for (final brightness in Brightness.values) {
+    final colors = AppColors.of(brightness);
+    final backgrounds = [colors.surface, colors.background, colors.fill];
+    void expectReadable(Color text, Color background) =>
+        expect(BrandPalette.contrast(text, background), greaterThanOrEqualTo(4.5),
+            reason: '$text on $background');
 
-  test('any brand colour ends up easy to read', () {
-    for (final ready in BrandColour.values) {
-      expect(BrandPalette.of(Color(ready.value)).isAdjusted, isFalse, reason: ready.label);
-    }
-    for (var hue = 0.0; hue < 360; hue += 15) {
-      for (final lightness in [0.0, 0.2, 0.5, 0.8, 1.0]) {
-        final chosen = HSLColor.fromAHSL(1, hue, 0.9, lightness).toColor();
-        final BrandPalette(:color, :tint) = BrandPalette.of(chosen);
-        for (final background in [Colors.white, AppColors.background, AppColors.fill, tint]) {
-          expect(BrandPalette.contrast(color, background), greaterThanOrEqualTo(4.5),
-              reason: '$chosen on $background');
+    test('text is easy to read on every ${brightness.name} background', () {
+      final theme = AppTheme.of(Color(BrandColour.pink.value), brightness);
+      expectReadable(theme.colorScheme.onError, colors.error);
+      expectReadable(colors.surface, colors.textPrimary);
+      for (final background in backgrounds) {
+        for (final text in [
+          colors.textPrimary,
+          colors.textSecondary,
+          colors.error,
+          colors.warning,
+          colors.success,
+        ]) {
+          expectReadable(text, background);
         }
       }
+      for (final tone in NoticeTone.values) {
+        final (text, background) = tone.of(colors);
+        expectReadable(text, background);
+      }
+    });
+
+    test('any brand colour ends up easy to read in ${brightness.name}', () {
+      for (var hue = 0.0; hue < 360; hue += 15) {
+        for (final lightness in [0.0, 0.2, 0.5, 0.8, 1.0]) {
+          final chosen = HSLColor.fromAHSL(1, hue, 0.9, lightness).toColor();
+          final BrandPalette(:color, :onColor, :tint) = BrandPalette.of(chosen, brightness);
+          expectReadable(onColor, color);
+          for (final background in [...backgrounds, tint]) {
+            expectReadable(color, background);
+          }
+        }
+      }
+    });
+  }
+
+  test('ready-made colours are used as they are, and codes can be typed', () {
+    for (final ready in BrandColour.values) {
+      expect(BrandPalette.of(Color(ready.value)).isAdjusted, isFalse, reason: ready.label);
     }
     expect(BrandColour.parse(' #c2176f '), Color(BrandColour.pink.value));
     expect(BrandColour.parse('pink'), isNull);
@@ -85,7 +100,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.light(const Color(0xFFE91E8C)),
+        theme: AppTheme.of(const Color(0xFFE91E8C)),
         builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
             child: child!),

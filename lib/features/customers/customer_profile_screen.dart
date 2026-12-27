@@ -119,14 +119,14 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(customer.name, style: AppText.title),
+                    Text(customer.name, style: context.text.title),
                     if ((customer.phone ?? '').isNotEmpty)
-                      Text(customer.phone!, style: AppText.body),
+                      Text(customer.phone!, style: context.text.body),
                     Text(
                       lastVisit == null
                           ? 'No visits yet'
                           : 'Last visit ${AppFormatters.formatDate(DateTime.parse(lastVisit))}',
-                      style: AppText.label,
+                      style: context.text.label,
                     ),
                   ],
                 ),
@@ -178,7 +178,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                   title: r.status.label,
                   subtitle: r.reason ?? 'Reminder',
                   trailing: Text(AppFormatters.formatDate(DateTime.parse(r.reminderDate)),
-                      style: AppText.label),
+                      style: context.text.label),
                 ),
             ]),
           ],
@@ -202,9 +202,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Still to pay', style: AppText.body),
+                  Text('Still to pay', style: context.text.body),
                   Text(AppFormatters.formatCurrency(pending),
-                      style: AppText.title.copyWith(color: AppColors.error)),
+                      style: context.text.title.copyWith(color: context.colors.error)),
                 ],
               ),
               OutlinedButton(onPressed: _receive, child: const Text('Receive')),
@@ -253,7 +253,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(AppFormatters.formatCurrency(showPending ? v.pendingAmount : v.finalTotal),
-                style: AppText.row),
+                style: context.text.row),
             PaymentStatusBadge(status: v.paymentStatus),
           ],
         ),
@@ -362,16 +362,16 @@ class _QuickAction extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.medium),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: context.colors.divider),
                   ),
-                  child: Icon(icon, size: 22, color: AppColors.textPrimary),
+                  child: Icon(icon, size: 22, color: context.colors.textPrimary),
                 ),
                 const SizedBox(height: AppSpace.xs),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(label, style: AppText.label.copyWith(color: AppColors.textPrimary)),
+                  child: Text(label, style: context.text.label.copyWith(color: context.colors.textPrimary)),
                 ),
               ],
             ),

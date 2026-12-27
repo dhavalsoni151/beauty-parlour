@@ -78,7 +78,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Not Visited for a While', style: AppText.heading),
+            Text('Not Visited for a While', style: context.text.heading),
             const SizedBox(height: AppSpace.m),
             if (loadFailed)
               RetryRow(onRetry: retryLoad)
@@ -91,7 +91,7 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
               const SizedBox(height: AppSpace.m),
               Text(
                 'Due for: ${_dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}',
-                style: AppText.label,
+                style: context.text.label,
               ),
             ],
           ],
@@ -145,21 +145,21 @@ class _MonthlyAnniversaryRemindersCardState
   @override
   Widget build(BuildContext context) {
     return AppCard(children: [
-      const Text('Came on This Date Last Month', style: AppText.heading),
+      Text('Came on This Date Last Month', style: context.text.heading),
       if (loadFailed)
         RetryRow(onRetry: retryLoad)
       else if (!isReady)
         const LoadingRows(count: 2)
       else if (_candidates.isEmpty)
-        const Padding(
-          padding: EdgeInsets.only(top: AppSpace.s),
-          child: Text('Nobody visited on this date last month.', style: AppText.body),
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.s),
+          child: Text('Nobody visited on this date last month.', style: context.text.body),
         )
       else
         for (final c in _candidates)
           Row(
             children: [
-              Expanded(child: Text(c.customer.name, style: AppText.row)),
+              Expanded(child: Text(c.customer.name, style: context.text.row)),
               TextButton.icon(
                 onPressed: () => _sendReminder(c),
                 icon: const Icon(Icons.chat_rounded, size: 18),

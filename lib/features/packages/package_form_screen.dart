@@ -90,7 +90,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: Text(_isEditing ? 'Edit Package' : 'New Package')),
       body: Form(
         key: _formKey,
@@ -134,11 +134,11 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
               onChanged: (v) => setState(() => _isActive = v),
             ),
             const Divider(height: 24),
-            const Text('Package Services',
-              style: AppText.heading),
+            Text('Package Services',
+              style: context.text.heading),
             const SizedBox(height: 4),
-            const Text('Tap a service below to add it to this package.',
-              style: AppText.label),
+            Text('Tap a service below to add it to this package.',
+              style: context.text.label),
             const SizedBox(height: 12),
             _buildServicePicker(),
             const SizedBox(height: 16),
@@ -185,16 +185,16 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
             .toList();
         final hasAnyService = svcProvider.allServices.any(_isOffered);
         if (categories.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text('Add a category first, under Services.',
-              style: AppText.body),
+              style: context.text.body),
           );
         }
         if (!hasAnyService) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('No services available yet.', style: AppText.body),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text('No services available yet.', style: context.text.body),
           );
         }
         return Column(
@@ -289,11 +289,11 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     return AppCard(children: [
       ValueRow('Services on their own', money(_normalTotal)),
       ValueRow('Package Price', money(_packagePrice)),
-      ValueRow('Customer saves', money(_discount), color: _discount > 0 ? AppColors.success : null),
+      ValueRow('Customer saves', money(_discount), color: _discount > 0 ? context.colors.success : null),
       if (_services.isNotEmpty) ...[
         const Divider(height: AppSpace.l),
         ValueRow('Service Amounts Total', money(_servicesTotal),
-            color: matches ? null : AppColors.error),
+            color: matches ? null : context.colors.error),
         if (!matches) ...[
           const SizedBox(height: AppSpace.s),
           Notice(_mismatch, tone: NoticeTone.problem),

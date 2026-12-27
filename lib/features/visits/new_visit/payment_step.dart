@@ -93,12 +93,12 @@ class PaymentStep extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('To pay', style: AppText.body),
+              Text('To pay', style: context.text.body),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(AppFormatters.formatCurrency(bill.total), style: AppText.amount),
+                child: Text(AppFormatters.formatCurrency(bill.total), style: context.text.amount),
               ),
-              Text('${customer.name}, ${bill.servicesLabel}', style: AppText.label),
+              Text('${customer.name}, ${bill.servicesLabel}', style: context.text.label),
             ],
           ),
         ),
@@ -108,7 +108,7 @@ class PaymentStep extends StatelessWidget {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('- ${AppFormatters.formatCurrency(bill.discountAmount)}', style: AppText.row),
+                Text('- ${AppFormatters.formatCurrency(bill.discountAmount)}', style: context.text.row),
                 if (!isSaved)
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 20),
@@ -128,7 +128,7 @@ class PaymentStep extends StatelessWidget {
               bill.discountAmount > 0
                   ? '- ${AppFormatters.formatCurrency(bill.discountAmount)}'
                   : 'Add',
-              style: AppText.row,
+              style: context.text.row,
             ),
             onTap: isSaved
                 ? null
@@ -141,7 +141,7 @@ class PaymentStep extends StatelessWidget {
           ),
         AppRow(
           title: 'Visit date',
-          trailing: Text(isToday ? 'Today, $date' : date, style: AppText.row),
+          trailing: Text(isToday ? 'Today, $date' : date, style: context.text.row),
           onTap: isSaved ? null : () => _pickDate(context),
         ),
       ],
@@ -229,7 +229,7 @@ class _PaymentEntry extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(isFirst ? 'How is it paid?' : 'And the rest?', style: AppText.heading),
+                child: Text(isFirst ? 'How is it paid?' : 'And the rest?', style: context.text.heading),
               ),
               if (!isFirst)
                 IconButton(
@@ -265,7 +265,7 @@ class _PaymentEntry extends StatelessWidget {
             limitMessage: isOnly
                 ? 'The bill is ${money(limit)}, so that is the most to enter.'
                 : 'Only ${money(limit)} is left to pay.',
-            style: AppText.title,
+            style: context.text.title,
             onChanged: _setAmount,
           ),
           if (limit > 0)

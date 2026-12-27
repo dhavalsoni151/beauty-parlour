@@ -44,9 +44,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     () => context.push('/parlour-details')),
                 _row(Icons.palette_rounded, 'Branding', 'Your name, logo and colour',
                     () => context.push('/branding')),
+                _row(Icons.dark_mode_rounded, 'Light or Dark', _themeNames[settings.themeMode]!,
+                    _chooseTheme),
               ]),
               const SizedBox(height: AppSpace.l),
-              const Text('Payments', style: AppText.heading),
+              Text('Payments', style: context.text.heading),
               const SizedBox(height: AppSpace.s),
               const PaymentSettings(),
               const SizedBox(height: AppSpace.s),
@@ -85,12 +87,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     (show) => trySave(context, () => settings.setWidgetShowsNames(show))),
               ]),
               ..._group('Features', [
-                const Padding(
-                  padding: EdgeInsets.all(AppSpace.l),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpace.l),
                   child: Text(
                     'Hide what you don\'t use from the menus, home screen, billing and reports. '
                     'Nothing is deleted, and you can show it again at any time.',
-                    style: AppText.label,
+                    style: context.text.label,
                   ),
                 ),
                 for (final feature in AppFeature.values)
@@ -106,7 +108,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _row(Icons.visibility_rounded, 'See a Demo',
                       'Show the app with made-up records. Yours stay as they are.',
                       () => showDemo(GoRouter.of(context), true)),
-                const AppRow(title: 'App Version', trailing: Text('1.0.0', style: AppText.body)),
+                AppRow(title: 'App Version', trailing: Text('1.0.0', style: context.text.body)),
                 const AppRow(
                     title: 'Where Your Data Is',
                     subtitle: 'Only on this phone. The app works without the internet.'),
@@ -121,14 +123,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _group(String title, List<Widget> rows) => [
         const SizedBox(height: AppSpace.l),
-        Text(title, style: AppText.heading),
+        Text(title, style: context.text.heading),
         const SizedBox(height: AppSpace.s),
         AppCard(divided: true, children: rows),
         const SizedBox(height: AppSpace.s),
       ];
 
   Widget _row(IconData icon, String title, String subtitle, VoidCallback onTap) => AppRow(
-        leading: Icon(icon, color: AppColors.textSecondary),
+        leading: Icon(icon, color: context.colors.textSecondary),
         title: title,
         subtitle: subtitle.isEmpty ? null : subtitle,
         onTap: onTap,
@@ -141,8 +143,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         contentPadding: context.hasLargeText
             ? const EdgeInsets.symmetric(horizontal: AppSpace.s)
             : null,
-        title: Text(title, style: AppText.row),
-        subtitle: Text(subtitle, style: AppText.label),
+        title: Text(title, style: context.text.row),
+        subtitle: Text(subtitle, style: context.text.label),
         onChanged: onChanged,
       );
 
@@ -152,6 +154,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (brand.contact(d).isNotEmpty) d.label,
     ];
     return shown.isEmpty ? 'Add your contact details to everything you share' : shown.join(', ');
+  }
+
+  static const _themeNames = {
+    ThemeMode.light: 'Light',
+    ThemeMode.dark: 'Dark',
+    ThemeMode.system: 'Same as the phone',
+  };
+
+  Future<void> _chooseTheme() async {
+    final settings = context.read<SettingsProvider>();
+    final chosen = await showAppSheet<ThemeMode>(
+      context,
+      title: 'Light or Dark',
+      builder: (sheet) => AppCard(divided: true, children: [
+        for (final MapEntry(key: mode, value: name) in _themeNames.entries)
+          Semantics(
+            selected: mode == settings.themeMode,
+            child: ListTile(
+              title: Text(name),
+              trailing: mode == settings.themeMode
+                  ? Icon(Icons.check_rounded, color: sheet.brandColor)
+                  : null,
+              onTap: () => Navigator.pop(sheet, mode),
+            ),
+          ),
+      ]),
+    );
+    if (chosen == null || !mounted) return;
+    await trySave(context, () => settings.setThemeMode(chosen));
   }
 
   Future<void> _shareSetupFile() async {
@@ -206,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(error!, style: AppText.label.copyWith(color: AppColors.error)),
+                  child: Text(error!, style: context.text.label.copyWith(color: context.colors.error)),
                 ),
               PinPad(
                 value: value,

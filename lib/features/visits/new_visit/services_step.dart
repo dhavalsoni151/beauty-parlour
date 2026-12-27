@@ -104,7 +104,7 @@ class ServicesStep extends StatelessWidget {
         ..._shortcuts(context),
         if (bill.package case final package?) ...[
           const SizedBox(height: AppSpace.m),
-          _packageCard(package),
+          _packageCard(context, package),
         ],
         const SizedBox(height: AppSpace.m),
         if (services.isEmpty && bill.lines.isEmpty)
@@ -153,14 +153,14 @@ class ServicesStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(customer.name, style: AppText.row),
+                Text(customer.name, style: context.text.row),
                 if (lastVisitDate != null)
                   Text(
                     'Last visit ${AppFormatters.formatDate(lastVisitDate!)}',
-                    style: AppText.label,
+                    style: context.text.label,
                   )
                 else if ((customer.phone ?? '').isNotEmpty)
-                  Text(customer.phone!, style: AppText.label),
+                  Text(customer.phone!, style: context.text.label),
                 if (context.hasLargeText) _changeCustomer,
               ],
             ),
@@ -197,14 +197,14 @@ class ServicesStep extends StatelessWidget {
     ];
   }
 
-  Widget _packageCard(Package package) {
+  Widget _packageCard(BuildContext context, Package package) {
     final amounts = bill.packageAmounts(package);
     String money(double amount) => AppFormatters.formatCurrency(amount);
     return AppCard(
       divided: true,
       children: [
         AppRow(
-          leading: const Icon(Icons.card_giftcard_rounded, color: AppColors.textSecondary),
+          leading: Icon(Icons.card_giftcard_rounded, color: context.colors.textSecondary),
           title: package.name,
           subtitle: amounts.discount > 0
               ? '${money(amounts.charged)} instead of ${money(amounts.normal)}'

@@ -98,7 +98,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(title: const Text('Cash Closing')),
         bottomNavigationBar: !isReady
             ? null
@@ -188,12 +188,12 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
           ),
           ]),
           const SizedBox(height: 24),
-          const Text('Past Closings',
-              style: AppText.heading),
+          Text('Past Closings',
+              style: context.text.heading),
           const SizedBox(height: 12),
           if (_history.isEmpty)
-            const Text('No day has been closed yet.',
-                style: AppText.body),
+            Text('No day has been closed yet.',
+                style: context.text.body),
         ],
       ),
     );
@@ -210,7 +210,7 @@ class _Difference extends StatelessWidget {
     final size = AppFormatters.formatCurrency(amount.abs());
     return Text(
       amount == 0 ? 'Matches' : (amount < 0 ? '$size short' : '$size extra'),
-      style: AppText.row.copyWith(color: amount == 0 ? AppColors.success : AppColors.error),
+      style: context.text.row.copyWith(color: amount == 0 ? context.colors.success : context.colors.error),
     );
   }
 }
@@ -252,7 +252,7 @@ class _PastClosing extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(AppFormatters.formatDate(DateTime.parse(day.date)), style: AppText.row),
+                child: Text(AppFormatters.formatDate(DateTime.parse(day.date)), style: context.text.row),
               ),
               _Difference(closing.difference),
             ],
@@ -261,12 +261,12 @@ class _PastClosing extends StatelessWidget {
           Text(
             'Expected ${AppFormatters.formatCurrency(closing.expectedCash)} • '
             'Counted ${AppFormatters.formatCurrency(closing.countedCash)}',
-            style: AppText.label,
+            style: context.text.label,
           ),
-          if (closing.note.isNotEmpty) Text(closing.note, style: AppText.label),
+          if (closing.note.isNotEmpty) Text(closing.note, style: context.text.label),
           if (day.changedSinceClosing)
-            const StatusLabel(
-                'Records changed after closing', Icons.warning_amber_rounded, AppColors.error),
+            StatusLabel(
+                'Records changed after closing', Icons.warning_amber_rounded, context.colors.error),
         ],
       ),
     );

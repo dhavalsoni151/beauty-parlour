@@ -36,7 +36,7 @@ class BirthdaysTab extends StatelessWidget {
                   subtitle: (b['phone'] as String? ?? '').isEmpty ? null : '${b['phone']}',
                   trailing: b['mm_dd'] == todayMmdd
                       ? StatusLabel('Today', Icons.cake_rounded, context.brandColor)
-                      : Text(_formatMmdd(b['mm_dd'] as String? ?? ''), style: AppText.row),
+                      : Text(_formatMmdd(b['mm_dd'] as String? ?? ''), style: context.text.row),
                   onTap: () => context.push('/customer/${b['id']}/profile'),
                 ),
             ],

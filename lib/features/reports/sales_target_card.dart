@@ -27,20 +27,20 @@ class SalesTargetCard extends StatelessWidget {
       );
     }
     final reached = sales >= target;
-    final color = reached ? AppColors.success : context.brandColor;
+    final color = reached ? context.colors.success : context.brandColor;
     return AppCard(
         children: [
           Row(
             children: [
               Icon(Icons.flag_rounded, color: color),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text('Sales Target',
-                    style: AppText.heading),
+                    style: context.text.heading),
               ),
               // Rounded down, so 100% is shown only once it is reached.
               Text('${(sales / target * 100).floor()}%',
-                  style: AppText.heading.copyWith(color: color)),
+                  style: context.text.heading.copyWith(color: color)),
               IconButton(
                 icon: const Icon(Icons.edit_rounded, size: 20),
                 tooltip: 'Change sales target',
@@ -60,10 +60,10 @@ class SalesTargetCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${AppFormatters.formatCurrency(sales)} of ${AppFormatters.formatCurrency(target)}',
-            style: AppText.row,
+            style: context.text.row,
           ),
           Text(reached ? 'Target reached. Well done!' : _toGo(target - sales),
-              style: AppText.label),
+              style: context.text.label),
         ],
     );
   }

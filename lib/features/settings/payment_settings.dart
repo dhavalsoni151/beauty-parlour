@@ -36,7 +36,7 @@ class PaymentSettings extends StatelessWidget {
         ),
       ),
       AppRow(
-        leading: const Icon(Icons.qr_code_2_rounded, color: AppColors.textSecondary),
+        leading: Icon(Icons.qr_code_2_rounded, color: context.colors.textSecondary),
         title: 'UPI ID',
         subtitle: settings.upiId.isEmpty
             ? 'Set it to show customers a code with the amount filled in'
@@ -60,11 +60,18 @@ class PaymentSettings extends StatelessWidget {
                 ? 'Or add the image of your own QR code. Customers scan it and type '
                     'the amount themselves.'
                 : 'The image is used only when no UPI ID is set.',
-            style: AppText.label,
+            style: context.text.label,
           ),
           const SizedBox(height: AppSpace.m),
           if (image != null) ...[
-            Image.memory(image, semanticLabel: 'Payment QR code', height: 180, fit: BoxFit.contain),
+            // On white, so that phones can read it on a dark screen too.
+            Center(
+              child: ColoredBox(
+                color: Colors.white,
+                child: Image.memory(image,
+                    semanticLabel: 'Payment QR code', height: 180, fit: BoxFit.contain),
+              ),
+            ),
             const SizedBox(height: AppSpace.m),
           ],
           Row(

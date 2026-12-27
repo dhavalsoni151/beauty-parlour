@@ -86,7 +86,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Appointments'),
         actions: [
@@ -248,7 +248,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: const Text('Appointment')),
       body: whenLoaded(() {
         final appointment = _appointment;
@@ -264,7 +264,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
           children: [
             Text(
               AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate)),
-              style: AppText.row.copyWith(color: context.brandColor),
+              style: context.text.row.copyWith(color: context.brandColor),
             ),
             const SizedBox(height: 8),
             _AppointmentCard(appointment: appointment, onActionComplete: () async {}),
@@ -329,7 +329,7 @@ class _DateFilterCard extends StatelessWidget {
                           : isToday
                               ? 'Today'
                               : AppFormatters.formatDayMonth(selectedDate),
-                      style: AppText.labelStrong,
+                      style: context.text.labelStrong,
                     ),
                     const SizedBox(height: 4),
                     FittedBox(
@@ -338,7 +338,7 @@ class _DateFilterCard extends StatelessWidget {
                         lastDate == null
                             ? AppFormatters.formatDate(selectedDate)
                             : '${AppFormatters.formatDayMonth(firstDate)} - ${AppFormatters.formatDate(lastDate!)}',
-                        style: AppText.heading,
+                        style: context.text.heading,
                       ),
                     ),
                   ],
@@ -422,9 +422,9 @@ class _AppointmentCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(appointment.startTime, style: AppText.heading),
+                  Text(appointment.startTime, style: context.text.heading),
                   if (appointment.endTime != null)
-                    Text(appointment.endTime!, style: AppText.label),
+                    Text(appointment.endTime!, style: context.text.label),
                 ],
               ),
             ),
@@ -434,17 +434,17 @@ class _AppointmentCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(appointment.customerName ?? 'Customer #${appointment.customerId}',
-                      style: AppText.heading),
+                      style: context.text.heading),
                   Text(
                     appointment.services.isEmpty
                         ? appointment.serviceNameSnapshot
                         : appointment.services.map((s) => s.serviceNameSnapshot).join(', '),
-                    style: AppText.body,
+                    style: context.text.body,
                   ),
                   if ((appointment.customerPhone ?? '').isNotEmpty)
-                    Text(appointment.customerPhone!, style: AppText.label),
+                    Text(appointment.customerPhone!, style: context.text.label),
                   if ((appointment.notes ?? '').trim().isNotEmpty)
-                    Text(appointment.notes!.trim(), style: AppText.label),
+                    Text(appointment.notes!.trim(), style: context.text.label),
                   const SizedBox(height: AppSpace.xs),
                   AppointmentStatusBadge(status: appointment.status),
                 ],
@@ -453,7 +453,7 @@ class _AppointmentCard extends StatelessWidget {
           if (_canEdit)
             PopupMenuButton<String>(
               tooltip: 'More for this appointment',
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+              icon: Icon(Icons.more_vert_rounded, color: context.colors.textSecondary),
               onSelected: (value) => _handleAction(context, value),
               itemBuilder: (_) => const [
                 PopupMenuItem(
@@ -539,7 +539,7 @@ class _AppointmentCard extends StatelessWidget {
                 title: 'Cancel Appointment?',
                 message: 'This appointment will be marked as cancelled.',
                 confirmLabel: 'Cancel Appointment',
-                confirmColor: AppColors.error,
+                confirmColor: context.colors.error,
               )
                 ? false
                 : null;
@@ -560,7 +560,7 @@ class _AppointmentCard extends StatelessWidget {
                 title: 'Delete Appointment?',
                 message: 'This only works for appointments without a bill.',
                 confirmLabel: 'Delete',
-                confirmColor: AppColors.error,
+                confirmColor: context.colors.error,
               )
                 ? false
                 : null;

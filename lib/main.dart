@@ -128,8 +128,10 @@ class _ApplicationLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: CircularProgressIndicator())),
+    // The settings aren't loaded yet, so this goes with Android's start screen.
+    return MaterialApp(
+      darkTheme: ThemeData.dark(),
+      home: const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }

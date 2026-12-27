@@ -70,7 +70,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: Text(widget.expenseId != null ? 'Edit Expense' : 'Add Expense')),
       bottomNavigationBar: !isReady
           ? null

@@ -25,22 +25,22 @@ class BackupReminderCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
       decoration: BoxDecoration(
-        color: AppColors.warningLight,
+        color: context.colors.warningTint,
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.warning),
+        border: Border.all(color: context.colors.warning),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Back up your data',
-            style: AppText.heading,
+            style: context.text.heading,
           ),
           const SizedBox(height: 4),
           Text(
             '${last == null ? 'You have not made a backup yet.' : 'Your last backup was on ${AppFormatters.formatDate(last)}.'} '
             'Your data is only on this phone, so keep a copy somewhere else.',
-            style: AppText.body.copyWith(color: AppColors.textPrimary),
+            style: context.text.body.copyWith(color: context.colors.textPrimary),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,

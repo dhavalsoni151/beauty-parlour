@@ -25,14 +25,14 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: AppColors.successLight,
+              decoration: BoxDecoration(
+                color: context.colors.successTint,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 40),
+              child: Icon(Icons.check_circle_rounded, color: context.colors.success, size: 40),
             ),
             const SizedBox(height: 16),
-            const Text('Bill Saved', style: AppText.title),
+            Text('Bill Saved', style: context.text.title),
             const SizedBox(height: 12),
             ValueRow('Customer', customer.name),
             ValueRow('Total', AppFormatters.formatCurrency(visit.finalTotal)),
@@ -41,7 +41,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
               ValueRow(
                 'Still to pay',
                 AppFormatters.formatCurrency(visit.pendingAmount),
-                color: AppColors.error,
+                color: context.colors.error,
               ),
             const SizedBox(height: 4),
             PaymentStatusBadge(status: visit.paymentStatus),

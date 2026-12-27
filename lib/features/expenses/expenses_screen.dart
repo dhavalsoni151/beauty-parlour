@@ -41,7 +41,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Expenses'),
         actions: [
@@ -90,12 +90,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   children: [
                     AppCard(children: [
                       Text(expenses.length == 1 ? '1 expense' : '${expenses.length} expenses',
-                          style: AppText.body),
+                          style: context.text.body),
                       MainAmount(AppFormatters.formatCurrency(total)),
                     ]),
                     for (final MapEntry(key: day, value: ofDay) in days.entries) ...[
                       const SizedBox(height: AppSpace.l),
-                      Text(AppFormatters.formatDate(DateTime.parse(day)), style: AppText.labelStrong),
+                      Text(AppFormatters.formatDate(DateTime.parse(day)), style: context.text.labelStrong),
                       const SizedBox(height: AppSpace.s),
                       AppCard(divided: true, children: [
                         for (final e in ofDay)
@@ -181,7 +181,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       message: '${expense.description}, '
           '${AppFormatters.formatCurrencyExact(expense.amount)}, will be removed for good.',
       confirmLabel: 'Delete',
-      confirmColor: AppColors.error,
+      confirmColor: context.colors.error,
     );
     if (confirmed && mounted) {
       final provider = context.read<ExpenseProvider>();
@@ -210,7 +210,7 @@ class _ExpenseRow extends StatelessWidget {
               child: AppRow(
                 title: expense.description,
                 subtitle: [?expense.categoryName, expense.paymentMethod.label].join(', '),
-                trailing: Text(AppFormatters.formatCurrencyExact(expense.amount), style: AppText.row),
+                trailing: Text(AppFormatters.formatCurrencyExact(expense.amount), style: context.text.row),
               ),
             ),
             PopupMenuButton<VoidCallback>(

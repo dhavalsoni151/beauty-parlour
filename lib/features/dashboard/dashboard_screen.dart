@@ -78,7 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         title: const Text('Your Data Was Updated'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
-              style: AppText.body.copyWith(color: AppColors.textPrimary)),
+              style: context.text.body.copyWith(color: context.colors.textPrimary)),
         ),
         actions: [
           TextButton(
@@ -147,7 +147,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     divided: true,
                     children: [
                       AppRow(
-                        leading: const Icon(Icons.edit_note_rounded, color: AppColors.warning),
+                        leading: Icon(Icons.edit_note_rounded, color: context.colors.warning),
                         title: 'Unfinished bill',
                         subtitle: unfinished.summary,
                         onTap: () => _open('/new-visit?continue=true'),
@@ -161,7 +161,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           children: [
             _AttentionRow(
               icon: Icons.schedule_rounded,
-              color: AppColors.error,
+              color: context.colors.error,
               title: 'Pending payments',
               count: home.pendingBills,
               detail: home.pendingBills == 1 ? '1 bill' : '${home.pendingBills} bills',
@@ -172,7 +172,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             if (context.shows(AppFeature.reminders))
               _AttentionRow(
                 icon: Icons.chat_rounded,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 title: 'Customers to contact',
                 count: home.toContact,
                 detail: [
@@ -209,8 +209,8 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(brand.name, style: AppText.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              Text(AppFormatters.formatWeekdayDate(DateTime.now()), style: AppText.body),
+              Text(brand.name, style: context.text.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(AppFormatters.formatWeekdayDate(DateTime.now()), style: context.text.body),
             ],
           ),
         ),
@@ -228,19 +228,19 @@ class _SearchBox extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         child: Material(
-          color: AppColors.fill,
+          color: context.colors.fill,
           borderRadius: BorderRadius.circular(AppRadius.medium),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
               child: Row(
                 children: [
-                  Icon(Icons.search_rounded, size: 24, color: AppColors.textSecondary),
-                  SizedBox(width: AppSpace.s),
+                  Icon(Icons.search_rounded, size: 24, color: context.colors.textSecondary),
+                  const SizedBox(width: AppSpace.s),
                   Expanded(
-                    child: Text('Search customers, bills and services', style: AppText.body),
+                    child: Text('Search customers, bills and services', style: context.text.body),
                   ),
                 ],
               ),
@@ -266,10 +266,10 @@ class _TodayCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Collected today', style: AppText.body),
+              Text('Collected today', style: context.text.body),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(money('collected'), style: AppText.amount),
+                child: Text(money('collected'), style: context.text.amount),
               ),
             ],
           ),
@@ -284,7 +284,7 @@ class _TodayCard extends StatelessWidget {
                 ('Profit', money('profit')),
               ],
             ],
-            colors: {if ((stats['profit'] as num? ?? 0) < 0) 2: AppColors.error},
+            colors: {if ((stats['profit'] as num? ?? 0) < 0) 2: context.colors.error},
           ),
         ),
       ],
@@ -317,11 +317,11 @@ class _AttentionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppRow(
         leading: count == 0
-            ? const Icon(Icons.check_circle_outline_rounded, color: AppColors.success)
+            ? Icon(Icons.check_circle_outline_rounded, color: context.colors.success)
             : Icon(icon, color: color),
         title: title,
         subtitle: count == 0 ? none : detail,
-        trailing: count == 0 ? null : Text(value, style: AppText.row),
+        trailing: count == 0 ? null : Text(value, style: context.text.row),
         onTap: onTap,
       );
 }
@@ -350,25 +350,25 @@ class _Appointments extends StatelessWidget {
         if (provider.loadFailed)
           AppCard(children: [RetryRow(onRetry: provider.retry)])
         else if (all.isEmpty)
-          const AppCard(children: [Text('No appointments to come.', style: AppText.body)])
+          AppCard(children: [Text('No appointments to come.', style: context.text.body)])
         else
           AppCard(
             divided: true,
             children: [
-              for (final a in isToday ? todays : all.take(3)) _row(a, isToday),
+              for (final a in isToday ? todays : all.take(3)) _row(context, a, isToday),
             ],
           ),
       ],
     );
   }
 
-  Widget _row(Appointment a, bool isToday) {
+  Widget _row(BuildContext context, Appointment a, bool isToday) {
     final more = a.services.length - 1;
     final service = more > 0 ? '${a.serviceNameSnapshot} +$more more' : a.serviceNameSnapshot;
     return AppRow(
       leading: Text(
         isToday ? a.startTime : AppFormatters.formatDayMonth(DateTime.parse(a.appointmentDate)),
-        style: AppText.row,
+        style: context.text.row,
       ),
       title: a.customerName ?? 'Customer #${a.customerId}',
       subtitle: isToday ? service : '${a.startTime}, $service',

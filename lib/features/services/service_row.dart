@@ -11,8 +11,13 @@ import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/service_dialog.dart';
 
 /// Marks something that is switched off.
-const inactiveLabel =
-    StatusLabel('Inactive', Icons.visibility_off_rounded, AppColors.textSecondary);
+class InactiveLabel extends StatelessWidget {
+  const InactiveLabel({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      StatusLabel('Inactive', Icons.visibility_off_rounded, context.colors.textSecondary);
+}
 
 /// Runs [toggle] and says so. [undo] is offered when it was switched off, by
 /// mistake perhaps. [isActive] is how it was before.
@@ -45,7 +50,7 @@ Future<bool> confirmDelete(
     title: 'Delete "$name"?',
     message: 'This cannot be undone.',
     confirmLabel: 'Delete',
-    confirmColor: AppColors.error,
+    confirmColor: context.colors.error,
   );
   if (!confirmed || !context.mounted) return false;
   final messenger = ScaffoldMessenger.of(context);
@@ -78,7 +83,7 @@ class ServiceRow extends StatelessWidget {
     ].where((t) => t.isNotEmpty).join(', ');
     void edit() => showServiceDialog(context, existing: s);
     return Material(
-      color: selected ?? false ? context.brandTint : AppColors.surface,
+      color: selected ?? false ? context.brandTint : context.colors.surface,
       child: InkWell(
         onTap: onSelect ?? edit,
         child: Padding(
@@ -91,20 +96,20 @@ class ServiceRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.name, style: AppText.row),
-                    if (group.isNotEmpty) Text(group, style: AppText.label),
-                    if (!s.isActive) inactiveLabel,
+                    Text(s.name, style: context.text.row),
+                    if (group.isNotEmpty) Text(group, style: context.text.label),
+                    if (!s.isActive) const InactiveLabel(),
                   ],
                 ),
               ),
               const SizedBox(width: AppSpace.s),
-              Text(AppFormatters.formatCurrency(s.defaultPrice), style: AppText.row),
+              Text(AppFormatters.formatCurrency(s.defaultPrice), style: context.text.row),
               if (selected != null)
                 const SizedBox(width: AppSpace.m, height: 48)
               else ...[
                 IconButton(
                   icon: Icon(s.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                      color: s.isFavorite ? context.brandColor : AppColors.textSecondary, size: 22),
+                      color: s.isFavorite ? context.brandColor : context.colors.textSecondary, size: 22),
                   tooltip: s.isFavorite ? 'Remove from favourites' : 'Add to favourites',
                   onPressed: () => trySave(context, () => provider.toggleFavorite(s)),
                 ),

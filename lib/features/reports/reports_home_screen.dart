@@ -174,7 +174,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Reports'),
         actions: [
@@ -188,7 +188,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
           controller: _tabs,
           isScrollable: true,
           labelColor: context.brandColor,
-          unselectedLabelColor: AppColors.textSecondary,
+          unselectedLabelColor: context.colors.textSecondary,
           indicatorColor: context.brandColor,
           tabs: [for (final kind in _kinds) Tab(text: kind.label)],
         ),

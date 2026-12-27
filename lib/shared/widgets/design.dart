@@ -63,7 +63,7 @@ class MainAmount extends StatelessWidget {
         heightFactor: 1,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(text, style: AppText.amount.copyWith(color: color)),
+          child: Text(text, style: context.text.amount.copyWith(color: color)),
         ),
       );
 }
@@ -76,14 +76,14 @@ class PageWidth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-        color: AppColors.background,
+        color: context.colors.background,
         child: Center(
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: child),
         ),
       );
 }
 
-/// A white card with a thin line around it. With [divided], a line also
+/// A card with a thin line around it. With [divided], a line also
 /// separates its children, which then supply their own padding.
 class AppCard extends StatelessWidget {
   final List<Widget> children;
@@ -120,10 +120,10 @@ class AppCard extends StatelessWidget {
       ),
     );
     return Material(
-      color: isSelected ? context.brandTint : AppColors.surface,
+      color: isSelected ? context.brandTint : context.colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        side: BorderSide(color: isSelected ? context.brandColor : AppColors.divider),
+        side: BorderSide(color: isSelected ? context.brandColor : context.colors.divider),
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
@@ -164,15 +164,15 @@ class AppRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: AppText.row),
-                      if (subtitle != null) Text(subtitle!, style: AppText.label),
+                      Text(title, style: context.text.row),
+                      if (subtitle != null) Text(subtitle!, style: context.text.label),
                       if (below) trailing!,
                     ],
                   ),
                 ),
                 if (trailing != null && !below) ...[const SizedBox(width: AppSpace.s), trailing!],
                 if (onTap != null)
-                  const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textSecondary),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: context.colors.textSecondary),
               ],
             ),
           ),
@@ -194,11 +194,11 @@ class ValueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = Text(label, style: isTotal ? AppText.heading : AppText.body);
+    final name = Text(label, style: isTotal ? context.text.heading : context.text.body);
     final amount = Text(
       value,
       textAlign: TextAlign.end,
-      style: (isTotal ? AppText.heading : AppText.row).copyWith(color: color),
+      style: (isTotal ? context.text.heading : context.text.row).copyWith(color: color),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
@@ -246,8 +246,8 @@ class Figures extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: AppText.label),
-                  Text(value, style: AppText.row.copyWith(color: colors[i])),
+                  Text(label, style: context.text.label),
+                  Text(value, style: context.text.row.copyWith(color: colors[i])),
                 ],
               ),
             ),
@@ -270,21 +270,27 @@ class StatusLabel extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: AppSpace.xs),
-          Flexible(child: Text(text, style: AppText.labelStrong.copyWith(color: color))),
+          Flexible(child: Text(text, style: context.text.labelStrong.copyWith(color: color))),
         ],
       );
 }
 
 enum NoticeTone {
-  info(AppColors.textSecondary, AppColors.fill, Icons.info_outline_rounded),
-  success(AppColors.success, AppColors.successLight, Icons.check_circle_rounded),
-  warning(AppColors.warning, AppColors.warningLight, Icons.schedule_rounded),
-  problem(AppColors.error, AppColors.errorLight, Icons.warning_amber_rounded);
+  info(Icons.info_outline_rounded),
+  success(Icons.check_circle_rounded),
+  warning(Icons.schedule_rounded),
+  problem(Icons.warning_amber_rounded);
 
-  const NoticeTone(this.color, this.background, this.icon);
-  final Color color;
-  final Color background;
+  const NoticeTone(this.icon);
   final IconData icon;
+
+  /// The colour of the text and what is behind it.
+  (Color text, Color background) of(AppColors colors) => switch (this) {
+        info => (colors.textSecondary, colors.fill),
+        success => (colors.success, colors.successTint),
+        warning => (colors.warning, colors.warningTint),
+        problem => (colors.error, colors.errorTint),
+      };
 }
 
 /// Something to know or act on, such as an allergy or a balance.
@@ -305,29 +311,32 @@ class Notice extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final (color, background) = tone.of(context.colors);
+    return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.m),
         decoration: BoxDecoration(
-          color: tone.background,
+          color: background,
           borderRadius: rounded ? BorderRadius.circular(AppRadius.medium) : null,
         ),
         child: Row(
           children: [
-            Icon(tone.icon, size: 20, color: tone.color),
+            Icon(tone.icon, size: 20, color: color),
             const SizedBox(width: AppSpace.s),
             Expanded(
               child: Text(
                 text,
                 style: tone == NoticeTone.info
-                    ? AppText.body
-                    : AppText.body.copyWith(color: tone.color, fontWeight: FontWeight.w600),
+                    ? context.text.body
+                    : context.text.body.copyWith(color: color, fontWeight: FontWeight.w600),
               ),
             ),
             ?action,
           ],
         ),
       );
+  }
 }
 
 /// Up to two initials of a name in a grey circle.
@@ -341,7 +350,7 @@ class InitialsAvatar extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
         child: CircleAvatar(
           radius: radius,
-          backgroundColor: AppColors.fill,
+          backgroundColor: context.colors.fill,
           child: Text(
             name
                 .trim()
@@ -351,8 +360,8 @@ class InitialsAvatar extends StatelessWidget {
                 .join()
                 .toUpperCase(),
             textScaler: TextScaler.noScaling,
-            style: (radius > 24 ? AppText.title : AppText.row)
-                .copyWith(color: AppColors.textSecondary),
+            style: (radius > 24 ? context.text.title : context.text.row)
+                .copyWith(color: context.colors.textSecondary),
           ),
         ),
       );
@@ -369,9 +378,9 @@ class BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.divider)),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          border: Border(top: BorderSide(color: context.colors.divider)),
         ),
         child: SafeArea(
           top: false,
@@ -384,11 +393,11 @@ class BottomActionBar extends StatelessWidget {
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [_figure, const SizedBox(height: AppSpace.s), button],
+                        children: [_figure(context), const SizedBox(height: AppSpace.s), button],
                       )
                     : Row(
                         children: [
-                          Expanded(child: _figure),
+                          Expanded(child: _figure(context)),
                           const SizedBox(width: AppSpace.m),
                           Flexible(
                             child: Align(
@@ -403,12 +412,12 @@ class BottomActionBar extends StatelessWidget {
         ),
       );
 
-  Widget get _figure => Column(
+  Widget _figure(BuildContext context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (label != null) Text(label!, style: AppText.label),
-          Text(value!, style: AppText.title),
+          if (label != null) Text(label!, style: context.text.label),
+          Text(value!, style: context.text.title),
         ],
       );
 }
@@ -429,7 +438,7 @@ Future<T?> showAppSheet<T>(BuildContext context, {required String title, require
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: AppText.title),
+              Text(title, style: context.text.title),
               const SizedBox(height: AppSpace.l),
               builder(sheet),
             ],

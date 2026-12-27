@@ -43,7 +43,7 @@ class PackagesTab extends StatelessWidget {
         const SectionHeader(title: 'Sold'),
         const SizedBox(height: AppSpace.s),
         if (sales.isEmpty)
-          const Text('No package sales in this period.', style: AppText.body)
+          Text('No package sales in this period.', style: context.text.body)
         else
           BarList([
             for (final row in sales)
@@ -64,8 +64,8 @@ class PackagesTab extends StatelessWidget {
             divided: true,
             children: [
               for (final (packages, label, color) in [
-                (expiringSoon, 'Ends soon', AppColors.warning),
-                (expired, 'Expired', AppColors.textSecondary),
+                (expiringSoon, 'Ends soon', context.colors.warning),
+                (expired, 'Expired', context.colors.textSecondary),
               ])
                 for (final p in packages)
                   AppRow(
@@ -92,7 +92,7 @@ class PackagesTab extends StatelessWidget {
                       AppFormatters.formatDate(date),
                   ].join(', '),
                   trailing: Text(money((row['amount'] as num? ?? 0).toDouble()),
-                      style: AppText.row),
+                      style: context.text.row),
                   onTap: () => context.push('/visit/${row['visit_id']}'),
                 ),
             ],

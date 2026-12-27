@@ -24,14 +24,14 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final sections = <String, List<Widget>>{
-      'Text': const [
-        Text('Amount', style: AppText.amount),
-        Text('Title', style: AppText.title),
-        Text('Heading', style: AppText.heading),
-        Text('Row', style: AppText.row),
-        Text('Body', style: AppText.body),
-        Text('Label', style: AppText.label),
-        Text('Strong label', style: AppText.labelStrong),
+      'Text': [
+        Text('Amount', style: context.text.amount),
+        Text('Title', style: context.text.title),
+        Text('Heading', style: context.text.heading),
+        Text('Row', style: context.text.row),
+        Text('Body', style: context.text.body),
+        Text('Label', style: context.text.label),
+        Text('Strong label', style: context.text.labelStrong),
       ],
       'Buttons': [
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -71,15 +71,15 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
             subtitle: 'Last visit 27 Dec',
             onTap: _nothing,
           ),
-          const AppRow(title: 'Haircut', trailing: Text('₹300', style: AppText.row)),
+          AppRow(title: 'Haircut', trailing: Text('₹300', style: context.text.row)),
           const Notice('Allergy: Ammonia', tone: NoticeTone.problem, rounded: false),
         ]),
-        const AppCard(children: [
-          ValueRow('Paid', '₹250', color: AppColors.success),
-          ValueRow('Total', '₹500', isTotal: true),
-          SizedBox(height: 8),
-          Figures([('Visits', '4'), ('Paid', '₹2,100'), ('Still to pay', '₹2,800')],
-              colors: {2: AppColors.error}),
+        AppCard(children: [
+          ValueRow('Paid', '₹250', color: context.colors.success),
+          const ValueRow('Total', '₹500', isTotal: true),
+          const SizedBox(height: 8),
+          Figures(const [('Visits', '4'), ('Paid', '₹2,100'), ('Still to pay', '₹2,800')],
+              colors: {2: context.colors.error}),
         ]),
       ],
       'Notices': [for (final tone in NoticeTone.values) Notice(tone.name, tone: tone)],
@@ -91,7 +91,7 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
         Wrap(spacing: 8, children: [
           OutlinedButton(
             onPressed: () => showAppSheet<void>(context,
-                title: 'Sheet', builder: (_) => const Text('Its content', style: AppText.body)),
+                title: 'Sheet', builder: (_) => Text('Its content', style: context.text.body)),
             child: const Text('Open Sheet'),
           ),
           OutlinedButton(
@@ -113,7 +113,7 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           for (final MapEntry(key: name, value: parts) in sections.entries) ...[
-            Text(name, style: AppText.heading),
+            Text(name, style: context.text.heading),
             const SizedBox(height: 8),
             for (final part in parts) ...[part, const SizedBox(height: 8)],
             const SizedBox(height: 16),

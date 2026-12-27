@@ -301,14 +301,17 @@ class BeautyParlourApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brand = Color(context.select((SettingsProvider s) => s.brand.primary));
     return MaterialApp.router(
       title: context.select((SettingsProvider s) => s.parlourName),
-      theme: AppTheme.light(Color(context.select((SettingsProvider s) => s.brand.primary))),
+      theme: AppTheme.of(brand),
+      darkTheme: AppTheme.of(brand, Brightness.dark),
+      themeMode: context.select((SettingsProvider s) => s.themeMode),
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
           AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppTheme.systemBars,
+        value: AppTheme.systemBars(Theme.of(context).brightness),
         child: _AppLockGate(child: DemoFrame(onLeave: () => showDemo(_router, false), child: child ?? const SizedBox.shrink())),
       ),
     );
@@ -387,9 +390,9 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
     return Consumer2<SettingsProvider, AppLockProvider>(
       builder: (context, settings, appLock, _) {
         if (!settings.isLoaded) {
-          return const Material(
-            color: AppColors.background,
-            child: Center(child: CircularProgressIndicator()),
+          return Material(
+            color: context.colors.background,
+            child: const Center(child: CircularProgressIndicator()),
           );
         }
         return Stack(

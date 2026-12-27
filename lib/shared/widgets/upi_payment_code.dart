@@ -38,10 +38,10 @@ class UpiPaymentCode extends StatelessWidget {
           ),
           Text(
             AppFormatters.formatCurrencyExact(amount),
-            style: AppText.title.copyWith(color: Colors.black),
+            style: AppText.light.title,
           ),
           Text(settings.upiId,
-              style: AppText.label.copyWith(color: Colors.black54),
+              style: AppText.light.label,
               textAlign: TextAlign.center),
         ],
       );
@@ -54,6 +54,7 @@ class UpiPaymentCode extends StatelessWidget {
     } else {
       return const SizedBox.shrink();
     }
+    // Always black on white, so that phones can read the code.
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
@@ -61,19 +62,19 @@ class UpiPaymentCode extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         children: [
-          const Text('Scan to Pay',
-              style: AppText.row),
+          Text('Scan to Pay',
+              style: AppText.light.row),
           const SizedBox(height: 8),
           code,
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'The app can\'t see whether the money arrived. '
             'Check your UPI app before you save.',
-            style: AppText.label,
+            style: AppText.light.label,
             textAlign: TextAlign.center,
           ),
         ],

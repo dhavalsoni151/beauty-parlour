@@ -117,7 +117,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       onTap: _openFilterSheet,
       children: [
         AppRow(
-          leading: const Icon(Icons.tune_rounded, color: AppColors.textSecondary),
+          leading: Icon(Icons.tune_rounded, color: context.colors.textSecondary),
           title: provider.showNeverVisited
               ? 'Customers with no visit'
               : 'Not visited for ${provider.daysSinceVisit} days or more',
@@ -131,7 +131,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     used ? 'Used a package' : 'No package',
                   'or due for a service',
                 ].join(', '),
-          trailing: Text('Change', style: AppText.row.copyWith(color: context.brandColor)),
+          trailing: Text('Change', style: context.text.row.copyWith(color: context.brandColor)),
         ),
       ],
     );
@@ -145,7 +145,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           child: Text(
             '${provider.candidates.length} '
             '${provider.candidates.length == 1 ? 'customer' : 'customers'}',
-            style: AppText.heading,
+            style: context.text.heading,
           ),
         ),
         TextButton(
@@ -379,10 +379,10 @@ class _FilterSheetState extends State<_FilterSheet> {
             onChanged: (v) => _sort = v ?? _sort,
           ),
           gap,
-          const Text(
+          Text(
             'Services with their own return time are listed when they are due, '
             'whatever the days and amount.',
-            style: AppText.label,
+            style: context.text.label,
           ),
         ],
         const SizedBox(height: AppSpace.l),
@@ -462,19 +462,19 @@ class _CustomerCardState extends State<_CustomerCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(c.customer.name, style: AppText.heading),
+                    Text(c.customer.name, style: context.text.heading),
                     for (final s in c.dueServices)
                       Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
-                          style: AppText.row.copyWith(color: context.brandColor)),
+                          style: context.text.row.copyWith(color: context.brandColor)),
                     Text(
                       c.hasVisit
                           ? '${c.daysSinceVisit} days since ${AppFormatters.formatDate(c.lastVisitDate!)}'
                           : 'Never visited',
-                      style: AppText.body,
+                      style: context.text.body,
                     ),
                     if (c.services.isNotEmpty && !_expanded)
                       Text(c.services.map((s) => s.serviceNameSnapshot).join(', '),
-                          style: AppText.label),
+                          style: context.text.label),
                     AnimatedSize(
                       duration: const Duration(milliseconds: 200),
                       alignment: Alignment.topCenter,
@@ -488,7 +488,7 @@ class _CustomerCardState extends State<_CustomerCard> {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.m, left: AppSpace.s),
                 child: Text(AppFormatters.formatCurrency(c.lastVisitAmount ?? 0),
-                    style: AppText.row),
+                    style: context.text.row),
               ),
           ],
         ),
@@ -538,7 +538,7 @@ class _CustomerCardState extends State<_CustomerCard> {
         ValueRow('Total', money(c.lastVisitAmount), isTotal: true),
         ValueRow('Paid', money(c.visitTotalPaid)),
         if ((c.visitPendingAmount ?? 0) > 0)
-          ValueRow('Still to pay', money(c.visitPendingAmount), color: AppColors.error),
+          ValueRow('Still to pay', money(c.visitPendingAmount), color: context.colors.error),
       ],
     );
   }

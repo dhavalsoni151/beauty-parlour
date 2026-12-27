@@ -71,7 +71,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
         if (!popped) _leave();
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(title: const Text('Common Services')),
         bottomNavigationBar: _services.isEmpty
             ? null
@@ -103,9 +103,9 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
     itemCount: _services.length + 1,
     itemBuilder: (context, i) {
       if (i == 0) {
-        return const Text(
+        return Text(
           'Enter your price beside each service you offer. The others are left out.',
-          style: AppText.body,
+          style: context.text.body,
         );
       }
       final service = _services[i - 1];
@@ -120,7 +120,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
               padding: const EdgeInsets.only(top: 24, bottom: 4),
               child: Text(
                 [service.category, ?service.type].join(' · '),
-                style: AppText.heading.copyWith(color: context.brandColor),
+                style: context.text.heading.copyWith(color: context.brandColor),
               ),
             ),
           _PriceRow(
@@ -149,7 +149,7 @@ class _PriceRow extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(name, style: AppText.body.copyWith(color: AppColors.textPrimary)),
+          child: Text(name, style: context.text.body.copyWith(color: context.colors.textPrimary)),
         ),
         const SizedBox(width: 12),
         SizedBox(

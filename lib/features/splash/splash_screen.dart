@@ -55,10 +55,10 @@ class _SplashScreenState extends State<SplashScreen> {
                   child: BrandLogo(brand: brand, iconSize: 72),
                 ),
                 const SizedBox(height: 24),
-                Text(brand.name, textAlign: TextAlign.center, style: AppText.amount),
+                Text(brand.name, textAlign: TextAlign.center, style: context.text.amount),
                 if (brand.tagline.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(brand.tagline, textAlign: TextAlign.center, style: AppText.body),
+                  Text(brand.tagline, textAlign: TextAlign.center, style: context.text.body),
                 ],
                 const SizedBox(height: 40),
                 const SizedBox.square(

@@ -61,9 +61,9 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Birthdays',
-                    style: AppText.heading),
+                    style: context.text.heading),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_note_rounded),
@@ -77,9 +77,9 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
           else if (!isReady)
             const LoadingRows(count: 2)
           else if (_birthdays.isEmpty)
-            const Text(
+            Text(
               'No one to greet in the next ${Birthday.daysAhead} days.',
-              style: AppText.body,
+              style: context.text.body,
             )
           else
             for (final birthday in _birthdays)
@@ -90,9 +90,9 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(birthday.customer.name,
-                            style: AppText.row),
+                            style: context.text.row),
                         Text(birthday.when,
-                            style: AppText.label),
+                            style: context.text.label),
                       ],
                     ),
                   ),

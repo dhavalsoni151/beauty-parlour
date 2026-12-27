@@ -39,7 +39,6 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
   return showModalBottomSheet<Package>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large)),
     ),
@@ -58,14 +57,14 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
                   child: Container(
                     width: 40, height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.divider,
+                      color: context.colors.divider,
                       borderRadius: BorderRadius.circular(AppRadius.small),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Select Package',
-                  style: AppText.title),
+                Text('Select Package',
+                  style: context.text.title),
                 const SizedBox(height: 12),
                 Expanded(
                   child: ListView.separated(
@@ -110,33 +109,33 @@ class _PackageTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(package.name,
-              style: AppText.heading),
+              style: context.text.heading),
             if (package.description != null && package.description!.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(package.description!,
-                style: AppText.label),
+                style: context.text.label),
             ],
             const SizedBox(height: 8),
             Row(
               children: [
                 Text(AppFormatters.formatCurrency(package.normalTotal),
-                  style: AppText.body.copyWith(decoration: TextDecoration.lineThrough)),
+                  style: context.text.body.copyWith(decoration: TextDecoration.lineThrough)),
                 const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.arrow_forward_rounded, size: 14, color: context.colors.textSecondary),
                 const SizedBox(width: 8),
                 Text(AppFormatters.formatCurrency(package.packagePrice),
-                  style: AppText.heading.copyWith(color: context.brandColor)),
+                  style: context.text.heading.copyWith(color: context.brandColor)),
               ],
             ),
             const SizedBox(height: 4),
             Text('Save ${AppFormatters.formatCurrency(package.discount)} · '
               '${package.services.length} service${package.services.length == 1 ? '' : 's'}',
-              style: AppText.labelStrong.copyWith(color: AppColors.success)),
+              style: context.text.labelStrong.copyWith(color: context.colors.success)),
             if (start != null && expiry != null) ...[
               const SizedBox(height: 4),
               Text(
                 'Valid: ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
-                style: AppText.label,
+                style: context.text.label,
               ),
             ],
           ],

@@ -13,14 +13,14 @@ class PaymentStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (status) {
         PaymentStatus.paid =>
-          StatusLabel(status.label, Icons.check_circle_rounded, AppColors.success),
+          StatusLabel(status.label, Icons.check_circle_rounded, context.colors.success),
         PaymentStatus.partiallyPaid =>
-          StatusLabel(status.label, Icons.timelapse_rounded, AppColors.warning),
-        PaymentStatus.pending => StatusLabel(status.label, Icons.schedule_rounded, AppColors.error),
+          StatusLabel(status.label, Icons.timelapse_rounded, context.colors.warning),
+        PaymentStatus.pending => StatusLabel(status.label, Icons.schedule_rounded, context.colors.error),
         PaymentStatus.writtenOff =>
-          StatusLabel(status.label, Icons.money_off_rounded, AppColors.textSecondary),
+          StatusLabel(status.label, Icons.money_off_rounded, context.colors.textSecondary),
         PaymentStatus.cancelled =>
-          StatusLabel(status.label, Icons.cancel_rounded, AppColors.textSecondary),
+          StatusLabel(status.label, Icons.cancel_rounded, context.colors.textSecondary),
       };
 }
 
@@ -33,13 +33,13 @@ class AppointmentStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (status) {
         AppointmentStatus.pending =>
-          StatusLabel(status.label, Icons.event_rounded, AppColors.textSecondary),
+          StatusLabel(status.label, Icons.event_rounded, context.colors.textSecondary),
         AppointmentStatus.completed =>
-          StatusLabel(status.label, Icons.check_circle_rounded, AppColors.success),
+          StatusLabel(status.label, Icons.check_circle_rounded, context.colors.success),
         AppointmentStatus.notAttended =>
-          StatusLabel(status.label, Icons.event_busy_rounded, AppColors.error),
+          StatusLabel(status.label, Icons.event_busy_rounded, context.colors.error),
         AppointmentStatus.cancelled =>
-          StatusLabel(status.label, Icons.cancel_rounded, AppColors.textSecondary),
+          StatusLabel(status.label, Icons.cancel_rounded, context.colors.textSecondary),
       };
 }
 
@@ -52,13 +52,13 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = Text(title, style: AppText.heading);
+    final name = Text(title, style: context.text.heading);
     if (action == null) return name;
     return BesideOrBelow(
       name,
       TextButton(
         onPressed: onAction,
-        child: Text(action!, style: AppText.body.copyWith(color: context.brandColor)),
+        child: Text(action!, style: context.text.body.copyWith(color: context.brandColor)),
       ),
     );
   }
@@ -92,7 +92,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
       onChanged: widget.onChanged,
       decoration: InputDecoration(
         hintText: widget.hint,
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
+        prefixIcon: Icon(Icons.search_rounded, color: context.colors.textSecondary),
         suffixIcon: _hasText
             ? GestureDetector(
                 onTap: () {
@@ -100,7 +100,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
                   widget.onChanged('');
                   widget.onClear?.call();
                 },
-                child: const Icon(Icons.clear_rounded, color: AppColors.textSecondary, size: 18),
+                child: Icon(Icons.clear_rounded, color: context.colors.textSecondary, size: 18),
               )
             : null,
       ),
@@ -140,9 +140,9 @@ class EmptyState extends StatelessWidget {
           children: [
             _EmptyPicture(icon),
             const SizedBox(height: AppSpace.l),
-            Text(title, style: AppText.title, textAlign: TextAlign.center),
+            Text(title, style: context.text.title, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(subtitle, style: AppText.body, textAlign: TextAlign.center),
+            Text(subtitle, style: context.text.body, textAlign: TextAlign.center),
             if (actionLabel != null) ...[
               const SizedBox(height: 24),
               ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -164,9 +164,9 @@ class _EmptyPicture extends StatelessWidget {
         width: 56,
         height: 64,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(AppRadius.medium),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: context.colors.divider),
         ),
         child: child,
       );
@@ -227,7 +227,7 @@ class ConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(title),
-      content: Text(message, style: AppText.body),
+      content: Text(message, style: context.text.body),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
@@ -256,10 +256,10 @@ class AmountText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sign = showSign && amount > 0 ? '+' : '';
-    final color = isNegative ? AppColors.error : (showSign && amount > 0 ? AppColors.success : null);
+    final color = isNegative ? context.colors.error : (showSign && amount > 0 ? context.colors.success : null);
     return Text(
       '$sign${AppFormatters.formatCurrency(amount)}',
-      style: (style ?? AppText.row)
+      style: (style ?? context.text.row)
           .copyWith(color: style?.color ?? color),
     );
   }

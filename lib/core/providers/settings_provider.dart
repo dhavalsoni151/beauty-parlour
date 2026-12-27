@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../database/database.dart';
 import '../models/app_feature.dart';
@@ -35,6 +35,12 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> setDefaultPaymentMethod(PaymentMethod method) =>
       updateSetting('default_payment_method', method.dbValue);
+
+  /// Light until the user chooses another.
+  ThemeMode get themeMode =>
+      ThemeMode.values.asNameMap()[_settings['theme_mode']] ?? ThemeMode.light;
+
+  Future<void> setThemeMode(ThemeMode mode) => updateSetting('theme_mode', mode.name);
 
   /// Net sales to reach each month, or null when not set.
   double? get monthlyTarget {

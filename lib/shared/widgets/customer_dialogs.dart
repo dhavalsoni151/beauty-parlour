@@ -169,7 +169,7 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: AppText.body.copyWith(color: AppColors.error)),
+              Text(_error!, style: context.text.body.copyWith(color: context.colors.error)),
             ],
           ],
         ),

@@ -97,7 +97,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
           ? const SizedBox.shrink()
           : AppCard(padding: EdgeInsets.zero, children: [
               AppRow(
-                leading: const Icon(Icons.add_rounded, color: AppColors.textSecondary),
+                leading: Icon(Icons.add_rounded, color: context.colors.textSecondary),
                 title: 'Add a Service Here',
                 onTap: () => _addService(type),
               ),
@@ -110,8 +110,8 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
         padding: const EdgeInsets.only(top: AppSpace.m, left: AppSpace.xs),
         child: Row(
           children: [
-            Expanded(child: Text(type.name, style: AppText.heading)),
-            if (!type.isActive) inactiveLabel,
+            Expanded(child: Text(type.name, style: context.text.heading)),
+            if (!type.isActive) const InactiveLabel(),
             PopupMenuButton<void>(
               tooltip: 'Change ${type.name}',
               itemBuilder: (_) => [

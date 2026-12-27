@@ -82,7 +82,7 @@ class _DiscountFormState extends State<_DiscountForm> {
         ValueRow(
           'Discount',
           '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
-          color: AppColors.success,
+          color: context.colors.success,
         ),
         ValueRow('To pay', AppFormatters.formatCurrency(bill.total), isTotal: true),
         const SizedBox(height: AppSpace.m),

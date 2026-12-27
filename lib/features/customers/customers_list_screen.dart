@@ -62,7 +62,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
 
   Widget _list({bool beside = false}) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Customers'),
       ),
@@ -206,8 +206,8 @@ class _CustomerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(AppFormatters.formatCurrency(summary.pending),
-                            style: AppText.row.copyWith(color: AppColors.error)),
-                        const Text('to pay', style: AppText.label),
+                            style: context.text.row.copyWith(color: context.colors.error)),
+                        Text('to pay', style: context.text.label),
                       ],
                     ),
                   ),

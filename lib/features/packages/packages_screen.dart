@@ -31,7 +31,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: const Text('Packages')),
       body: Consumer<PackageProvider>(
         builder: (context, provider, _) {
@@ -80,8 +80,8 @@ class _PackageCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(package.name, style: AppText.heading)),
-            Text(money(package.packagePrice), style: AppText.heading),
+            Expanded(child: Text(package.name, style: context.text.heading)),
+            Text(money(package.packagePrice), style: context.text.heading),
             PopupMenuButton<void>(
               tooltip: 'More for ${package.name}',
               itemBuilder: (_) => [
@@ -109,22 +109,22 @@ class _PackageCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if ((package.description ?? '').isNotEmpty)
-                Text(package.description!, style: AppText.body),
+                Text(package.description!, style: context.text.body),
               Text(package.services.map((s) => s.serviceNameSnapshot).join(', '),
-                  style: AppText.body),
+                  style: context.text.body),
               if (package.discount > 0)
                 Text('Saves ${money(package.discount)} on ${money(package.normalTotal)}',
-                    style: AppText.label),
+                    style: context.text.label),
               if (start != null && expiry != null)
                 Text('Valid ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
-                    style: AppText.label),
+                    style: context.text.label),
               const SizedBox(height: AppSpace.xs),
               if (!package.isActive)
-                inactiveLabel
+                const InactiveLabel()
               else if (expiry != null && expiry.isBefore(DateUtils.dateOnly(DateTime.now())))
-                const StatusLabel('Expired', Icons.event_busy_rounded, AppColors.warning)
+                StatusLabel('Expired', Icons.event_busy_rounded, context.colors.warning)
               else
-                const StatusLabel('Active', Icons.check_circle_rounded, AppColors.success),
+                StatusLabel('Active', Icons.check_circle_rounded, context.colors.success),
               if (!package.priceMatchesServices) ...[
                 const SizedBox(height: AppSpace.s),
                 Notice(

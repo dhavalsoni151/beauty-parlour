@@ -50,7 +50,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: PinLayout(
           header: [
@@ -61,18 +61,18 @@ class _PinLockScreenState extends State<PinLockScreen> {
                       : Icon(Icons.lock_rounded, size: 56, color: context.brandColor),
                 ),
                 const SizedBox(height: 16),
-                const Text('Enter PIN',
-                    style: AppText.title),
+                Text('Enter PIN',
+                    style: context.text.title),
                 const SizedBox(height: 8),
                 Consumer<SettingsProvider>(
                   builder: (context, s, _) => Text(
                     s.parlourName,
-                    style: AppText.body,
+                    style: context.text.body,
                   ),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(_error!, style: AppText.label.copyWith(color: AppColors.error)),
+                  Text(_error!, style: context.text.label.copyWith(color: context.colors.error)),
                 ],
           ],
           pad: PinPad(value: _value, onChanged: _onChanged),

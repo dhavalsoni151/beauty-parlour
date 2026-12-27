@@ -122,7 +122,7 @@ class _PinKey extends StatelessWidget {
             child: Text(
               label,
               semanticsLabel: label == '⌫' ? 'Delete' : null,
-              style: AppText.title,
+              style: context.text.title,
             ),
           ),
         ),

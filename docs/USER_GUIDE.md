@@ -102,6 +102,10 @@ Hold a finger on an empty part of the phone's home screen, tap **Widgets**, and 
 
 Change the text size in your phone's own settings. The app follows it, and buttons move under each other when they need more room. On a tablet, **Customers** shows the list and the chosen customer side by side.
 
+## Use dark colours
+
+In **Settings**, tap **Light or Dark** and choose **Dark**, which is easier on the eyes in a dim room. With **Same as the phone**, the app changes whenever your phone does.
+
 ## Bring in a list of customers or services
 
 1. Tap **More**, then **Settings**, then **Import From a File**.

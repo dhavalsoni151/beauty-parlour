@@ -6,11 +6,12 @@ The app's style is **clean and calm** (Q20): white space, clear numbers, and the
 
 ## In the code
 
-* Colours, text styles, corners and spacing are in `lib/core/theme/app_theme.dart`: `AppColors`, `AppText`, `AppRadius` and `AppSpace`.
-* The parlour's colour is `context.brandColor`, and its pale version `context.brandTint`. `BrandPalette` darkens a colour that is too light for white text. The secondary and accent colours stored for the first parlour are kept but no longer shown, because this style uses one brand colour.
+* Colours, text styles, corners and spacing are in `lib/core/theme/app_theme.dart`. Screens get colours from `context.colors` and text styles from `context.text`, so they follow the light or dark theme by themselves. `AppRadius` and `AppSpace` are the same in both.
+* The parlour's colour is `context.brandColor`, and its pale version `context.brandTint`. `BrandPalette` darkens a colour that is too light for white text, or in the dark theme lightens one that is too dark to read. Text and icons on it use `context.onBrandColor`. The secondary and accent colours stored for the first parlour are kept but no longer shown, because this style uses one brand colour.
 * Shared components are in `lib/shared/widgets/design.dart`: cards, rows, figures, notices, statuses, initials, sheets and the bottom action bar. Buttons, chips and fields get their look from the theme.
 * To see every component, open **Settings → Design Preview** in a debug build.
-* `test/design_test.dart` fails when a screen sets its own font size, corner size, colour or shadow, when a text colour is hard to read, or when a component doesn't fit a small phone with 200% text. Printed documents and payment codes are left out.
+* `test/design_test.dart` fails when a screen sets its own font size, corner size, colour or shadow, when a text colour is hard to read, or when a component doesn't fit a small phone with 200% text. Printed documents, payment codes and logos are left out.
+* `test/screen_sizes_test.dart` opens every screen in light and dark with each ready-made colour, and fails when text on it is hard to read.
 
 ## Mock-ups
 
@@ -40,11 +41,12 @@ Billing rules stay the same.
 | Spacing | 4, 8, 12, 16, 24 |
 | Corners | 8 for chips, 12 for cards, buttons and fields, 20 for sheets and dialogs |
 | Surfaces | Near-white background, white cards with a thin line. No gradients or shadows |
-| Brand colour | Main button, current selection and text links. It is darkened when white text on it would be under 4.5:1 |
+| Brand colour | Main button, current selection and text links. It is darkened when white text on it would be under 4.5:1. In the dark theme it is lightened instead, with dark text on it |
+| Dark theme | Near-black background and dark grey cards with a thin line. Payment codes and logos stay on white, and printed documents don't change |
 | Red, amber, green | Only for a problem, a warning or a completed payment, always with words and an icon |
 | Main action | One filled button per screen, fixed at the bottom |
 
-| Colour | Value | Contrast |
+| Light theme | Value | Contrast |
 | --- | --- | --- |
 | Text | `#1D1B20` | — |
 | Supporting text | `#5F5B66` | 5.8:1 on grey fields |
@@ -52,6 +54,17 @@ Billing rules stay the same.
 | Problem | `#B3261E` | 5.8:1 on its tint |
 | Warning | `#8A4B00` | 6.5:1 on the background |
 | Done | `#1E6B34` | 6.6:1 on white |
+
+In the dark theme, all of these are at least 4.5:1 on the background, cards, fields and their own tint, which `test/design_test.dart` checks:
+
+| Dark theme | Value |
+| --- | --- |
+| Background, cards, fields | `#131216`, `#1D1B21`, `#2A2830` |
+| Text | `#ECE9F0` |
+| Supporting text | `#B5B0BD` |
+| Problem | `#F2938C` |
+| Warning | `#F0B264` |
+| Done | `#7BC792` |
 
 ### Words and icons
 
