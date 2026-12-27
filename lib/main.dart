@@ -85,6 +85,11 @@ class _StartupRootState extends State<_StartupRoot> {
     if (!context.mounted) return;
     await context.read<SettingsProvider>().loadSettings();
     if (!context.mounted) return;
+    // Android can drop reminders, for example when the app is updated.
+    if (!isDemo) {
+      unawaited(context.read<AppointmentProvider>().restoreReminders().catchError(
+          (Object e) => debugPrint('Setting the reminders again failed: $e')));
+    }
     await Future.wait([
       context.read<CustomerProvider>().loadCustomers(),
       context.read<CategoryProvider>().loadCategories(),

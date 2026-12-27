@@ -102,6 +102,19 @@ void main() {
     });
   }
 
+  testWidgets('a screen reader reads each row by itself', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: AppCard(divided: true, children: [
+      AppRow(title: 'First', onTap: () {}),
+      const AppRow(title: 'Second', trailing: Text('1.0')),
+    ]))));
+    expect(find.semantics.byLabel('First'), findsOne);
+    expect(find.semantics.byLabel('Second\n1.0'), findsOne);
+    semantics.dispose();
+  });
+
   testWidgets('initials and rows', (tester) async {
     var taps = 0;
     await tester.pumpWidget(MaterialApp(

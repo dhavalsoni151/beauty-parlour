@@ -89,6 +89,23 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
   Future<List<Appointment>> getLaterInSeries(Appointment appointment) =>
       _appointmentDao.getLaterInSeries(appointment);
 
+  /// Sets the reminders still to come again, in case the phone lost them. One
+  /// that is already showing is left alone.
+  Future<void> restoreReminders({DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    final booked = await _appointmentDao.getAll(
+      startDate: at.toIso8601String().substring(0, 10),
+      status: AppointmentStatus.pending,
+    );
+    for (final a in booked) {
+      final minutes = a.reminderMinutesBefore;
+      if (minutes == null) continue;
+      final remindAt = DateTime.parse('${a.appointmentDate}T${a.startTime}')
+          .subtract(Duration(minutes: minutes));
+      if (remindAt.isAfter(at)) await _notifications.scheduleAppointmentReminder(a);
+    }
+  }
+
   /// Replaces every scheduled notification with one for each pending
   /// appointment from today on. Needed after a restore, because notifications
   /// are held by the phone and still belong to the replaced data.

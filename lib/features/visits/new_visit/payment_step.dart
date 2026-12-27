@@ -258,12 +258,6 @@ class _PaymentEntry extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.m),
-          // The amount to pay is the rest of the bill until one is entered.
-          if (payment.method == PaymentMethod.upi)
-            UpiPaymentCode(
-              amount: payment.amount > 0 ? payment.amount : limit,
-              note: 'Bill of ${AppFormatters.formatDate(visitDate)}',
-            ),
           AmountField(
             label: isOnly ? 'Amount Received' : '${payment.method.label} Amount',
             amount: payment.amount,
@@ -288,6 +282,14 @@ class _PaymentEntry extends StatelessWidget {
                 ],
               ],
             ),
+          // The amount to pay is the rest of the bill until one is entered.
+          if (payment.method == PaymentMethod.upi) ...[
+            const SizedBox(height: AppSpace.m),
+            UpiPaymentCode(
+              amount: payment.amount > 0 ? payment.amount : limit,
+              note: 'Bill of ${AppFormatters.formatDate(visitDate)}',
+            ),
+          ],
         ],
       ),
     );

@@ -73,6 +73,11 @@ void main() {
     await _start(tester);
     expect(find.text('Demo Parlour'), findsOneWidget);
     expect(find.text('Demo with made-up records'), findsOneWidget);
+    // A screen reader reaches it too, although a page hides what is behind it.
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(find.semantics.byLabel('Leave Demo'), findsOne);
+    semantics.dispose();
     expect(find.byType(PinLockScreen), findsNothing);
 
     // Work in the demo stays there, and it can't be backed up or restored.

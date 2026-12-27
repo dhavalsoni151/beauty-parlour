@@ -113,7 +113,8 @@ class AppCard extends StatelessWidget {
         children: [
           for (final (i, child) in children.indexed) ...[
             if (divided && i > 0) const Divider(),
-            child,
+            // Screen readers read each row by itself, not the whole card as one.
+            Semantics(container: divided && onTap == null, child: child),
           ],
         ],
       ),
@@ -389,7 +390,13 @@ class BottomActionBar extends StatelessWidget {
                         children: [
                           Expanded(child: _figure),
                           const SizedBox(width: AppSpace.m),
-                          Flexible(child: button),
+                          Flexible(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              heightFactor: 1,
+                              child: button,
+                            ),
+                          ),
                         ],
                       ),
           ),

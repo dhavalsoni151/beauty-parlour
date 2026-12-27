@@ -70,6 +70,11 @@ class SettingsProvider extends ChangeNotifier {
     return await BackupService().hasRecords() ? null : savedSetupStep;
   }
 
+  /// Whether the user was told that reminders can be late, which is done once.
+  bool get wasAskedForAlarms => _settings['alarms_asked'] == 'true';
+
+  Future<void> setAskedForAlarms() => updateSetting('alarms_asked', 'true');
+
   // ── Getting started ──────────────────────────────────────────────────────
 
   /// Whether the home screen shows the first things to do. Only after the

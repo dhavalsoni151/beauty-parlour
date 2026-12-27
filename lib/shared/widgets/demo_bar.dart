@@ -45,7 +45,13 @@ class DemoFrame extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+          // A page hides whatever is behind it from screen readers. This keeps
+          // that to the pages, so the bar can still be reached.
+          child: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+          ),
         ),
       ],
     );
