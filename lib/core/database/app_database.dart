@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 23;
+  static const int schemaVersion = 24;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -89,7 +89,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV23(db);
+    await _createTablesV24(db);
     await _createIndexesV7(db);
   }
 
@@ -113,6 +113,38 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV24(DatabaseExecutor db) async {
+    await _createTablesV23(db);
+    await _addProducts(db);
+  }
+
+  /// Products and every change to their stock. See ProductDao.
+  Future<void> _addProducts(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS products (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        cost REAL NOT NULL DEFAULT 0,
+        price REAL NOT NULL DEFAULT 0,
+        low_stock INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_date TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS stock_changes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id INTEGER NOT NULL REFERENCES products(id),
+        type TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        note TEXT,
+        change_date TEXT NOT NULL
+      )
+    ''');
+    await _createIndex(
+        db, 'CREATE INDEX IF NOT EXISTS idx_stock_changes_product ON stock_changes(product_id)');
+  }
 
   Future<void> _createTablesV23(DatabaseExecutor db) async {
     await _createTablesV22(db);
@@ -871,6 +903,9 @@ class AppDatabase {
     }
     if (oldVersion < 23) {
       await _addBookings(db);
+    }
+    if (oldVersion < 24) {
+      await _addProducts(db);
     }
   }
 

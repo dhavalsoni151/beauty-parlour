@@ -185,6 +185,17 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 value: '${home.toContact}',
                 onTap: () => _open('/contact-customers'),
               ),
+            if (context.shows(AppFeature.products) && home.products > 0)
+              _AttentionRow(
+                icon: Icons.inventory_2_rounded,
+                color: context.colors.warning,
+                title: 'Products running low',
+                count: home.lowProducts,
+                detail: 'Time to buy more',
+                none: 'Enough of everything',
+                value: '${home.lowProducts}',
+                onTap: () => _open('/products'),
+              ),
           ],
         ),
         const SizedBox(height: AppSpace.xl),

@@ -48,6 +48,8 @@ class BackupService {
     'waiting_list',
     'waiting_list_services',
     'coupons',
+    'products',
+    'stock_changes',
   ];
 
   /// Settings that belong to this phone's lock and privacy. They are never

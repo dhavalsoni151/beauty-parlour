@@ -314,13 +314,13 @@ Understand and grow the business.
   * [ ] ⬜ TODO 10.4.1: Attach photos to expenses
     * *Prompt:* "Reuse the photo storage and backup from Task 8.2, and allow viewing and deletion. Update 10.4.1 status."
 
-* **Task 10.5: Product stock** *(Depends on: 3.2, Q10)* — ⬜ TODO
+* **Task 10.5: Product stock** *(Depends on: 3.2, Q10)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.5 (subtasks 10.5.1–10.5.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.5.1: Store products and stock changes
+  * [x] ✅ DONE 10.5.1: Store products and stock changes
     * *Prompt:* "Add products with cost, price and low-stock level, and record every stock change. Include a migration, backup support and tests. Update 10.5.1 status."
-  * [ ] ⬜ TODO 10.5.2: Build product screens
+  * [x] ✅ DONE 10.5.2: Build product screens
     * *Prompt:* "Add the product list, form, stock adjustment with a reason, and history. Update 10.5.2 status."
-  * [ ] ⬜ TODO 10.5.3: Warn about low stock
+  * [x] ✅ DONE 10.5.3: Warn about low stock
     * *Prompt:* "Show low-stock products on the home screen. Update 10.5.3 status."
 
 * **Task 10.6: Product sales** *(Depends on: 10.5, 1.3)* — ⬜ TODO

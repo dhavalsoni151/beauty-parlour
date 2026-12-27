@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 10.9 (Bridal bookings), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Nothing can start without the owner. Open: Q10, Q13, Q15 and Q17–Q19 in Section 12, a camera package and a backup format for photos (Task 8.2), a fingerprint package (Task 11.2), the reward rule (Task 9.3), the language (Task 11.5), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Task 10.5 (Product stock), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 10.6 (Product sales), followed by 10.7, 10.8, 9.3, 7.7, 11.2, 8.2, 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 23
+* **Database / Storage:** SQLite through `sqflite`, schema version 24
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 158 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (450 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 164 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (457 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -80,6 +80,10 @@ All of these are already built. The prompts are for checking and improving them,
 * Close the day by comparing the cash counted with the cash expected from payments and expenses.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 6 (Expenses) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
+##### Feature 6b: Products — built
+* Keep products with their cost, price and stock, and record every change with a reason.
+* The home screen warns when products are running low.
+
 ##### Feature 7: Dashboard & Reports — built
 * See today's and this month's figures and progress towards a monthly sales target.
 * An unfinished bill is kept if the app closes, and leaving one asks first.
@@ -111,7 +115,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Several branches, or staff accounts with different permissions
 
 #### 6. Data Models / Schema
-The database has 21 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
+The database has 27 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
 
 Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money is `REAL`, and flags are `0` or `1`.
 
@@ -154,6 +158,11 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * payments: id, visit_id, payment_date, amount, payment_method (default `CASH`), notes, cancelled_date, cancel_reason, created_date
 * write_offs: id, visit_id, write_off_date, amount, reason, notes, created_date, reversed_date (empty while the write-off applies)
 * **Relationships:** Each belongs to one visit
+
+##### Product (`products`, `stock_changes`)
+* products: id, name (required), cost, price, low_stock (all default 0), is_active, created_date
+* stock_changes: product_id, type (`opening`, `bought`, `used`, `damaged`, `counted`), quantity (below zero when it went out), note, change_date
+* **Relationships:** What is left is the sum of a product's stock changes, never stored
 
 ##### Expense (`expense_categories`, `expenses`, `recurring_expenses`)
 * expense_categories: id, name, is_active, created_date
@@ -306,7 +315,7 @@ A task is only ✅ DONE when:
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
-| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/9 tasks |
+| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
@@ -506,10 +515,10 @@ Make the code easier to maintain, then release.
 * [x] **Q7:** How should a wrong visit or payment be corrected? **Provisional answer (the suggestion): cancel it with a reason instead of deleting it, so there is a record.**
 * [x] **Q8:** May Android's automatic backup copy the app's data to the user's Google account? **Provisional answer (the suggestion): no, it is switched off.**
 * [x] **Q9:** May the app use the cloud for Google Drive backup or several phones? **Answer: no. The app stays offline only for now.**
-* [ ] **Q10:** Does the parlour sell products or have staff? *This decides whether Tasks 10.5–10.8 are worth building.*
+* [x] **Q10:** Does the parlour sell products or have staff? **Answer: both, so Tasks 10.5–10.8 are built.**
 * [x] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? **Answer (the owner left the choice to us): as collected on the day it is received, less what is given back, and as a sale on the day the service is given.**
 * [x] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers? **Answer (the owner left the choice to us): credit never expires and can be given back at any time. When an appointment is cancelled or missed, its advance becomes credit, is given back or is kept. Packages and vouchers last 12 months unless another date is chosen. Unused package money can be given back, even after that date. A voucher can be given back only while none of it is used.**
-* [ ] **Q13:** Is the parlour GST registered? *If not, skip Task 7.7.*
+* [x] **Q13:** Is the parlour GST registered? **Answer: GST must be optional. It is off until a parlour switches it on.**
 * [x] **Q14:** One app that each parlour brands itself, or a separate build for each parlour? **Answer: one app for everyone. No separate builds.**
 * [ ] **Q15:** What licence plans will the admin offer: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly key with a 14-day trial, and view and backup access after expiry.*
 * [x] **Q16:** Google Play, or an APK sent directly? **Answer: Google Play. The admin sells and issues licences outside the app, with no payment through Google Play.**
@@ -518,6 +527,8 @@ Make the code easier to maintain, then release.
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
 * [x] **Q20:** What style should the app have? **Answer: clean and calm, with white space, clear numbers and the brand colour used only for main actions.**
 * [x] **Q21:** When a package's service amounts don't add up to its package price, what should happen? **Provisional answer: the package can't be saved until they match, and one button shares the price between the services. The owner can change this.**
+* [x] **Q22:** What is the loyalty reward? **Answer: it is optional, and every visit earns 2% of the bill amount.**
+* [x] **Q23:** Which other languages should the app have? **Answer: Gujarati and Hindi.**
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
@@ -551,6 +562,8 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-27 | The app's style is clean and calm (Q20) | Owner decision |
 | 2026-12-27 | Mock-ups for the new look approved | Owner decision |
 | 2026-12-27 | Rules for money received before the service (Q11, Q12) | The owner left the choice to us; every sum is stored as entries, so nothing is counted twice |
+| 2026-12-27 | Products, staff, an optional GST invoice, an optional loyalty reward of 2% of every bill, and Gujarati and Hindi will be built (Q10, Q13, Q22, Q23) | Owner decisions |
+| 2026-12-27 | A camera package (Task 8.2) and a fingerprint package (Task 11.2) may be added | Owner approval |
 
 ---
 

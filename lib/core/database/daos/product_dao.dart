@@ -1,0 +1,115 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../../models/product.dart';
+import '../app_database.dart';
+import 'db_exceptions.dart';
+
+/// Products and their stock. What is left is never stored: it is the sum of
+/// every change, so it always agrees with the history.
+class ProductDao {
+  static const _stock = '''
+    (SELECT COALESCE(SUM(s.quantity), 0) FROM stock_changes s WHERE s.product_id = p.id)''';
+  static const _select = 'SELECT p.*, $_stock AS stock FROM products p';
+
+  /// Those in use come first, by name.
+  Future<List<Product>> getAll({bool activeOnly = false}) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      $_select ${activeOnly ? 'WHERE p.is_active = 1' : ''}
+      ORDER BY p.is_active DESC, p.name COLLATE NOCASE
+    ''');
+    return rows.map(Product.fromMap).toList();
+  }
+
+  Future<Product?> get(int id) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('$_select WHERE p.id = ?', [id]);
+    return rows.isEmpty ? null : Product.fromMap(rows.first);
+  }
+
+  /// How many products are in use, and how many of those are running low.
+  Future<({int all, int low})> getCounts() async {
+    final db = await AppDatabase.instance.database;
+    final row = (await db.rawQuery('''
+      SELECT COUNT(*) AS n, COALESCE(SUM($_stock <= p.low_stock), 0) AS low
+      FROM products p WHERE p.is_active = 1
+    ''')).first;
+    return (all: row['n'] as int, low: (row['low'] as num).toInt());
+  }
+
+  /// Adds [product] with [openingStock], or changes its details. Its stock only
+  /// changes through [changeStock] and [countStock].
+  Future<int> save(Product product, {int openingStock = 0}) async {
+    final db = await AppDatabase.instance.database;
+    return db.transaction((txn) async {
+      final same = await txn.query('products',
+          columns: ['id'],
+          where: 'name = ? COLLATE NOCASE AND id != ?',
+          whereArgs: [product.name, product.id ?? 0]);
+      if (same.isNotEmpty) {
+        throw DuplicateException('There is already a product called ${product.name}.');
+      }
+      if (product.id != null) {
+        await txn.update('products', product.toMap(), where: 'id = ?', whereArgs: [product.id]);
+        return product.id!;
+      }
+      final id = await txn.insert('products', product.toMap());
+      if (openingStock > 0) await _add(txn, id, StockChangeType.opening, openingStock);
+      return id;
+    });
+  }
+
+  /// Records [quantity] packs coming in, or going out when it is below zero.
+  /// No more can go out than there are.
+  Future<void> changeStock(int productId, StockChangeType type, int quantity,
+      {String? note}) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      final left = await _left(txn, productId);
+      if (quantity < 0 && left + quantity < 0) {
+        throw InUseException('Only ${left < 0 ? 0 : left} left. If that is wrong, use Count Again.');
+      }
+      await _add(txn, productId, type, quantity, note: note);
+    });
+  }
+
+  /// Makes the stock [counted], and records the difference.
+  Future<void> countStock(int productId, int counted, {String? note}) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      await _add(txn, productId, StockChangeType.counted,
+          counted - await _left(txn, productId), note: note);
+    });
+  }
+
+  /// Every change, latest first, with what was left after it.
+  Future<List<StockChange>> getHistory(int productId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT * FROM stock_changes WHERE product_id = ? ORDER BY id
+    ''', [productId]);
+    var left = 0;
+    final changes = [
+      for (final r in rows)
+        StockChange.fromMap({...r, 'stock_left': left += r['quantity'] as int}),
+    ];
+    return changes.reversed.toList();
+  }
+
+  static Future<int> _left(DatabaseExecutor db, int productId) async =>
+      ((await db.rawQuery(
+              'SELECT COALESCE(SUM(quantity), 0) AS n FROM stock_changes WHERE product_id = ?',
+              [productId]))
+          .first['n'] as num)
+          .toInt();
+
+  static Future<void> _add(DatabaseExecutor db, int productId, StockChangeType type, int quantity,
+          {String? note}) =>
+      db.insert('stock_changes', {
+        'product_id': productId,
+        'type': type.name,
+        'quantity': quantity,
+        'note': (note ?? '').isEmpty ? null : note,
+        'change_date': DateTime.now().toIso8601String(),
+      });
+}
