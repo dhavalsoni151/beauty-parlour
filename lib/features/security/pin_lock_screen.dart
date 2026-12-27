@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/app_lock_provider.dart';
+import '../../core/services/fingerprint.dart';
 import '../../shared/widgets/brand_logo.dart';
 import 'pin_pad.dart';
 
 /// Full-screen PIN gate shown on cold start (and whenever the app resumes
 /// from the background) while a PIN is configured. Blocks access to the rest
-/// of the app until the correct PIN is entered.
+/// of the app until the correct PIN is entered, or a fingerprint matches when
+/// that is turned on.
 class PinLockScreen extends StatefulWidget {
   const PinLockScreen({super.key});
 
@@ -16,10 +18,51 @@ class PinLockScreen extends StatefulWidget {
   State<PinLockScreen> createState() => _PinLockScreenState();
 }
 
-class _PinLockScreenState extends State<PinLockScreen> {
+class _PinLockScreenState extends State<PinLockScreen> with WidgetsBindingObserver {
   String _value = '';
   String? _error;
   bool _isChecking = false;
+
+  /// Whether the fingerprint was asked for since the app came to the front.
+  /// Android's own question also takes the focus and gives it back, which must
+  /// not start it again.
+  bool _wasAsked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // The lock appears as the app leaves the screen, which is too early to ask.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state == null || state == AppLifecycleState.resumed) _askOnce();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _wasAsked = false;
+    if (state == AppLifecycleState.resumed) _askOnce();
+  }
+
+  void _askOnce() {
+    if (!mounted || _wasAsked || !context.read<SettingsProvider>().usesFingerprint) return;
+    _askFingerprint();
+  }
+
+  Future<void> _askFingerprint() async {
+    _wasAsked = true;
+    final appLock = context.read<AppLockProvider>();
+    if (await Fingerprint.instance.check(reason: 'Open the app', cancel: 'Use PIN')) {
+      appLock.unlock();
+    }
+  }
 
   Future<void> _onChanged(String v) async {
     if (_isChecking) return;
@@ -70,6 +113,12 @@ class _PinLockScreenState extends State<PinLockScreen> {
                     style: context.text.body,
                   ),
                 ),
+                if (context.watch<SettingsProvider>().usesFingerprint)
+                  TextButton.icon(
+                    onPressed: _askFingerprint,
+                    icon: const Icon(Icons.fingerprint_rounded, size: 20),
+                    label: const Text('Use Fingerprint'),
+                  ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(_error!, style: context.text.label.copyWith(color: context.colors.error)),

@@ -47,6 +47,10 @@ dependencies:
   # PIN hashing (app lock)
   crypto: ^3.0.5
 
+  # Fingerprint unlock. The Android part is for the text of its question
+  local_auth: ^3.0.4
+  local_auth_android: ^2.4.0
+
   # PDF receipts
   pdf: ^3.12.0
 

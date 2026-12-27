@@ -62,6 +62,7 @@ class BackupService {
     'pin_enabled',
     'pin_failed_attempts',
     'pin_locked_until',
+    'fingerprint_unlock',
     'widget_show_names',
   };
 

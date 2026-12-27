@@ -319,6 +319,7 @@ Chose the wrong file? Tap **Undo Last Restore** on the same screen.
 To turn it on, tap **More**, then **Settings**, and switch on **PIN Lock**. Choose 4 digits and enter them twice. The app then asks for the PIN every time you open it.
 
 - After 5 wrong tries you have to wait before trying again. The wait gets longer each time.
+- To open the app with your fingerprint, turn on **Unlock With Fingerprint** below it. Everyone whose fingerprint is saved on the phone can then open the app. The PIN still works.
 - To turn the PIN off, use the same switch. You need the current PIN.
 
 **There is no way to recover a forgotten PIN.** You would have to uninstall the app, which deletes everything, and then restore a backup. Write the PIN down somewhere safe, away from the phone.

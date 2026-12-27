@@ -404,5 +404,6 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 - The optional PIN has 4 digits. It is requested when the app starts and whenever it returns from the background, but not right after it is chosen.
 - While the app is locked, screen readers and the keyboard can't reach the screen behind the lock, and Back leaves the app. After unlocking, that screen is as it was, with any unsaved text.
 - After 5 wrong PINs, each further attempt has to wait: 30 seconds at first, doubling up to 15 minutes. Closing the app doesn't reset this.
+- **Unlock With Fingerprint** appears under the PIN once one is set. The app then asks for a fingerprint when it opens, or a face where the phone allows apps to use it, and the PIN always works instead. Any fingerprint saved on the phone opens the app, and Android does the checking: the app never gets the fingerprint. Turning the PIN off turns this off too, and it isn't in backups.
 - There is no PIN recovery. The PIN belongs to the phone: it isn't in backups, and a restore never changes it.
 - App content is hidden in the recent apps view. Screenshots still work while the app is open.

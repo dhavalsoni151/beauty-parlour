@@ -8,15 +8,17 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.view.WindowManager
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /// Hides customer and money details in the recent apps view. Screenshots taken
 /// while using the app still work.
 ///
+/// The fingerprint question needs a FragmentActivity.
+///
 /// Also opens the contact picker, dialler and WhatsApp for PhoneService.
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var pendingContact: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -47,7 +49,7 @@ class MainActivity : FlutterActivity() {
             open(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")).setPackage(app))
         }
 
-    @Suppress("DEPRECATION") // FlutterActivity has no newer way to get a result.
+    @Suppress("DEPRECATION") // Simpler than the newer way for one picker.
     private fun pickContact(result: MethodChannel.Result) {
         // A second tap while the picker opens must not lose the first answer.
         pendingContact?.success(null)

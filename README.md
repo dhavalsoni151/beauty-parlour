@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 7.7 (GST invoices, off until an accountant has checked the rules), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Task 11.2 (Fingerprint unlock), followed by 8.2, 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Task 11.2 (Fingerprint unlock), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 8.2 (Before & after photos), followed by 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -16,7 +16,7 @@
 **Detailed docs:** [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Business rules](docs/FEATURES.md) · [Database](docs/DATABASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Feature plan](docs/FEATURE_PLAN.md) · [Design](docs/DESIGN.md)
 
 #### 2. Tech Stack & Platforms
-* **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
+* **Platforms:** Android only, version 7 or later: this Flutter version and `local_auth` need it. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
 * **Database / Storage:** SQLite through `sqflite`, schema version 29
@@ -24,7 +24,7 @@
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
   * Notifications: `flutter_local_notifications`, `timezone`
-  * Other: `intl`, `path`, `crypto`, `cupertino_icons`
+  * Other: `intl`, `path`, `crypto`, `local_auth` (fingerprint), `cupertino_icons`
   * Tests only: `sqflite_common_ffi`
   * Installed but unused: `uuid` (removed in Task 2.2)
 * **Architecture Mode:** Offline and local only (confirmed decision). There is no server, login or cloud sync.
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 177 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (496 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 178 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (501 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -331,7 +331,7 @@ A task is only ✅ DONE when:
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ✅ DONE | 5/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
-| Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
+| Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |

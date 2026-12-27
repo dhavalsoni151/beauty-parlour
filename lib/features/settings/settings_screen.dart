@@ -12,6 +12,7 @@ import '../../core/models/brand.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/demo_mode.dart';
+import '../../core/services/fingerprint.dart';
 import '../../core/services/setup_file.dart';
 import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
@@ -99,6 +100,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ..._group('Security', [
                 _switch('PIN Lock', 'Require a PIN every time the app is opened',
                     settings.isPinEnabled, (enable) => _onPinToggle(context, settings, enable)),
+                if (settings.isPinEnabled)
+                  _switch(
+                      'Unlock With Fingerprint',
+                      'Any fingerprint saved on this phone opens the app. The PIN still works',
+                      settings.usesFingerprint,
+                      (use) => _onFingerprintToggle(settings, use)),
                 if (settings.isPinEnabled)
                   _row(Icons.password_rounded, 'Change PIN', 'Set a new app-unlock PIN',
                       () => context.push('/pin-setup')),
@@ -242,6 +249,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (saved && context.mounted) {
       showMessage(context, 'PIN lock is off');
     }
+  }
+
+  /// Turned on only after a fingerprint was read, so that it surely works.
+  Future<void> _onFingerprintToggle(SettingsProvider settings, bool use) async {
+    if (use) {
+      if (!await Fingerprint.instance.isReady()) {
+        if (mounted) {
+          showMessage(context, 'Add a fingerprint in the phone\'s own settings first.');
+        }
+        return;
+      }
+      if (!await Fingerprint.instance.check(reason: 'Use your fingerprint', cancel: 'Back')) return;
+    }
+    if (!mounted) return;
+    await trySave(context, () => settings.setUsesFingerprint(use));
   }
 
   Future<bool?> _promptCurrentPin(BuildContext context, SettingsProvider settings) async {

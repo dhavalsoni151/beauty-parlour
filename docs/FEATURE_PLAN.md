@@ -367,9 +367,9 @@ Make the app faster and nicer to use.
   * [x] ✅ DONE 11.1.1: Build one search screen
     * *Prompt:* "Search customers, bills and services with grouped results, and keep it fast with a large history. Update 11.1.1 status."
 
-* **Task 11.2: Fingerprint unlock** *(Depends on: 3.1)* — ⬜ TODO
+* **Task 11.2: Fingerprint unlock** *(Depends on: 3.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 11.2 (subtask 11.2.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 11.2.1: Unlock with fingerprint
+  * [x] ✅ DONE 11.2.1: Unlock with fingerprint
     * *Prompt:* "Offer it only when a PIN is set, and always allow the PIN instead. Get approval before adding a package. Update 11.2.1 status."
 
 * **Task 11.3: Home screen widget** *(Depends on: 3.1)* — ✅ DONE
