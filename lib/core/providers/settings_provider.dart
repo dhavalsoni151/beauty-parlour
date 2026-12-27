@@ -226,6 +226,12 @@ class SettingsProvider extends ChangeNotifier {
   bool get isPinEnabled => _settings['pin_enabled'] == 'true' && hasPin;
   bool get hasPin => (_settings['pin_hash'] ?? '').isNotEmpty;
 
+  /// Whether a fingerprint opens the app too. The PIN always works, and without
+  /// one there is nothing to open.
+  bool get usesFingerprint => isPinEnabled && _settings['fingerprint_unlock'] == 'true';
+
+  Future<void> setUsesFingerprint(bool use) => updateSetting('fingerprint_unlock', '$use');
+
   /// Wrong PINs allowed before each further attempt has to wait.
   static const int freeAttempts = 5;
   static const Duration _longestWait = Duration(minutes: 15);
@@ -242,6 +248,7 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> disablePin() async {
     await _save('pin_enabled', 'false');
     await _remove('pin_hash');
+    await _remove('fingerprint_unlock');
     await _clearFailedAttempts();
     notifyListeners();
   }
