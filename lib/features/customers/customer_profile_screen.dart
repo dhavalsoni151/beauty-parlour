@@ -214,7 +214,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               for (final r in _reminders)
                 AppRow(
                   title: r.status.label,
-                  subtitle: tr(r.reason ?? tr('Reminder')),
+                  subtitle: r.reason == null ? tr('Reminder') : tr(r.reason!),
                   trailing: Text(AppFormatters.formatDate(DateTime.parse(r.reminderDate)),
                       style: context.text.label),
                 ),

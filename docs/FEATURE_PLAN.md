@@ -357,7 +357,7 @@ Understand and grow the business.
 
 ---
 
-## Phase 11: App Experience — 🔄 IN PROGRESS
+## Phase 11: App Experience — ✅ DONE
 Make the app faster and nicer to use.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 11 task by task (11.1 → 11.5) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
@@ -382,12 +382,13 @@ Make the app faster and nicer to use.
   * [x] ✅ DONE 11.4.1: Finish and switch on the dark theme
     * *Prompt:* "Extend the theme from Task 12.2 to dark mode, then add a light, dark or system setting. Check every screen with every ready-made theme. Update 11.4.1 status."
 
-* **Task 11.5: Another language** *(Depends on: 5.1)* — ⬜ TODO
+* **Task 11.5: Another language** *(Depends on: 5.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 11.5 (subtasks 11.5.1–11.5.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 11.5.1: Move text into translation files
+  * [x] ✅ DONE 11.5.1: Move text into translation files
     * *Prompt:* "Move all screen text and message templates without changing the English wording. Update 11.5.1 status."
-  * [ ] ⬜ TODO 11.5.2: Add the agreed language
+  * [x] ✅ DONE 11.5.2: Add the agreed language
     * *Prompt:* "Ask which language, add translations for the owner to review, and add a language setting. Update 11.5.2 status."
+  > Note: the languages are Hindi and Gujarati. A native reader still has to check the wording in `assets/translations/`.
 
 ---
 

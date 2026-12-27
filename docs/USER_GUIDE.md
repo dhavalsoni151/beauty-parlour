@@ -169,6 +169,10 @@ Change the text size in your phone's own settings. The app follows it, and butto
 
 In **Settings**, tap **Light or Dark** and choose **Dark**, which is easier on the eyes in a dim room. With **Same as the phone**, the app changes whenever your phone does.
 
+## Use the app in Hindi or Gujarati
+
+Open **Settings**, tap **Language**, and choose **हिन्दी** or **ગુજરાતી**. The whole app changes at once, and so do its ready-made messages. Names you typed yourself, such as your services, stay as you wrote them. PDF bills and Excel files stay in English. To go back, tap the line with the same symbol (**भाषा** or **ભાષા**) and choose **English**.
+
 ## Bring in a list of customers or services
 
 1. Tap **More**, then **Settings**, then **Import From a File**.
