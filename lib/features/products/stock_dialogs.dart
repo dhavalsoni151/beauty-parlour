@@ -23,7 +23,8 @@ Future<bool> showAddStock(BuildContext context, Product product, {required bool 
 Future<bool> showTakeOut(BuildContext context, Product product) => _ask(
       context,
       title: 'Take Out',
-      message: '${product.name}: ${product.stockLabel}.',
+      message: '${product.name}: ${product.stockLabel}. '
+          'What you sell on a bill is taken out by itself.',
       label: 'How Many Went Out *',
       noteLabel: 'Note (Optional)',
       max: product.stock,

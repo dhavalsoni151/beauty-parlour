@@ -18,6 +18,7 @@ import 'customers_tab.dart';
 import 'expenses_tab.dart';
 import 'financial_tab.dart';
 import 'packages_tab.dart';
+import 'products_tab.dart';
 import 'report_export.dart';
 import 'services_tab.dart';
 
@@ -62,6 +63,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   Map<int, int> _visitsByWeekday = {};
   Map<int, int> _bookingsByHour = {};
   List<Map<String, dynamic>> _packageSales = [];
+  List<Map<String, dynamic>> _productSales = [];
   List<Map<String, dynamic>> _packageUsage = [];
   Map<String, dynamic> _packageDiscountSummary = {};
   Map<String, List<Package>> _packageExpiry = {};
@@ -125,6 +127,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     _appointmentStats = await appointments.getAppointmentStats(_currentRange);
     _visitsByWeekday = await _reportDao.getVisitsByWeekday(_startDate, _endDate);
     _bookingsByHour = await _reportDao.getAppointmentsByHour(_startDate, _endDate);
+    _productSales = await _reportDao.getProductSales(_startDate, _endDate);
     _packageSales = await _packageDao.getPackageSalesReport(
       startDate: _startDate,
       endDate: _endDate,
@@ -263,6 +266,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       showHours: context.shows(AppFeature.appointments),
       range: _currentRange,
     ),
+    ReportKind.products => ProductsTab(sales: _productSales),
     ReportKind.packages => PackagesTab(
       sales: _packageSales,
       usage: _packageUsage,

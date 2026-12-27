@@ -40,6 +40,8 @@ class SearchDao {
       WHERE v.id = ?3 OR $matchesCustomer
         OR EXISTS (SELECT 1 FROM visit_services vs
           WHERE vs.visit_id = v.id AND vs.service_name_snapshot LIKE ?1 ESCAPE '\\')
+        OR EXISTS (SELECT 1 FROM visit_products vp
+          WHERE vp.visit_id = v.id AND vp.product_name_snapshot LIKE ?1 ESCAPE '\\')
       ORDER BY v.id = ?3 DESC, v.visit_date DESC, v.id DESC LIMIT ${limit + 1}
     ''', [like, phone, billNumber]);
     final services = await db.rawQuery('''

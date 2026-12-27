@@ -73,12 +73,15 @@ class _DiscountFormState extends State<_DiscountForm> {
           amount: bill.discountValue,
           max: isPercent ? 100 : bill.discountable,
           limitMessage:
-              'The services come to ${AppFormatters.formatCurrency(bill.discountable)}, '
+              '${bill.products.isEmpty ? 'The services come' : 'The bill comes'} to ${AppFormatters.formatCurrency(bill.discountable)}, '
               'so the discount can\'t be more.',
           onChanged: (value) => _change(() => bill.setDiscount(value)),
         ),
         const SizedBox(height: AppSpace.m),
-        ValueRow('Services', AppFormatters.formatCurrency(bill.subtotal)),
+        if (bill.lines.isNotEmpty)
+          ValueRow('Services', AppFormatters.formatCurrency(bill.servicesTotal)),
+        if (bill.products.isNotEmpty)
+          ValueRow('Products', AppFormatters.formatCurrency(bill.productsTotal)),
         if (bill.discountable < bill.subtotal)
           ValueRow('Of which package sessions',
               AppFormatters.formatCurrency(bill.subtotal - bill.discountable)),

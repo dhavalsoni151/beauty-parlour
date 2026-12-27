@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/models/app_feature.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/package_models.dart';
+import '../../../core/models/product.dart';
 import '../../../core/providers/category_provider.dart';
 import '../../../core/providers/package_provider.dart';
 import '../../../core/providers/settings_provider.dart';
@@ -16,13 +17,17 @@ import '../../../shared/widgets/service_dialog.dart';
 import '../../../shared/widgets/service_picker.dart';
 import '../../packages/package_picker_sheet.dart';
 import '../bill_draft.dart';
+import 'bill_products.dart';
 
-/// Step 2 of a new visit: choose services or a package.
+/// Step 2 of a new visit: choose services, a package or products.
 class ServicesStep extends StatelessWidget {
   final BillDraft bill;
   final Customer customer;
   final DateTime? lastVisitDate;
   final DateTime visitDate;
+
+  /// Every product, with its stock.
+  final List<Product> products;
 
   /// Called after [bill] was changed.
   final VoidCallback onChanged;
@@ -37,6 +42,7 @@ class ServicesStep extends StatelessWidget {
     required this.customer,
     this.lastVisitDate,
     required this.visitDate,
+    this.products = const [],
     required this.onChanged,
     required this.onChangeCustomer,
     this.onRepeatLastVisit,
@@ -125,6 +131,10 @@ class ServicesStep extends StatelessWidget {
         if (bill.package case final package?) ...[
           const SizedBox(height: AppSpace.m),
           _packageCard(context, package),
+        ],
+        if (bill.products.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.m),
+          BillProductsCard(bill: bill, products: products, onChanged: onChanged),
         ],
         const SizedBox(height: AppSpace.m),
         if (services.isEmpty && bill.lines.isEmpty)
@@ -218,11 +228,28 @@ class ServicesStep extends StatelessWidget {
           icon: const Icon(Icons.card_giftcard_rounded, size: 20),
           label: const Text('Package'),
         ),
+      if (context.shows(AppFeature.products) && products.any((p) => p.isActive && p.price > 0))
+        OutlinedButton.icon(
+          onPressed: () async {
+            final chosen = await showChooseProductSheet(context, products);
+            if (chosen == null) return;
+            bill.addProduct(chosen);
+            onChanged();
+          },
+          icon: const Icon(Icons.inventory_2_rounded, size: 20),
+          label: const Text('Product'),
+        ),
     ];
     if (buttons.isEmpty) return const [];
     return [
       const SizedBox(height: AppSpace.m),
-      ButtonRow(buttons),
+      // Three don't fit beside each other.
+      if (buttons.length > 2) ...[
+        ButtonRow(buttons.sublist(0, 2)),
+        const SizedBox(height: AppSpace.s),
+        ButtonRow(buttons.sublist(2)),
+      ] else
+        ButtonRow(buttons),
     ];
   }
 
@@ -264,7 +291,7 @@ class ServicesBar extends StatelessWidget {
     label: bill.servicesLabel,
     value: AppFormatters.formatCurrency(bill.total),
     button: ElevatedButton(
-      onPressed: bill.lines.isEmpty ? null : onProceed,
+      onPressed: bill.isEmpty ? null : onProceed,
       child: const Text('Continue'),
     ),
   );

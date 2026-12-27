@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 24;
+  static const int schemaVersion = 25;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -89,7 +89,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV24(db);
+    await _createTablesV25(db);
     await _createIndexesV7(db);
   }
 
@@ -113,6 +113,32 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV25(DatabaseExecutor db) async {
+    await _createTablesV24(db);
+    await _addProductSales(db);
+  }
+
+  /// Products on bills, and the bill behind a change to the stock.
+  Future<void> _addProductSales(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS visit_products (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        visit_id INTEGER NOT NULL REFERENCES visits(id),
+        product_id INTEGER NOT NULL REFERENCES products(id),
+        product_name_snapshot TEXT NOT NULL,
+        price REAL NOT NULL,
+        cost REAL NOT NULL DEFAULT 0,
+        quantity INTEGER NOT NULL DEFAULT 1,
+        total REAL NOT NULL
+      )
+    ''');
+    await _addColumn(db, 'stock_changes', 'visit_id INTEGER REFERENCES visits(id)');
+    await _createIndex(
+        db, 'CREATE INDEX IF NOT EXISTS idx_visit_products_visit ON visit_products(visit_id)');
+    await _createIndex(
+        db, 'CREATE INDEX IF NOT EXISTS idx_stock_changes_visit ON stock_changes(visit_id)');
+  }
 
   Future<void> _createTablesV24(DatabaseExecutor db) async {
     await _createTablesV23(db);
@@ -906,6 +932,9 @@ class AppDatabase {
     }
     if (oldVersion < 24) {
       await _addProducts(db);
+    }
+    if (oldVersion < 25) {
+      await _addProductSales(db);
     }
   }
 

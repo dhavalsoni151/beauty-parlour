@@ -12,6 +12,7 @@ import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/theme/brand_colours.dart';
 import 'package:beauty_parlour/core/utils/formatters.dart';
 import 'package:beauty_parlour/core/models/product.dart';
+import 'package:beauty_parlour/features/visits/bill_draft.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -174,6 +175,12 @@ Future<void> _addData() async {
         Product(name: name, cost: 12345, price: 54321, lowStock: 2, createdDate: billDate),
         openingStock: stock);
   }
+  final bill = BillDraft.edit((await VisitDao().get(1))!)
+    ..addProduct((await ProductDao().get(1))!);
+  bill.setQuantity(bill.products.single, 123);
+  await VisitDao().updateVisit(
+      bill.toVisit(customerId: 1, visitDate: billDate, createdDate: billDate),
+      bill.editing!.services);
   await ProductDao().changeStock(1, StockChangeType.damaged, -2, note: 'Broken on the way here');
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));

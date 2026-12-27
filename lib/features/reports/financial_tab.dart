@@ -46,6 +46,7 @@ class FinancialTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grossSales = (summary['gross_sales'] as num? ?? 0).toDouble();
+    final products = (summary['product_sales'] as num? ?? 0).toDouble();
     final discounts = (summary['total_discounts'] as num? ?? 0).toDouble();
     final netSales = (summary['net_sales'] as num? ?? 0).toDouble();
     final collected = (summary['collected'] as num? ?? 0).toDouble();
@@ -103,6 +104,7 @@ class FinancialTab extends StatelessWidget {
         const SizedBox(height: AppSpace.s),
         AppCard(children: [
           ValueRow('Billed before discounts', money(grossSales)),
+          if (products > 0) ValueRow('Of which products', money(products)),
           ValueRow('Discounts', '- ${money(discounts)}'),
           ValueRow('Net sales', money(netSales)),
           const Divider(height: AppSpace.l),

@@ -1,7 +1,9 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../models/product.dart';
+import '../../models/visit_models.dart';
 import '../app_database.dart';
+import 'bill_state.dart';
 import 'db_exceptions.dart';
 
 /// Products and their stock. What is left is never stored: it is the sum of
@@ -96,6 +98,45 @@ class ProductDao {
     return changes.reversed.toList();
   }
 
+  static Future<List<VisitProduct>> getOnBill(DatabaseExecutor db, int visitId) async {
+    final rows = await db.query('visit_products',
+        where: 'visit_id = ?', whereArgs: [visitId], orderBy: 'id');
+    return rows.map(VisitProduct.fromMap).toList();
+  }
+
+  /// Puts [products] on a bill in place of those it had, as part of saving it.
+  /// More can be sold than the app thinks there is, because the pack is on the
+  /// counter and the count may be wrong.
+  static Future<void> saveOnBill(
+      DatabaseExecutor db, int visitId, List<VisitProduct> products) async {
+    await db.delete('visit_products', where: 'visit_id = ?', whereArgs: [visitId]);
+    for (final p in products) {
+      await db.insert('visit_products', {'visit_id': visitId, ...p.toMap()});
+    }
+    await matchStock(db, visitId);
+  }
+
+  /// Takes out what the bill sells now, less what was already taken out for it.
+  /// A cancelled bill sells nothing, so everything goes back.
+  static Future<void> matchStock(DatabaseExecutor db, int visitId) async {
+    final rows = await db.rawQuery('''
+      SELECT product_id, SUM(quantity) AS change FROM (
+        SELECT vp.product_id, -vp.quantity AS quantity
+        FROM visit_products vp JOIN visits v ON v.id = vp.visit_id
+        WHERE v.id = ?1 AND ${notCancelled('v')}
+        UNION ALL
+        SELECT product_id, -quantity FROM stock_changes WHERE visit_id = ?1
+      ) GROUP BY product_id
+    ''', [visitId]);
+    for (final row in rows) {
+      final change = (row['change'] as num).toInt();
+      if (change == 0) continue;
+      await _add(db, row['product_id'] as int,
+          change < 0 ? StockChangeType.sold : StockChangeType.returned, change,
+          visitId: visitId);
+    }
+  }
+
   static Future<int> _left(DatabaseExecutor db, int productId) async =>
       ((await db.rawQuery(
               'SELECT COALESCE(SUM(quantity), 0) AS n FROM stock_changes WHERE product_id = ?',
@@ -104,12 +145,13 @@ class ProductDao {
           .toInt();
 
   static Future<void> _add(DatabaseExecutor db, int productId, StockChangeType type, int quantity,
-          {String? note}) =>
+          {String? note, int? visitId}) =>
       db.insert('stock_changes', {
         'product_id': productId,
         'type': type.name,
         'quantity': quantity,
         'note': (note ?? '').isEmpty ? null : note,
         'change_date': DateTime.now().toIso8601String(),
+        'visit_id': visitId,
       });
 }

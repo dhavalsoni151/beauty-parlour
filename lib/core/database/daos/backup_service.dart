@@ -49,6 +49,7 @@ class BackupService {
     'waiting_list_services',
     'coupons',
     'products',
+    'visit_products',
     'stock_changes',
   ];
 

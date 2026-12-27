@@ -7,12 +7,14 @@ import 'settings_dao.dart';
 import 'coupon_dao.dart';
 import 'db_exceptions.dart';
 import 'prepaid_dao.dart';
+import 'product_dao.dart';
 
 /// Money received above the total of a bill.
 typedef BillExtra = ({double amount, PaymentMethod method});
 
 class VisitDao {
-  /// Saves a full visit (visit + visit_services + payments) atomically.
+  /// Saves a full visit (visit + visit_services + payments, and the products in
+  /// [visit]) atomically.
   /// The whole thing rolls back if any insert fails.
   ///
   /// With [appointmentId], that appointment is completed and linked to the visit
@@ -38,6 +40,7 @@ class VisitDao {
           ..['created_at'] = s.createdAt ?? createdAt;
         await txn.insert('visit_services', map);
       }
+      await ProductDao.saveOnBill(txn, visitId, visit.products);
       for (final p in payments) {
         final map = p.toMap()
           ..['visit_id'] = visitId
@@ -90,13 +93,16 @@ class VisitDao {
     return rows.isEmpty ? null : get(rows.first['id'] as int);
   }
 
-  /// The names of the services on each of the customer's bills, by bill.
+  /// The names of the services and products on each of the customer's bills, by bill.
   Future<Map<int, List<String>>> getServiceNames(int customerId) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
-      SELECT vs.visit_id, vs.service_name_snapshot AS name
-      FROM visit_services vs JOIN visits v ON v.id = vs.visit_id
-      WHERE v.customer_id = ? ORDER BY vs.id
+      SELECT vs.visit_id, vs.service_name_snapshot AS name, 0 AS part, vs.id
+      FROM visit_services vs JOIN visits v ON v.id = vs.visit_id WHERE v.customer_id = ?1
+      UNION ALL
+      SELECT vp.visit_id, vp.product_name_snapshot, 1, vp.id
+      FROM visit_products vp JOIN visits v ON v.id = vp.visit_id WHERE v.customer_id = ?1
+      ORDER BY 3, 4
     ''', [customerId]);
     final names = <int, List<String>>{};
     for (final r in rows) {
@@ -119,7 +125,8 @@ class VisitDao {
     return [for (final r in rows) r['customer_id'] as int];
   }
 
-  /// Updates an existing visit's details and replaces its service lines.
+  /// Updates an existing visit's details and replaces its service lines and
+  /// products.
   /// Since it writes to the same `visits`/`visit_services` rows the reports
   /// and dashboard read from, every aggregate automatically reflects the edit.
   ///
@@ -173,6 +180,7 @@ class VisitDao {
           ..['created_at'] = s.createdAt ?? createdAt;
         await txn.insert('visit_services', map);
       }
+      await ProductDao.saveOnBill(txn, visit.id!, visit.products);
       await PrepaidDao.verifySessionLines(txn, visit.id!);
     });
   }
@@ -191,6 +199,7 @@ class VisitDao {
       final bill = await BillState.read(txn, visitId);
       await BillState.save(txn, visitId,
           paid: bill.paid, pending: 0, status: PaymentStatus.cancelled);
+      await ProductDao.matchStock(txn, visitId);
       await PrepaidDao.cancelFromVisit(txn, visitId, reason);
       final now = DateTime.now().toIso8601String();
       await txn.update('visits', {'cancelled_date': now, 'cancel_reason': reason},
@@ -226,6 +235,7 @@ class VisitDao {
     if (rows.isEmpty) return null;
     final visit = Visit.fromMap(rows.first);
     visit.services = await getVisitServices(id);
+    visit.products = await ProductDao.getOnBill(db, id);
     visit.payments = await getPaymentsForVisit(id);
     return visit;
   }

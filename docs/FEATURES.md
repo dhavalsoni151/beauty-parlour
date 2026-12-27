@@ -222,6 +222,9 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 - A product has a name, what the parlour pays, what a customer pays, and the number at which the app warns. A product without a price for customers is only used in the parlour. Two products can't have the same name.
 - Stock changes only by adding, taking out or counting again, and each change is kept with its date and note. Taking out asks whether it was used, or damaged or expired, and can't be more than is left. A wrong entry is put right with **Count Again**, which needs a reason.
 - A product is running low when as many as its warning number, or fewer, are left. The home screen shows how many are, once there is a product.
+- **Product** on the Services step of a bill adds something to sell, at its price. A bill can have only products. The discount on a bill covers its products too.
+- Saving a bill takes its products out of the stock. Changing the number, removing one or cancelling the bill puts back what is no longer sold. More can be sold than the app thinks there is; it says so, and the product then asks to be counted.
+- Products are reported apart from services: in the **Products** report with what they had cost, and as a line in the Financial report. Reports about services leave them out.
 - What was paid for stock isn't added to expenses by itself.
 - A product that is no longer used is switched off, not deleted.
 

@@ -196,6 +196,43 @@ class VisitService {
   }
 }
 
+/// A product sold on a bill, with its name and prices as they were then.
+class VisitProduct {
+  final int productId;
+  final String name;
+
+  /// What the customer pays and what the parlour paid, for one.
+  final double price;
+  final double cost;
+  final int quantity;
+
+  const VisitProduct({
+    required this.productId,
+    required this.name,
+    required this.price,
+    required this.cost,
+    this.quantity = 1,
+  });
+
+  double get total => price * quantity;
+
+  VisitProduct.fromMap(Map<String, dynamic> map)
+      : productId = map['product_id'] as int,
+        name = map['product_name_snapshot'] as String,
+        price = (map['price'] as num).toDouble(),
+        cost = (map['cost'] as num).toDouble(),
+        quantity = map['quantity'] as int;
+
+  Map<String, dynamic> toMap() => {
+        'product_id': productId,
+        'product_name_snapshot': name,
+        'price': price,
+        'cost': cost,
+        'quantity': quantity,
+        'total': total,
+      };
+}
+
 class Visit {
   final int? id;
   final int customerId;
@@ -234,6 +271,7 @@ class Visit {
   String? customerName;
   String? customerPhone;
   List<VisitService> services;
+  List<VisitProduct> products;
   List<Payment> payments;
 
   Visit({
@@ -263,6 +301,7 @@ class Visit {
     this.customerName,
     this.customerPhone,
     this.services = const [],
+    this.products = const [],
     this.payments = const [],
   });
 
