@@ -110,7 +110,9 @@ class _GstScreenState extends State<GstScreen> {
                   LengthLimitingTextInputFormatter(15),
                 ],
                 decoration: InputDecoration(labelText: tr('Your GSTIN *')),
-                validator: (v) => isGstNumber(v!) ? null : tr('Check the number: it has 15 characters'),
+                validator: (v) => isGstNumber(v!)
+                    ? null
+                    : tr('There is a mistake in this number. Check all 15 characters'),
               ),
               const SizedBox(height: AppSpace.m),
               _rate(_serviceRate, tr('GST on Services'), tr('Included in your prices, not added to them')),

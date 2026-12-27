@@ -1241,7 +1241,7 @@
   "Make GST Invoices": "GST इनवॉइस बनाएँ",
   "Older bills stay as they are": "पुराने बिल वैसे ही रहेंगे",
   "Your GSTIN *": "आपका GSTIN *",
-  "Check the number: it has 15 characters": "नंबर जाँचें: इसमें 15 अक्षर होते हैं",
+  "There is a mistake in this number. Check all 15 characters": "इस नंबर में गलती है। सभी 15 अक्षर जाँचें",
   "GST on Services": "सर्विस पर GST",
   "Included in your prices, not added to them": "आपकी कीमतों में शामिल, ऊपर से नहीं जुड़ता",
   "GST on Products": "प्रोडक्ट पर GST",
