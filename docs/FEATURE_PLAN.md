@@ -64,6 +64,7 @@ Size is relative effort: S = small, M = medium, L = large.
 | 12.7 | Neutral app name & icon | High | S | 12.1, Q17 |
 | 12.8 | Admin-issued licences | High | L | 12.1, Q15 |
 | 12.9 | Ready to sell | High | L | 2.2, 12.3, 12.7, 12.8, 14.9, Q19 |
+| 12.10 | Each parlour's own logo | High | M | 12.3, 12.7 |
 | 13.1 | First-run flow | High | M | 12.1 |
 | 13.2 | Setup steps | High | L | 13.1, 12.3 |
 | 13.3 | Starter service catalogue | High | M | 13.1 |
@@ -395,7 +396,7 @@ Make the app faster and nicer to use.
 ## Phase 12: White Labelling — 🔄 IN PROGRESS
 Turn the app into a product that any beauty parlour can use under its own name, logo and colours.
 
-**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 12 task by task (12.1 → 12.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
+**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 12 task by task (12.1 → 12.10) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
 
 * **Task 12.1: Brand settings foundation** *(Depends on: 1.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 12.1 (subtasks 12.1.1–12.1.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
@@ -476,6 +477,18 @@ Turn the app into a product that any beauty parlour can use under its own name, 
     * *Prompt:* "Prepare the name, icon, screenshots, description, privacy policy link and data safety form. Give reviewers a working licence key and instructions. Update 12.9.4 status."
   * [ ] ⬜ TODO 12.9.5: Run the closed test and publish
     * *Prompt:* "Upload an app bundle. If the developer account is a personal one created after 13 November 2023, run a closed test with at least 12 testers for 14 days in a row before applying for production. Update 12.9.5 status."
+
+* **Task 12.10: Each parlour's own logo** *(Depends on: 12.3, 12.7)* — 🔄 IN PROGRESS
+  > Asked for by the owner on 2026-12-27, and the only feature allowed while the project is on hold. Android fixes the app's own icon when the app is built, so the logo becomes an extra icon on the home screen. "Powered By Elite Code Technologies" is only on the app's own screens, never on bills or anything else a customer receives.
+  **Task Prompt:** "Complete Task 12.10 (subtasks 12.10.1–12.10.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [x] ✅ DONE 12.10.1: Guide the user to a good logo
+    * *Prompt:* "Show examples of good and bad logos, warn about small, blurry, faint or very wide pictures, and let the user cut the picture to the logo. Update 12.10.1 status."
+  * [x] ✅ DONE 12.10.2: Show the logo outside the app
+    * *Prompt:* "Put the logo on appointment reminders and the home screen widget, and offer an icon on the home screen with the parlour's logo and name. Update 12.10.2 status."
+  * [x] ✅ DONE 12.10.3: Name the maker of the app
+    * *Prompt:* "Show 'Powered By Elite Code Technologies' below the logo when the app opens, in the set-up and on the PIN screen, and in Settings. Keep it off everything customers receive. Update 12.10.3 status."
+  * [ ] ⬜ TODO 12.10.4: Try it on a phone
+    * *Prompt:* "With made-up data, check the home screen icon, its update after a new logo, the widget and a reminder on a real phone. Ask the owner first, because it changes their home screen. Update 12.10.4 status."
 
 ---
 

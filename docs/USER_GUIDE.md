@@ -8,7 +8,7 @@ For the people who use the app at the parlour. It covers bills, payments, backup
 
 1. Tap **Set Up a New Parlour**. If you used the app on another phone, tap **I Have a Backup** instead and choose your backup file.
 2. Enter your parlour's name. The owner, phone and address can be added later in **Settings**, under **Parlour Details**.
-3. Add your logo and pick your colour, or tap **Skip**.
+3. Add your logo and pick your colour, or tap **Skip**. The app then offers to put your logo on the phone's home screen.
 4. Choose how customers usually pay, and enter your UPI ID if you have one. Then tap **Next**.
 5. Tap **Set a PIN** to keep others out, or **Skip**.
 6. Tap **Choose Services** and enter your price beside each service you offer, then tap **Add**. Or tap **Skip and Start** and do it later: open the service categories and tap the list icon at the top.
@@ -282,9 +282,12 @@ Open **Reports**, then **Busy Times**. It shows which days have the most visits 
 ## Add your logo and colour
 
 1. In **Settings**, tap **Branding**.
-2. Check the name, add a tagline if you like, and tap **Add Logo** to choose a picture.
+2. Check the name, add a tagline if you like, and tap **Add Logo** to choose a picture. Zoom in and drag it until your logo fills the square, then tap **Use This Logo**.
 3. Tap a colour, or tap **Your Own** and move the sliders or type a colour code. The preview at the top changes as you go.
 4. Tap **Save Branding**.
+5. To open the app with your own logo, tap **Add** when it asks to put the logo on the home screen. You can also do it later, with **Add Saved Logo** at the bottom of **Branding**. The app's usual icon stays in the list of apps.
+
+A square picture of at least 512 × 512 pixels on a plain background looks best. Tap **See Examples** to see what to avoid.
 
 ## Hide what you don't use
 

@@ -17,7 +17,8 @@ import io.flutter.plugin.common.MethodChannel
 ///
 /// The fingerprint question needs a FragmentActivity.
 ///
-/// Also opens the contact picker, dialler and WhatsApp for PhoneService.
+/// Also opens the contact picker, dialler and WhatsApp for PhoneService, and
+/// puts the parlour's logo on the home screen for ParlourIcon.
 class MainActivity : FlutterFragmentActivity() {
     private var pendingContact: MethodChannel.Result? = null
 
@@ -31,6 +32,13 @@ class MainActivity : FlutterFragmentActivity() {
                         open(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", call.arguments as String, null)))
                     )
                     "openWhatsApp" -> result.success(openWhatsApp(call.arguments as String))
+                    "shortcutState" -> result.success(LogoShortcut.state(this))
+                    "addShortcut" -> result.success(
+                        LogoShortcut.add(this, call.argument("name")!!, call.argument("icon"))
+                    )
+                    "updateShortcut" -> result.success(
+                        LogoShortcut.update(this, call.argument("name")!!, call.argument("icon"))
+                    )
                     else -> result.notImplemented()
                 }
             }

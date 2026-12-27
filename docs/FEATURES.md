@@ -125,7 +125,7 @@ A bridal booking keeps all the events of one occasion, such as a trial, a haldi 
 
 ### Home screen widget
 
-An Android widget lists today's appointments that aren't completed, missed or cancelled: the time and services of the first four, and how many more there are. Tapping it opens the app.
+An Android widget lists today's appointments that aren't completed, missed or cancelled: the time and services of the first four, and how many more there are. The parlour's logo is beside the title. Tapping it opens the app.
 
 - Customers' names are left out, because anyone near the phone can read them. **Names on the Home Screen Widget** in Settings turns them on. The choice stays on this phone and isn't part of a backup.
 - It updates when the user leaves the app, and about every half hour. The date is shown, so an old list is easy to notice.
@@ -412,7 +412,11 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 - The app can't tell whether a UPI payment arrived, and says so beside the code. Staff check their UPI app and record the payment.
 - Instagram, a website and a map link are optional. **Message Footer** chooses which contact details end every shared message; it is empty at first. It can still be edited in each preview. A detail that the message already contains isn't repeated.
 - PDF bills and price lists always show the address and phone, and also Instagram and the website when chosen for the footer.
-- **Settings → Branding** sets the parlour's name, tagline, logo and colour, with a preview. **Reset** goes back to the app's own look but keeps the name. The logo appears when the app opens, on the PIN screen and in PDFs.
+- **Settings → Branding** sets the parlour's name, tagline, logo and colour, with a preview. **Reset** goes back to the app's own look but keeps the name. The logo appears when the app opens, on the home and PIN screens, on appointment reminders, on the home screen widget and in PDFs.
+- **Add Logo** opens **Fit Your Logo**, to zoom in on a picture and move it. It warns about a picture that is small, blurry, very light or very wide, but doesn't refuse it. **See Examples** explains what makes a good logo.
+- After a logo is saved, the app offers to put it on the phone's home screen as an icon with the parlour's name. **Settings → Branding** can do it later. The icon changes with the logo and name. This needs Android 8 and a home screen app that allows it.
+- Android doesn't let an app change its own icon, so "Elite Parlour" with its flower stays in the list of apps. Some phones add a small copy of it to the corner of the parlour's icon.
+- "Powered By Elite Code Technologies" is below the logo when the app opens, in the set-up and on the PIN screen, and at the end of Settings. It is never on bills, messages, price lists or anything else a customer receives; `test/parlour_logo_test.dart` checks this.
 - **Settings → Light or Dark** sets how the app looks: light, which it is until changed, dark, or the same as the phone. In the dark, the parlour's colour is shown in a lighter shade. Payment codes and logos stay on white so they can be scanned and seen. PDFs and the home screen widget don't change. The choice is part of a backup, but not of a setup file.
 - **Settings → Language** shows the app in English, Hindi or Gujarati, and changes it at once. It can also be chosen on the first set-up screen. It belongs to the phone: it isn't in backups or setup files, so two phones of a parlour can differ.
 - The ready-made messages, shared bills, dates and the home screen widget follow the language. A message that was reworded stays as it was written, and so does everything staff type, such as the names of services.

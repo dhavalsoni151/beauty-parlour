@@ -20,25 +20,31 @@ const _maxBytes = 1000000;
 /// Throws a [NotAnImageException] for a file that isn't an image.
 Future<Uint8List> fitImage(Uint8List bytes, {required int maxSide}) async {
   for (var side = maxSide; ; side ~/= 2) {
-    final ui.Image image;
-    try {
-      final codec = await ui.instantiateImageCodecWithSize(
-        await ui.ImmutableBuffer.fromUint8List(bytes),
-        getTargetSize: (width, height) {
-          final scale = min(1.0, side / max(width, height));
-          return ui.TargetImageSize(
-            width: max(1, (width * scale).round()),
-            height: max(1, (height * scale).round()),
-          );
-        },
-      );
-      image = (await codec.getNextFrame()).image;
-      codec.dispose();
-    } catch (_) {
-      throw const NotAnImageException();
-    }
+    final image = await decodeImage(bytes, maxSide: side);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     if (png!.lengthInBytes <= _maxBytes) return png.buffer.asUint8List();
+  }
+}
+
+/// The picture in [bytes], made smaller when a side is over [maxSide] pixels.
+/// Throws a [NotAnImageException] for a file that isn't an image.
+Future<ui.Image> decodeImage(Uint8List bytes, {required int maxSide}) async {
+  try {
+    final codec = await ui.instantiateImageCodecWithSize(
+      await ui.ImmutableBuffer.fromUint8List(bytes),
+      getTargetSize: (width, height) {
+        final scale = min(1.0, maxSide / max(width, height));
+        return ui.TargetImageSize(
+          width: max(1, (width * scale).round()),
+          height: max(1, (height * scale).round()),
+        );
+      },
+    );
+    final image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    return image;
+  } catch (_) {
+    throw const NotAnImageException();
   }
 }

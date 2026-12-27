@@ -8,10 +8,13 @@ import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.text.format.DateFormat
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -43,6 +46,9 @@ class TodayWidget : AppWidgetProvider() {
             val language = language(context)
             val today = SimpleDateFormat("EEE, d MMM", Locale(language)).format(Date())
             views.setTextViewText(R.id.date, today)
+            val logo = logo(context)
+            views.setImageViewBitmap(R.id.logo, logo)
+            views.setViewVisibility(R.id.logo, if (logo == null) View.GONE else View.VISIBLE)
             val lines = appointments(context)
             val message = when {
                 lines == null -> when (language) {
@@ -66,15 +72,31 @@ class TodayWidget : AppWidgetProvider() {
             }
             ROWS.forEachIndexed { i, row -> views.show(row, lines?.getOrNull(i) ?: "") }
             views.show(R.id.message, message)
-            val open = Intent(context, MainActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_LAUNCHER)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             views.setOnClickPendingIntent(
                 R.id.widget,
-                PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE),
+                PendingIntent.getActivity(context, 0, openApp(context), PendingIntent.FLAG_IMMUTABLE),
             )
             return views
+        }
+
+        /// Opens the app as its own icon does, where the user left it.
+        fun openApp(context: Context): Intent = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        /// The parlour's logo, which ParlourIcon saves here, or null without one.
+        /// Android refuses a widget with a large picture, so it is made smaller.
+        private fun logo(context: Context): Bitmap? {
+            val path = File(context.filesDir, "parlour_logo.png").path
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, options)
+            val side = maxOf(options.outWidth, options.outHeight)
+            if (side <= 0) return null
+            options.inJustDecodeBounds = false
+            options.inSampleSize = 1
+            while (side / (options.inSampleSize * 2) >= 96) options.inSampleSize *= 2
+            return BitmapFactory.decodeFile(path, options)
         }
 
         /// The code of the language chosen in the app, or English.

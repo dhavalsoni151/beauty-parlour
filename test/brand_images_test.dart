@@ -115,6 +115,8 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Parlour Name'), 'Glow Studio');
     await tester.tap(find.text('Replace Logo'));
     await settleApp(tester);
+    await tester.tap(find.text('Use This Logo'));
+    await settleApp(tester);
     final shown = tester.widget<BrandLogo>(find.byType(BrandLogo)).brand;
     expect([shown.name, shown.logoAsset], ['Glow Studio', null]);
     expect(settings.brand.logo, isNull);
