@@ -87,7 +87,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 ),
                 const SizedBox(height: AppSpace.xs),
                 Text(
-                  'A backup is one file with all your data. Keep it away from this phone, such as '
+                  'A backup is one file with all your data and photos. Keep it away from this phone, such as '
                   'in Google Drive, so nothing is lost if the phone is.',
                   style: context.text.body,
                 ),
@@ -160,7 +160,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       final data = await BackupService().exportAllData();
       final json = const JsonEncoder.withIndent('  ').convert(data);
       final now = DateTime.now();
-      final file = await BackupFiles().write(now, json);
+      final file = await BackupFiles().write(now, json, photos: await PhotoDao().getFiles());
       final fileName = file.uri.pathSegments.last;
 
       // Share file
@@ -189,7 +189,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     try {
       final result = await FilePicker.pickFile(
         type: FileType.custom,
-        allowedExtensions: ['json'],
+        allowedExtensions: BackupFiles.extensions,
       );
       if (result == null || result.path == null) {
         _setStatus('Restore cancelled. No file was selected.');
@@ -223,7 +223,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     try {
       final Object? decoded;
       try {
-        decoded = jsonDecode(await file.readAsString());
+        decoded = jsonDecode(await BackupFiles.readData(file));
       } on FormatException {
         throw const BackupException('This file is not a Beauty Parlour backup.');
       }
@@ -238,6 +238,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             'Could not save a copy of your current data. Check that the phone '
             'has free storage, then try again.');
       }
+      // Before the data, so that it never names pictures that aren't there.
+      await BackupFiles.restorePhotos(file);
       report = await BackupService().importData(
         decoded as Map<String, dynamic>,
         fromSafetyCopy: isUndo,

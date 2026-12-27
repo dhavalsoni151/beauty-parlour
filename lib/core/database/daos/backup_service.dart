@@ -53,6 +53,7 @@ class BackupService {
     'service_products',
     'visit_products',
     'stock_changes',
+    'photos',
   ];
 
   /// Settings that belong to this phone's lock and privacy. They are never
@@ -63,6 +64,7 @@ class BackupService {
     'pin_failed_attempts',
     'pin_locked_until',
     'fingerprint_unlock',
+    'photo_waiting_for',
     'widget_show_names',
   };
 

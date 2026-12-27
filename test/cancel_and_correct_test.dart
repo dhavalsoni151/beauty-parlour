@@ -4,6 +4,7 @@ import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/appointment_models.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/core/providers/appointment_provider.dart';
+import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/providers/visit_provider.dart';
 import 'package:beauty_parlour/core/services/notification_service.dart';
 import 'package:beauty_parlour/features/visits/visit_detail_screen.dart';
@@ -268,6 +269,7 @@ void main() {
       final id = (await tester.runAsync(create))!;
       await tester.pumpWidget(MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SettingsProvider()),
           ChangeNotifierProvider(create: (_) => VisitProvider()),
           ChangeNotifierProvider(
               create: (_) => AppointmentProvider(notifications: _Notifications())),

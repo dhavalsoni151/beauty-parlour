@@ -5,13 +5,16 @@ import '../../core/database/database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/visit_provider.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/visit_models.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/utils/bill_share.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import '../photos/visit_photos.dart';
 
 class VisitDetailScreen extends StatefulWidget {
   final int visitId;
@@ -98,6 +101,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             _buildWriteOffs(),
             const SizedBox(height: AppSpace.m),
           ],
+          if (context.shows(AppFeature.photos)) VisitPhotos(v),
           // Rarely needed, so below everything else.
           if (_canReceive(v))
             TextButton.icon(

@@ -11,6 +11,7 @@ import 'package:beauty_parlour/core/models/waiting_entry.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/theme/brand_colours.dart';
 import 'package:beauty_parlour/core/utils/formatters.dart';
+import 'package:beauty_parlour/core/models/photo.dart';
 import 'package:beauty_parlour/core/models/product.dart';
 import 'package:beauty_parlour/core/models/staff.dart';
 import 'package:beauty_parlour/features/visits/bill_draft.dart';
@@ -114,7 +115,11 @@ Future<void> _addData() async {
     createdDate: billDate,
   ));
   for (final id in [1, long]) {
-    await addBill(customerId: id, total: 1234567, paid: 234567);
+    final visit = await addBill(customerId: id, total: 1234567, paid: 234567);
+    await PhotoDao().giveConsent(id);
+    for (final kind in [PhotoKind.before, PhotoKind.after]) {
+      await PhotoDao().addToVisit(visit, kind, File('assets/images/logo.png'));
+    }
     await addBill(customerId: id, total: 800, paid: 800, date: DateTime.now().toIso8601String());
     await AppointmentDao().insert(Appointment(
         customerId: id,

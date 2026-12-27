@@ -83,6 +83,15 @@ A package bundles services at a special price between a start date and an expiry
 - The list shows each customer's last visit and what they still owe. On the profile, **Receive** next to the balance takes a payment, and asks which bill it is for when several are unpaid.
 - A customer can have one referrer, who can't be themselves. The Customers report lists the top referrers, counting customers added in the chosen period. The app doesn't give a reward.
 
+### Before and after photos
+
+- A bill has a **Photos** card with a **Before** and an **After** side. A photo is taken with the camera or chosen from the phone. The app needs no permission for either, and gets only the chosen picture.
+- The first time, the app asks whether the customer agrees, and keeps the date. Without that nothing can be added.
+- The customer's profile shows the photos of each visit side by side, latest first. Tapping one opens it, to zoom in or delete it.
+- **Delete All Photos** on the profile deletes every photo of the customer and forgets that they agreed.
+- Photos are in the app's private folder, not in the gallery, and are made smaller, to at most 1280 pixels each way. A backup includes them; see [DATABASE.md](DATABASE.md).
+- A cancelled bill keeps its photos, but none can be added. The photos can be hidden in Settings, under Features.
+
 ## Appointments
 
 Statuses are `PENDING` (shown as Booked), `COMPLETED`, `NOT_ATTENDED` (shown as Missed) and `CANCELLED`.
@@ -383,7 +392,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 ## Turning features off
 
-**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, products, staff, coupons, reminders, expenses or cash closing. Everything is shown at first.
+**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, products, staff, coupons, photos, reminders, expenses or cash closing. Everything is shown at first.
 
 - A hidden feature leaves the More menu, the home screen, billing and the reports. Hiding expenses also hides profit, and hiding reminders also hides birthdays.
 - Nothing is deleted. Records still count, old bills still show their package or coupon, and appointment notifications already set still arrive.

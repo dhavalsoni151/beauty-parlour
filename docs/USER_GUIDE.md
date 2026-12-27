@@ -183,6 +183,14 @@ You can choose the same file twice: whatever you already have is left out.
 
 Open a customer and tap the pencil. Under **Beauty Details** you can note allergies, skin type, hair colour formula and preferences. Allergies appear in red when you make a bill for them. **Referred By** records who sent them to you.
 
+## Keep before and after photos
+
+1. Ask the customer whether you may keep photos of them.
+2. Open their bill and tap **Add** under **Before** or **After**. The first time, the app asks whether they agree.
+3. Take the photo, or choose one from the phone.
+
+The customer's page shows them side by side. If a customer changes their mind, tap **Delete All Photos** there. The photos are only in this app, so make backups to keep them safe.
+
 ## Add your contact details to messages
 
 1. In **Settings**, tap **Parlour Details**. Fill in your phone, address, Instagram, website or map link, then tap **Save Details**.

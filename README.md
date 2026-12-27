@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 11.2 (Fingerprint unlock), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Task 8.2 (Before & after photos), followed by 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Task 8.2 (Before and after photos), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 10.4 (Expense bill photos), followed by 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -19,10 +19,10 @@
 * **Platforms:** Android only, version 7 or later: this Flutter version and `local_auth` need it. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 29
+* **Database / Storage:** SQLite through `sqflite`, schema version 30
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
-  * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
+  * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`, `image_picker` (photos), `archive` (backups with photos)
   * Notifications: `flutter_local_notifications`, `timezone`
   * Other: `intl`, `path`, `crypto`, `local_auth` (fingerprint), `cupertino_icons`
   * Tests only: `sqflite_common_ffi`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 178 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (501 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 182 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (510 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -43,6 +43,7 @@ All of these are already built. The prompts are for checking and improving them,
 ##### Feature 1: Customers — built
 * Add, edit and search customers, and see their visits, balances and reminder history.
 * Fill in a new customer from the phone's contacts, and call or WhatsApp a customer from their profile.
+* Keep before and after photos of customers who agree, and compare them on the profile.
 * Keep allergies, skin type, hair colour formula and preferences, and who referred each customer.
 * Birthdays appear in reports. Inactive customers are hidden from searches and reminders, and can be reactivated. Duplicate phone numbers show a warning.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 1 (Customers) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
@@ -123,7 +124,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Several branches, or staff accounts with different permissions
 
 #### 6. Data Models / Schema
-The database has 30 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
+The database has 31 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
 
 Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money is `REAL`, and flags are `0` or `1`.
 
@@ -328,7 +329,7 @@ A task is only ✅ DONE when:
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ✅ DONE | 5/5 tasks |
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/7 tasks |
-| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
+| Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | ✅ DONE | 6/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | ✅ DONE | 5/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
