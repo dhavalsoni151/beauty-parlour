@@ -228,6 +228,13 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 - What was paid for stock isn't added to expenses by itself.
 - A product that is no longer used is switched off, not deleted.
 
+### What a service uses
+
+- **Products Used** in the menu of a service sets which products it uses and how much each time. A product can say how much is in one, such as 500 ml; without that, amounts are parts of a pack, such as 0.1.
+- The cost is the product's price for the parlour, shared out by the amount. Each bill keeps the cost of the day it was saved, so later changes don't touch it.
+- **Sales Less Product Cost** in the Services report shows what each service leaves. It says clearly that rent, salaries, commission and other expenses aren't taken off, and how many bill lines are older than this figure. It is before discounts on the whole bill, and is also in the Excel export.
+- Billing a service doesn't change the stock, as an opened pack lasts for many. **Take Out** records a pack that is used up.
+
 ## Staff
 
 **Staff** in the More menu lists the people who work at the parlour, with an optional phone number and commission. They don't have their own login.

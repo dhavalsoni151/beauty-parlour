@@ -112,6 +112,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/gift_voucher_test.dart` | Gift vouchers: unique codes, full and part use by anyone, and expired or used-up ones refused |
 | `test/bridal_booking_test.dart` | Bridal bookings: agreed price, payments used by the bills once, settling, and the upgrade to version 23 |
 | `test/product_sale_test.dart` | Products on bills: stock follows every change to the bill, and reports keep them apart from services |
+| `test/service_profit_test.dart` | What a service uses, the cost kept on each bill, and the report |
 | `test/staff_test.dart` | Staff on bills and appointments, their report and commission, and overlapping appointments |
 | `test/product_stock_test.dart` | Products: stock from its history, low-stock warnings, and the upgrade to version 24 |
 | `test/advance_test.dart` | Advances for appointments: used on the bill, and settled when the appointment is cancelled |

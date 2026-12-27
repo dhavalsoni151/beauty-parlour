@@ -131,6 +131,10 @@ class VisitService {
   final String? staffName;
   final double? commission;
 
+  /// What the products used for one cost when it was billed. Null on bills older
+  /// than this figure; without it, saving the bill works it out.
+  final double? productCost;
+
   const VisitService({
     this.id,
     required this.visitId,
@@ -150,6 +154,7 @@ class VisitService {
     this.staffId,
     this.staffName,
     this.commission,
+    this.productCost,
   });
 
   factory VisitService.fromMap(Map<String, dynamic> map) {
@@ -172,6 +177,7 @@ class VisitService {
       staffId: map['staff_id'] as int?,
       staffName: map['staff_name'] as String?,
       commission: (map['commission'] as num?)?.toDouble(),
+      productCost: (map['product_cost'] as num?)?.toDouble(),
     );
   }
 
@@ -194,6 +200,7 @@ class VisitService {
       'normal_price_snapshot': normalPriceSnapshot,
       'staff_id': staffId,
       'commission': commission,
+      'product_cost': productCost,
     };
   }
 

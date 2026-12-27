@@ -150,6 +150,21 @@ Future<List<ReportSheet>> loadReportSheets(
               [row['category'], row['service_type'], row['name'], ...figures(row)],
           ],
         ),
+        ReportSheet(
+          'Less product cost',
+          period,
+          ['Service', 'Quantity', 'Sales', 'Product cost', 'Sales less product cost'],
+          [
+            for (final row in await reports.getServiceProfit(start, end))
+              [
+                row['name'],
+                _count(row['quantity']),
+                _money(row['revenue']),
+                _money(row['cost']),
+                _money(row['revenue']) - _money(row['cost']),
+              ],
+          ],
+        ),
       ];
     case ReportKind.customers:
       final summary = await reports.getDashboardStats(start, end);

@@ -1,5 +1,15 @@
 import '../utils/formatters.dart';
 
+/// What the contents of a pack are measured in.
+enum ProductUnit {
+  ml('ml'),
+  g('g'),
+  pieces('pieces');
+
+  const ProductUnit(this.label);
+  final String label;
+}
+
 /// Something the parlour sells or uses, counted in whole packs.
 class Product {
   final int? id;
@@ -12,6 +22,10 @@ class Product {
   /// The app warns when this many or fewer are left. Zero warns when none are.
   final int lowStock;
   final bool isActive;
+
+  /// How much is in one, such as 500 [unit]. Null when only whole packs matter.
+  final double? packSize;
+  final ProductUnit unit;
   final String createdDate;
 
   /// Worked out from its stock changes by the database. It can be below zero
@@ -25,11 +39,20 @@ class Product {
     this.price = 0,
     this.lowStock = 0,
     this.isActive = true,
+    this.packSize,
+    this.unit = ProductUnit.ml,
     required this.createdDate,
     this.stock = 0,
   });
 
   bool get isLow => isActive && stock <= lowStock;
+
+  /// What [amount] of it costs, in [unit]s or, without a pack size, in packs.
+  double costOf(double amount) => cost * amount / (packSize ?? 1);
+
+  /// Such as `20 ml`.
+  String amountLabel(double amount) => '${plainNumber(amount)} '
+      '${packSize != null ? unit.label : amount == 1 ? 'pack' : 'packs'}';
 
   /// Such as `5 left`.
   String get stockLabel => switch (stock) {
@@ -45,6 +68,9 @@ class Product {
         price: (map['price'] as num? ?? 0).toDouble(),
         lowStock: map['low_stock'] as int? ?? 0,
         isActive: (map['is_active'] as int? ?? 1) == 1,
+        packSize: (map['pack_size'] as num?)?.toDouble(),
+        unit: ProductUnit.values.firstWhere((u) => u.name == map['unit'],
+            orElse: () => ProductUnit.ml),
         createdDate: map['created_date'] as String,
         stock: (map['stock'] as num? ?? 0).toInt(),
       );
@@ -56,6 +82,8 @@ class Product {
         'price': price,
         'low_stock': lowStock,
         'is_active': isActive ? 1 : 0,
+        'pack_size': packSize,
+        'unit': packSize == null ? null : unit.name,
         'created_date': createdDate,
       };
 }

@@ -7,19 +7,26 @@ import '../../../shared/widgets/design.dart';
 import '../bill_draft.dart';
 
 /// Lets the user choose something to sell. Null if they went back.
-Future<Product?> showChooseProductSheet(BuildContext context, List<Product> products) =>
+Future<Product?> showChooseProductSheet(
+  BuildContext context,
+  List<Product> products, {
+
+  /// Whether to leave out those that are only used in the parlour.
+  bool forSale = true,
+}) =>
     showAppSheet<Product>(
       context,
       title: 'Add a Product',
       builder: (_) => _ProductList([
         for (final p in products)
-          if (p.isActive && p.price > 0) p,
-      ]),
+          if (p.isActive && (!forSale || p.price > 0)) p,
+      ], showPrice: forSale),
     );
 
 class _ProductList extends StatefulWidget {
   final List<Product> products;
-  const _ProductList(this.products);
+  final bool showPrice;
+  const _ProductList(this.products, {required this.showPrice});
 
   @override
   State<_ProductList> createState() => _ProductListState();
@@ -59,7 +66,9 @@ class _ProductListState extends State<_ProductList> {
                 AppRow(
                   title: p.name,
                   subtitle: p.stockLabel,
-                  trailing: Text(AppFormatters.formatCurrency(p.price), style: context.text.row),
+                  trailing: widget.showPrice
+                      ? Text(AppFormatters.formatCurrency(p.price), style: context.text.row)
+                      : null,
                   onTap: () => Navigator.pop(context, p),
                 ),
             ],

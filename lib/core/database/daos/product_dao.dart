@@ -98,6 +98,44 @@ class ProductDao {
     return changes.reversed.toList();
   }
 
+  /// The products [serviceId] uses, and how much of each.
+  Future<List<({Product product, double amount})>> getUsedBy(int serviceId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT p.*, $_stock AS stock, u.amount
+      FROM service_products u JOIN products p ON p.id = u.product_id
+      WHERE u.service_id = ? ORDER BY p.name COLLATE NOCASE
+    ''', [serviceId]);
+    return [
+      for (final r in rows)
+        (product: Product.fromMap(r), amount: (r['amount'] as num).toDouble()),
+    ];
+  }
+
+  /// Sets how much of a product a service uses. With zero it uses none.
+  Future<void> setUse(int serviceId, int productId, double amount) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      await txn.delete('service_products',
+          where: 'service_id = ? AND product_id = ?', whereArgs: [serviceId, productId]);
+      if (amount > 0) {
+        await txn.insert('service_products',
+            {'service_id': serviceId, 'product_id': productId, 'amount': amount});
+      }
+    });
+  }
+
+  /// What the products for one [serviceId] cost today.
+  static Future<double> costOfService(DatabaseExecutor db, int? serviceId) async {
+    if (serviceId == null) return 0;
+    final rows = await db.rawQuery('''
+      SELECT COALESCE(SUM(p.cost * u.amount / COALESCE(p.pack_size, 1)), 0) AS cost
+      FROM service_products u JOIN products p ON p.id = u.product_id
+      WHERE u.service_id = ?
+    ''', [serviceId]);
+    return (rows.first['cost'] as num).toDouble();
+  }
+
   static Future<List<VisitProduct>> getOnBill(DatabaseExecutor db, int visitId) async {
     final rows = await db.query('visit_products',
         where: 'visit_id = ?', whereArgs: [visitId], orderBy: 'id');

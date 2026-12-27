@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 10.7 (Staff tracking), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Task 10.8 (Profit per service), followed by 9.3, 7.7, 11.2, 8.2, 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Task 10.8 (Profit per service), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 9.3 (Loyalty), followed by 7.7, 11.2, 8.2, 10.4 and 11.5. Then the rest waits for the owner: Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 26
+* **Database / Storage:** SQLite through `sqflite`, schema version 27
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 170 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (473 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 173 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (478 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -84,6 +84,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Keep products with their cost, price and stock, and record every change with a reason.
 * The home screen warns when products are running low.
 * Sell products on a bill, which takes them out of the stock. They are reported apart from services.
+* Set how much of each product a service uses, and see what each service leaves after that cost.
 
 ##### Feature 6c: Staff — built
 * Keep a list of staff with an optional commission, and choose who does each service on a bill or an appointment.
@@ -120,7 +121,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Several branches, or staff accounts with different permissions
 
 #### 6. Data Models / Schema
-The database has 29 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
+The database has 30 tables. This is a summary; relationships and migration steps are in [docs/DATABASE.md](docs/DATABASE.md). Names below are database columns.
 
 Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money is `REAL`, and flags are `0` or `1`.
 
@@ -164,8 +165,9 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * write_offs: id, visit_id, write_off_date, amount, reason, notes, created_date, reversed_date (empty while the write-off applies)
 * **Relationships:** Each belongs to one visit
 
-##### Product (`products`, `stock_changes`, `visit_products`)
-* products: id, name (required), cost, price, low_stock (all default 0), is_active, created_date
+##### Product (`products`, `stock_changes`, `visit_products`, `service_products`)
+* products: id, name (required), cost, price, low_stock (all default 0), pack_size and unit (optional), is_active, created_date
+* service_products: service_id, product_id, amount
 * stock_changes: product_id, type (`opening`, `bought`, `used`, `damaged`, `sold`, `returned`, `counted`), quantity (below zero when it went out), note, change_date
 * visit_products: visit_id, product_id, product_name_snapshot, price, cost, quantity, total
 * **Relationships:** What is left is the sum of a product's stock changes, never stored. A change made by a bill has its visit_id
@@ -325,7 +327,7 @@ A task is only ✅ DONE when:
 | Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/5 tasks |
-| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 7/9 tasks |
+| Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 11 | [App Experience](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/9 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
