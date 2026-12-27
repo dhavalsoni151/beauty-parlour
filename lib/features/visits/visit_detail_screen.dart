@@ -247,6 +247,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                 s.serviceTypeNameSnapshot ?? '',
                 if (s.isPackageItem) 'in the package',
                 if (s.quantity > 1) '×${s.quantity}',
+                if (s.staffName != null) 'by ${s.staffName}',
               ].where((t) => t.isNotEmpty).join(', '),
               s.total,
             ),

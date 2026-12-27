@@ -8,6 +8,7 @@ import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/models/product.dart';
+import '../../core/models/staff.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/category_provider.dart';
@@ -68,6 +69,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   Appointment? _appointment;
   List<int> _recentCustomerIds = const [];
   List<Product> _products = const [];
+  List<Staff> _staff = const [];
   DateTime _visitDate = DateTime.now();
   bool _isSaving = false;
   bool _isSaved = false;
@@ -102,6 +104,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     services.throwIfLoadFailed();
     customers.throwIfLoadFailed();
     _products = await ProductDao().getAll();
+    _staff = await StaffDao().getAll();
 
     if (!_isEditing) {
       _recentCustomerIds = await visits.getRecentCustomerIds();
@@ -487,6 +490,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   customer: customer,
                   visitDate: _visitDate,
                   isSaved: _isSaved,
+                  staff: _staff,
                   onChanged: _onChanged,
                   onDateChanged: (date) {
                     _visitDate = date;

@@ -330,13 +330,13 @@ Understand and grow the business.
   * [x] ✅ DONE 10.6.2: Report product sales
     * *Prompt:* "Show product sales separately from services. Update 10.6.2 status."
 
-* **Task 10.7: Staff tracking** *(Depends on: 3.2, Q10)* — ⬜ TODO
+* **Task 10.7: Staff tracking** *(Depends on: 3.2, Q10)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.7 (subtasks 10.7.1–10.7.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.7.1: Store staff and who did each service
+  * [x] ✅ DONE 10.7.1: Store staff and who did each service
     * *Prompt:* "Add staff with an active flag, and link them to bill lines and appointments. Include a migration and backup support. Update 10.7.1 status."
-  * [ ] ⬜ TODO 10.7.2: Assign staff when booking and billing
+  * [x] ✅ DONE 10.7.2: Assign staff when booking and billing
     * *Prompt:* "Let the user choose staff per service. Keep it optional so existing records still work. Update 10.7.2 status."
-  * [ ] ⬜ TODO 10.7.3: Report by staff member
+  * [x] ✅ DONE 10.7.3: Report by staff member
     * *Prompt:* "Show services and sales per person, with optional commission. Update 10.7.3 status."
 
 * **Task 10.8: Profit per service** *(Depends on: 10.5)* — ⬜ TODO

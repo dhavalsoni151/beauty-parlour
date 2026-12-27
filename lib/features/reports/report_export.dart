@@ -18,7 +18,8 @@ enum ReportKind {
   appointments('Appointments'),
   busyTimes('Busy Times'),
   packages('Packages'),
-  products('Products');
+  products('Products'),
+  staff('Staff');
 
   final String label;
   const ReportKind(this.label);
@@ -30,6 +31,7 @@ enum ReportKind {
     appointments => AppFeature.appointments,
     packages => AppFeature.packages,
     products => AppFeature.products,
+    staff => AppFeature.staff,
     financial || services || customers || busyTimes => null,
   };
 }
@@ -287,6 +289,24 @@ Future<List<ReportSheet>> loadReportSheets(
                 _money(row['revenue']),
                 _money(row['cost']),
                 _money(row['revenue']) - _money(row['cost']),
+              ],
+          ],
+        ),
+      ];
+    case ReportKind.staff:
+      return [
+        ReportSheet(
+          'Staff',
+          period,
+          ['Person', 'Services', 'Visits', 'Sales', 'Commission'],
+          [
+            for (final row in await reports.getStaffSales(start, end))
+              [
+                row['name'] ?? 'No one chosen',
+                _count(row['quantity']),
+                _count(row['visits']),
+                _money(row['revenue']),
+                _money(row['commission']),
               ],
           ],
         ),

@@ -1,3 +1,5 @@
+import 'package:sqflite/sqflite.dart';
+
 import '../app_database.dart';
 import '../../models/appointment_models.dart';
 import '../../models/visit_models.dart';
@@ -8,6 +10,7 @@ import 'coupon_dao.dart';
 import 'db_exceptions.dart';
 import 'prepaid_dao.dart';
 import 'product_dao.dart';
+import 'staff_dao.dart';
 
 /// Money received above the total of a bill.
 typedef BillExtra = ({double amount, PaymentMethod method});
@@ -34,12 +37,7 @@ class VisitDao {
       await CouponDao.verify(txn, visit, sessions: await PrepaidDao.sessionsIn(txn, payments));
       final createdAt = DateTime.now().toIso8601String();
       final visitId = await txn.insert('visits', visit.toMap());
-      for (final s in services) {
-        final map = s.toMap()
-          ..['visit_id'] = visitId
-          ..['created_at'] = s.createdAt ?? createdAt;
-        await txn.insert('visit_services', map);
-      }
+      await _insertServices(txn, visitId, services);
       await ProductDao.saveOnBill(txn, visitId, visit.products);
       for (final p in payments) {
         final map = p.toMap()
@@ -80,6 +78,20 @@ class VisitDao {
       }
       return visitId;
     });
+  }
+
+  static Future<void> _insertServices(
+      DatabaseExecutor db, int visitId, List<VisitService> services) async {
+    final now = DateTime.now().toIso8601String();
+    for (final s in services) {
+      await db.insert('visit_services', {
+        ...s.toMap(),
+        'visit_id': visitId,
+        'created_at': s.createdAt ?? now,
+        if (s.staffId case final id? when s.commission == null)
+          'commission': await StaffDao.commissionOf(db, id),
+      });
+    }
   }
 
   /// The customer's most recent visit that wasn't cancelled, with its services.
@@ -173,13 +185,7 @@ class VisitDao {
         whereArgs: [visit.id],
       );
       await txn.delete('visit_services', where: 'visit_id = ?', whereArgs: [visit.id]);
-      final createdAt = DateTime.now().toIso8601String();
-      for (final s in services) {
-        final map = s.toMap()
-          ..['visit_id'] = visit.id
-          ..['created_at'] = s.createdAt ?? createdAt;
-        await txn.insert('visit_services', map);
-      }
+      await _insertServices(txn, visit.id!, services);
       await ProductDao.saveOnBill(txn, visit.id!, visit.products);
       await PrepaidDao.verifySessionLines(txn, visit.id!);
     });
@@ -301,8 +307,11 @@ class VisitDao {
 
   Future<List<VisitService>> getVisitServices(int visitId) async {
     final db = await AppDatabase.instance.database;
-    final rows = await db.query('visit_services',
-        where: 'visit_id = ?', whereArgs: [visitId], orderBy: 'id ASC');
+    final rows = await db.rawQuery('''
+      SELECT s.*, t.name AS staff_name
+      FROM visit_services s LEFT JOIN staff t ON t.id = s.staff_id
+      WHERE s.visit_id = ? ORDER BY s.id
+    ''', [visitId]);
     return rows.map((r) => VisitService.fromMap(r)).toList();
   }
 

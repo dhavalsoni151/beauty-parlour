@@ -9,6 +9,7 @@ import '../../core/models/appointment_models.dart';
 import '../../core/models/booking.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
+import '../../core/models/staff.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/customer_provider.dart';
@@ -24,6 +25,7 @@ import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/service_picker.dart';
 import '../../shared/widgets/design.dart';
+import '../staff/staff_choice.dart';
 
 class AppointmentFormScreen extends StatefulWidget {
   final int? appointmentId;
@@ -100,6 +102,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   /// Appointments missed, by customer id.
   Map<int, int> _missed = {};
+  List<Staff> _staff = const [];
   bool _isSaving = false;
   Appointment? _existingAppointment;
 
@@ -134,6 +137,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     serviceProvider.throwIfLoadFailed();
 
     _durations = await _serviceDao.getDurations();
+    _staff = await StaffDao().getAll();
     _missed = await appointments.getMissedCounts();
     _customers = List<Customer>.from(customerProvider.allCustomers);
 
@@ -217,6 +221,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               .firstOrNull
               ?.defaultPrice,
           quantity: s.quantity,
+          staffId: s.staffId,
           packageId: s.isPackageItem ? s.packageId : null,
           normalPrice: s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null,
         ));
@@ -389,6 +394,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 isPackageItem: s.isPackageItem,
                 packageId: s.packageId,
                 normalPriceSnapshot: s.normalPrice,
+                staffId: s.staffId,
               ))
           .toList();
 
@@ -396,6 +402,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       final provider = context.read<AppointmentProvider>();
       final toSave = await _withRepeats(appointment, provider);
       if (toSave == null || !mounted) return;
+      for (final a in toSave) {
+        a.services = serviceRows;
+      }
       if (appointment.status == AppointmentStatus.pending) {
         final others = await provider.getOverlapping(toSave);
         if (!mounted || (others.isNotEmpty && !await _confirmOverlap(others))) return;
@@ -411,9 +420,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       }
 
       if (mounted && _shouldConfirm(appointment)) {
-        await sendConfirmation(context, [
-          for (final a in toSave) a..services = serviceRows,
-        ]);
+        await sendConfirmation(context, toSave);
       }
       if (mounted) context.pop(true);
     } catch (e) {
@@ -775,6 +782,14 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 AppCard(divided: true, children: [
                   if (_selectedPackage != null) _buildPackageRow(),
                   for (int i = 0; i < _selectedServices.length; i++) _buildSelectedServiceRow(i),
+                  ...staffRow(
+                    context,
+                    staff: _staff,
+                    services: [
+                      for (final s in _selectedServices) (name: s.serviceName, staffId: s.staffId),
+                    ],
+                    onChanged: (i, id) => setState(() => _selectedServices[i].staffId = id),
+                  ),
                 ]),
                 const SizedBox(height: AppSpace.s),
               ],
@@ -994,6 +1009,7 @@ class _AppointmentServiceEntry {
   final String serviceName;
   double price;
   int quantity;
+  int? staffId;
 
   /// The service's own price, by which an event's agreed price is shared.
   final double usualPrice;
@@ -1015,6 +1031,7 @@ class _AppointmentServiceEntry {
     required this.price,
     double? usualPrice,
     this.quantity = 1,
+    this.staffId,
     this.packageId,
     this.normalPrice,
   }) : usualPrice = usualPrice ?? price;

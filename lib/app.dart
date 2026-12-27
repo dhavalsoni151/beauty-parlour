@@ -48,6 +48,7 @@ import 'features/prepaid/voucher_screen.dart';
 import 'features/products/product_form_screen.dart';
 import 'features/products/product_screen.dart';
 import 'features/products/products_screen.dart';
+import 'features/staff/staff_screen.dart';
 import 'features/reminders/contact_customers_screen.dart';
 import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
@@ -285,6 +286,11 @@ final GoRouter _router = GoRouter(
       path: '/product/:id/edit',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => PageWidth(ProductFormScreen(id: int.parse(s.pathParameters['id']!))),
+    ),
+    GoRoute(
+      path: '/staff',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const PageWidth(StaffScreen()),
     ),
     GoRoute(
       path: '/coupons',

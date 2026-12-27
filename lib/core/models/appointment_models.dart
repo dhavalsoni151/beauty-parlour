@@ -64,6 +64,10 @@ class AppointmentService {
   final int? packageId;
   final double? normalPriceSnapshot;
 
+  /// Who will do it, if chosen.
+  final int? staffId;
+  final String? staffName;
+
   const AppointmentService({
     this.id,
     required this.appointmentId,
@@ -80,6 +84,8 @@ class AppointmentService {
     this.isPackageItem = false,
     this.packageId,
     this.normalPriceSnapshot,
+    this.staffId,
+    this.staffName,
   });
 
   factory AppointmentService.fromMap(Map<String, dynamic> map) {
@@ -99,6 +105,8 @@ class AppointmentService {
       isPackageItem: (map['is_package_item'] as int? ?? 0) == 1,
       packageId: map['package_id'] as int?,
       normalPriceSnapshot: (map['normal_price_snapshot'] as num?)?.toDouble(),
+      staffId: map['staff_id'] as int?,
+      staffName: map['staff_name'] as String?,
     );
   }
 
@@ -119,8 +127,13 @@ class AppointmentService {
       'is_package_item': isPackageItem ? 1 : 0,
       'package_id': packageId,
       'normal_price_snapshot': normalPriceSnapshot,
+      'staff_id': staffId,
     };
   }
+
+  /// Such as `Haircut (Meena)`.
+  String get label =>
+      staffName == null ? serviceNameSnapshot : '$serviceNameSnapshot ($staffName)';
 
   String get pathLabel {
     final parts = <String>[
@@ -166,6 +179,8 @@ class AppointmentService {
       isPackageItem: isPackageItem ?? this.isPackageItem,
       packageId: packageId ?? this.packageId,
       normalPriceSnapshot: normalPriceSnapshot ?? this.normalPriceSnapshot,
+      staffId: staffId,
+      staffName: staffName,
     );
   }
 }
@@ -270,9 +285,18 @@ class Appointment {
     return end > startMinutes ? end : startMinutes + defaultMinutes;
   }
 
+  /// Whether nobody who works on this also works on [other], as far as that
+  /// was chosen.
+  bool _hasOtherStaff(Appointment other) {
+    final all = [...services, ...other.services].map((s) => s.staffId);
+    if (services.isEmpty || other.services.isEmpty || all.contains(null)) return false;
+    return !services.any((s) => other.services.any((o) => o.staffId == s.staffId));
+  }
+
   /// Whether both are on the same day and share some time. One may start the
-  /// moment the other ends.
+  /// moment the other ends. Different people can work at the same time.
   bool overlaps(Appointment other) =>
+      !_hasOtherStaff(other) &&
       appointmentDate == other.appointmentDate &&
       startMinutes < other.endMinutes &&
       other.startMinutes < endMinutes;

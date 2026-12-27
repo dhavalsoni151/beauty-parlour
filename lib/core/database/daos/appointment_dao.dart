@@ -80,7 +80,11 @@ class AppointmentDao {
     if (ids.isEmpty) return;
     final placeholders = List.filled(ids.length, '?').join(',');
     final rows = await db.rawQuery(
-      'SELECT * FROM appointment_services WHERE appointment_id IN ($placeholders) ORDER BY id ASC',
+      '''
+      SELECT s.*, t.name AS staff_name
+      FROM appointment_services s LEFT JOIN staff t ON t.id = s.staff_id
+      WHERE s.appointment_id IN ($placeholders) ORDER BY s.id ASC
+      ''',
       ids,
     );
     final byAppointment = <int, List<AppointmentService>>{};

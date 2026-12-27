@@ -456,7 +456,7 @@ class _AppointmentCard extends StatelessWidget {
                   Text(
                     appointment.services.isEmpty
                         ? appointment.serviceNameSnapshot
-                        : appointment.services.map((s) => s.serviceNameSnapshot).join(', '),
+                        : appointment.services.map((s) => s.label).join(', '),
                     style: context.text.body,
                   ),
                   if ((appointment.customerPhone ?? '').isNotEmpty)

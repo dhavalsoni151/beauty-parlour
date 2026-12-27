@@ -23,6 +23,18 @@ class BillLine {
   final int? packageId;
   final double? normalPrice;
 
+  /// Who did it, if chosen.
+  int? get staffId => _staffId;
+  int? _staffId;
+
+  /// The commission a saved bill agreed with that person.
+  double? _commission;
+  set staffId(int? id) {
+    if (id == _staffId) return;
+    _staffId = id;
+    _commission = null;
+  }
+
   BillLine({
     required this.service,
     required this._price,
@@ -43,6 +55,8 @@ class BillLine {
         serviceTypeName: s.serviceTypeNameSnapshot,
       ),
       quantity = s.quantity,
+      _staffId = s.staffId,
+      _commission = s.commission,
       packageId = s.isPackageItem ? s.packageId : null,
       normalPrice = s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null;
 
@@ -50,6 +64,7 @@ class BillLine {
     : service = Service.fromMap(json['service'] as Map<String, dynamic>),
       _price = (json['price'] as num).toDouble(),
       quantity = json['quantity'] as int,
+      _staffId = json['staff_id'] as int?,
       packageId = json['package_id'] as int?,
       normalPrice = (json['normal_price'] as num?)?.toDouble();
 
@@ -61,6 +76,7 @@ class BillLine {
     },
     'price': _price,
     'quantity': quantity,
+    'staff_id': staffId,
     'package_id': packageId,
     'normal_price': normalPrice,
   };
@@ -87,6 +103,8 @@ class BillLine {
     isPackageItem: isPackageItem,
     packageId: packageId,
     normalPriceSnapshot: normalPrice,
+    staffId: staffId,
+    commission: _commission,
   );
 }
 

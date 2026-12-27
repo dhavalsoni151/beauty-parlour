@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/models/app_feature.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/prepaid.dart';
+import '../../../core/models/staff.dart';
 import '../../../core/models/visit_models.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
@@ -12,6 +13,7 @@ import '../../../shared/widgets/bill_dialogs.dart';
 import '../../../shared/widgets/design.dart';
 import '../../../shared/widgets/upi_payment_code.dart';
 import '../../prepaid/voucher_code_dialog.dart';
+import '../../staff/staff_choice.dart';
 import '../bill_draft.dart';
 import 'discount_sheet.dart';
 import 'services_step.dart';
@@ -22,6 +24,7 @@ class PaymentStep extends StatelessWidget {
   final Customer customer;
   final DateTime visitDate;
   final bool isSaved;
+  final List<Staff> staff;
 
   /// Called after [bill] was changed.
   final VoidCallback onChanged;
@@ -33,6 +36,7 @@ class PaymentStep extends StatelessWidget {
     required this.customer,
     required this.visitDate,
     required this.isSaved,
+    this.staff = const [],
     required this.onChanged,
     required this.onDateChanged,
   });
@@ -274,6 +278,17 @@ class PaymentStep extends StatelessWidget {
                     visitDate: visitDate,
                     onChanged: onChanged,
                   ),
+          ),
+        if (bill.lines.isNotEmpty)
+          ...staffRow(
+            context,
+            staff: staff,
+            isEnabled: !isSaved,
+            services: [for (final l in bill.lines) (name: l.service.name, staffId: l.staffId)],
+            onChanged: (i, id) {
+              bill.lines[i].staffId = id;
+              onChanged();
+            },
           ),
         AppRow(
           title: 'Visit date',

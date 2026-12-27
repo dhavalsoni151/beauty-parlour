@@ -21,6 +21,7 @@ import 'packages_tab.dart';
 import 'products_tab.dart';
 import 'report_export.dart';
 import 'services_tab.dart';
+import 'staff_tab.dart';
 
 /// All figures on this screen come from SQL aggregation in [ReportDao]
 /// (COUNT/SUM/GROUP BY) — rows are never loaded into Dart and summed by hand.
@@ -64,6 +65,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   Map<int, int> _bookingsByHour = {};
   List<Map<String, dynamic>> _packageSales = [];
   List<Map<String, dynamic>> _productSales = [];
+  List<Map<String, dynamic>> _staffSales = [];
   List<Map<String, dynamic>> _packageUsage = [];
   Map<String, dynamic> _packageDiscountSummary = {};
   Map<String, List<Package>> _packageExpiry = {};
@@ -127,6 +129,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     _appointmentStats = await appointments.getAppointmentStats(_currentRange);
     _visitsByWeekday = await _reportDao.getVisitsByWeekday(_startDate, _endDate);
     _bookingsByHour = await _reportDao.getAppointmentsByHour(_startDate, _endDate);
+    _staffSales = await _reportDao.getStaffSales(_startDate, _endDate);
     _productSales = await _reportDao.getProductSales(_startDate, _endDate);
     _packageSales = await _packageDao.getPackageSalesReport(
       startDate: _startDate,
@@ -266,6 +269,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       showHours: context.shows(AppFeature.appointments),
       range: _currentRange,
     ),
+    ReportKind.staff => StaffTab(sales: _staffSales),
     ReportKind.products => ProductsTab(sales: _productSales),
     ReportKind.packages => PackagesTab(
       sales: _packageSales,

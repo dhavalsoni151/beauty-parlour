@@ -123,6 +123,13 @@ To sell one, tap **Product** while making a bill. It is taken out of the stock w
 
 If the number in the app is wrong, count what is on the shelf and tap **Count Again**. The home screen tells you when something is running low.
 
+## Record who did each service
+
+1. Tap **More**, **Staff**, then **Add Person**. Enter a commission if you pay one.
+2. While making a bill, tap **Staff** on the Payment step and choose who did each service. You can also do this when booking an appointment.
+
+**Reports**, **Staff** shows what each person did and their commission. If you never add staff, the app never asks.
+
 ## Close the day
 
 1. Tap **More**, then **Cash Closing**.
