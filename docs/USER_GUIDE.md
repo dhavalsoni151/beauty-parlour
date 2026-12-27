@@ -85,6 +85,16 @@ The money counts as collected on the day you receive it, not again when it pays 
 
 **Start the Bill** takes it off by itself. If the appointment is cancelled or missed, the app asks whether to keep the money as credit, give it back or keep it. To decide later, close the question and tap **Settle** on the appointment when you are ready.
 
+## Sell several sessions in advance
+
+1. Open the customer, tap the three dots and **Sell Prepaid Package**.
+2. Choose the service, the number of sessions and the price for all of them.
+3. Enter what is paid now. The rest can be paid later, but only sessions that are paid for can be used.
+
+When you add that service to the customer's next bill, one session is taken off by itself. To charge the usual price instead, switch the session off under **Paid earlier**.
+
+**More > Prepaid** lists all packages and shows which expire soon. Open one to receive the rest of the money, change its last day, or end it and give money back.
+
 ## Close the day
 
 1. Tap **More**, then **Cash Closing**.

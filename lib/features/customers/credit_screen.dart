@@ -43,13 +43,8 @@ class _CreditScreenState extends State<CreditScreen> with LoadsData {
     _history = _credit == null ? const [] : await _dao.getHistory(_credit!.id!);
   }
 
-  Future<void> _change(Future<void> Function() save, String done) async {
-    final messenger = ScaffoldMessenger.of(context);
-    if (!await trySave(context, save)) return;
-    feelSaved();
-    messenger.say(done);
-    if (mounted) await loadData(_load);
-  }
+  Future<void> _change(Future<void> Function() save, String done) =>
+      saveAndReload(save, done, _load);
 
   Future<void> _add() async {
     final money = await askMoney(

@@ -59,9 +59,11 @@ class CouponDao {
   /// transaction. Throws [BillException] if it can't be used.
   ///
   /// A bill that already has the coupon keeps it after it expires or is used
-  /// up; only the minimum bill still applies.
-  static Future<void> verify(DatabaseExecutor db, Visit visit) async {
+  /// up; only the minimum bill still applies. It applies to what isn't paid with
+  /// package [sessions].
+  static Future<void> verify(DatabaseExecutor db, Visit visit, {double sessions = 0}) async {
     if (visit.couponId == null) return;
+    final subtotal = visit.subtotal - sessions;
     final rows = await db.rawQuery('$_select WHERE c.id = ?', [visit.couponId]);
     if (rows.isEmpty) {
       throw BillException('Coupon ${visit.couponCode} no longer exists. Please remove it.');
@@ -74,12 +76,12 @@ class CouponDao {
                 whereArgs: [visit.id, visit.couponId]))
             .isNotEmpty;
     final problem = kept
-        ? coupon.minBillProblem(visit.subtotal)
-        : coupon.problemFor(date: visit.visitDate, subtotal: visit.subtotal);
+        ? coupon.minBillProblem(subtotal)
+        : coupon.problemFor(date: visit.visitDate, subtotal: subtotal);
     if (problem != null) throw BillException(problem);
     if (!kept &&
         (visit.discountType != coupon.type ||
-            visit.discountValue != limitDiscountValue(coupon.type, coupon.value, visit.subtotal))) {
+            visit.discountValue != limitDiscountValue(coupon.type, coupon.value, subtotal))) {
       throw BillException('Coupon ${coupon.code} was changed. Please remove it and apply it again.');
     }
   }

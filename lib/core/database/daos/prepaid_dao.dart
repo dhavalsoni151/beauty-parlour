@@ -14,14 +14,18 @@ import 'db_exceptions.dart';
 /// a `prepaid_id`, which reports of collected money leave out. So cancelling
 /// that bill or payment gives the money back to the customer by itself.
 class PrepaidDao {
-  /// What is left of the prepaid row [x], and how many bills it paid.
+  /// What is left of the prepaid row [x], what it paid, and whether it was ended.
   static String _figures(String x) => '''
     (SELECT COALESCE(SUM(e.amount), 0) FROM prepaid_entries e
       WHERE e.prepaid_id = $x.id AND e.cancelled_date IS NULL)
     - (SELECT COALESCE(SUM(p.amount), 0) FROM payments p JOIN visits v ON v.id = p.visit_id
       WHERE p.prepaid_id = $x.id AND p.cancelled_date IS NULL AND ${notCancelled('v')}) AS balance,
     (SELECT COUNT(*) FROM payments p JOIN visits v ON v.id = p.visit_id
-      WHERE p.prepaid_id = $x.id AND p.cancelled_date IS NULL AND ${notCancelled('v')}) AS uses
+      WHERE p.prepaid_id = $x.id AND p.cancelled_date IS NULL AND ${notCancelled('v')}) AS uses,
+    (SELECT COALESCE(SUM(p.amount), 0) FROM payments p JOIN visits v ON v.id = p.visit_id
+      WHERE p.prepaid_id = $x.id AND p.cancelled_date IS NULL AND ${notCancelled('v')}) AS used,
+    (SELECT COUNT(*) FROM prepaid_entries e WHERE e.prepaid_id = $x.id
+      AND e.type = 'ENDED' AND e.cancelled_date IS NULL) AS is_ended
   ''';
 
   static Future<List<Prepaid>> _find(DatabaseExecutor db, String where, List<Object?> args) async {
@@ -57,6 +61,127 @@ class PrepaidDao {
     return [for (final p in all) if (p.balance > BillState.tolerance) p];
   }
 
+  // ── Packages ─────────────────────────────────────────────────────────────
+
+  /// Sells several sessions of one service and records what is [paid] now,
+  /// which can be less than the price. Returns the package's id.
+  Future<int> sellPackage({
+    required int customerId,
+    required int serviceId,
+    required String serviceName,
+    required int sessions,
+    required double price,
+    required String expiryDate,
+    double paid = 0,
+    PaymentMethod method = PaymentMethod.cash,
+    String? note,
+  }) async {
+    if (sessions < 1 || !price.isFinite || price < sessions) {
+      throw const BillException('A package needs at least one session, each worth ₹1 or more.');
+    }
+    final db = await AppDatabase.instance.database;
+    return db.transaction((txn) async {
+      final id = await txn.insert(
+          'prepaid',
+          Prepaid(
+            kind: PrepaidKind.package,
+            customerId: customerId,
+            serviceId: serviceId,
+            serviceName: serviceName,
+            sessions: sessions,
+            price: price,
+            expiryDate: expiryDate,
+            createdDate: DateTime.now().toIso8601String(),
+          ).toMap());
+      if (paid != 0) await _payPackage(txn, id, paid, method, note);
+      return id;
+    });
+  }
+
+  /// Receives more of a package's price.
+  Future<void> payPackage(int id, double amount, PaymentMethod method, {String? note}) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) => _payPackage(txn, id, amount, method, note));
+  }
+
+  static Future<void> _payPackage(
+      Transaction txn, int id, double amount, PaymentMethod method, String? note) async {
+    _checkAmount(amount);
+    final unpaid = (await _get(txn, id)).unpaid;
+    if (amount > unpaid + BillState.tolerance) {
+      throw BillException(unpaid < BillState.tolerance
+          ? 'Nothing is left to pay for this package.'
+          : 'Only ${AppFormatters.formatCurrency(unpaid)} is left to pay for this package.');
+    }
+    await record(txn, id, PrepaidEntryType.received, amount, method: method, note: note);
+  }
+
+  Future<void> setExpiry(int id, String expiryDate) async {
+    final db = await AppDatabase.instance.database;
+    await db.update('prepaid', {'expiry_date': expiryDate}, where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Ends a package, even an expired one. [giveBack] of what is left is returned
+  /// to the customer, and the parlour keeps the rest.
+  Future<void> endPackage(int id, double giveBack, PaymentMethod method, String reason) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      final package = await _get(txn, id);
+      if (package.kind != PrepaidKind.package ||
+          (package.isEnded && package.balance <= BillState.tolerance)) {
+        throw const BillException('This package was already ended.');
+      }
+      if (giveBack != 0) {
+        _checkAmount(giveBack);
+        await record(txn, id, PrepaidEntryType.refunded, -giveBack, method: method, note: reason);
+        await _checkBalance(txn, id);
+      }
+      await record(txn, id, PrepaidEntryType.ended, giveBack - package.balance, note: reason);
+    });
+  }
+
+  /// Packages with something left, the first to expire first. That includes
+  /// expired ones, which can be extended or ended.
+  Future<List<Prepaid>> getOpenPackages({int? customerId}) async {
+    final db = await AppDatabase.instance.database;
+    final all = await _find(db, "x.kind = 'PACKAGE' AND (?1 IS NULL OR x.customer_id = ?1)",
+        [customerId]);
+    return [
+      for (final p in all)
+        if (p.sessionsLeft > 0 || p.balance > BillState.tolerance) p,
+    ]..sort((a, b) => a.expiryDate!.compareTo(b.expiryDate!));
+  }
+
+  /// The last package sold for a service, to suggest the same again.
+  Future<Prepaid?> getLastPackage(int serviceId) async {
+    final db = await AppDatabase.instance.database;
+    return (await _find(db, "x.kind = 'PACKAGE' AND x.service_id = ?", [serviceId])).lastOrNull;
+  }
+
+  /// How much of [payments] is package sessions. No discount applies to those.
+  static Future<double> sessionsIn(DatabaseExecutor db, List<Payment> payments) async {
+    var total = 0.0;
+    for (final p in payments) {
+      if (p.prepaidId case final id? when !p.isCancelled) {
+        if ((await _get(db, id)).kind == PrepaidKind.package) total += p.amount;
+      }
+    }
+    return total;
+  }
+
+  /// Throws when a bill has a payment with a session but not that service.
+  static Future<void> verifySessionLines(Transaction txn, int visitId) async {
+    final missing = await txn.rawQuery('''
+      SELECT x.service_name FROM payments p JOIN prepaid x ON x.id = p.prepaid_id
+      WHERE p.visit_id = ? AND p.cancelled_date IS NULL AND x.kind = 'PACKAGE'
+        AND NOT EXISTS (SELECT 1 FROM visit_services s WHERE s.visit_id = p.visit_id
+          AND s.service_id = x.service_id AND s.total >= p.amount - ${BillState.tolerance})
+    ''', [visitId]);
+    if (missing.isEmpty) return;
+    throw BillException('${missing.first['service_name']} was paid with a package session. '
+        'Cancel that payment before changing it.');
+  }
+
   /// What is left of the advance for the appointment [a], an alias in a query.
   static String advanceFor(String a) => '''
     COALESCE((SELECT balance FROM (SELECT ${_figures('x')} FROM prepaid x
@@ -90,6 +215,7 @@ class PrepaidDao {
       for (final e in entries)
         PrepaidLine(
           entryId: e['id'] as int,
+          type: PrepaidEntryType.values.firstWhere((t) => t.dbValue == e['type']),
           date: e['entry_date'] as String,
           amount: (e['amount'] as num).toDouble(),
           label: PrepaidEntryType.values.firstWhere((t) => t.dbValue == e['type']).label,
@@ -229,11 +355,27 @@ class PrepaidDao {
   }
 
   /// Call it after saving payments made with prepaid money. Throws, so that
-  /// nothing is saved, when that isn't allowed.
-  static Future<void> verifyUse(Transaction txn, int id, int customerId) async {
+  /// nothing is saved, when that isn't allowed. [amount] was paid on [date].
+  static Future<void> verifyUse(Transaction txn, int id, int customerId,
+      {required double amount, required String date}) async {
     final prepaid = await _get(txn, id);
     if (prepaid.kind != PrepaidKind.voucher && prepaid.customerId != customerId) {
       throw const BillException('This prepaid money belongs to another customer.');
+    }
+    if (prepaid.kind == PrepaidKind.package) {
+      // As it was before this payment.
+      final before = Prepaid.fromMap({
+        ...prepaid.toMap(),
+        'balance': prepaid.balance + amount,
+        'uses': prepaid.uses - 1,
+        'used': prepaid.used - amount,
+        'is_ended': prepaid.isEnded ? 1 : 0,
+      });
+      final problem = before.sessionProblem(date);
+      if (problem != null) throw BillException('${prepaid.serviceName}: $problem');
+      if ((amount - before.sessionValue).abs() > BillState.tolerance) {
+        throw const BillException('The package was changed. Please choose its session again.');
+      }
     }
     await _checkBalance(txn, id);
   }

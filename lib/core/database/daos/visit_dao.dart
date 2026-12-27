@@ -29,7 +29,7 @@ class VisitDao {
   }) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
-      await CouponDao.verify(txn, visit);
+      await CouponDao.verify(txn, visit, sessions: await PrepaidDao.sessionsIn(txn, payments));
       final createdAt = DateTime.now().toIso8601String();
       final visitId = await txn.insert('visits', visit.toMap());
       for (final s in services) {
@@ -44,9 +44,13 @@ class VisitDao {
           ..['created_date'] = createdAt;
         await txn.insert('payments', map);
       }
-      for (final id in {for (final p in payments) ?p.prepaidId}) {
-        await PrepaidDao.verifyUse(txn, id, visit.customerId);
+      for (final p in payments) {
+        if (p.prepaidId case final id?) {
+          await PrepaidDao.verifyUse(txn, id, visit.customerId,
+              amount: p.amount, date: visit.visitDate);
+        }
       }
+      await PrepaidDao.verifySessionLines(txn, visitId);
       if (extra != null) {
         await PrepaidDao.addCreditIn(txn, visit.customerId, extra.amount, extra.method,
             visitId: visitId, note: 'Extra from bill #$visitId');
@@ -128,7 +132,9 @@ class VisitDao {
     await db.transaction((txn) async {
       final bill = await BillState.read(txn, visit.id!);
       if (bill.isWrittenOff) throw const BillException(writtenOffMessage);
-      await CouponDao.verify(txn, visit);
+      final payments = await txn.query('payments', where: 'visit_id = ?', whereArgs: [visit.id]);
+      await CouponDao.verify(txn, visit,
+          sessions: await PrepaidDao.sessionsIn(txn, payments.map(Payment.fromMap).toList()));
       final others = await txn.rawQuery('''
         SELECT 1 FROM visits v WHERE v.id = ?1 AND v.customer_id != ?2 AND (
           EXISTS (SELECT 1 FROM payments p WHERE p.visit_id = v.id
@@ -167,6 +173,7 @@ class VisitDao {
           ..['created_at'] = s.createdAt ?? createdAt;
         await txn.insert('visit_services', map);
       }
+      await PrepaidDao.verifySessionLines(txn, visit.id!);
     });
   }
 
@@ -292,7 +299,7 @@ class VisitDao {
   Future<List<Payment>> getPaymentsForVisit(int visitId) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
-      SELECT p.*, x.kind AS prepaid_kind
+      SELECT p.*, x.kind AS prepaid_kind, x.service_id AS prepaid_service_id
       FROM payments p LEFT JOIN prepaid x ON x.id = p.prepaid_id
       WHERE p.visit_id = ? ORDER BY p.payment_date, p.id
     ''', [visitId]);

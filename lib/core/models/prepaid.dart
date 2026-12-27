@@ -1,3 +1,4 @@
+import '../utils/formatters.dart';
 import 'visit_models.dart';
 
 /// Money received before the service it pays for.
@@ -49,9 +50,14 @@ class Prepaid {
   final String? expiryDate;
   final String createdDate;
 
-  /// Worked out by the database: what is left, and how many bills it paid.
+  /// Worked out by the database: what is left, how many bills it paid, and how
+  /// much of them.
   final double balance;
   final int uses;
+  final double used;
+
+  /// A package that was ended early. No more sessions can be used.
+  final bool isEnded;
   final String? customerName;
 
   const Prepaid({
@@ -69,6 +75,8 @@ class Prepaid {
     required this.createdDate,
     this.balance = 0,
     this.uses = 0,
+    this.used = 0,
+    this.isEnded = false,
     this.customerName,
   });
 
@@ -87,8 +95,48 @@ class Prepaid {
         createdDate: map['created_date'] as String,
         balance: (map['balance'] as num? ?? 0).toDouble(),
         uses: map['uses'] as int? ?? 0,
+        used: (map['used'] as num? ?? 0).toDouble(),
+        isEnded: (map['is_ended'] as int? ?? 0) > 0,
         customerName: map['customer_name'] as String?,
       );
+
+  // ── Packages ─────────────────────────────────────────────────────────────
+
+  /// Given and not used yet, whether or not they are paid for.
+  int get sessionsLeft => isEnded ? 0 : ((sessions ?? 0) - uses).clamp(0, sessions ?? 0);
+
+  /// What is still to be paid for a package. It isn't a debt: only sessions that
+  /// are paid for can be used.
+  double get unpaid => isEnded ? 0 : ((price ?? 0) - used - balance).clamp(0, double.infinity);
+
+  /// What the next session puts on the bill. The last one takes what is left of
+  /// the price, so that all of them together come to exactly that.
+  double get sessionValue => switch (sessionsLeft) {
+        0 => 0,
+        1 => price! - used,
+        _ => (price! / sessions!).floorToDouble(),
+      };
+
+  bool isExpiredOn(String date) =>
+      expiryDate != null && date.substring(0, 10).compareTo(expiryDate!) > 0;
+
+  /// Such as `3 of 5 sessions left`.
+  String get sessionsLabel =>
+      isEnded ? 'Ended' : '$sessionsLeft of $sessions ${sessions == 1 ? 'session' : 'sessions'} left';
+
+  /// Why the next session can't be used on [date], or null when it can.
+  String? sessionProblem(String date) {
+    if (isEnded) return 'This package was ended.';
+    if (sessionsLeft == 0) return 'All sessions are used.';
+    if (isExpiredOn(date)) {
+      return 'It expired on ${AppFormatters.formatDate(DateTime.parse(expiryDate!))}.';
+    }
+    final missing = sessionValue - balance;
+    if (missing >= 0.01) {
+      return '${AppFormatters.formatCurrency(missing)} more must be paid for the next session.';
+    }
+    return null;
+  }
 
   Map<String, dynamic> toMap() => {
         if (id != null) 'id': id,
@@ -116,7 +164,11 @@ enum PrepaidEntryType {
   moved('Moved'),
 
   /// Not given back after a cancelled appointment.
-  kept('Kept by the parlour');
+  kept('Kept by the parlour'),
+
+  /// A package ended before all of it was used. The amount is what was neither
+  /// used nor given back.
+  ended('Ended');
 
   const PrepaidEntryType(this.label);
   final String label;
@@ -127,6 +179,7 @@ enum PrepaidEntryType {
 class PrepaidLine {
   /// Null for a bill.
   final int? entryId;
+  final PrepaidEntryType? type;
   final String date;
 
   /// Above zero when it was added.
@@ -139,6 +192,7 @@ class PrepaidLine {
 
   const PrepaidLine({
     this.entryId,
+    this.type,
     required this.date,
     required this.amount,
     required this.label,
@@ -149,4 +203,11 @@ class PrepaidLine {
   });
 
   bool get isCancelled => cancelReason != null;
+
+  /// What a bill added goes with that bill, and moved money has two sides.
+  bool get canCancel =>
+      !isCancelled &&
+      entryId != null &&
+      visitId == null &&
+      (method != null || type == PrepaidEntryType.ended);
 }

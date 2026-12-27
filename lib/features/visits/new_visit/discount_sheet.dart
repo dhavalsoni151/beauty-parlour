@@ -43,7 +43,7 @@ class _DiscountFormState extends State<_DiscountForm> {
     final coupon = await showApplyCouponDialog(
       context,
       date: widget.visitDate,
-      subtotal: widget.bill.subtotal,
+      subtotal: widget.bill.discountable,
     );
     if (coupon == null || !mounted) return;
     _change(() => widget.bill.applyCoupon(coupon));
@@ -71,14 +71,17 @@ class _DiscountFormState extends State<_DiscountForm> {
           label: 'Discount',
           isPercent: isPercent,
           amount: bill.discountValue,
-          max: isPercent ? 100 : bill.subtotal,
+          max: isPercent ? 100 : bill.discountable,
           limitMessage:
-              'The services come to ${AppFormatters.formatCurrency(bill.subtotal)}, '
+              'The services come to ${AppFormatters.formatCurrency(bill.discountable)}, '
               'so the discount can\'t be more.',
           onChanged: (value) => _change(() => bill.setDiscount(value)),
         ),
         const SizedBox(height: AppSpace.m),
         ValueRow('Services', AppFormatters.formatCurrency(bill.subtotal)),
+        if (bill.discountable < bill.subtotal)
+          ValueRow('Of which package sessions',
+              AppFormatters.formatCurrency(bill.subtotal - bill.discountable)),
         ValueRow(
           'Discount',
           '- ${AppFormatters.formatCurrency(bill.discountAmount)}',
