@@ -215,6 +215,16 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 - **PDF bill**: the parlour's name, logo, address and phone from Settings, the bill lines, discount, payments, write-off and balance. Cancelled payments are left out. It is not a tax invoice.
 - The PDF's font covers English and other Latin letters and ₹. Other scripts, such as Hindi, and emoji appear as boxes.
 
+## Products
+
+**Products** in the More menu keeps what the parlour sells and uses, counted in whole packs.
+
+- A product has a name, what the parlour pays, what a customer pays, and the number at which the app warns. A product without a price for customers is only used in the parlour. Two products can't have the same name.
+- Stock changes only by adding, taking out or counting again, and each change is kept with its date and note. Taking out asks whether it was used, or damaged or expired, and can't be more than is left. A wrong entry is put right with **Count Again**, which needs a reason.
+- A product is running low when as many as its warning number, or fewer, are left. The home screen shows how many are, once there is a product.
+- What was paid for stock isn't added to expenses by itself.
+- A product that is no longer used is switched off, not deleted.
+
 ## Cash closing
 
 **More → Cash Closing** checks the cash in the drawer against the records of a day. Today or any earlier day can be closed.
@@ -332,7 +342,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 ## Turning features off
 
-**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, coupons, reminders, expenses or cash closing. Everything is shown at first.
+**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, products, coupons, reminders, expenses or cash closing. Everything is shown at first.
 
 - A hidden feature leaves the More menu, the home screen, billing and the reports. Hiding expenses also hides profit, and hiding reminders also hides birthdays.
 - Nothing is deleted. Records still count, old bills still show their package or coupon, and appointment notifications already set still arrive.

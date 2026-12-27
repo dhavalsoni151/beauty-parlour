@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **23**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **24**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -25,6 +25,7 @@ erDiagram
     customers |o--o{ prepaid : "pays early"
     prepaid ||--o{ prepaid_entries : lists
     prepaid |o--o{ payments : "used by"
+    products ||--o{ stock_changes : lists
     expense_categories ||--o{ expenses : groups
     expense_categories ||--o{ recurring_expenses : groups
 ```
@@ -47,6 +48,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `visit_services` | Bill lines |
 | `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
 | `prepaid`, `prepaid_entries` | Money received before the service. `prepaid` is one sum, such as a customer's credit, and `prepaid_entries` is every addition (above zero) and removal (below zero). An entry with a `payment_method` is money that changed hands. What is left is never stored: it is the entries that aren't cancelled, less the payments with this `prepaid_id` on bills that aren't cancelled |
+| `products`, `stock_changes` | What the parlour sells and uses. `stock_changes` is every pack that came in (above zero) or went out (below zero). What is left is never stored: it is their sum |
 | `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals. So must a payment with a `cancelled_date` |
 | `expense_categories`, `expenses` | Spending |
 | `recurring_expenses` | Expenses that come back. `next_date` is the first date not yet added or skipped, and `start_date` keeps the day of the month |
@@ -58,6 +60,7 @@ Things to know:
 
 - Dates are ISO 8601 text. `visit_date` includes a time; `appointment_date` and package dates are `yyyy-MM-dd`.
 - Booleans are stored as `0` or `1`. Money is stored as `REAL`.
+- The oldest supported phones have SQLite 3.8, so queries can't use window functions or `ON CONFLICT DO UPDATE`.
 - `*_snapshot` columns keep names as they were when billed.
 - A query that counts or adds up visits must leave out cancelled ones. Use `notCancelled` from `bill_state.dart`.
 - `visits.total_paid` and `pending_amount` are stored copies, so they must be updated along with `payments`.
@@ -93,14 +96,15 @@ Things to know:
 | 21 | The logo and payment QR image (`images`), as base64 text |
 | 22 | Money received before the service (`prepaid`, `prepaid_entries`, `payments.prepaid_id`) |
 | 23 | Bridal bookings (`bookings`, `booking_id` and `event_name` on `appointments`, `prepaid.booking_id`) |
+| 24 | Products and their stock (`products`, `stock_changes`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV24`, calling `_createTablesV23` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 24`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV25`, calling `_createTablesV24` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 25`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.

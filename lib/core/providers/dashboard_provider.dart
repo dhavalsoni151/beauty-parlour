@@ -14,6 +14,8 @@ class DashboardProvider extends ChangeNotifier with LoadState {
   int _birthdayCount = 0;
   int _monthlyCount = 0;
   int _toContact = 0;
+  int _products = 0;
+  int _lowProducts = 0;
 
   Map<String, dynamic> get todayStats => _todayStats;
   bool get hasLoaded => _todayStats.isNotEmpty;
@@ -34,6 +36,10 @@ class DashboardProvider extends ChangeNotifier with LoadState {
   /// The customers in the three counts above, each counted once.
   int get toContact => _toContact;
 
+  /// Products in use, and those running low.
+  int get products => _products;
+  int get lowProducts => _lowProducts;
+
   Future<void> loadDashboard() => load('dashboard', _fetch);
 
   Future<void> _fetch() async {
@@ -52,6 +58,9 @@ class DashboardProvider extends ChangeNotifier with LoadState {
       await reminders.lastSent(ReminderType.birthday),
       now: DateTime.now(),
     );
+    final products = await ProductDao().getCounts();
+    _products = products.all;
+    _lowProducts = products.low;
     _pendingBills = bills;
     _pendingTotal = owed;
     _dueCount = due.length;

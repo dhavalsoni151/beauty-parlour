@@ -45,6 +45,9 @@ import 'features/prepaid/prepaid_screen.dart';
 import 'features/prepaid/sell_package_screen.dart';
 import 'features/prepaid/sell_voucher_screen.dart';
 import 'features/prepaid/voucher_screen.dart';
+import 'features/products/product_form_screen.dart';
+import 'features/products/product_screen.dart';
+import 'features/products/products_screen.dart';
 import 'features/reminders/contact_customers_screen.dart';
 import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
@@ -262,6 +265,26 @@ final GoRouter _router = GoRouter(
       path: '/campaigns',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PageWidth(CampaignsScreen()),
+    ),
+    GoRoute(
+      path: '/products',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const PageWidth(ProductsScreen()),
+    ),
+    GoRoute(
+      path: '/product/new',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const PageWidth(ProductFormScreen()),
+    ),
+    GoRoute(
+      path: '/product/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(ProductScreen(id: int.parse(s.pathParameters['id']!))),
+    ),
+    GoRoute(
+      path: '/product/:id/edit',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(ProductFormScreen(id: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/coupons',

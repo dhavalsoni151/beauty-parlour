@@ -5,6 +5,7 @@ enum AppFeature {
   bridal('Bridal Bookings', 'One booking with several events, such as a wedding'),
   packages('Packages', 'Sets of services at one price'),
   prepaid('Prepaid', 'Packages of sessions and gift vouchers, paid in advance'),
+  products('Products', 'What you sell and use, and how much is left'),
   coupons('Coupons', 'Discount codes for bills'),
   reminders('Reminders', 'Come-back reminders, birthdays and festival messages'),
   expenses('Expenses', 'Spending, recurring expenses and profit'),

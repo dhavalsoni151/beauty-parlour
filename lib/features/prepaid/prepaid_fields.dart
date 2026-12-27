@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -54,44 +53,5 @@ class MethodChips extends StatelessWidget {
             ChoiceChip(
                 label: Text(m.label), selected: m == method, onSelected: (_) => onChanged(m)),
         ],
-      );
-}
-
-/// Such as for a price or a number of sessions.
-class WholeNumberField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final String? helper;
-  final bool isMoney;
-  final int maxLength;
-  final FormFieldValidator<String> validator;
-  final ValueChanged<String> onChanged;
-  const WholeNumberField({
-    super.key,
-    required this.controller,
-    required this.label,
-    this.helper,
-    this.isMoney = false,
-    this.maxLength = 7,
-    required this.validator,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) => TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(maxLength),
-        ],
-        decoration: InputDecoration(
-          labelText: label,
-          helperText: helper,
-          helperMaxLines: 3,
-          prefixText: isMoney ? '₹ ' : null,
-        ),
-        validator: validator,
-        onChanged: onChanged,
       );
 }

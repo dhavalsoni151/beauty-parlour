@@ -11,6 +11,7 @@ import 'package:beauty_parlour/core/models/waiting_entry.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/theme/brand_colours.dart';
 import 'package:beauty_parlour/core/utils/formatters.dart';
+import 'package:beauty_parlour/core/models/product.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -62,6 +63,10 @@ const _screens = [
   '/package/new',
   '/package/1/edit',
   '/coupons',
+  '/products',
+  '/product/new',
+  '/product/1',
+  '/product/1/edit',
   '/expenses',
   '/expense/new',
   '/recurring-expenses',
@@ -161,6 +166,15 @@ Future<void> _addData() async {
       expiryDate: '2099-01-01',
       method: PaymentMethod.bankTransfer,
       buyer: 'Venkatanarasimharajuvaripeta Lakshmi Subramaniam');
+  for (final (name, stock) in [
+    ('Permanent hair colour without ammonia, dark brown, 200 ml', 12345),
+    ('Shampoo', 1),
+  ]) {
+    await ProductDao().save(
+        Product(name: name, cost: 12345, price: 54321, lowStock: 2, createdDate: billDate),
+        openingStock: stock);
+  }
+  await ProductDao().changeStock(1, StockChangeType.damaged, -2, note: 'Broken on the way here');
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
   await ExpenseDao().insert(Expense(

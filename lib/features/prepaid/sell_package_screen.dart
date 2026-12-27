@@ -15,6 +15,7 @@ import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/service_picker.dart';
 import '../../shared/widgets/upi_payment_code.dart';
+import '../../shared/widgets/whole_number_field.dart';
 import 'prepaid_fields.dart';
 
 /// Sells several sessions of one service to a customer, who can pay for them in

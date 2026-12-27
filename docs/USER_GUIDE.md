@@ -113,6 +113,14 @@ When you add that service to the customer's next bill, one session is taken off 
 
 When someone brings a voucher, make their bill as usual. On the Payment step tap **Use a Gift Voucher** and type the code. If the voucher is worth more than the bill, the rest stays on it for the next visit.
 
+## Keep track of products
+
+1. Tap **More**, **Products**, then **Add Product**. Enter its name with the size, the prices and how many you have.
+2. After buying more, open the product and tap **Add Stock**. Add what you paid under **Expenses** too.
+3. When you use one up or it is damaged, tap **Take Out**.
+
+If the number in the app is wrong, count what is on the shelf and tap **Count Again**. The home screen tells you when something is running low.
+
 ## Close the day
 
 1. Tap **More**, then **Cash Closing**.
