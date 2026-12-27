@@ -74,8 +74,10 @@ void main() {
 
     final summary = (await loadReportSheets(ReportKind.financial, january)).first;
     expect(summary.columns.skip(1), ['01-Jan-2026 to 20-Jan-2026', '01-Dec-2025 to 20-Dec-2025']);
-    expect(summary.rows[2], ['Net sales', 25000.0, 300.0]);
-    expect(summary.rows[3], ['Collected', 10000.0, 0.0]);
+    expect(summary.rows, containsAllInOrder([
+      ['Net sales', 25000.0, 300.0],
+      ['Collected', 10000.0, 0.0],
+    ]));
 
     final sheets = await loadReportSheets(ReportKind.customers, january);
     expect(sheets.first.rows.length, 25);

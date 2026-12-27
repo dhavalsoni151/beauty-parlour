@@ -82,6 +82,12 @@ class ReportDao {
             AND DATE(p.payment_date) >= DATE(?1) AND DATE(p.payment_date) < DATE(?2)) AS used
     ''', [startDate, endDate])).first;
 
+    final products = (await db.rawQuery('''
+      SELECT COALESCE(SUM(vp.total), 0) AS sales
+      FROM visit_products vp JOIN visits v ON v.id = vp.visit_id
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
+    ''', [startDate, endDate])).first;
+
     final writtenOff = (await db.rawQuery('''
       SELECT COALESCE(SUM(w.amount), 0) AS written_off
       FROM write_offs w
@@ -117,6 +123,7 @@ class ReportDao {
     return {
       'visit_count': sales['visit_count'] ?? 0,
       'gross_sales': grossSales,
+      'product_sales': (products['sales'] as num).toDouble(),
       'total_discounts': (sales['total_discounts'] as num? ?? 0).toDouble(),
       'net_sales': (sales['net_sales'] as num? ?? 0).toDouble(),
       'collected': collected,
@@ -300,6 +307,22 @@ class ReportDao {
     ''', args);
 
     return rows.map(_mapTopServiceRow).toList();
+  }
+
+  /// What each product sold, before any discount on the bill, and what those
+  /// packs had cost.
+  Future<List<Map<String, dynamic>>> getProductSales(String startDate, String endDate) async {
+    final db = await AppDatabase.instance.database;
+    return db.rawQuery('''
+      SELECT p.id, p.name, SUM(vp.quantity) AS quantity,
+        SUM(vp.total) AS revenue, SUM(vp.cost * vp.quantity) AS cost
+      FROM visit_products vp
+      JOIN visits v ON v.id = vp.visit_id
+      JOIN products p ON p.id = vp.product_id
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
+      GROUP BY p.id
+      ORDER BY revenue DESC, p.name
+    ''', [startDate, endDate]);
   }
 
   // ── Customer reports ──────────────────────────────────────────────────────

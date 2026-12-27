@@ -65,6 +65,8 @@ enum StockChangeType {
   bought('Bought'),
   used('Used in the parlour'),
   damaged('Damaged or expired'),
+  sold('Sold'),
+  returned('Back from a bill'),
   counted('Counted again');
 
   const StockChangeType(this.label);
@@ -82,6 +84,9 @@ class StockChange {
   final String? note;
   final String date;
 
+  /// The bill it was sold on.
+  final int? visitId;
+
   /// What was left after it.
   final int left;
 
@@ -91,6 +96,7 @@ class StockChange {
         quantity = map['quantity'] as int,
         note = map['note'] as String?,
         date = map['change_date'] as String,
+        visitId = map['visit_id'] as int?,
         left = (map['stock_left'] as num).toInt();
 
   String get day => AppFormatters.formatDate(DateTime.parse(date));

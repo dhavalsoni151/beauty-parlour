@@ -42,6 +42,11 @@ class _ProductScreenState extends State<ProductScreen> with LoadsData {
     if (mounted) await loadData(_load);
   }
 
+  Future<void> _openBill(int id) async {
+    await context.push('/visit/$id');
+    if (mounted) await loadData(_load);
+  }
+
   Future<void> _changed(Future<bool> saved) async {
     if (await saved && mounted) await loadData(_load);
   }
@@ -116,7 +121,8 @@ class _ProductScreenState extends State<ProductScreen> with LoadsData {
             AppCard(divided: true, children: [
               for (final c in _history)
                 AppRow(
-                  title: c.type.label,
+                  title: c.visitId == null ? c.type.label : '${c.type.label}, bill #${c.visitId}',
+                  onTap: c.visitId == null ? null : () => _openBill(c.visitId!),
                   subtitle: [
                     '${c.day}, ${c.left} left',
                     ?c.note,

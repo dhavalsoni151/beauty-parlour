@@ -7,6 +7,7 @@ import '../../core/models/appointment_models.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/models/prepaid.dart';
+import '../../core/models/product.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/category_provider.dart';
@@ -66,6 +67,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   Visit? _lastVisit;
   Appointment? _appointment;
   List<int> _recentCustomerIds = const [];
+  List<Product> _products = const [];
   DateTime _visitDate = DateTime.now();
   bool _isSaving = false;
   bool _isSaved = false;
@@ -76,7 +78,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   bool get _isEditing => widget.editVisitId != null;
 
   /// Whether leaving now would lose something.
-  bool get _hasUnsaved => _isChanged && !_isSaved && (_isEditing || _bill.lines.isNotEmpty);
+  bool get _hasUnsaved => _isChanged && !_isSaved && (_isEditing || !_bill.isEmpty);
 
   @override
   void initState() {
@@ -99,6 +101,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     categories.throwIfLoadFailed();
     services.throwIfLoadFailed();
     customers.throwIfLoadFailed();
+    _products = await ProductDao().getAll();
 
     if (!_isEditing) {
       _recentCustomerIds = await visits.getRecentCustomerIds();
@@ -160,7 +163,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     _bill = found.bill;
     _customer = customer;
     _visitDate = found.visitDate;
-    _step = found.step.clamp(1, _bill.lines.isEmpty ? 1 : 2);
+    _step = found.step.clamp(1, _bill.isEmpty ? 1 : 2);
     _isChanged = true;
     if (found.appointmentId != null) {
       final booked = await context.read<AppointmentProvider>().getAppointment(found.appointmentId!);
@@ -212,7 +215,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (_isEditing || _isSaving || _isSaved || !_isChanged) return;
     final customer = _customer;
     try {
-      if (_bill.lines.isEmpty) {
+      if (_bill.isEmpty) {
         await UnfinishedBill.clear();
       } else if (customer != null) {
         await UnfinishedBill(
@@ -470,8 +473,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   customer: customer,
                   lastVisitDate: DateTime.tryParse(_lastVisit?.visitDate ?? ''),
                   visitDate: _visitDate,
+                  products: _products,
                   onChanged: _onChanged,
-                  onRepeatLastVisit: _lastVisit == null ? null : _repeatLastVisit,
+                  onRepeatLastVisit:
+                      _lastVisit?.services.isEmpty ?? true ? null : _repeatLastVisit,
                   onChangeCustomer: () => setState(() {
                     _step = _firstStep = 0;
                     _customer = null;

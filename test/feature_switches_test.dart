@@ -48,7 +48,7 @@ void main() {
     await openScreen(tester, const ReportsHomeScreen());
     List<String> tabs() =>
         [for (final tab in tester.widgetList<Tab>(find.byType(Tab))) tab.text!];
-    expect(tabs(), hasLength(8));
+    expect(tabs(), hasLength(9));
     await tester.tap(find.widgetWithText(Tab, 'Customers'));
     await settleApp(tester);
     expect(find.text('Lost Regular Customers'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
     expect(find.textContaining(RegExp('profit', caseSensitive: false)), findsNothing);
 
     await _set(tester, ReportsHomeScreen, true);
-    expect(tabs(), hasLength(8));
+    expect(tabs(), hasLength(9));
     expect(tester.takeException(), isNull);
   });
 

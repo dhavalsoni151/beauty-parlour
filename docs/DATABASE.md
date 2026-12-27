@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **24**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **25**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -26,6 +26,9 @@ erDiagram
     prepaid ||--o{ prepaid_entries : lists
     prepaid |o--o{ payments : "used by"
     products ||--o{ stock_changes : lists
+    products ||--o{ visit_products : "sold as"
+    visits ||--o{ visit_products : sells
+    visits |o--o{ stock_changes : causes
     expense_categories ||--o{ expenses : groups
     expense_categories ||--o{ recurring_expenses : groups
 ```
@@ -48,7 +51,8 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `visit_services` | Bill lines |
 | `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
 | `prepaid`, `prepaid_entries` | Money received before the service. `prepaid` is one sum, such as a customer's credit, and `prepaid_entries` is every addition (above zero) and removal (below zero). An entry with a `payment_method` is money that changed hands. What is left is never stored: it is the entries that aren't cancelled, less the payments with this `prepaid_id` on bills that aren't cancelled |
-| `products`, `stock_changes` | What the parlour sells and uses. `stock_changes` is every pack that came in (above zero) or went out (below zero). What is left is never stored: it is their sum |
+| `products`, `stock_changes` | What the parlour sells and uses. `stock_changes` is every pack that came in (above zero) or went out (below zero). What is left is never stored: it is their sum. A change with a `visit_id` was made by saving or cancelling that bill |
+| `visit_products` | Products on a bill, with their name, price and cost as they were then |
 | `payments`, `write_offs` | Money received and balances cancelled. A write-off with a `reversed_date` no longer applies and must be left out of totals. So must a payment with a `cancelled_date` |
 | `expense_categories`, `expenses` | Spending |
 | `recurring_expenses` | Expenses that come back. `next_date` is the first date not yet added or skipped, and `start_date` keeps the day of the month |
@@ -97,14 +101,15 @@ Things to know:
 | 22 | Money received before the service (`prepaid`, `prepaid_entries`, `payments.prepaid_id`) |
 | 23 | Bridal bookings (`bookings`, `booking_id` and `event_name` on `appointments`, `prepaid.booking_id`) |
 | 24 | Products and their stock (`products`, `stock_changes`) |
+| 25 | Products on bills (`visit_products`, `stock_changes.visit_id`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV25`, calling `_createTablesV24` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 25`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV26`, calling `_createTablesV25` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 26`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.

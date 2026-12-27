@@ -38,6 +38,8 @@ String billMessage(Visit visit, String parlourName) {
     'Your visit on ${AppFormatters.formatDate(DateTime.parse(visit.visitDate))}:',
     for (final s in visit.services)
       '• ${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''} — ${money(s.total)}',
+    for (final p in visit.products)
+      '• ${p.name}${p.quantity > 1 ? ' ×${p.quantity}' : ''} — ${money(p.total)}',
     if (visit.discountAmount > 0) '${_discountLabel(visit)}: ${money(visit.discountAmount)}',
     'Total: ${money(visit.finalTotal)}',
     if (visit.pendingAmount > 0) ...[
@@ -64,7 +66,8 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
     child: pw.Text(text, style: style, textAlign: right ? pw.TextAlign.right : null),
   );
 
-  pw.TableRow service(VisitService s) => pw.TableRow(
+  pw.TableRow item(String name, String? detail, int quantity, double price, double total) =>
+      pw.TableRow(
     decoration: const pw.BoxDecoration(
       border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5)),
     ),
@@ -74,15 +77,14 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(s.serviceNameSnapshot),
-            if ((s.serviceTypeNameSnapshot ?? '').isNotEmpty)
-              pw.Text(s.serviceTypeNameSnapshot!, style: small),
+            pw.Text(name),
+            if ((detail ?? '').isNotEmpty) pw.Text(detail!, style: small),
           ],
         ),
       ),
-      cell('${s.quantity}', right: true),
-      cell(money(s.price), right: true),
-      cell(money(s.total), right: true),
+      cell('$quantity', right: true),
+      cell(money(price), right: true),
+      cell(money(total), right: true),
     ],
   );
 
@@ -126,13 +128,15 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
             repeat: true,
             decoration: pw.BoxDecoration(color: colour),
             children: [
-              cell('Service', style: headStyle),
+              cell(visit.products.isEmpty ? 'Service' : 'Item', style: headStyle),
               cell('Qty', style: headStyle, right: true),
               cell('Price', style: headStyle, right: true),
               cell('Amount', style: headStyle, right: true),
             ],
           ),
-          for (final s in visit.services) service(s),
+          for (final s in visit.services)
+            item(s.serviceNameSnapshot, s.serviceTypeNameSnapshot, s.quantity, s.price, s.total),
+          for (final p in visit.products) item(p.name, null, p.quantity, p.price, p.total),
         ],
       ),
       if (visit.hasPackage)

@@ -217,36 +217,41 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
         ],
       );
 
+  Widget _line(String name, String detail, double total) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+        child: BesideOrBelow(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: context.text.row),
+              Text(detail, style: context.text.label),
+            ],
+          ),
+          Text(AppFormatters.formatCurrency(total), style: context.text.row),
+        ),
+      );
+
   Widget _buildServicesCard(Visit v) => _record(
-        context, title: 'Services',
+        context,
+        title: v.products.isEmpty
+            ? 'Services'
+            : v.services.isEmpty
+                ? 'Products'
+                : 'Services and Products',
         children: [
           for (final s in v.services)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(s.serviceNameSnapshot, style: context.text.row),
-                        Text(
-                          [
-                            s.categoryNameSnapshot,
-                            s.serviceTypeNameSnapshot ?? '',
-                            if (s.isPackageItem) 'in the package',
-                            if (s.quantity > 1) '×${s.quantity}',
-                          ].where((t) => t.isNotEmpty).join(', '),
-                          style: context.text.label,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.s),
-                  Text(AppFormatters.formatCurrency(s.total), style: context.text.row),
-                ],
-              ),
+            _line(
+              s.serviceNameSnapshot,
+              [
+                s.categoryNameSnapshot,
+                s.serviceTypeNameSnapshot ?? '',
+                if (s.isPackageItem) 'in the package',
+                if (s.quantity > 1) '×${s.quantity}',
+              ].where((t) => t.isNotEmpty).join(', '),
+              s.total,
             ),
+          for (final p in v.products)
+            _line(p.name, 'Product${p.quantity > 1 ? ', ×${p.quantity}' : ''}', p.total),
           if (v.discountAmount > 0) ...[
             const Divider(height: AppSpace.l),
             ValueRow('Subtotal', AppFormatters.formatCurrency(v.subtotal)),
@@ -273,7 +278,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             color: context.colors.success),
         ValueRow('Package price', AppFormatters.formatCurrency(v.packagePrice ?? 0)),
         if (additionalTotal > 0)
-          ValueRow('Other services', AppFormatters.formatCurrency(additionalTotal)),
+          ValueRow(v.products.isEmpty ? 'Other services' : 'Everything else', AppFormatters.formatCurrency(additionalTotal)),
       ],
     );
   }

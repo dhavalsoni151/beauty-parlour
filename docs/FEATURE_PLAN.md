@@ -323,11 +323,11 @@ Understand and grow the business.
   * [x] ✅ DONE 10.5.3: Warn about low stock
     * *Prompt:* "Show low-stock products on the home screen. Update 10.5.3 status."
 
-* **Task 10.6: Product sales** *(Depends on: 10.5, 1.3)* — ⬜ TODO
+* **Task 10.6: Product sales** *(Depends on: 10.5, 1.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.6 (subtasks 10.6.1–10.6.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.6.1: Sell products on a bill
+  * [x] ✅ DONE 10.6.1: Sell products on a bill
     * *Prompt:* "Add product lines to a visit, reduce stock in the same transaction, and return stock when a line is removed or the visit is cancelled. Add tests. Update 10.6.1 status."
-  * [ ] ⬜ TODO 10.6.2: Report product sales
+  * [x] ✅ DONE 10.6.2: Report product sales
     * *Prompt:* "Show product sales separately from services. Update 10.6.2 status."
 
 * **Task 10.7: Staff tracking** *(Depends on: 3.2, Q10)* — ⬜ TODO

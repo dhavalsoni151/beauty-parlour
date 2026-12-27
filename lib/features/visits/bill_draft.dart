@@ -4,6 +4,7 @@ import '../../core/models/coupon.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
 import '../../core/models/prepaid.dart';
+import '../../core/models/product.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/bill_math.dart';
 
@@ -89,6 +90,47 @@ class BillLine {
   );
 }
 
+/// A product on a bill. Its price is that of the day it was put on the bill.
+class BillProduct {
+  final int id;
+  final String name;
+  final double price;
+  final double cost;
+  int quantity;
+
+  /// How many the saved bill has, which are already out of the stock.
+  final int taken;
+
+  BillProduct(Product product)
+    : id = product.id!,
+      name = product.name,
+      price = product.price,
+      cost = product.cost,
+      quantity = 1,
+      taken = 0;
+
+  BillProduct._saved(VisitProduct p)
+    : id = p.productId,
+      name = p.name,
+      price = p.price,
+      cost = p.cost,
+      quantity = p.quantity,
+      taken = p.quantity;
+
+  BillProduct.fromJson(Map<String, dynamic> json)
+    : id = json['product_id'] as int,
+      name = json['product_name_snapshot'] as String,
+      price = (json['price'] as num).toDouble(),
+      cost = (json['cost'] as num).toDouble(),
+      quantity = json['quantity'] as int,
+      taken = 0;
+
+  double get total => price * quantity;
+
+  VisitProduct toVisitProduct() =>
+      VisitProduct(productId: id, name: name, price: price, cost: cost, quantity: quantity);
+}
+
 /// Money received for a new bill in one way.
 class BillPayment {
   PaymentMethod method;
@@ -116,6 +158,7 @@ class BillDraft {
   /// are kept, so [paid] doesn't change and [payments] is empty.
   final Visit? editing;
   final List<BillLine> lines;
+  final List<BillProduct> products;
 
   /// Only one package per bill. Its services are in [lines]; others can be added
   /// beside them.
@@ -144,11 +187,12 @@ class BillDraft {
   /// Received above the total, to keep as the customer's credit.
   double extra = 0;
 
-  BillDraft() : editing = null, lines = [], payments = [BillPayment(PaymentMethod.cash)];
+  BillDraft() : editing = null, lines = [], products = [], payments = [BillPayment(PaymentMethod.cash)];
 
   BillDraft.edit(Visit visit)
     : editing = visit,
       lines = [for (final s in visit.services) BillLine._saved(s, price: s.price)],
+      products = [for (final p in visit.products) BillProduct._saved(p)],
       discountType = visit.discountType,
       discountValue = visit.discountValue,
       payments = [] {
@@ -184,6 +228,7 @@ class BillDraft {
   /// A new bill for the [services] booked in [appointment].
   BillDraft.fromAppointment(Appointment appointment, List<VisitService> services)
     : editing = null,
+      products = [],
       payments = [BillPayment(PaymentMethod.cash)],
       lines = [
         for (final s in services)
@@ -204,6 +249,10 @@ class BillDraft {
     : editing = null,
       lines = [
         for (final line in json['lines'] as List) BillLine.fromJson(line as Map<String, dynamic>),
+      ],
+      products = [
+        for (final p in json['products'] as List? ?? const [])
+          BillProduct.fromJson(p as Map<String, dynamic>),
       ],
       discountType = DiscountTypeX.fromString(json['discount_type'] as String),
       discountValue = (json['discount_value'] as num).toDouble(),
@@ -229,6 +278,7 @@ class BillDraft {
 
   Map<String, dynamic> toJson() => {
     'lines': [for (final line in lines) line.toJson()],
+    'products': [for (final p in products) p.toVisitProduct().toMap()],
     'package': package == null
         ? null
         : {'id': package!.id, 'name': package!.name, 'price': package!.packagePrice},
@@ -295,8 +345,29 @@ class BillDraft {
     limitPayments();
   }
 
-  /// Such as `1 service`.
-  String get servicesLabel => lines.length == 1 ? '1 service' : '${lines.length} services';
+  bool get isEmpty => lines.isEmpty && products.isEmpty;
+
+  /// Such as `1 service, 2 products`.
+  String get servicesLabel {
+    final sold = products.fold(0, (sum, p) => sum + p.quantity);
+    return [
+      if (lines.isNotEmpty || sold == 0)
+        lines.length == 1 ? '1 service' : '${lines.length} services',
+      if (sold > 0) sold == 1 ? '1 product' : '$sold products',
+    ].join(', ');
+  }
+
+  /// Adds one of [product].
+  void addProduct(Product product) {
+    final found = products.where((p) => p.id == product.id).firstOrNull;
+    found == null ? products.add(BillProduct(product)) : found.quantity++;
+  }
+
+  /// Sets how many there are. With none, the product is removed.
+  void setQuantity(BillProduct product, int quantity) {
+    quantity > 0 ? product.quantity = quantity : products.remove(product);
+    limitPayments();
+  }
 
   /// Adds the services of an earlier visit at today's prices. Its discount,
   /// package and payments are not copied; services that came with a package are
@@ -360,7 +431,9 @@ class BillDraft {
 
   // ─── Amounts ──────────────────────────────────────────────────
 
-  double get subtotal => lines.fold(0, (sum, l) => sum + l.total);
+  double get servicesTotal => lines.fold(0, (sum, l) => sum + l.total);
+  double get productsTotal => products.fold(0, (sum, p) => sum + p.total);
+  double get subtotal => servicesTotal + productsTotal;
 
   double get _sessions => lines.fold(0, (sum, l) => sum + (l.isSession ? l.total : 0));
 
@@ -595,6 +668,7 @@ class BillDraft {
       couponId: coupon?.id,
       couponCode: coupon?.code,
       couponValue: coupon?.value,
+      products: [for (final p in products) p.toVisitProduct()],
     );
   }
 }
