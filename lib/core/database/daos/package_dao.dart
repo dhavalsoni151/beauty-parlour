@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/package_models.dart';
 import 'bill_state.dart';
@@ -110,9 +111,9 @@ class PackageDao {
             'SELECT COUNT(*) FROM appointments WHERE package_id = ?', [id])) ??
         0;
     if (visitCount > 0 || apptCount > 0) {
-      throw const InUseException(
-          'This package cannot be deleted because it has past visits or '
-          'appointments linked to it. Deactivate it instead.');
+      throw InUseException(
+          tr('This package cannot be deleted because it has past visits or '
+          'appointments linked to it. Deactivate it instead.'));
     }
     await db.transaction((txn) async {
       await txn.delete('package_services', where: 'package_id = ?', whereArgs: [id]);
@@ -127,26 +128,26 @@ class PackageDao {
   Future<PackageValidationResult> validate(int packageId, String date) async {
     final package = await get(packageId);
     if (package == null) {
-      return PackageValidationResult.fail('This package no longer exists.');
+      return PackageValidationResult.fail(tr('This package no longer exists.'));
     }
     if (!package.isActive) {
       return PackageValidationResult.fail(
-          'The "${package.name}" package is inactive and cannot be used.');
+          tr('The "{package}" package is inactive and cannot be used.', {'package': package.name}));
     }
     if (package.services.isEmpty) {
       return PackageValidationResult.fail(
-          'The "${package.name}" package has no services configured.');
+          tr('The "{package}" package has no services configured.', {'package': package.name}));
     }
     final d = date.length >= 10 ? date.substring(0, 10) : date;
     if (d.compareTo(package.startDate) < 0) {
       return PackageValidationResult.fail(
-          'This package is not valid for the selected date. Package '
-          'validity starts from ${package.startDate}.');
+          tr('This package is not valid for the selected date. Package '
+          'validity starts from {startDate}.', {'startDate': package.startDate}));
     }
     if (d.compareTo(package.expiryDate) > 0) {
       return PackageValidationResult.fail(
-          'This package is not valid for the selected date. Package '
-          'validity is from ${package.startDate} to ${package.expiryDate}.');
+          tr('This package is not valid for the selected date. Package '
+          'validity is from {startDate} to {expiryDate}.', {'startDate': package.startDate, 'expiryDate': package.expiryDate}));
     }
     return PackageValidationResult.ok(package);
   }

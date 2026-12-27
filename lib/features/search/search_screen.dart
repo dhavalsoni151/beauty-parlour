@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -72,8 +73,8 @@ class _SearchScreenState extends State<SearchScreen> {
             controller: _text,
             autofocus: true,
             textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              hintText: 'Name, phone, bill number or service',
+            decoration: InputDecoration(
+              hintText: tr('Name, phone, bill number or service'),
               filled: false,
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -85,7 +86,7 @@ class _SearchScreenState extends State<SearchScreen> {
             if (_text.text.isNotEmpty)
               IconButton(
                 icon: const Icon(Icons.clear_rounded),
-                tooltip: 'Clear',
+                tooltip: tr('Clear'),
                 onPressed: () {
                   _text.clear();
                   _typed('');
@@ -100,50 +101,50 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_failed) return LoadError(onRetry: _search);
     final results = _results;
     if (results == null) {
-      return const EmptyState(
-        title: 'Search Everything',
-        subtitle: 'Find a customer, a bill or a service.',
+      return EmptyState(
+        title: tr('Search Everything'),
+        subtitle: tr('Find a customer, a bill or a service.'),
         icon: Icons.search_rounded,
       );
     }
     if (results.customers.isEmpty && results.bills.isEmpty && results.services.isEmpty) {
-      return const EmptyState(
-        title: 'Nothing Found',
-        subtitle: 'Check the spelling, or type less of the word.',
+      return EmptyState(
+        title: tr('Nothing Found'),
+        subtitle: tr('Check the spelling, or type less of the word.'),
         icon: Icons.search_off_rounded,
       );
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        ..._group('Customers', [
+        ..._group(tr('Customers'), [
           for (final c in results.customers)
             ListTile(
               leading: Icon(Icons.person_rounded, color: context.brandColor),
               title: Text(c.name),
-              subtitle: _details([c.phone, if (!c.isActive) 'Inactive']),
+              subtitle: _details([c.phone, if (!c.isActive) tr('Inactive')]),
               onTap: () => _open('/customer/${c.id}/profile'),
             ),
         ]),
-        ..._group('Bills', [
+        ..._group(tr('Bills'), [
           for (final v in results.bills)
             ListTile(
               leading: Icon(Icons.receipt_long_rounded, color: context.colors.textSecondary),
               title: Text('${v.customerName}, ${AppFormatters.formatCurrencyExact(v.finalTotal)}'),
               subtitle: _details([
-                'Bill #${v.id}',
+                tr('Bill #{v}', {'v': v.id}),
                 AppFormatters.formatDate(DateTime.parse(v.visitDate)),
               ]),
               trailing: PaymentStatusBadge(status: v.paymentStatus),
               onTap: () => _open('/visit/${v.id}'),
             ),
         ]),
-        ..._group('Services', [
+        ..._group(tr('Services'), [
           for (final s in results.services)
             ListTile(
               leading: Icon(Icons.spa_rounded, color: context.colors.success),
               title: Text(s.name),
-              subtitle: _details([s.categoryName, s.serviceTypeName, if (!s.isActive) 'Inactive']),
+              subtitle: _details([s.categoryName, s.serviceTypeName, if (!s.isActive) tr('Inactive')]),
               trailing: Text(AppFormatters.formatCurrencyExact(s.defaultPrice)),
               onTap: () => _open('/services?categoryId=${s.categoryId}'),
             ),
@@ -165,7 +166,7 @@ class _SearchScreenState extends State<SearchScreen> {
           for (final tile in tiles.take(SearchDao.limit))
             Card(margin: const EdgeInsets.only(bottom: 8), child: tile),
           if (tiles.length > SearchDao.limit)
-            Text('There are more. Type more to narrow them down.',
+            Text(tr('There are more. Type more to narrow them down.'),
                 style: context.text.label),
         ],
       ];

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/database/database.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/gst.dart';
@@ -22,8 +23,9 @@ enum ReportKind {
   products('Products'),
   staff('Staff');
 
-  final String label;
-  const ReportKind(this.label);
+  final String _label;
+  String get label => tr(_label);
+  const ReportKind(this._label);
 
   /// The feature whose records it is about, if it can be hidden.
   AppFeature? get feature => switch (this) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/models/appointment_models.dart';
@@ -231,7 +232,7 @@ class ConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(tr('Cancel')),
         ),
         ElevatedButton(
           onPressed: onConfirm,
@@ -351,7 +352,7 @@ class _DateRangeSelectorState extends State<DateRangeSelector> {
             padding: const EdgeInsets.only(right: 8),
             child: FilterChip(
               key: selected ? _selectedKey : null,
-              label: Text(label),
+              label: Text(tr(label)),
               selected: selected,
               onSelected: (_) {
                 setState(() => _selectedLabel = label);

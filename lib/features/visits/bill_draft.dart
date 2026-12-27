@@ -1,4 +1,5 @@
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/coupon.dart';
 import '../../core/models/customer_models.dart';
@@ -356,7 +357,7 @@ class BillDraft {
   /// is now, so later changes to it don't alter an old bill.
   Package _savedPackage(int? id, String? name, double? price, String createdDate) => Package(
     id: id,
-    name: name ?? 'Package',
+    name: name ?? tr('Package'),
     packagePrice: price ?? 0,
     startDate: '',
     expiryDate: '',
@@ -407,8 +408,8 @@ class BillDraft {
     final sold = products.fold(0, (sum, p) => sum + p.quantity);
     return [
       if (lines.isNotEmpty || sold == 0)
-        lines.length == 1 ? '1 service' : '${lines.length} services',
-      if (sold > 0) sold == 1 ? '1 product' : '$sold products',
+        lines.length == 1 ? tr('1 service') : tr('{lines} services', {'lines': lines.length}),
+      if (sold > 0) sold == 1 ? tr('1 product') : tr('{sold} products', {'sold': sold}),
     ].join(', ');
   }
 

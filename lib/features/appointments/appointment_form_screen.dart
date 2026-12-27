@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/booking.dart';
@@ -69,7 +70,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   final _eventName = TextEditingController();
   final _agreed = TextEditingController();
   bool _hasOwnPrice = false;
-  static const _eventNames = ['Trial', 'Mehendi', 'Haldi', 'Sangeet', 'Wedding', 'Reception'];
+  static List<String> get _eventNames => [tr('Trial'), tr('Mehendi'), tr('Haldi'), tr('Sangeet'), tr('Wedding'), tr('Reception')];
 
   final _serviceDao = ServiceDao();
 
@@ -229,7 +230,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       if (_existingAppointment!.hasPackage) {
         _selectedPackage = Package(
           id: _existingAppointment!.packageId,
-          name: _existingAppointment!.packageNameSnapshot ?? 'Package',
+          name: _existingAppointment!.packageNameSnapshot ?? tr('Package'),
           packagePrice: _existingAppointment!.packagePrice ?? 0,
           startDate: '',
           expiryDate: '',
@@ -310,16 +311,16 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   Future<void> _save() async {
     if (_isSaving) return;
     if (_selectedCustomer == null) {
-      _showMessage('Please select a customer.');
+      _showMessage(tr('Please select a customer.'));
       return;
     }
     if (_selectedServices.isEmpty) {
-      _showMessage('Please add at least one service.');
+      _showMessage(tr('Please add at least one service.'));
       return;
     }
     if (_booking != null) {
       if (_eventName.text.trim().isEmpty) {
-        _showMessage('Please enter the name of the event.');
+        _showMessage(tr('Please enter the name of the event.'));
         return;
       }
       final prices =
@@ -427,7 +428,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       debugPrint('Saving an appointment failed: $e');
       _showMessage(e is UserMessageException
           ? e.message
-          : 'The appointment could not be saved. Please try again.');
+          : tr('The appointment could not be saved. Please try again.'));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -443,13 +444,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     final open = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Get Reminders on Time?'),
-        content: const Text('Android may show reminders late unless you allow alarms for this '
-            'app. Turn on the switch on the next page, then come back.'),
+        title: Text(tr('Get Reminders on Time?')),
+        content: Text(tr('Android may show reminders late unless you allow alarms for this '
+            'app. Turn on the switch on the next page, then come back.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Not Now')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Not Now'))),
           ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true), child: const Text('Open Settings')),
+              onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Open Settings'))),
         ],
       ),
     );
@@ -473,8 +474,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         final check =
             await context.read<PackageProvider>().validate(_selectedPackage!.id!, dates.last);
         if (!check.isValid) {
-          _showMessage('The package must be valid for every repeat, up to '
-              '${AppFormatters.formatDate(DateTime.parse(dates.last))}.');
+          _showMessage(tr('The package must be valid for every repeat, up to '
+              '{dateTime}.', {'dateTime': AppFormatters.formatDate(DateTime.parse(dates.last))}));
           return null;
         }
       }
@@ -485,7 +486,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     if (later.isEmpty) return [appointment];
     if (!mounted) return null;
     final all =
-        await askIncludeLater(context, title: 'Change Repeat Bookings?', later: later.length);
+        await askIncludeLater(context, title: tr('Change Repeat Bookings?'), later: later.length);
     if (all == null) return null;
     // Later ones move by as many days as this one.
     final days = DateUtils.dateOnly(_appointmentDate)
@@ -520,10 +521,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Time Already Booked'),
+          title: Text(tr('Time Already Booked')),
           content: SingleChildScrollView(
             child: Text([
-              'This appointment overlaps with:',
+              tr('This appointment overlaps with:'),
               for (final a in others)
                 '• ${AppFormatters.formatDayMonth(DateTime.parse(a.appointmentDate))}, '
                     '${a.startTime} - ${Appointment.timeOf(a.endMinutes)} '
@@ -531,8 +532,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             ].join('\n')),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Go Back')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Book Anyway')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Go Back'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Book Anyway'))),
           ],
         ),
       ) ??
@@ -573,7 +574,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     final services = context.read<ServiceProvider>().allServices.where((s) => s.isActive).toList();
     return showAppSheet<void>(
       context,
-      title: 'Services',
+      title: tr('Services'),
       builder: (dialog) => StatefulBuilder(builder: (sheet, rebuild) {
         Widget row(Service service) {
           final entry = _selectedServices.where((s) => s.serviceId == service.id).firstOrNull;
@@ -582,7 +583,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             service: service,
             amount: entry?.price,
             fixedAmount: true,
-            note: entry?.isPackageItem ?? false ? 'In the package' : null,
+            note: entry?.isPackageItem ?? false ? tr('In the package') : null,
             onToggle: () {
               _toggleService(service);
               rebuild(() {});
@@ -595,7 +596,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (services.isEmpty)
-              Text('Add a service first, under Services.', style: dialog.text.body)
+              Text(tr('Add a service first, under Services.'), style: dialog.text.body)
             else
               ServicePicker(
                 categories: categories,
@@ -606,10 +607,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                     if (_selectedServices.any((e) => e.serviceId == s.id))
                       (serviceId: s.id, row: row(s)),
                 ],
-                chosenLabel: 'Chosen',
+                chosenLabel: tr('Chosen'),
               ),
             const SizedBox(height: AppSpace.l),
-            ElevatedButton(onPressed: () => Navigator.pop(sheet), child: const Text('Done')),
+            ElevatedButton(onPressed: () => Navigator.pop(sheet), child: Text(tr('Done'))),
           ],
         );
       }),
@@ -660,7 +661,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         await context.read<PackageProvider>().validate(picked.id!, dateStr);
     if (!validation.isValid || validation.package == null) {
       if (!mounted) return;
-      _showMessage(validation.message ?? 'This package is not valid for the selected date.');
+      _showMessage(validation.message ?? tr('This package is not valid for the selected date.'));
       return;
     }
     final validated = validation.package!;
@@ -701,8 +702,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                     if (_booking == null)
                       AppFormatters.formatCurrency(item.price)
                     else
-                      'Usually ${AppFormatters.formatCurrency(item.usualPrice)}',
-                    if (item.isPackageItem) 'in the package',
+                      tr('Usually {usualPrice}',
+                          {'usualPrice': AppFormatters.formatCurrency(item.usualPrice)}),
+                    if (item.isPackageItem) tr('in the package'),
                     if (item.isPackageItem && item.quantity > 1) '×${item.quantity}',
                   ].join(', '),
                   style: context.text.label,
@@ -717,14 +719,15 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               icon: Icon(
                   item.quantity == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
                   size: 20),
-              tooltip: item.quantity == 1 ? 'Remove ${item.serviceName}' : 'One less',
+              tooltip: item.quantity == 1 ? tr('Remove {serviceName}',
+                  {'serviceName': item.serviceName}) : tr('One less'),
               onPressed: () => _changeSelectedServiceQuantity(index, -1),
             ),
             if (_booking == null) ...[
             Text('${item.quantity}', style: context.text.row),
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 20),
-              tooltip: 'One more',
+              tooltip: tr('One more'),
               onPressed: () => _changeSelectedServiceQuantity(index, 1),
             ),
             ],
@@ -744,12 +747,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       leading: Icon(Icons.card_giftcard_rounded, color: context.colors.textSecondary),
       title: pkg.name,
       subtitle: normal > charged
-          ? '${AppFormatters.formatCurrency(charged)} instead of '
-              '${AppFormatters.formatCurrency(normal)}'
+          ? tr('{charged} instead of '
+              '{normal}', {'charged': AppFormatters.formatCurrency(charged), 'normal': AppFormatters.formatCurrency(normal)})
           : AppFormatters.formatCurrency(charged),
       trailing: IconButton(
         icon: const Icon(Icons.close_rounded, size: 20),
-        tooltip: 'Remove Package',
+        tooltip: tr('Remove Package'),
         onPressed: () => setState(_removePackage),
       ),
     );
@@ -765,18 +768,25 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: Text('${widget.appointmentId == null ? 'New' : 'Edit'} '
-            '${_booking == null && widget.bookingId == null ? 'Appointment' : 'Event'}'),
+        title: Text(switch ((
+          widget.appointmentId == null,
+          _booking == null && widget.bookingId == null
+        )) {
+          (true, true) => tr('New Appointment'),
+          (true, false) => tr('New Event'),
+          (false, true) => tr('Edit Appointment'),
+          (false, false) => tr('Edit Event'),
+        }),
       ),
       body: whenLoaded(() => ListView(
             padding: const EdgeInsets.all(AppSpace.l),
             children: [
               if (_booking != null) ..._eventFields(),
-              const SectionHeader(title: 'Customer'),
+              SectionHeader(title: tr('Customer')),
               const SizedBox(height: AppSpace.s),
               _buildCustomer(),
               const SizedBox(height: AppSpace.xl),
-              const SectionHeader(title: 'Services'),
+              SectionHeader(title: tr('Services')),
               const SizedBox(height: AppSpace.s),
               if (_selectedServices.isNotEmpty) ...[
                 AppCard(divided: true, children: [
@@ -797,13 +807,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 OutlinedButton.icon(
                   onPressed: _chooseServices,
                   icon: const Icon(Icons.add_rounded, size: 20),
-                  label: const Text('Add Service'),
+                  label: Text(tr('Add Service')),
                 ),
                 if (_booking == null && context.shows(AppFeature.packages))
                   OutlinedButton.icon(
                     onPressed: _addPackage,
                     icon: const Icon(Icons.card_giftcard_rounded, size: 20),
-                    label: const Text('Package'),
+                    label: Text(tr('Package')),
                   ),
               ]),
               if (_booking != null) ...[
@@ -815,27 +825,28 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(7),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Agreed Price',
+                  decoration: InputDecoration(
+                    labelText: tr('Agreed Price'),
                     prefixText: '₹ ',
-                    helperText: 'For the whole event. The bill comes to this price.',
+                    helperText: tr('For the whole event. The bill comes to this price.'),
                     helperMaxLines: 2,
                   ),
                   onChanged: (_) => setState(() => _hasOwnPrice = true),
                 ),
               ],
               const SizedBox(height: AppSpace.xl),
-              const SectionHeader(title: 'Date and Time'),
+              SectionHeader(title: tr('Date and Time')),
               const SizedBox(height: AppSpace.s),
               AppCard(divided: true, children: [
                 AppRow(
-                  title: 'Appointment Date',
+                  title: tr('Appointment Date'),
                   trailing: Text(AppFormatters.formatDate(_appointmentDate), style: context.text.row),
                   onTap: _pickDate,
                 ),
                 AppRow(
-                  title: 'Start Time',
-                  subtitle: _endTime == null ? null : 'Ends at $_endTime ($_totalMinutes minutes)',
+                  title: tr('Start Time'),
+                  subtitle: _endTime == null ? null : tr('Ends at {endTime} ({totalMinutes} minutes)',
+                      {'endTime': _endTime, 'totalMinutes': _totalMinutes}),
                   trailing: Text(_timeOnly(_startTime), style: context.text.row),
                   onTap: _pickTime,
                 ),
@@ -844,15 +855,15 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             DropdownButtonFormField<int?>(
               isExpanded: true,
               initialValue: _reminderMinutesBefore,
-              decoration: const InputDecoration(
-                labelText: 'Reminder',
-                prefixIcon: Icon(Icons.notifications_active_rounded),
+              decoration: InputDecoration(
+                labelText: tr('Reminder'),
+                prefixIcon: const Icon(Icons.notifications_active_rounded),
               ),
-              items: const [
-                DropdownMenuItem<int?>(value: null, child: Text('No reminder')),
-                DropdownMenuItem<int?>(value: 15, child: Text('15 minutes before')),
-                DropdownMenuItem<int?>(value: 30, child: Text('30 minutes before')),
-                DropdownMenuItem<int?>(value: 60, child: Text('1 hour before')),
+              items: [
+                DropdownMenuItem<int?>(value: null, child: Text(tr('No reminder'))),
+                DropdownMenuItem<int?>(value: 15, child: Text(tr('15 minutes before'))),
+                DropdownMenuItem<int?>(value: 30, child: Text(tr('30 minutes before'))),
+                DropdownMenuItem<int?>(value: 60, child: Text(tr('1 hour before'))),
               ],
               onChanged: (value) => setState(() => _reminderMinutesBefore = value),
             ),
@@ -861,17 +872,17 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               DropdownButtonFormField<int?>(
                 isExpanded: true,
                 initialValue: _repeatWeeks,
-                decoration: const InputDecoration(
-                  labelText: 'Repeat',
-                  prefixIcon: Icon(Icons.repeat_rounded),
+                decoration: InputDecoration(
+                  labelText: tr('Repeat'),
+                  prefixIcon: const Icon(Icons.repeat_rounded),
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(
-                      value: null, child: Text('Does not repeat')),
-                  const DropdownMenuItem<int?>(value: 1, child: Text('Every week')),
+                  DropdownMenuItem<int?>(
+                      value: null, child: Text(tr('Does not repeat'))),
+                  DropdownMenuItem<int?>(value: 1, child: Text(tr('Every week'))),
                   for (final weeks in const [2, 3, 4, 6, 8, 12])
                     DropdownMenuItem<int?>(
-                        value: weeks, child: Text('Every $weeks weeks')),
+                        value: weeks, child: Text(tr('Every {weeks} weeks', {'weeks': weeks}))),
                 ],
                 onChanged: (value) => setState(() => _repeatWeeks = value),
               ),
@@ -881,12 +892,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                   isExpanded: true,
                   initialValue: _repeatCount,
                   decoration: InputDecoration(
-                    labelText: 'Number of Appointments',
+                    labelText: tr('Number of Appointments'),
                     prefixIcon: const Icon(Icons.numbers_rounded),
-                    helperText: 'The last is on ${AppFormatters.formatDate(
+                    helperText: tr('The last is on {dateUtils}',
+                        {'dateUtils': AppFormatters.formatDate(
                       DateUtils.addDaysToDate(
                           _appointmentDate, (_repeatCount - 1) * 7 * _repeatWeeks!),
-                    )}',
+                    )}),
                   ),
                   items: [
                     for (var n = 2; n <= 12; n++)
@@ -901,12 +913,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 controller: _notesController,
                 minLines: 2,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+                decoration: InputDecoration(labelText: tr('Notes (Optional)')),
               ),
             ],
           )),
       bottomNavigationBar: BottomActionBar(
-        label: 'Total',
+        label: tr('Total'),
         value: _selectedServices.isEmpty
             ? null
             : AppFormatters.formatCurrency(
@@ -914,10 +926,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         button: ElevatedButton(
           onPressed: _isSaving || isLoading || loadFailed ? null : _save,
           child: Text(_isSaving
-              ? 'Saving...'
+              ? tr('Saving...')
               : _booking == null
-                  ? 'Save Appointment'
-                  : 'Save Event'),
+                  ? tr('Save Appointment')
+                  : tr('Save Event')),
         ),
       ),
     );
@@ -928,7 +940,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           controller: _eventName,
           textCapitalization: TextCapitalization.words,
           maxLength: 40,
-          decoration: const InputDecoration(labelText: 'Event *', counterText: ''),
+          decoration: InputDecoration(labelText: tr('Event *'), counterText: ''),
         ),
         const SizedBox(height: AppSpace.s),
         Wrap(spacing: AppSpace.s, children: [
@@ -946,27 +958,30 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         leading: customer == null
             ? Icon(Icons.person_search_rounded, color: context.colors.textSecondary)
             : InitialsAvatar(customer.name),
-        title: customer?.name ?? 'Choose Customer',
+        title: customer?.name ?? tr('Choose Customer'),
         subtitle: (customer?.phone ?? '').isEmpty ? null : customer!.phone,
         onTap: _booking == null ? _chooseCustomer : null,
       ),
       if (_missed[customer?.id] case final int missed)
         Notice(
-          '${customer!.name} has missed $missed ${missed == 1 ? 'appointment' : 'appointments'}.',
+          missed == 1
+                ? tr('{customer} has missed 1 appointment.', {'customer': customer!.name})
+                : tr('{customer} has missed {missed} appointments.',
+                    {'customer': customer!.name, 'missed': missed}),
           tone: NoticeTone.warning,
           rounded: false,
         ),
       if (customer == null)
         AppRow(
           leading: Icon(Icons.person_add_alt_rounded, color: context.colors.textSecondary),
-          title: 'New Customer',
+          title: tr('New Customer'),
           onTap: _createNewCustomer,
         ),
     ]);
   }
 
   Future<void> _chooseCustomer() async {
-    final chosen = await showChooseCustomerDialog(context, _customers, title: 'Choose Customer');
+    final chosen = await showChooseCustomerDialog(context, _customers, title: tr('Choose Customer'));
     if (chosen != null && mounted) setState(() => _selectedCustomer = chosen);
   }
 

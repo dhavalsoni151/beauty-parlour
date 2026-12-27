@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../l10n/l10n.dart';
 import '../utils/formatters.dart';
 import 'visit_models.dart';
 
@@ -21,8 +22,9 @@ enum PrepaidKind {
   /// Used by whoever has the code.
   voucher('Gift voucher');
 
-  const PrepaidKind(this.label);
-  final String label;
+  const PrepaidKind(this._label);
+  final String _label;
+  String get label => tr(_label);
   String get dbValue => name.toUpperCase();
 
   static PrepaidKind fromString(String s) =>
@@ -130,7 +132,12 @@ class Prepaid {
 
   /// Such as `3 of 5 sessions left`.
   String get sessionsLabel =>
-      isEnded ? 'Ended' : '$sessionsLeft of $sessions ${sessions == 1 ? 'session' : 'sessions'} left';
+      isEnded
+      ? tr('Ended')
+      : sessions == 1
+          ? tr('{sessionsLeft} of 1 session left', {'sessionsLeft': sessionsLeft})
+          : tr('{sessionsLeft} of {sessions} sessions left',
+              {'sessionsLeft': sessionsLeft, 'sessions': sessions});
 
   // ── Vouchers ─────────────────────────────────────────────────────────────
 
@@ -159,16 +166,18 @@ class Prepaid {
   String? problemOn(String date) {
     final isPackage = kind == PrepaidKind.package;
     if (!isPackage && kind != PrepaidKind.voucher) return null;
-    if (isEnded) return 'This package was ended.';
-    if (isPackage && sessionsLeft == 0) return 'All sessions are used.';
-    if (!isPackage && balance < 0.01) return 'Nothing is left on this voucher.';
+    if (isEnded) return tr('This package was ended.');
+    if (isPackage && sessionsLeft == 0) return tr('All sessions are used.');
+    if (!isPackage && balance < 0.01) return tr('Nothing is left on this voucher.');
     if (isExpiredOn(date)) {
-      return 'It expired on ${AppFormatters.formatDate(DateTime.parse(expiryDate!))}.';
+      return tr('It expired on {dateTime}.',
+          {'dateTime': AppFormatters.formatDate(DateTime.parse(expiryDate!))});
     }
     if (!isPackage) return null;
     final missing = sessionValue - balance;
     if (missing >= 0.01) {
-      return '${AppFormatters.formatCurrency(missing)} more must be paid for the next session.';
+      return tr('{missing} more must be paid for the next session.',
+          {'missing': AppFormatters.formatCurrency(missing)});
     }
     return null;
   }
@@ -206,8 +215,9 @@ enum PrepaidEntryType {
   /// used nor given back.
   ended('Ended');
 
-  const PrepaidEntryType(this.label);
-  final String label;
+  const PrepaidEntryType(this._label);
+  final String _label;
+  String get label => tr(_label);
   String get dbValue => name.toUpperCase();
 }
 

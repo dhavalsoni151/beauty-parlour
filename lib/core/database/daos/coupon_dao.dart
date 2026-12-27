@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/coupon.dart';
 import '../../models/visit_models.dart';
 import '../../utils/bill_math.dart';
@@ -34,7 +35,8 @@ class CouponDao {
       final same = await txn.query('coupons',
           columns: ['id'], where: 'code = ? AND id != ?', whereArgs: [coupon.code, coupon.id ?? -1]);
       if (same.isNotEmpty) {
-        throw DuplicateException('There is already a coupon with the code ${coupon.code}.');
+        throw DuplicateException(tr('There is already a coupon with the code {code}.',
+            {'code': coupon.code}));
       }
       if (coupon.id == null) {
         await txn.insert('coupons', coupon.toMap());
@@ -48,8 +50,8 @@ class CouponDao {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       if (await isLinked(txn, 'coupon_id', id, ['visits'])) {
-        throw const InUseException(
-            'This coupon has been used on a bill, so it cannot be deleted. Deactivate it instead.');
+        throw InUseException(
+            tr('This coupon has been used on a bill, so it cannot be deleted. Deactivate it instead.'));
       }
       await txn.delete('coupons', where: 'id = ?', whereArgs: [id]);
     });
@@ -66,7 +68,8 @@ class CouponDao {
     final subtotal = visit.subtotal - sessions;
     final rows = await db.rawQuery('$_select WHERE c.id = ?', [visit.couponId]);
     if (rows.isEmpty) {
-      throw BillException('Coupon ${visit.couponCode} no longer exists. Please remove it.');
+      throw BillException(tr('Coupon {couponCode} no longer exists. Please remove it.',
+          {'couponCode': visit.couponCode}));
     }
     final coupon = Coupon.fromMap(rows.first);
     final kept = visit.id != null &&
@@ -82,7 +85,8 @@ class CouponDao {
     if (!kept &&
         (visit.discountType != coupon.type ||
             visit.discountValue != limitDiscountValue(coupon.type, coupon.value, subtotal))) {
-      throw BillException('Coupon ${coupon.code} was changed. Please remove it and apply it again.');
+      throw BillException(tr('Coupon {code} was changed. Please remove it and apply it again.',
+          {'code': coupon.code}));
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/models/product.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -16,7 +17,7 @@ Future<Product?> showChooseProductSheet(
 }) =>
     showAppSheet<Product>(
       context,
-      title: 'Add a Product',
+      title: tr('Add a Product'),
       builder: (_) => _ProductList([
         for (final p in products)
           if (p.isActive && (!forSale || p.price > 0)) p,
@@ -49,15 +50,16 @@ class _ProductListState extends State<_ProductList> {
         if (widget.products.length >= _searchFrom) ...[
           TextField(
             onChanged: (v) => setState(() => _query = v),
-            decoration: const InputDecoration(
-              hintText: 'Search products',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: tr('Search products'),
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
           const SizedBox(height: AppSpace.m),
         ],
         if (found.isEmpty)
-          Text('No product matches "${_query.trim()}".', style: context.text.body)
+          Text(tr('No product matches "{query}".',
+              {'query': _query.trim()}), style: context.text.body)
         else
           AppCard(
             divided: true,
@@ -112,7 +114,7 @@ class BillProductsCard extends StatelessWidget {
         ),
         if (p.quantity > inStock)
           Text(
-            'The app has only ${inStock < 0 ? 0 : inStock} in stock',
+            tr('The app has only {value} in stock', {'value': inStock < 0 ? 0 : inStock}),
             style: context.text.label.copyWith(color: context.colors.warning),
           ),
       ],
@@ -122,13 +124,14 @@ class BillProductsCard extends StatelessWidget {
       children: [
         IconButton(
           icon: Icon(p.quantity > 1 ? Icons.remove_rounded : Icons.close_rounded, size: 20),
-          tooltip: p.quantity > 1 ? 'One ${p.name} Fewer' : 'Remove ${p.name}',
+          tooltip: p.quantity > 1 ? tr('One {p} Fewer', {'p': p.name}) : tr('Remove {p}',
+              {'p': p.name}),
           onPressed: () => change(p.quantity - 1),
         ),
         Text('${p.quantity}', style: context.text.row),
         IconButton(
           icon: const Icon(Icons.add_rounded, size: 20),
-          tooltip: 'One More ${p.name}',
+          tooltip: tr('One More {p}', {'p': p.name}),
           onPressed: () => change(p.quantity + 1),
         ),
       ],
@@ -143,7 +146,7 @@ class BillProductsCard extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text('Products', style: context.text.heading),
+      Text(tr('Products'), style: context.text.heading),
       const SizedBox(height: AppSpace.s),
       AppCard(divided: true, children: [for (final p in bill.products) _row(context, p)]),
     ],

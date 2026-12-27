@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/package_models.dart';
 import '../../core/providers/package_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -16,17 +17,17 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
   var packages = <Package>[];
   final loaded = await trySave(
       context, () async => packages = await provider.getValidPackagesForDate(date),
-      failure: 'The packages could not be loaded. Please try again.');
+      failure: tr('The packages could not be loaded. Please try again.'));
   if (!loaded || !context.mounted) return null;
 
   if (packages.isEmpty) {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('No Packages Available'),
+        title: Text(tr('No Packages Available')),
         content: Text(
-          'There are no active packages valid for '
-          '${AppFormatters.formatDate(DateTime.tryParse(date) ?? DateTime.now())}.',
+          tr('There are no active packages valid for '
+          '{dateTime}.', {'dateTime': AppFormatters.formatDate(DateTime.tryParse(date) ?? DateTime.now())}),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
@@ -63,7 +64,7 @@ Future<Package?> showPackagePickerSheet(BuildContext context, String date) async
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Select Package',
+                Text(tr('Select Package'),
                   style: ctx.text.title),
                 const SizedBox(height: 12),
                 Expanded(
@@ -128,13 +129,14 @@ class _PackageTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text('Save ${AppFormatters.formatCurrency(package.discount)} · '
-              '${package.services.length} service${package.services.length == 1 ? '' : 's'}',
+            Text('${tr('Save {discount}', {'discount': AppFormatters.formatCurrency(package.discount)})} · '
+                '${package.services.length == 1 ? tr('1 service') : tr('{count} services', {'count': package.services.length})}',
               style: context.text.labelStrong.copyWith(color: context.colors.success)),
             if (start != null && expiry != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Valid: ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
+                tr('Valid: {start} to {expiry}',
+                    {'start': AppFormatters.formatDate(start), 'expiry': AppFormatters.formatDate(expiry)}),
                 style: context.text.label,
               ),
             ],

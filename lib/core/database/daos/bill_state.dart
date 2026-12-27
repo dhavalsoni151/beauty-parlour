@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/visit_models.dart';
 import 'db_exceptions.dart';
 
@@ -44,10 +45,10 @@ class BillState {
       FROM visits v
       WHERE v.id = ?
     ''', [visitId]);
-    if (rows.isEmpty) throw const BillException('This bill no longer exists.');
+    if (rows.isEmpty) throw BillException(tr('This bill no longer exists.'));
     final row = rows.first;
     if (row['payment_status'] == PaymentStatus.cancelled.dbValue) {
-      throw const BillException('This bill was cancelled, so it cannot be changed.');
+      throw BillException(tr('This bill was cancelled, so it cannot be changed.'));
     }
     return BillState._(
       (row['final_total'] as num).toDouble(),

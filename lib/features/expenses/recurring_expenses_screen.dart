@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/recurring_expense.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -39,7 +40,7 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
         if (c.isActive || c.id == item?.categoryId) c,
     ];
     if (offered.isEmpty) {
-      showMessage(context, 'Add an expense category first, from the Expenses screen.');
+      showMessage(context, tr('Add an expense category first, from the Expenses screen.'));
       return;
     }
     final saved = await showRecurringExpenseDialog(context, offered, existing: item);
@@ -49,26 +50,26 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
   Future<void> _delete(RecurringExpense item) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete Recurring Expense',
-      message: 'You will no longer be asked to add "${item.description}". '
-          'Expenses already added are kept.',
-      confirmLabel: 'Delete',
+      title: tr('Delete Recurring Expense'),
+      message: tr('You will no longer be asked to add "{description}". '
+          'Expenses already added are kept.', {'description': item.description}),
+      confirmLabel: tr('Delete'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
     final deleted = await trySave(context, () => RecurringExpenseDao().delete(item.id!),
-        failure: 'It could not be deleted. Please try again.');
+        failure: tr('It could not be deleted. Please try again.'));
     if (deleted && mounted) await _load();
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.colors.background,
-        appBar: AppBar(title: const Text('Recurring Expenses')),
+        appBar: AppBar(title: Text(tr('Recurring Expenses'))),
         body: whenLoaded(() => _items.isEmpty
-            ? const EmptyState(
-                title: 'No Recurring Expenses',
-                subtitle: 'Add rent, salaries or bills. The home screen asks you when each is due.',
+            ? EmptyState(
+                title: tr('No Recurring Expenses'),
+                subtitle: tr('Add rent, salaries or bills. The home screen asks you when each is due.'),
                 icon: Icons.event_repeat_rounded,
               )
             : ListView(
@@ -80,12 +81,12 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
                         onTap: () => _edit(item),
                         child: AppRow(
                           title: item.description,
-                          subtitle: '${AppFormatters.formatCurrencyExact(item.amount)}, '
-                              '${item.categoryName}\n${item.repeat.label}, next on '
-                              '${AppFormatters.formatDate(item.nextDate)}',
+                          subtitle: tr('{amount}, '
+                              '{categoryName}\n{repeat}, next on '
+                              '{nextDate}', {'amount': AppFormatters.formatCurrencyExact(item.amount), 'categoryName': item.categoryName, 'repeat': item.repeat.label, 'nextDate': AppFormatters.formatDate(item.nextDate)}),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline_rounded),
-                            tooltip: 'Delete ${item.description}',
+                            tooltip: tr('Delete {description}', {'description': item.description}),
                             onPressed: () => _delete(item),
                           ),
                         ),
@@ -98,7 +99,7 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
             : FloatingActionButton.extended(
                 onPressed: _edit,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Add'),
+                label: Text(tr('Add')),
               ),
       );
 }

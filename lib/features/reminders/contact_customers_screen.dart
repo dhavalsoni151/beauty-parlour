@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/providers/reminder_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -19,7 +20,7 @@ class ContactCustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Customers to Contact')),
+        appBar: AppBar(title: Text(tr('Customers to Contact'))),
         body: ListView(
           padding: const EdgeInsets.all(AppSpace.l),
           children: const [
@@ -78,26 +79,28 @@ class _CustomerRemindersCardState extends State<_CustomerRemindersCard> with Loa
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Not Visited for a While', style: context.text.heading),
+            Text(tr('Not Visited for a While'), style: context.text.heading),
             const SizedBox(height: AppSpace.m),
             if (loadFailed)
               RetryRow(onRetry: retryLoad)
             else
               Figures([
-                ('Due Now', '$_dueNow'),
-                for (final days in _periods) ('$days+ days', '${_counts[days] ?? 0}'),
+                (tr('Due Now'), '$_dueNow'),
+                for (final days in _periods) (tr('{days}+ days',
+                    {'days': days}), '${_counts[days] ?? 0}'),
               ]),
             if (!loadFailed && _dueServices.isNotEmpty) ...[
               const SizedBox(height: AppSpace.m),
               Text(
-                'Due for: ${_dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}',
+                tr('Due for: {dueServices}',
+                    {'dueServices': _dueServices.take(5).map((s) => '${s.key} (${s.value})').join(', ')}),
                 style: context.text.label,
               ),
             ],
           ],
         ),
       ),
-      AppRow(title: 'View Reminders', onTap: () => context.push('/reminders')),
+      AppRow(title: tr('View Reminders'), onTap: () => context.push('/reminders')),
     ]);
   }
 }
@@ -136,16 +139,16 @@ class _MonthlyAnniversaryRemindersCardState
     final message = provider.renderMessage(c, settings: settings);
     await WhatsAppShare.previewAndSend(
       context,
-      title: 'Message for ${c.customer.name}',
+      title: tr('Message for {customer}', {'customer': c.customer.name}),
       message: message,
-      subject: 'Reminder',
+      subject: tr('Reminder'),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return AppCard(children: [
-      Text('Came on This Date Last Month', style: context.text.heading),
+      Text(tr('Came on This Date Last Month'), style: context.text.heading),
       if (loadFailed)
         RetryRow(onRetry: retryLoad)
       else if (!isReady)
@@ -153,7 +156,7 @@ class _MonthlyAnniversaryRemindersCardState
       else if (_candidates.isEmpty)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.s),
-          child: Text('Nobody visited on this date last month.', style: context.text.body),
+          child: Text(tr('Nobody visited on this date last month.'), style: context.text.body),
         )
       else
         for (final c in _candidates)
@@ -163,7 +166,7 @@ class _MonthlyAnniversaryRemindersCardState
               TextButton.icon(
                 onPressed: () => _sendReminder(c),
                 icon: const Icon(Icons.chat_rounded, size: 18),
-                label: const Text('WhatsApp'),
+                label: Text(tr('WhatsApp')),
               ),
             ],
           ),

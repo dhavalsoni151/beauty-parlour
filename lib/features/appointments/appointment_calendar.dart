@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -109,7 +109,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Tap a free time to book it.',
+          tr('Tap a free time to book it.'),
           style: context.text.label,
         ),
         const SizedBox(height: 8),
@@ -150,7 +150,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                               SizedBox(
                                 height: _headerHeight,
                                 child: Text(
-                                  DateFormat('EEE d').format(day),
+                                  AppFormatters.format('EEE d', day),
                                   style: context.text.labelStrong.copyWith(color: DateUtils.isSameDay(day, DateTime.now())
                                         ? context.brandColor
                                         : context.colors.textPrimary),
@@ -226,7 +226,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
       AppointmentStatus.notAttended => context.colors.error,
       AppointmentStatus.cancelled => context.colors.textSecondary,
     };
-    final name = a.customerName ?? 'Customer';
+    final name = a.customerName ?? tr('Customer');
     // Seen without relying on the colour.
     final mark = switch (a.status) {
       AppointmentStatus.completed => '✓ ',

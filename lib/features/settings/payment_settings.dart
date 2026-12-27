@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -23,23 +24,23 @@ class PaymentSettings extends StatelessWidget {
         child: DropdownButtonFormField<PaymentMethod>(
           initialValue: settings.defaultPaymentMethod,
           isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Default Payment Method',
-            helperText: 'Already chosen when you make a bill or receive money',
+          decoration: InputDecoration(
+            labelText: tr('Default Payment Method'),
+            helperText: tr('Already chosen when you make a bill or receive money'),
             helperMaxLines: 2,
           ),
           items: [
             for (final m in PaymentMethodX.all) DropdownMenuItem(value: m, child: Text(m.label)),
           ],
           onChanged: (m) => trySave(context, () => settings.setDefaultPaymentMethod(m!),
-              failure: 'The payment method could not be saved. Please try again.'),
+              failure: tr('The payment method could not be saved. Please try again.')),
         ),
       ),
       AppRow(
         leading: Icon(Icons.qr_code_2_rounded, color: context.colors.textSecondary),
-        title: 'UPI ID',
+        title: tr('UPI ID'),
         subtitle: settings.upiId.isEmpty
-            ? 'Set it to show customers a code with the amount filled in'
+            ? tr('Set it to show customers a code with the amount filled in')
             : settings.upiId,
         onTap: () => showUpiIdDialog(context),
       ),
@@ -57,9 +58,9 @@ class PaymentSettings extends StatelessWidget {
         children: [
           Text(
             settings.upiId.isEmpty
-                ? 'Or add the image of your own QR code. Customers scan it and type '
-                    'the amount themselves.'
-                : 'The image is used only when no UPI ID is set.',
+                ? tr('Or add the image of your own QR code. Customers scan it and type '
+                    'the amount themselves.')
+                : tr('The image is used only when no UPI ID is set.'),
             style: context.text.label,
           ),
           const SizedBox(height: AppSpace.m),
@@ -69,7 +70,7 @@ class PaymentSettings extends StatelessWidget {
               child: ColoredBox(
                 color: Colors.white,
                 child: Image.memory(image,
-                    semanticLabel: 'Payment QR code', height: 180, fit: BoxFit.contain),
+                    semanticLabel: tr('Payment QR code'), height: 180, fit: BoxFit.contain),
               ),
             ),
             const SizedBox(height: AppSpace.m),
@@ -80,16 +81,16 @@ class PaymentSettings extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _addCodeImage(context, settings),
                   icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                  label: Text(image == null ? 'Add Payment Code Image' : 'Replace Image'),
+                  label: Text(image == null ? tr('Add Payment Code Image') : tr('Replace Image')),
                 ),
               ),
               if (image != null) ...[
                 const SizedBox(width: AppSpace.s),
                 IconButton(
                   onPressed: () => trySave(context, settings.clearPaymentCodeImage,
-                      failure: 'The image could not be removed. Please try again.'),
+                      failure: tr('The image could not be removed. Please try again.')),
                   icon: const Icon(Icons.delete_outline_rounded),
-                  tooltip: 'Remove',
+                  tooltip: tr('Remove'),
                 ),
               ],
             ],
@@ -106,9 +107,9 @@ class PaymentSettings extends StatelessWidget {
       if (bytes == null) return;
       await settings.setPaymentCodeImage(bytes);
       added = true;
-    }, failure: 'The image could not be added. Please try again.');
+    }, failure: tr('The image could not be added. Please try again.'));
     if (added && context.mounted) {
-      showMessage(context, 'Payment code image added');
+      showMessage(context, tr('Payment code image added'));
     }
   }
 }

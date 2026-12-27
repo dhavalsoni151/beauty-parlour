@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/models/customer_models.dart';
@@ -45,9 +46,9 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
             const VerticalDivider(),
             Expanded(
               child: _shownId == null
-                  ? const EmptyState(
-                      title: 'Choose a Customer',
-                      subtitle: 'Their visits and balance appear here',
+                  ? EmptyState(
+                      title: tr('Choose a Customer'),
+                      subtitle: tr('Their visits and balance appear here'),
                       icon: Icons.people_rounded,
                     )
                   : PageWidth(CustomerProfileScreen(
@@ -64,14 +65,14 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Customers'),
+        title: Text(tr('Customers')),
       ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: AppSearchBar(
-              hint: 'Search by name or phone',
+              hint: tr('Search by name or phone'),
               onChanged: (q) => context.read<CustomerProvider>().search(q),
             ),
           ),
@@ -83,7 +84,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                 child: Wrap(
                 spacing: AppSpace.s,
                 children: [
-                  for (final (label, inactive) in const [('Active', false), ('Inactive', true)])
+                  for (final (label, inactive) in [(tr('Active'), false), (tr('Inactive'), true)])
                     ChoiceChip(
                       label: Text(label),
                       selected: provider.showInactive == inactive,
@@ -104,23 +105,23 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final customers = provider.customers;
                 if (customers.isEmpty && provider.showInactive) {
-                  return const EmptyState(
-                    title: 'No Inactive Customers',
-                    subtitle: 'Customers you deactivate appear here',
+                  return EmptyState(
+                    title: tr('No Inactive Customers'),
+                    subtitle: tr('Customers you deactivate appear here'),
                     icon: Icons.people_rounded,
                   );
                 }
                 if (customers.isEmpty && provider.allCustomers.isNotEmpty) {
-                  return const EmptyState(
-                    title: 'No Matches',
-                    subtitle: 'Try another name or phone number',
+                  return EmptyState(
+                    title: tr('No Matches'),
+                    subtitle: tr('Try another name or phone number'),
                     icon: Icons.search_off_rounded,
                   );
                 }
                 if (customers.isEmpty) {
-                  return const EmptyState(
-                    title: 'No Customers Yet',
-                    subtitle: 'Add one to make a bill or book an appointment.',
+                  return EmptyState(
+                    title: tr('No Customers Yet'),
+                    subtitle: tr('Add one to make a bill or book an appointment.'),
                     icon: Icons.people_rounded,
                   );
                 }
@@ -151,7 +152,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
         onPressed: () =>
             context.push('/customer/new').then((_) => _loadCustomers()),
         icon: const Icon(Icons.person_add_rounded),
-        label: const Text('Add Customer'),
+        label: Text(tr('Add Customer')),
       ),
     );
   }
@@ -190,8 +191,9 @@ class _CustomerCard extends StatelessWidget {
           subtitle: [
             if ((customer.phone ?? '').isNotEmpty) customer.phone!,
             summary == null
-                ? 'No visits yet'
-                : 'Last visit ${AppFormatters.formatDate(summary.lastVisit)}',
+                ? tr('No visits yet')
+                : tr('Last visit {lastVisit}',
+                    {'lastVisit': AppFormatters.formatDate(summary.lastVisit)}),
           ].join('\n'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -207,7 +209,7 @@ class _CustomerCard extends StatelessWidget {
                       children: [
                         Text(AppFormatters.formatCurrency(summary.pending),
                             style: context.text.row.copyWith(color: context.colors.error)),
-                        Text('to pay', style: context.text.label),
+                        Text(tr('to pay'), style: context.text.label),
                       ],
                     ),
                   ),
@@ -217,7 +219,7 @@ class _CustomerCard extends StatelessWidget {
                   icon: Icon(Icons.add_circle_outline_rounded, color: context.brandColor),
                   onPressed: () =>
                       context.push('/new-visit?customerId=${customer.id}').then((_) => onReturn()),
-                  tooltip: 'New Visit',
+                  tooltip: tr('New Visit'),
                 ),
             ],
           ),

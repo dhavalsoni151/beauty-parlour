@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/providers/customer_provider.dart';
 import '../../../core/theme/app_theme.dart';
@@ -46,9 +47,9 @@ class _CustomerStepState extends State<CustomerStep> {
               if (c.name.toLowerCase().contains(query) || (c.phone?.contains(query) ?? false)) c,
           ]
         : <Object>[
-            if (recent.isNotEmpty) ...['Recent', ...recent],
+            if (recent.isNotEmpty) ...[tr('Recent'), ...recent],
             if (recent.length < customers.length) ...[
-              recent.isEmpty ? 'All customers' : 'Other customers',
+              recent.isEmpty ? tr('All customers') : tr('Other customers'),
               for (final c in customers)
                 if (!widget.recentIds.contains(c.id)) c,
             ],
@@ -64,13 +65,13 @@ class _CustomerStepState extends State<CustomerStep> {
                 controller: _queryCtrl,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Search by name or phone',
+                  hintText: tr('Search by name or phone'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _queryCtrl.text.isEmpty
                       ? null
                       : IconButton(
                           icon: const Icon(Icons.close_rounded),
-                          tooltip: 'Clear search',
+                          tooltip: tr('Clear search'),
                           onPressed: () => setState(_queryCtrl.clear),
                         ),
                 ),
@@ -79,7 +80,7 @@ class _CustomerStepState extends State<CustomerStep> {
               OutlinedButton.icon(
                 onPressed: _createNewCustomer,
                 icon: const Icon(Icons.person_add_rounded, size: 20),
-                label: const Text('New Customer'),
+                label: Text(tr('New Customer')),
               ),
             ],
           ),
@@ -88,7 +89,7 @@ class _CustomerStepState extends State<CustomerStep> {
           child: items.isEmpty
               ? Center(
                   child: Text(
-                    query.isEmpty ? 'No customers yet' : 'No customers found',
+                    query.isEmpty ? tr('No customers yet') : tr('No customers found'),
                     style: context.text.body,
                   ),
                 )

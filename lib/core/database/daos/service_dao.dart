@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/customer_models.dart';
 import 'db_exceptions.dart';
@@ -95,7 +96,7 @@ class ServiceDao {
   Future<int> insert(Service service) async {
     if (await nameExists(service.categoryId, service.serviceTypeId, service.name)) {
       throw DuplicateException(
-          'A service named "${service.name}" already exists here.');
+          tr('A service named "{service}" already exists here.', {'service': service.name}));
     }
     final db = await AppDatabase.instance.database;
     return db.insert('services', service.toMap());
@@ -115,7 +116,7 @@ class ServiceDao {
     if (await nameExists(service.categoryId, service.serviceTypeId, service.name,
         excludeId: service.id)) {
       throw DuplicateException(
-          'A service named "${service.name}" already exists here.');
+          tr('A service named "{service}" already exists here.', {'service': service.name}));
     }
     final db = await AppDatabase.instance.database;
     return db.update(
@@ -136,9 +137,9 @@ class ServiceDao {
       'package_services',
       'prepaid',
     ])) {
-      throw const InUseException(
-          'This service cannot be deleted because it is used in past visits, '
-          'appointments or packages. Deactivate it instead.');
+      throw InUseException(
+          tr('This service cannot be deleted because it is used in past visits, '
+          'appointments or packages. Deactivate it instead.'));
     }
     await db.delete('services', where: 'id = ?', whereArgs: [id]);
   }

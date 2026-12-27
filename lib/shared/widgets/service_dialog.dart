@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/providers/category_provider.dart';
 import 'load_and_save.dart';
 
-const _typesNotLoaded = 'The service types could not be loaded. Please try again.';
+String get _typesNotLoaded => tr('The service types could not be loaded. Please try again.');
 
 /// Adds a service, with [categoryId] and [typeId] chosen to begin with, or edits
 /// [existing]. [brief] asks only for what a bill needs.
@@ -20,7 +21,7 @@ Future<void> showServiceDialog(
   final catProvider = context.read<CategoryProvider>();
   final cats = catProvider.activeCategories;
   if (cats.isEmpty) {
-    showMessage(context, 'Add a category first, under Services');
+    showMessage(context, tr('Add a category first, under Services'));
     return;
   }
 
@@ -72,7 +73,7 @@ Future<void> showServiceDialog(
         }
 
         return AlertDialog(
-          title: Text(existing != null ? 'Edit Service' : 'New Service'),
+          title: Text(existing != null ? tr('Edit Service') : tr('New Service')),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -82,7 +83,7 @@ Future<void> showServiceDialog(
                   DropdownButtonFormField<int>(
                     isExpanded: true,
                     initialValue: selectedCategoryId,
-                    decoration: const InputDecoration(labelText: 'Category *'),
+                    decoration: InputDecoration(labelText: tr('Category *')),
                     items: cats
                         .map((c) => DropdownMenuItem<int>(value: c.id!, child: Text(c.name)))
                         .toList(),
@@ -94,17 +95,17 @@ Future<void> showServiceDialog(
                       });
                       if (v != null) reloadTypes(v);
                     },
-                    validator: (v) => v == null ? 'Required' : null,
+                    validator: (v) => v == null ? tr('Required') : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int?>(
                     initialValue: selectedTypeId,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Service Type (Optional)'),
+                    decoration: InputDecoration(labelText: tr('Service Type (Optional)')),
                     items: [
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('None (directly under category)'),
+                        child: Text(tr('None (directly under category)')),
                       ),
                       ...types.map((t) => DropdownMenuItem<int?>(value: t.id, child: Text(t.name))),
                     ],
@@ -113,24 +114,24 @@ Future<void> showServiceDialog(
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Service Name *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    decoration: InputDecoration(labelText: tr('Service Name *')),
+                    validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     autofocus: true,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: priceCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Default Price (₹) *',
+                    decoration: InputDecoration(
+                      labelText: tr('Default Price (₹) *'),
                       prefixText: '₹ ',
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Required';
+                      if (v == null || v.isEmpty) return tr('Required');
                       final parsed = double.tryParse(v);
-                      if (parsed == null) return 'Enter a number';
-                      if (parsed < 0) return 'Must be >= 0';
+                      if (parsed == null) return tr('Enter a number');
+                      if (parsed < 0) return tr('Must be >= 0');
                       return null;
                     },
                   ),
@@ -138,21 +139,21 @@ Future<void> showServiceDialog(
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: descCtrl,
-                      decoration: const InputDecoration(labelText: 'Description (Optional)'),
+                      decoration: InputDecoration(labelText: tr('Description (Optional)')),
                       maxLines: 2,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: orderCtrl,
-                      decoration: const InputDecoration(labelText: 'Display Order (Optional)'),
+                      decoration: InputDecoration(labelText: tr('Display Order (Optional)')),
                       keyboardType: TextInputType.number,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: durationCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Time Taken (Optional)',
-                        helperText: 'Used to work out when an appointment ends.',
+                      decoration: InputDecoration(
+                        labelText: tr('Time Taken (Optional)'),
+                        helperText: tr('Used to work out when an appointment ends.'),
                         helperMaxLines: 3,
                         suffixText: 'minutes',
                       ),
@@ -161,15 +162,15 @@ Future<void> showServiceDialog(
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(3),
                       ],
-                      validator: (v) => int.tryParse(v ?? '') == 0 ? 'Must be 1 or more' : null,
+                      validator: (v) => int.tryParse(v ?? '') == 0 ? tr('Must be 1 or more') : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: returnCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Return After (Optional)',
-                        helperText: 'When a customer usually needs it again. '
-                            'Used to suggest who to remind.',
+                      decoration: InputDecoration(
+                        labelText: tr('Return After (Optional)'),
+                        helperText: tr('When a customer usually needs it again. '
+                            'Used to suggest who to remind.'),
                         helperMaxLines: 3,
                         suffixText: 'days',
                       ),
@@ -178,7 +179,7 @@ Future<void> showServiceDialog(
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(3),
                       ],
-                      validator: (v) => int.tryParse(v ?? '') == 0 ? 'Must be 1 or more' : null,
+                      validator: (v) => int.tryParse(v ?? '') == 0 ? tr('Must be 1 or more') : null,
                     ),
                   ],
                 ],
@@ -186,9 +187,9 @@ Future<void> showServiceDialog(
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
             DialogSaveButton(
-              label: existing != null ? 'Save' : 'Add',
+              label: existing != null ? tr('Save') : tr('Add'),
               onSave: () async {
                 if (!formKey.currentState!.validate()) return false;
                 final svc = Service(

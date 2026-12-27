@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/customer_models.dart';
 import 'db_exceptions.dart';
@@ -56,7 +57,8 @@ class ServiceTypeDao {
   Future<int> insert(ServiceType type) async {
     if (await nameExists(type.categoryId, type.name)) {
       throw DuplicateException(
-          'A service type named "${type.name}" already exists in this category.');
+          tr('A service type named "{type}" already exists in this category.',
+              {'type': type.name}));
     }
     final db = await AppDatabase.instance.database;
     return db.insert('service_types', type.toMap());
@@ -65,7 +67,8 @@ class ServiceTypeDao {
   Future<int> update(ServiceType type) async {
     if (await nameExists(type.categoryId, type.name, excludeId: type.id)) {
       throw DuplicateException(
-          'A service type named "${type.name}" already exists in this category.');
+          tr('A service type named "{type}" already exists in this category.',
+              {'type': type.name}));
     }
     final db = await AppDatabase.instance.database;
     return db.update(
@@ -87,10 +90,10 @@ class ServiceTypeDao {
       'appointment_services',
       'package_services',
     ])) {
-      throw const InUseException(
-          'This service type cannot be deleted because it still has services, '
+      throw InUseException(
+          tr('This service type cannot be deleted because it still has services, '
           'or is used in past visits, appointments or packages. Deactivate it '
-          'instead, or remove/reassign its services first.');
+          'instead, or remove/reassign its services first.'));
     }
     await db.delete('service_types', where: 'id = ?', whereArgs: [id]);
   }

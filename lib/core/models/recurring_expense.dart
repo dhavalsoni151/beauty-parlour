@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../utils/formatters.dart';
 import 'visit_models.dart';
 
@@ -6,9 +7,10 @@ enum ExpenseRepeat {
   monthly('MONTHLY', 'Every month'),
   yearly('YEARLY', 'Every year');
 
-  const ExpenseRepeat(this.dbValue, this.label);
+  const ExpenseRepeat(this.dbValue, this._label);
   final String dbValue;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 
   static ExpenseRepeat fromString(String? s) =>
       values.firstWhere((r) => r.dbValue == s, orElse: () => monthly);

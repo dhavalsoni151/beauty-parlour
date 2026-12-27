@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/models/message_template.dart';
 import '../../core/providers/settings_provider.dart';
@@ -35,11 +36,11 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Pending Payments'),
+        title: Text(tr('Pending Payments')),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_note_rounded),
-            tooltip: 'Edit reminder message',
+            tooltip: tr('Edit reminder message'),
             onPressed: () => showMessageTemplateDialog(context, MessageTemplate.paymentDue),
           ),
         ],
@@ -54,9 +55,9 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
           final totalPending = visits.fold(0.0, (s, v) => s + v.pendingAmount);
 
           if (visits.isEmpty) {
-            return const EmptyState(
-              title: 'No Pending Payments',
-              subtitle: 'Every bill is paid.',
+            return EmptyState(
+              title: tr('No Pending Payments'),
+              subtitle: tr('Every bill is paid.'),
               icon: Icons.check_circle_rounded,
             );
           }
@@ -69,9 +70,10 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: AppSpace.m),
               itemBuilder: (context, i) => i == 0
                   ? AppCard(children: [
-                      Text('Still to pay', style: context.text.body),
+                      Text(tr('Still to pay'), style: context.text.body),
                       MainAmount(AppFormatters.formatCurrency(totalPending)),
-                      Text(visits.length == 1 ? '1 bill' : '${visits.length} bills',
+                      Text(visits.length == 1 ? tr('1 bill') : tr('{visits} bills',
+                          {'visits': visits.length}),
                           style: context.text.body),
                     ])
                   : _PendingCard(
@@ -107,10 +109,10 @@ class _PendingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(visit.customerName ?? 'Unknown', style: context.text.heading),
+                  Text(visit.customerName ?? tr('Unknown'), style: context.text.heading),
                   Text(
-                    '${AppFormatters.formatDate(DateTime.parse(visit.visitDate))}, '
-                    '${money(visit.totalPaid)} of ${money(visit.finalTotal)} paid',
+                    tr('{dateTime}, '
+                    '{totalPaid} of {finalTotal} paid', {'dateTime': AppFormatters.formatDate(DateTime.parse(visit.visitDate)), 'totalPaid': money(visit.totalPaid), 'finalTotal': money(visit.finalTotal)}),
                     style: context.text.label,
                   ),
                   if (context.hasLargeText) Text(money(visit.pendingAmount), style: context.text.title),
@@ -122,12 +124,12 @@ class _PendingCard extends StatelessWidget {
               Text(money(visit.pendingAmount), style: context.text.title),
             ],
             PopupMenuButton<VoidCallback>(
-              tooltip: 'More for this bill',
+              tooltip: tr('More for this bill'),
               onSelected: (action) => action(),
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: () => _showWriteOffDialog(context),
-                  child: const Text('Write Off'),
+                  child: Text(tr('Write Off')),
                 ),
               ],
             ),
@@ -135,8 +137,9 @@ class _PendingCard extends StatelessWidget {
         ),
         Text(
           lastReminded == null
-              ? 'Not reminded yet'
-              : 'Last reminded ${AppFormatters.formatDate(lastReminded!)}',
+              ? tr('Not reminded yet')
+              : tr('Last reminded {lastReminded}',
+                  {'lastReminded': AppFormatters.formatDate(lastReminded!)}),
           style: context.text.label,
         ),
         const SizedBox(height: AppSpace.m),
@@ -146,11 +149,11 @@ class _PendingCard extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => _remind(context),
               icon: const Icon(Icons.chat_rounded, size: 18),
-              label: const Text('Remind'),
+              label: Text(tr('Remind')),
             ),
             ElevatedButton(
               onPressed: () => _showPaymentDialog(context),
-              child: const Text('Receive'),
+              child: Text(tr('Receive')),
             ),
           ]),
         ),
@@ -167,14 +170,14 @@ class _PendingCard extends StatelessWidget {
     await trySave(context, () async {
       shared = await WhatsAppShare.previewAndSend(
         context,
-        title: 'Remind ${dues.customerName}',
+        title: tr('Remind {customer}', {'customer': dues.customerName}),
         message: dues.message(settings.messageTemplate(MessageTemplate.paymentDue),
             parlourName: settings.parlourName),
       );
-    }, failure: 'The message could not be shared. Please try again.');
+    }, failure: tr('The message could not be shared. Please try again.'));
     if (!shared || !context.mounted) return;
     await trySave(context, () => provider.recordPaymentReminder(dues),
-        failure: 'The message was shared, but the date could not be recorded.');
+        failure: tr('The message was shared, but the date could not be recorded.'));
   }
 
   Future<void> _showPaymentDialog(BuildContext context) async {

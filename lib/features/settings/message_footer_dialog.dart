@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -26,14 +27,14 @@ class _MessageFooterDialogState extends State<_MessageFooterDialog> {
   Widget build(BuildContext context) {
     final preview = _brand.footerLines(_chosen).join('\n');
     return AlertDialog(
-      title: const Text('Message Footer'),
+      title: Text(tr('Message Footer')),
       content: SizedBox(
         width: 400,
         child: ListView(
           shrinkWrap: true,
           children: [
             Text(
-              'Added to the end of bills, price lists, reminders and other messages.',
+              tr('Added to the end of bills, price lists, reminders and other messages.'),
               style: context.text.body,
             ),
             for (final detail in ContactDetail.values)
@@ -41,7 +42,7 @@ class _MessageFooterDialogState extends State<_MessageFooterDialog> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(detail.label),
                 subtitle: Text(
-                  _brand.contact(detail).isEmpty ? 'Not filled in yet' : _brand.contact(detail),
+                  _brand.contact(detail).isEmpty ? tr('Not filled in yet') : _brand.contact(detail),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -64,9 +65,9 @@ class _MessageFooterDialogState extends State<_MessageFooterDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
         DialogSaveButton(
-          label: 'Save',
+          label: tr('Save'),
           onSave: () async {
             await _settings.updateSetting(
                 Brand.footerKey, [for (final d in _chosen) d.name].join(','));

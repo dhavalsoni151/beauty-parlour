@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/photo.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/photos.dart';
@@ -34,12 +35,12 @@ class BeforeAfter extends StatelessWidget {
           PhotoTile(p, key: ValueKey(p.id), onDeleted: onDeleted),
           const SizedBox(height: AppSpace.s),
         ],
-        if (own.isEmpty && onAdd == null) Text('No photo', style: context.text.label),
+        if (own.isEmpty && onAdd == null) Text(tr('No photo'), style: context.text.label),
         if (onAdd case final add?)
           OutlinedButton.icon(
             onPressed: () => add(kind),
             icon: const Icon(Icons.add_a_photo_rounded, size: 18),
-            label: const Text('Add', maxLines: 1),
+            label: Text(tr('Add'), maxLines: 1),
           ),
       ],
     );

@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'visit_models.dart';
 
 /// Lifecycle status of a single reminder action for a customer.
@@ -24,13 +25,13 @@ extension ReminderStatusX on ReminderStatus {
   String get label {
     switch (this) {
       case ReminderStatus.suggested:
-        return 'Suggested';
+        return tr('Suggested');
       case ReminderStatus.previewed:
-        return 'Previewed';
+        return tr('Previewed');
       case ReminderStatus.opened:
-        return 'WhatsApp Opened';
+        return tr('WhatsApp Opened');
       case ReminderStatus.dismissed:
-        return 'Dismissed';
+        return tr('Dismissed');
     }
   }
 
@@ -168,7 +169,8 @@ class ReminderCandidate {
   String get dueServiceNames {
     final names = dueServices.map((s) => s.name).toSet().toList();
     if (names.length < 2) return names.join();
-    return '${names.take(names.length - 1).join(', ')} and ${names.last}';
+    return tr('{names} and {last}',
+        {'names': names.take(names.length - 1).join(', '), 'last': names.last});
   }
 
   bool get hasVisit => lastVisitId != null;

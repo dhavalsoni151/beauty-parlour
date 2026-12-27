@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/providers/customer_provider.dart';
@@ -49,77 +50,78 @@ class _CreditScreenState extends State<CreditScreen> with LoadsData {
   Future<void> _add() async {
     final money = await askMoney(
       context,
-      title: 'Add Credit',
-      message: 'Money ${_customer?.name ?? 'the customer'} pays now, for later bills. '
-          'It counts as collected today.',
-      confirm: 'Add',
+      title: tr('Add Credit'),
+      message: tr('Money {customer} pays now, for later bills. '
+          'It counts as collected today.', {'customer': _customer?.name ?? tr('the customer')}),
+      confirm: tr('Add'),
       askMethod: true,
-      noteLabel: 'Note (Optional)',
+      noteLabel: tr('Note (Optional)'),
       upiNote: 'Credit',
     );
     if (money == null || !mounted) return;
     await _change(
       () => _dao.addCredit(widget.customerId, money.amount, money.method,
           note: money.note.isEmpty ? null : money.note),
-      '${AppFormatters.formatCurrency(money.amount)} added as credit',
+      tr('{amount} added as credit', {'amount': AppFormatters.formatCurrency(money.amount)}),
     );
   }
 
   Future<void> _refund() async {
     final money = await askMoney(
       context,
-      title: 'Give Credit Back',
-      message: 'It is taken off today\'s collected money.',
-      confirm: 'Give Back',
+      title: tr('Give Credit Back'),
+      message: tr('It is taken off today\'s collected money.'),
+      confirm: tr('Give Back'),
       initial: _balance,
       max: _balance,
       askMethod: true,
-      noteLabel: 'Reason *',
+      noteLabel: tr('Reason *'),
     );
     if (money == null || !mounted) return;
     await _change(() => _dao.refund(_credit!.id!, money.amount, money.method, money.note),
-        '${AppFormatters.formatCurrency(money.amount)} given back');
+        tr('{amount} given back', {'amount': AppFormatters.formatCurrency(money.amount)}));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Credit')),
+        appBar: AppBar(title: Text(tr('Credit'))),
         bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
                 button: ElevatedButton.icon(
                   onPressed: _add,
                   icon: const Icon(Icons.add_rounded, size: 20),
-                  label: const Text('Add Credit'),
+                  label: Text(tr('Add Credit')),
                 ),
               ),
         body: whenLoaded(() => ListView(
               padding: const EdgeInsets.all(AppSpace.l),
               children: [
                 AppCard(children: [
-                  Text('${_customer?.name ?? 'Customer'} has', style: context.text.body),
+                  Text(tr('{customer} has',
+                      {'customer': _customer?.name ?? tr('Customer')}), style: context.text.body),
                   MainAmount(AppFormatters.formatCurrency(_balance)),
-                  Text('It can pay any bill and never expires.', style: context.text.label),
+                  Text(tr('It can pay any bill and never expires.'), style: context.text.label),
                   if (_balance >= 1) ...[
                     const SizedBox(height: AppSpace.m),
-                    OutlinedButton(onPressed: _refund, child: const Text('Give Back')),
+                    OutlinedButton(onPressed: _refund, child: Text(tr('Give Back'))),
                   ],
                 ]),
                 const SizedBox(height: AppSpace.xl),
                 if (_history.isEmpty)
-                  const EmptyState(
-                    title: 'No Credit Yet',
-                    subtitle: 'Add money paid in advance, or keep the extra when a customer '
-                        'pays more than the bill.',
+                  EmptyState(
+                    title: tr('No Credit Yet'),
+                    subtitle: tr('Add money paid in advance, or keep the extra when a customer '
+                        'pays more than the bill.'),
                     icon: Icons.savings_rounded,
                   )
                 else ...[
-                  const SectionHeader(title: 'History'),
+                  SectionHeader(title: tr('History')),
                   const SizedBox(height: AppSpace.s),
                   PrepaidHistory(
                     _history,
                     onCancel: (id, reason) =>
-                        _change(() => _dao.cancelEntry(id, reason), 'Entry cancelled'),
+                        _change(() => _dao.cancelEntry(id, reason), tr('Entry cancelled')),
                     onOpenBill: (id) async {
                       await context.push('/visit/$id');
                       if (mounted) await loadData(_load);

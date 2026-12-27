@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/recurring_expense.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
@@ -43,10 +44,10 @@ class _AmountField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextFormField(
         controller: controller,
-        decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
+        decoration: InputDecoration(labelText: tr('Amount *'), prefixText: '₹ '),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
-        validator: (v) => (double.tryParse(v ?? '') ?? 0) > 0 ? null : 'Enter valid amount',
+        validator: (v) => (double.tryParse(v ?? '') ?? 0) > 0 ? null : tr('Enter valid amount'),
       );
 }
 
@@ -59,7 +60,7 @@ class _MethodField extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<PaymentMethod>(
         isExpanded: true,
         initialValue: value,
-        decoration: const InputDecoration(labelText: 'Payment Method'),
+        decoration: InputDecoration(labelText: tr('Payment Method')),
         items: [
           for (final m in PaymentMethodX.all) DropdownMenuItem(value: m, child: Text(m.label)),
         ],
@@ -142,7 +143,7 @@ class _RecurringExpenseDialogState extends State<_RecurringExpenseDialog> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     return AlertDialog(
-      title: Text(_old == null ? 'Add Recurring Expense' : 'Edit Recurring Expense'),
+      title: Text(_old == null ? tr('Add Recurring Expense') : tr('Edit Recurring Expense')),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -152,20 +153,20 @@ class _RecurringExpenseDialogState extends State<_RecurringExpenseDialog> {
               TextFormField(
                 controller: _description,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Description *', hintText: 'Shop rent'),
-                validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
+                decoration: InputDecoration(labelText: tr('Description *'), hintText: tr('Shop rent')),
+                validator: (v) => (v ?? '').trim().isEmpty ? tr('Required') : null,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
                 initialValue: _category,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Category *'),
+                decoration: InputDecoration(labelText: tr('Category *')),
                 items: [
                   for (final c in widget.categories)
                     DropdownMenuItem(value: c.id, child: Text(c.name)),
                 ],
                 onChanged: (v) => _category = v,
-                validator: (v) => v == null ? 'Required' : null,
+                validator: (v) => v == null ? tr('Required') : null,
               ),
               const SizedBox(height: 12),
               _AmountField(_amount),
@@ -175,7 +176,7 @@ class _RecurringExpenseDialogState extends State<_RecurringExpenseDialog> {
               DropdownButtonFormField<ExpenseRepeat>(
                 isExpanded: true,
                 initialValue: _repeat,
-                decoration: const InputDecoration(labelText: 'Repeats'),
+                decoration: InputDecoration(labelText: tr('Repeats')),
                 items: [
                   for (final r in ExpenseRepeat.values)
                     DropdownMenuItem(value: r, child: Text(r.label)),
@@ -184,7 +185,7 @@ class _RecurringExpenseDialogState extends State<_RecurringExpenseDialog> {
               ),
               const SizedBox(height: 12),
               _DateField(
-                label: 'Next Date',
+                label: tr('Next Date'),
                 value: _next,
                 last: DateTime(now.year + 5),
                 onChanged: (d) => setState(() => _next = d),
@@ -194,8 +195,8 @@ class _RecurringExpenseDialogState extends State<_RecurringExpenseDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        DialogSaveButton(label: 'Save', onSave: _save, result: true),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        DialogSaveButton(label: tr('Save'), onSave: _save, result: true),
       ],
     );
   }
@@ -243,7 +244,7 @@ class _AddDueExpenseDialogState extends State<_AddDueExpenseDialog> {
   Widget build(BuildContext context) {
     final similar = widget.similar;
     return AlertDialog(
-      title: Text('Add ${widget.item.description}?'),
+      title: Text(tr('Add {description}?', {'description': widget.item.description})),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -252,10 +253,10 @@ class _AddDueExpenseDialogState extends State<_AddDueExpenseDialog> {
             children: [
               if (similar != null) ...[
                 Notice(
-                  'You already recorded "${similar.description}" for '
-                  '${AppFormatters.formatCurrencyExact(similar.amount)} on '
-                  '${AppFormatters.formatDate(DateTime.parse(similar.expenseDate))}. '
-                  'If it is the same expense, cancel this and tap Skip.',
+                  tr('You already recorded "{description}" for '
+                  '{amount} on '
+                  '{dateTime}. '
+                  'If it is the same expense, cancel this and tap Skip.', {'description': similar.description, 'amount': AppFormatters.formatCurrencyExact(similar.amount), 'dateTime': AppFormatters.formatDate(DateTime.parse(similar.expenseDate))}),
                   tone: NoticeTone.warning,
                 ),
                 const SizedBox(height: 16),
@@ -265,7 +266,7 @@ class _AddDueExpenseDialogState extends State<_AddDueExpenseDialog> {
               _MethodField(_method, (m) => _method = m),
               const SizedBox(height: 12),
               _DateField(
-                label: 'Date Paid',
+                label: tr('Date Paid'),
                 value: _date,
                 last: DateTime.now(),
                 onChanged: (d) => setState(() => _date = d),
@@ -275,8 +276,8 @@ class _AddDueExpenseDialogState extends State<_AddDueExpenseDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        DialogSaveButton(label: 'Add Expense', onSave: _save, result: true),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        DialogSaveButton(label: tr('Add Expense'), onSave: _save, result: true),
       ],
     );
   }

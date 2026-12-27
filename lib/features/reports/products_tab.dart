@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -17,9 +18,9 @@ class ProductsTab extends StatelessWidget {
     double figure(Map<String, dynamic> row, String column) => (row[column] as num).toDouble();
     double sum(String column) => sales.fold(0, (total, row) => total + figure(row, column));
     if (sales.isEmpty) {
-      return const EmptyState(
-        title: 'Nothing to Show',
-        subtitle: 'No products were sold in this period. Choose another one above.',
+      return EmptyState(
+        title: tr('Nothing to Show'),
+        subtitle: tr('No products were sold in this period. Choose another one above.'),
         icon: Icons.inventory_2_rounded,
       );
     }
@@ -29,16 +30,16 @@ class ProductsTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.l),
       children: [
         ReportSummary(
-          label: 'Product sales',
+          label: tr('Product sales'),
           value: money(revenue),
           figures: [
-            ('Sold', '${sum('quantity').toInt()}'),
-            ('They cost you', money(cost)),
-            ('Sales less cost', '${revenue < cost ? '- ' : ''}${money((revenue - cost).abs())}'),
+            (tr('Sold'), '${sum('quantity').toInt()}'),
+            (tr('They cost you'), money(cost)),
+            (tr('Sales less cost'), '${revenue < cost ? '- ' : ''}${money((revenue - cost).abs())}'),
           ],
         ),
         const SizedBox(height: AppSpace.xl),
-        const SectionHeader(title: 'Sold'),
+        SectionHeader(title: tr('Sold')),
         const SizedBox(height: AppSpace.s),
         BarList([
           for (final row in sales)
@@ -46,12 +47,13 @@ class ProductsTab extends StatelessWidget {
               name: '${row['name']}',
               value: money(figure(row, 'revenue')),
               amount: figure(row, 'revenue'),
-              detail: '${row['quantity']} sold, bought for ${money(figure(row, 'cost'))}',
+              detail: tr('{quantity} sold, bought for {cost}',
+                  {'quantity': row['quantity'], 'cost': money(figure(row, 'cost'))}),
               onTap: () => context.push('/product/${row['id']}'),
             ),
         ]),
         const SizedBox(height: AppSpace.s),
-        Text('Before discounts on the whole bill.', style: context.text.label),
+        Text(tr('Before discounts on the whole bill.'), style: context.text.label),
       ],
     );
   }

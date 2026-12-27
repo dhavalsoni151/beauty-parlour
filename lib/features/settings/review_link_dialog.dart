@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/message_template.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -34,12 +35,12 @@ class _ReviewLinkDialogState extends State<_ReviewLinkDialog> {
     final uri = Uri.tryParse(link);
     return uri != null && uri.scheme == 'https' && uri.host.contains('.')
         ? null
-        : 'Paste the full link, starting with https://';
+        : tr('Paste the full link, starting with https://');
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Google Review Link'),
+        title: Text(tr('Google Review Link')),
         content: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -51,11 +52,11 @@ class _ReviewLinkDialogState extends State<_ReviewLinkDialog> {
                   controller: _link,
                   keyboardType: TextInputType.url,
                   autocorrect: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Link',
+                  decoration: InputDecoration(
+                    labelText: tr('Link'),
                     hintText: 'https://g.page/r/...',
-                    helperText: 'Copy it from your Google Business Profile, under Ask for reviews. '
-                        'Leave it empty to stop asking.',
+                    helperText: tr('Copy it from your Google Business Profile, under Ask for reviews. '
+                        'Leave it empty to stop asking.'),
                     helperMaxLines: 4,
                     errorMaxLines: 2,
                   ),
@@ -63,16 +64,16 @@ class _ReviewLinkDialogState extends State<_ReviewLinkDialog> {
                 ),
                 TextButton(
                   onPressed: () => showMessageTemplateDialog(context, MessageTemplate.review),
-                  child: const Text('Edit the Message'),
+                  child: Text(tr('Edit the Message')),
                 ),
               ],
             ),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
           DialogSaveButton(
-            label: 'Save',
+            label: tr('Save'),
             onSave: () async {
               if (!_formKey.currentState!.validate()) return false;
               await _settings.updateSetting('review_link', _link.text.trim());

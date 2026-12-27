@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/photo.dart';
 import '../app_database.dart';
 import 'db_exceptions.dart';
@@ -50,7 +51,7 @@ class PhotoDao {
       WHERE v.id = ? AND c.photo_consent_date IS NOT NULL
     ''', [visitId]);
     if (agreed.isEmpty) {
-      throw const BillException('The customer has not agreed to photos yet.');
+      throw BillException(tr('The customer has not agreed to photos yet.'));
     }
     await _add(picture, {'visit_id': visitId, 'kind': kind.name});
   }

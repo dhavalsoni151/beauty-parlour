@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/coupon.dart';
 
 /// Lets the user type a code, or tap one that can be used on this bill. Returns
@@ -50,15 +51,15 @@ class _ApplyCouponDialogState extends State<_ApplyCouponDialog> {
   }
 
   Future<void> _apply() async {
-    if (_code.text.trim().isEmpty) return setState(() => _error = 'Enter a code');
+    if (_code.text.trim().isEmpty) return setState(() => _error = tr('Enter a code'));
     String? error;
     Coupon? coupon;
     try {
       coupon = await CouponDao().findByCode(_code.text);
-      error = coupon == null ? 'There is no coupon with this code.' : _problem(coupon);
+      error = coupon == null ? tr('There is no coupon with this code.') : _problem(coupon);
     } catch (e) {
       debugPrint('Checking a coupon failed: $e');
-      error = 'The coupon could not be checked. Please try again.';
+      error = tr('The coupon could not be checked. Please try again.');
     }
     if (!mounted) return;
     if (error == null) return Navigator.pop(context, coupon);
@@ -67,7 +68,7 @@ class _ApplyCouponDialogState extends State<_ApplyCouponDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Apply Coupon'),
+        title: Text(tr('Apply Coupon')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -77,12 +78,12 @@ class _ApplyCouponDialogState extends State<_ApplyCouponDialog> {
                 controller: _code,
                 textCapitalization: TextCapitalization.characters,
                 decoration:
-                    InputDecoration(labelText: 'Coupon Code', errorText: _error, errorMaxLines: 3),
+                    InputDecoration(labelText: tr('Coupon Code'), errorText: _error, errorMaxLines: 3),
                 onSubmitted: (_) => _apply(),
               ),
               if (_usable.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text('Can be used on this bill:'),
+                Text(tr('Can be used on this bill:')),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -98,8 +99,8 @@ class _ApplyCouponDialogState extends State<_ApplyCouponDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(onPressed: _apply, child: const Text('Apply')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+          ElevatedButton(onPressed: _apply, child: Text(tr('Apply'))),
         ],
       );
 }

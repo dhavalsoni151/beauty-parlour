@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/design.dart';
@@ -16,9 +17,9 @@ class AppointmentsTab extends StatelessWidget {
     String rate(String key) => '${((stats[key] as num? ?? 0) * 100).toStringAsFixed(1)}%';
     final total = count('total_appointments');
     if (total == 0) {
-      return const EmptyState(
-        title: 'Nothing to Show',
-        subtitle: 'No appointments in this period. Choose another one above.',
+      return EmptyState(
+        title: tr('Nothing to Show'),
+        subtitle: tr('No appointments in this period. Choose another one above.'),
         icon: Icons.event_rounded,
       );
     }
@@ -33,21 +34,22 @@ class AppointmentsTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.l),
       children: [
         ReportSummary(
-          label: 'Appointments',
+          label: tr('Appointments'),
           value: '$total',
-          sentence: '${count('completed_count')} completed, ${rate('completion_rate')} of all',
+          sentence: tr('{count} completed, {rate} of all',
+              {'count': count('completed_count'), 'rate': rate('completion_rate')}),
         ),
         const SizedBox(height: AppSpace.l),
         BarList([
-          bar('Completed', 'completed_count'),
-          bar('Still to come', 'pending_count'),
-          bar('Missed', 'not_attended_count'),
-          bar('Cancelled', 'cancelled_count'),
+          bar(tr('Completed'), 'completed_count'),
+          bar(tr('Still to come'), 'pending_count'),
+          bar(tr('Missed'), 'not_attended_count'),
+          bar(tr('Cancelled'), 'cancelled_count'),
         ]),
         const SizedBox(height: AppSpace.l),
         AppCard(children: [
-          ValueRow('Completed, leaving out those still to come', rate('resolved_completion_rate')),
-          ValueRow('Cancelled', rate('cancellation_rate')),
+          ValueRow(tr('Completed, leaving out those still to come'), rate('resolved_completion_rate')),
+          ValueRow(tr('Cancelled'), rate('cancellation_rate')),
         ]),
       ],
     );

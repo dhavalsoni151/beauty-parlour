@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../l10n/l10n.dart';
+
 /// A way to reach the parlour, which can be added to what it shares.
 enum ContactDetail {
   phone('Phone', '📞'),
@@ -8,8 +10,9 @@ enum ContactDetail {
   website('Website', '🌐'),
   mapLink('Map Link', '🗺️');
 
-  const ContactDetail(this.label, this.symbol);
-  final String label;
+  const ContactDetail(this._label, this.symbol);
+  final String _label;
+  String get label => tr(_label);
   final String symbol;
 }
 

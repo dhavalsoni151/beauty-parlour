@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/gst.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -57,7 +58,7 @@ class _GstScreenState extends State<GstScreen> {
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (!saved) return;
-    showMessage(context, _isOn ? 'New bills are GST invoices' : 'GST is off');
+    showMessage(context, _isOn ? tr('New bills are GST invoices') : tr('GST is off'));
     Navigator.pop(context);
   }
 
@@ -67,31 +68,31 @@ class _GstScreenState extends State<GstScreen> {
         inputFormatters: [percentInputFormatter],
         decoration: InputDecoration(
             labelText: label, suffixText: '%', helperText: helper, helperMaxLines: 3),
-        validator: (v) => double.tryParse(v!) == null ? 'Enter the rate, or 0' : null,
+        validator: (v) => double.tryParse(v!) == null ? tr('Enter the rate, or 0') : null,
       );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('GST Invoices')),
+        appBar: AppBar(title: Text(tr('GST Invoices'))),
         bottomNavigationBar: BottomActionBar(
           button: ElevatedButton(
             onPressed: _isSaving ? null : _save,
-            child: Text(_isSaving ? 'Saving...' : 'Save'),
+            child: Text(_isSaving ? tr('Saving...') : tr('Save')),
           ),
         ),
         body: Form(
           key: _formKey,
           child: ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
-            const Notice(
-              'Only for a parlour that is registered for GST. Ask your accountant to check the '
-              'rates and a sample invoice before you use it.',
+            Notice(
+              tr('Only for a parlour that is registered for GST. Ask your accountant to check the '
+              'rates and a sample invoice before you use it.'),
               tone: NoticeTone.warning,
             ),
             const SizedBox(height: AppSpace.l),
             AppCard(divided: true, children: [
               SwitchListTile(
-                title: const Text('Make GST Invoices'),
-                subtitle: const Text('Older bills stay as they are'),
+                title: Text(tr('Make GST Invoices')),
+                subtitle: Text(tr('Older bills stay as they are')),
                 value: _isOn,
                 onChanged: (on) => setState(() => _isOn = on),
               ),
@@ -108,13 +109,13 @@ class _GstScreenState extends State<GstScreen> {
                   FilteringTextInputFormatter.allow(RegExp('[0-9A-Z]')),
                   LengthLimitingTextInputFormatter(15),
                 ],
-                decoration: const InputDecoration(labelText: 'Your GSTIN *'),
-                validator: (v) => isGstNumber(v!) ? null : 'Check the number: it has 15 characters',
+                decoration: InputDecoration(labelText: tr('Your GSTIN *')),
+                validator: (v) => isGstNumber(v!) ? null : tr('Check the number: it has 15 characters'),
               ),
               const SizedBox(height: AppSpace.m),
-              _rate(_serviceRate, 'GST on Services', 'Included in your prices, not added to them'),
+              _rate(_serviceRate, tr('GST on Services'), tr('Included in your prices, not added to them')),
               const SizedBox(height: AppSpace.m),
-              _rate(_productRate, 'GST on Products', 'A product can have a rate of its own'),
+              _rate(_productRate, tr('GST on Products'), tr('A product can have a rate of its own')),
               const SizedBox(height: AppSpace.m),
               TextFormField(
                 controller: _code,
@@ -123,9 +124,9 @@ class _GstScreenState extends State<GstScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
                 ],
-                decoration: const InputDecoration(
-                    labelText: 'SAC Code of Services (Optional)',
-                    helperText: '9997 stands for beauty services'),
+                decoration: InputDecoration(
+                    labelText: tr('SAC Code of Services (Optional)'),
+                    helperText: tr('9997 stands for beauty services')),
               ),
               const SizedBox(height: AppSpace.m),
               TextFormField(
@@ -136,13 +137,13 @@ class _GstScreenState extends State<GstScreen> {
                   LengthLimitingTextInputFormatter(4),
                 ],
                 decoration: InputDecoration(
-                  labelText: 'Invoice Numbers Start With *',
-                  helperText: 'Such as ${invoiceNumber('INV', financialYear(DateTime.now()), 1)}. '
+                  labelText: tr('Invoice Numbers Start With *'),
+                  helperText: tr('Such as {invoiceNumber}. '
                       'Use other letters on each phone, and if you already made invoices '
-                      'elsewhere this year, so that no number is used twice.',
+                      'elsewhere this year, so that no number is used twice.', {'invoiceNumber': invoiceNumber('INV', financialYear(DateTime.now()), 1)}),
                   helperMaxLines: 5,
                 ),
-                validator: (v) => v!.trim().isEmpty ? 'Enter 1 to 4 letters or numbers' : null,
+                validator: (v) => v!.trim().isEmpty ? tr('Enter 1 to 4 letters or numbers') : null,
               ),
             ],
           ]),

@@ -1,16 +1,18 @@
+import '../l10n/l10n.dart';
+
 enum AppointmentStatus { pending, completed, notAttended, cancelled }
 
 extension AppointmentStatusX on AppointmentStatus {
   String get label {
     switch (this) {
       case AppointmentStatus.pending:
-        return 'Booked';
+        return tr('Booked');
       case AppointmentStatus.completed:
-        return 'Completed';
+        return tr('Completed');
       case AppointmentStatus.notAttended:
-        return 'Missed';
+        return tr('Missed');
       case AppointmentStatus.cancelled:
-        return 'Cancelled';
+        return tr('Cancelled');
     }
   }
 

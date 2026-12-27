@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/gst.dart';
 import '../../core/models/package_models.dart';
@@ -155,7 +156,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     final kind = _kinds[_tabs!.index];
     final range = _currentRange;
     final parlour = context.read<SettingsProvider>().brand.name;
-    await trySave(context, () async {
+    await trySave(context, () => inEnglish(() async {
       final sheets = await loadReportSheets(
         kind,
         range,
@@ -176,7 +177,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
           subject: title,
         ),
       );
-    }, failure: 'The report could not be exported. Please try again.');
+    }), failure: tr('The report could not be exported. Please try again.'));
     if (mounted) setState(() => _isExporting = false);
   }
 
@@ -185,11 +186,11 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: Text(tr('Reports')),
         actions: [
           IconButton(
             icon: const Icon(Icons.file_download_rounded),
-            tooltip: 'Export to Excel',
+            tooltip: tr('Export to Excel'),
             onPressed: isLoading || loadFailed || _isExporting ? null : _export,
           ),
         ],

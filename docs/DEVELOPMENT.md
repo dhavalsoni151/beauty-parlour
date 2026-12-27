@@ -93,6 +93,8 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/home_test.dart` | The home screen's figures and appointments, the bottom bar and Back |
 | `test/screen_layout_test.dart` | Customer balances, sending reminders in turn, services by type, expenses and the sales chart |
 | `test/feedback_test.dart` | Placeholders while loading, short messages, Undo and reduced motion |
+| `test/translations_test.dart` | Every text has a Hindi and a Gujarati translation, with the same values, and none is left over; changing the language |
+| `test/screen_sizes_hindi_test.dart`, `test/screen_sizes_gujarati_test.dart` | Every screen in these languages on a phone, and on a small one with 200% text. They need a font of macOS and are skipped elsewhere |
 | `test/screen_sizes_test.dart` | Every screen on a small phone with 200% text, a phone on its side and a tablet, and in light and dark with every ready-made colour |
 | `test/dark_theme_test.dart` | Choosing light or dark, and that payment codes and logos stay on white |
 | `test/more_menu_test.dart` | The More menu on a short screen |
@@ -185,3 +187,12 @@ Google Play needs an app bundle (`flutter build appbundle --release`) and uses P
 4. Add a provider and register it in `main.dart`.
 5. Add the screen in `lib/features/<name>/` and its route in `app.dart`.
 6. Add tests and update these documents.
+
+## Adding or changing text
+
+1. Write it in English inside `tr`, from `lib/core/l10n/l10n.dart`: `tr('Save')`. Fill in values by name: `tr('Hello {name}', {'name': customer.name})`. Write whole sentences, because the order of words differs between languages.
+2. Add the English text and its translation to `assets/translations/hi.json` and `gu.json`. When the English changes, change it there too. A text without a translation is shown in English, and `test/translations_test.dart` names it.
+3. Don't translate text that is stored or compared, such as a recorded reason or the headings of an import file. Translate it where it is shown, and list it in `_lookedUp` in that test.
+4. Wrap the making of a PDF or Excel file in `inEnglish`, because the PDF package can't draw Hindi or Gujarati letters.
+
+To add a language, add it to `AppLanguage`, add its file, and add its texts to `TodayWidget.kt`.

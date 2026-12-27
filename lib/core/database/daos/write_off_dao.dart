@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/visit_models.dart';
 import 'bill_state.dart';
@@ -12,10 +13,10 @@ class WriteOffDao {
     await db.transaction((txn) async {
       final bill = await BillState.read(txn, visitId);
       if (bill.isWrittenOff) {
-        throw const BillException('This balance has already been written off.');
+        throw BillException(tr('This balance has already been written off.'));
       }
       if (bill.pending == 0) {
-        throw const BillException('Nothing is owed on this bill.');
+        throw BillException(tr('Nothing is owed on this bill.'));
       }
       final now = DateTime.now().toIso8601String();
       await txn.insert('write_offs', {
@@ -42,7 +43,7 @@ class WriteOffDao {
     await db.transaction((txn) async {
       final bill = await BillState.read(txn, visitId);
       if (!bill.isWrittenOff) {
-        throw const BillException('This bill has no write-off to reverse.');
+        throw BillException(tr('This bill has no write-off to reverse.'));
       }
       await txn.update(
           'write_offs', {'reversed_date': DateTime.now().toIso8601String()},

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -45,12 +46,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Expenses'),
+        title: Text(tr('Expenses')),
         actions: [
           IconButton(
             icon: const Icon(Icons.event_repeat_rounded),
             onPressed: () => context.push('/recurring-expenses'),
-            tooltip: 'Recurring Expenses',
+            tooltip: tr('Recurring Expenses'),
           ),
           IconButton(
             icon: const Icon(Icons.category_rounded),
@@ -59,7 +60,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               await context.push('/expense-categories');
               await expenses.loadCategories();
             },
-            tooltip: 'Manage Categories',
+            tooltip: tr('Manage Categories'),
           ),
         ],
       ),
@@ -77,9 +78,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 final total = provider.totalExpenses;
 
                 if (expenses.isEmpty) {
-                  return const EmptyState(
-                    title: 'No Expenses',
-                    subtitle: 'Add one, or choose another period above.',
+                  return EmptyState(
+                    title: tr('No Expenses'),
+                    subtitle: tr('Add one, or choose another period above.'),
                     icon: Icons.receipt_rounded,
                   );
                 }
@@ -91,7 +92,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   children: [
                     AppCard(children: [
-                      Text(expenses.length == 1 ? '1 expense' : '${expenses.length} expenses',
+                      Text(expenses.length == 1 ? tr('1 expense') : tr('{expenses} expenses',
+                          {'expenses': expenses.length}),
                           style: context.text.body),
                       MainAmount(AppFormatters.formatCurrency(total)),
                     ]),
@@ -119,7 +121,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/expense/new').then((_) => _reload()),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Expense'),
+        label: Text(tr('Add Expense')),
       ),
     );
   }
@@ -142,7 +144,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Row(
                 children: [
-                  _filterChip('All', null, provider),
+                  _filterChip(tr('All'), null, provider),
                   ...provider.categories.map((c) => _filterChip(c.name, c.id, provider)),
                 ],
               ),
@@ -179,19 +181,24 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Future<void> _deleteExpense(Expense expense) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete Expense',
-      message: '${expense.description}, '
-          '${AppFormatters.formatCurrencyExact(expense.amount)}, will be removed for good'
-          '${expense.photoCount > 0 ? ', with the photos of its bill' : ''}.',
-      confirmLabel: 'Delete',
+      title: tr('Delete Expense'),
+      message: tr(
+          expense.photoCount > 0
+              ? '{description}, {amount}, will be removed for good, with the photos of its bill.'
+              : '{description}, {amount}, will be removed for good.',
+          {
+            'description': expense.description,
+            'amount': AppFormatters.formatCurrencyExact(expense.amount)
+          }),
+      confirmLabel: tr('Delete'),
       confirmColor: context.colors.error,
     );
     if (confirmed && mounted) {
       final provider = context.read<ExpenseProvider>();
       final deleted = await trySave(context, () => provider.deleteExpense(expense.id!),
-          failure: 'The expense could not be deleted. Please try again.');
+          failure: tr('The expense could not be deleted. Please try again.'));
       if (!deleted || !mounted) return;
-      showMessage(context, 'Expense deleted');
+      showMessage(context, tr('Expense deleted'));
       await context.read<DashboardProvider>().loadDashboard();
     }
   }
@@ -216,17 +223,18 @@ class _ExpenseRow extends StatelessWidget {
                   ?expense.categoryName,
                   expense.paymentMethod.label,
                   if (expense.photoCount > 0 && context.shows(AppFeature.photos))
-                    expense.photoCount == 1 ? '1 photo' : '${expense.photoCount} photos',
+                    expense.photoCount == 1 ? tr('1 photo') : tr('{photoCount} photos',
+                        {'photoCount': expense.photoCount}),
                 ].join(', '),
                 trailing: Text(AppFormatters.formatCurrencyExact(expense.amount), style: context.text.row),
               ),
             ),
             PopupMenuButton<VoidCallback>(
-              tooltip: 'More for ${expense.description}',
+              tooltip: tr('More for {description}', {'description': expense.description}),
               onSelected: (action) => action(),
               itemBuilder: (_) => [
-                PopupMenuItem(value: onEdit, child: const Text('Edit')),
-                PopupMenuItem(value: onDelete, child: const Text('Delete')),
+                PopupMenuItem(value: onEdit, child: Text(tr('Edit'))),
+                PopupMenuItem(value: onDelete, child: Text(tr('Delete'))),
               ],
             ),
           ],

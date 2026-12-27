@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/photo.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -38,18 +39,18 @@ class _VisitPhotosState extends State<VisitPhotos> with LoadsData {
     final agreed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Ask the Customer First'),
+        title: Text(tr('Ask the Customer First')),
         content: Text(
-          'Does ${visit.customerName ?? 'the customer'} agree that photos of them are kept?\n\n'
+          tr('Does {customer} agree that photos of them are kept?\n\n'
           'They stay in this app on this phone, and in the backups you make. You can delete them '
-          'at any time.',
+          'at any time.', {'customer': visit.customerName ?? tr('the customer')}),
           style: ctx.text.body,
         ),
         scrollable: true,
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('No'))),
           ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true), child: const Text('They Agree')),
+              onPressed: () => Navigator.pop(ctx, true), child: Text(tr('They Agree'))),
         ],
       ),
     );
@@ -69,7 +70,7 @@ class _VisitPhotosState extends State<VisitPhotos> with LoadsData {
     if (!agreed || !mounted) return;
     final added = await addPhoto(
       context,
-      title: '${kind.label} Photo',
+      title: tr('{kind} Photo', {'kind': kind.label}),
       keep: (picture) => _dao.addToVisit(widget.visit.id!, kind, picture),
     );
     await SettingsDao().deleteSetting(PhotoPicker.waitingFor);
@@ -83,7 +84,7 @@ class _VisitPhotosState extends State<VisitPhotos> with LoadsData {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.m),
       child: AppCard(children: [
-        Text('Photos', style: context.text.heading),
+        Text(tr('Photos'), style: context.text.heading),
         const SizedBox(height: AppSpace.s),
         BeforeAfter(
           _photos,

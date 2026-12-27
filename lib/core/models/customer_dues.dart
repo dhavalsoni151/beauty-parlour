@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../utils/formatters.dart';
 import 'message_template.dart';
 import 'visit_models.dart';
@@ -15,7 +16,7 @@ class CustomerDues {
   factory CustomerDues.of(int customerId, List<Visit> pendingVisits) {
     final bills = pendingVisits.where((v) => v.customerId == customerId).toList()
       ..sort((a, b) => a.visitDate.compareTo(b.visitDate));
-    return CustomerDues._(customerId, bills.first.customerName ?? 'Customer', bills);
+    return CustomerDues._(customerId, bills.first.customerName ?? tr('Customer'), bills);
   }
 
   double get total => bills.fold(0, (sum, v) => sum + v.pendingAmount);
@@ -25,7 +26,8 @@ class CustomerDues {
     final dates =
         bills.map((v) => AppFormatters.formatDate(DateTime.parse(v.visitDate))).toSet().toList();
     if (dates.length == 1) return dates.single;
-    return '${dates.take(dates.length - 1).join(', ')} and ${dates.last}';
+    return tr('{dates} and {last}',
+        {'dates': dates.take(dates.length - 1).join(', '), 'last': dates.last});
   }
 
   String message(String template, {required String parlourName}) =>

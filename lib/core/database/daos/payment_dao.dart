@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/visit_models.dart';
 import '../../utils/bill_math.dart';
@@ -21,15 +22,15 @@ class PaymentDao {
     return db.transaction((txn) async {
       final bill = await BillState.read(txn, visitId);
       if (bill.isWrittenOff) {
-        throw const BillException('This balance was written off. '
-            'Reverse the write-off before receiving a payment.');
+        throw BillException(tr('This balance was written off. '
+            'Reverse the write-off before receiving a payment.'));
       }
       if (bill.pending == 0) {
         await BillState.save(txn, visitId, paid: bill.paid, pending: 0);
         return 0.0;
       }
       if (!entered.isFinite || entered <= 0) {
-        throw const BillException('Enter an amount above ₹0.');
+        throw BillException(tr('Enter an amount above ₹0.'));
       }
       final customerId = (await txn.query('visits',
           columns: ['customer_id'], where: 'id = ?', whereArgs: [visitId]))
@@ -53,7 +54,7 @@ class PaymentDao {
       final extra = entered - amountToClear(bill.pending);
       if (keepExtra && prepaidId == null && extra > 0) {
         await PrepaidDao.addCreditIn(txn, customerId, extra, method,
-            visitId: visitId, note: 'Extra from bill #$visitId');
+            visitId: visitId, note: tr('Extra from bill #{visitId}', {'visitId': visitId}));
       }
       await BillState.save(txn, visitId,
           paid: bill.paid + result.amount, pending: result.pending);
@@ -80,17 +81,17 @@ class PaymentDao {
       final rows = await txn.query('payments',
           where: 'id = ? AND cancelled_date IS NULL', whereArgs: [paymentId]);
       if (rows.isEmpty) {
-        throw const BillException('This payment was already cancelled.');
+        throw BillException(tr('This payment was already cancelled.'));
       }
       final old = Payment.fromMap(rows.first);
       if (old.isPrepaid && correction != null) {
-        throw const BillException('This was paid with money received earlier, so it can only '
-            'be cancelled. The money then goes back to the customer.');
+        throw BillException(tr('This was paid with money received earlier, so it can only '
+            'be cancelled. The money then goes back to the customer.'));
       }
       final bill = await BillState.read(txn, old.visitId);
       if (bill.isWrittenOff) {
-        throw const BillException('The rest of this bill was written off. '
-            'Reverse the write-off before changing a payment.');
+        throw BillException(tr('The rest of this bill was written off. '
+            'Reverse the write-off before changing a payment.'));
       }
 
       final now = DateTime.now().toIso8601String();
@@ -105,16 +106,16 @@ class PaymentDao {
       if (correction != null) {
         final (entered, method) = correction;
         if (!entered.isFinite || entered <= 0) {
-          throw const BillException('Enter an amount above ₹0.');
+          throw BillException(tr('Enter an amount above ₹0.'));
         }
         if (pending == 0) {
-          throw const BillException('The other payments already cover this bill. '
-              'Cancel this payment instead.');
+          throw BillException(tr('The other payments already cover this bill. '
+              'Cancel this payment instead.'));
         }
         if (entered > amountToClear(pending)) {
-          throw BillException('The most this payment can be is '
-              '${AppFormatters.formatCurrency(amountToClear(pending))}, '
-              'or the bill would be overpaid.');
+          throw BillException(tr('The most this payment can be is '
+              '{amountToClear}, '
+              'or the bill would be overpaid.', {'amountToClear': AppFormatters.formatCurrency(amountToClear(pending))}));
         }
         final result = applyPayment(entered, pending);
         await txn.insert('payments', {

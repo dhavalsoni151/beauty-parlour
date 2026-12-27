@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
@@ -87,7 +88,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       if (contact == null || !mounted) return;
       if (contact.name.isNotEmpty) _nameCtrl.text = contact.name;
       _phoneCtrl.text = contact.phone;
-    }, failure: 'The contact could not be read. Please type the details.');
+    }, failure: tr('The contact could not be read. Please type the details.'));
   }
 
   Future<void> _chooseReferrer() async {
@@ -97,7 +98,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     final chosen = await showChooseCustomerDialog(
       context,
       provider.allCustomers.where((c) => c.id != widget.customerId).toList(),
-      title: 'Who Referred Them?',
+      title: tr('Who Referred Them?'),
     );
     if (chosen != null && mounted) setState(() => _referrer = chosen);
   }
@@ -131,7 +132,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
           () => isEditing
               ? provider.updateCustomer(customer)
               : provider.addCustomer(customer),
-          failure: 'The customer could not be saved. Please try again.');
+          failure: tr('The customer could not be saved. Please try again.'));
       if (saved && mounted) context.pop();
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -149,7 +150,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     if (duplicate == null) return true;
     if (!mounted) return false;
     final open = await showDuplicatePhoneDialog(context, duplicate,
-        useLabel: 'Open Customer');
+        useLabel: tr('Open Customer'));
     if (open == true && mounted) {
       // Opened on top of this form, so what was typed is still here.
       context.push('/customer/${duplicate.id}/profile');
@@ -161,7 +162,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Customer' : 'New Customer'),
+        title: Text(isEditing ? tr('Edit Customer') : tr('New Customer')),
       ),
       body: whenLoaded(() => Form(
         key: _formKey,
@@ -172,21 +173,21 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
               OutlinedButton.icon(
                 onPressed: _pickContact,
                 icon: const Icon(Icons.contacts_rounded, size: 18),
-                label: const Text('Choose from Contacts'),
+                label: Text(tr('Choose from Contacts')),
               ),
               const SizedBox(height: 12),
             ],
             AppCard(children: [
               _buildField(
                 controller: _nameCtrl,
-                label: 'Customer Name *',
+                label: tr('Customer Name *'),
                 icon: Icons.person_rounded,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Name is required' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? tr('Name is required') : null,
               ),
               const SizedBox(height: 12),
               _buildField(
                 controller: _phoneCtrl,
-                label: 'Phone Number (Optional)',
+                label: tr('Phone Number (Optional)'),
                 icon: Icons.phone_rounded,
                 keyboardType: TextInputType.phone,
               ),
@@ -195,7 +196,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
               const SizedBox(height: 12),
               _buildField(
                 controller: _notesCtrl,
-                label: 'Notes (Optional)',
+                label: tr('Notes (Optional)'),
                 icon: Icons.note_rounded,
                 maxLines: 3,
               ),
@@ -205,13 +206,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
                 child: InputDecorator(
                   isEmpty: _referrer == null,
                   decoration: InputDecoration(
-                    labelText: 'Referred By (Optional)',
+                    labelText: tr('Referred By (Optional)'),
                     prefixIcon: const Icon(Icons.group_add_rounded, size: 20),
                     suffixIcon: _referrer == null
                         ? null
                         : IconButton(
                             icon: const Icon(Icons.clear_rounded, size: 18),
-                            tooltip: 'Clear who referred them',
+                            tooltip: tr('Clear who referred them'),
                             onPressed: () => setState(() => _referrer = null),
                           ),
                   ),
@@ -220,40 +221,40 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
               ),
             ]),
             const SizedBox(height: 16),
-            Text('Beauty Details (Optional)',
+            Text(tr('Beauty Details (Optional)'),
                 style: context.text.row),
             const SizedBox(height: 8),
             AppCard(children: [
               _buildField(
                 controller: _allergiesCtrl,
-                label: 'Allergies, shown when billing',
+                label: tr('Allergies, shown when billing'),
                 icon: Icons.warning_amber_rounded,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(
                 isExpanded: true,
                 initialValue: _skinType,
-                decoration: const InputDecoration(
-                    labelText: 'Skin Type', prefixIcon: Icon(Icons.face_rounded, size: 20)),
+                decoration: InputDecoration(
+                    labelText: tr('Skin Type'), prefixIcon: const Icon(Icons.face_rounded, size: 20)),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('Not set')),
+                  DropdownMenuItem(value: null, child: Text(tr('Not set'))),
                   // Keeps a value from a backup that isn't in the list.
                   for (final type in {...Customer.skinTypes, ?_existing?.skinType})
-                    DropdownMenuItem(value: type, child: Text(type)),
+                    DropdownMenuItem(value: type, child: Text(tr(type))),
                 ],
                 onChanged: (v) => _skinType = v,
               ),
               const SizedBox(height: 12),
               _buildField(
                 controller: _hairFormulaCtrl,
-                label: 'Hair Colour Formula',
+                label: tr('Hair Colour Formula'),
                 icon: Icons.color_lens_rounded,
                 maxLines: 2,
               ),
               const SizedBox(height: 12),
               _buildField(
                 controller: _preferencesCtrl,
-                label: 'Preferences',
+                label: tr('Preferences'),
                 icon: Icons.favorite_rounded,
                 maxLines: 2,
               ),
@@ -266,7 +267,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
           : BottomActionBar(
               button: ElevatedButton(
                 onPressed: _isSaving ? null : _save,
-                child: Text(isEditing ? 'Save Changes' : 'Add Customer'),
+                child: Text(isEditing ? tr('Save Changes') : tr('Add Customer')),
               ),
             ),
     );
@@ -297,13 +298,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
         child: InputDecorator(
           isEmpty: _birthDate == null,
           decoration: InputDecoration(
-            labelText: 'Birth Date (Optional)',
+            labelText: tr('Birth Date (Optional)'),
             prefixIcon: const Icon(Icons.cake_rounded, size: 20),
             suffixIcon: _birthDate == null
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.clear_rounded, size: 18),
-                    tooltip: 'Clear the birth date',
+                    tooltip: tr('Clear the birth date'),
                     onPressed: () => setState(() => _birthDate = null),
                   ),
           ),

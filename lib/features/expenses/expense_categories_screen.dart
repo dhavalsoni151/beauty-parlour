@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/expense_provider.dart';
 import '../../core/models/visit_models.dart';
@@ -14,15 +15,15 @@ class ExpenseCategoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: const Text('Expense Categories')),
+      appBar: AppBar(title: Text(tr('Expense Categories'))),
       body: Consumer<ExpenseProvider>(
         builder: (context, provider, _) {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           if (cats.isEmpty) {
-            return const EmptyState(
-              title: 'No Categories',
-              subtitle: 'Add one, such as Rent, to sort your expenses.',
+            return EmptyState(
+              title: tr('No Categories'),
+              subtitle: tr('Add one, such as Rent, to sort your expenses.'),
               icon: Icons.label_rounded,
             );
           }
@@ -36,17 +37,17 @@ class ExpenseCategoriesScreen extends StatelessWidget {
                     child: AppRow(
                       title: c.name,
                       trailing: PopupMenuButton<VoidCallback>(
-                        tooltip: 'More for ${c.name}',
+                        tooltip: tr('More for {c}', {'c': c.name}),
                         onSelected: (action) => action(),
                         itemBuilder: (_) => [
                           PopupMenuItem(
-                              value: () => _showDialog(context, c), child: const Text('Edit')),
+                              value: () => _showDialog(context, c), child: Text(tr('Edit'))),
                           PopupMenuItem(
                             value: () => trySave(
                                 context,
                                 () => provider.updateCategory(ExpenseCategory(
                                     id: c.id, name: c.name, isActive: !c.isActive))),
-                            child: Text(c.isActive ? 'Deactivate' : 'Activate'),
+                            child: Text(c.isActive ? tr('Deactivate') : tr('Activate')),
                           ),
                         ],
                       ),
@@ -60,7 +61,7 @@ class ExpenseCategoriesScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showDialog(context),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Category'),
+        label: Text(tr('Add Category')),
       ),
     );
   }
@@ -72,21 +73,21 @@ class ExpenseCategoriesScreen extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(existing == null ? 'New Category' : 'Edit Category'),
+        title: Text(existing == null ? tr('New Category') : tr('Edit Category')),
         content: Form(
           key: formKey,
           child: TextFormField(
             initialValue: name,
-            decoration: const InputDecoration(labelText: 'Category Name'),
+            decoration: InputDecoration(labelText: tr('Category Name')),
             autofocus: true,
-            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+            validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
             onChanged: (v) => name = v,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
           DialogSaveButton(
-            label: existing == null ? 'Add' : 'Save',
+            label: existing == null ? tr('Add') : tr('Save'),
             onSave: () async {
               if (!formKey.currentState!.validate()) return false;
               final category = ExpenseCategory(

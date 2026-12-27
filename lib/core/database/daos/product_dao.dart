@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/gst.dart';
 import '../../models/product.dart';
 import '../../models/visit_models.dart';
@@ -50,7 +51,8 @@ class ProductDao {
           where: 'name = ? COLLATE NOCASE AND id != ?',
           whereArgs: [product.name, product.id ?? 0]);
       if (same.isNotEmpty) {
-        throw DuplicateException('There is already a product called ${product.name}.');
+        throw DuplicateException(tr('There is already a product called {product}.',
+            {'product': product.name}));
       }
       if (product.id != null) {
         await txn.update('products', product.toMap(), where: 'id = ?', whereArgs: [product.id]);
@@ -70,7 +72,8 @@ class ProductDao {
     await db.transaction((txn) async {
       final left = await _left(txn, productId);
       if (quantity < 0 && left + quantity < 0) {
-        throw InUseException('Only ${left < 0 ? 0 : left} left. If that is wrong, use Count Again.');
+        throw InUseException(tr('Only {value} left. If that is wrong, use Count Again.',
+            {'value': left < 0 ? 0 : left}));
       }
       await _add(txn, productId, type, quantity, note: note);
     });

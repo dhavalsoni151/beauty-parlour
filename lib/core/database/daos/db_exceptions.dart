@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
+
 /// True when a row in any of [tables] has [column] set to [id].
 Future<bool> isLinked(
     DatabaseExecutor db, String column, int id, List<String> tables) async {
@@ -41,7 +43,7 @@ class InUseException implements UserMessageException {
 /// Thrown when a customer would be recorded as referred by themselves.
 class SelfReferralException implements UserMessageException {
   @override
-  String get message => 'A customer cannot be referred by themselves.';
+  String get message => tr('A customer cannot be referred by themselves.');
   @override
   String toString() => message;
 }
@@ -50,7 +52,7 @@ class SelfReferralException implements UserMessageException {
 class RecurringExpenseException implements UserMessageException {
   const RecurringExpenseException();
   @override
-  String get message => 'This expense was already added, skipped or changed.';
+  String get message => tr('This expense was already added, skipped or changed.');
   @override
   String toString() => message;
 }

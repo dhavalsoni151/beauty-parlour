@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../utils/formatters.dart';
 import 'visit_models.dart';
 
@@ -69,22 +70,32 @@ class Coupon {
 
   /// Such as `10% off` or `₹200 off`.
   String get offer => type == DiscountType.percent
-      ? '${value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}% off'
-      : '${AppFormatters.formatCurrency(value)} off';
+      ? tr('{value}% off', {'value': value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')})
+      : tr('{amount} off', {'amount': AppFormatters.formatCurrency(value)});
 
   /// Why it can't go on a new bill of [subtotal] made on [date], or null if it
   /// can.
   String? problemFor({required String date, required double subtotal}) {
     final day = date.substring(0, 10);
     String show(String d) => AppFormatters.formatDate(DateTime.parse(d));
-    if (!isActive) return 'Coupon $code is not active.';
-    if (day.compareTo(startDate) < 0) return 'Coupon $code starts on ${show(startDate)}.';
-    if (day.compareTo(expiryDate) > 0) return 'Coupon $code ended on ${show(expiryDate)}.';
-    if (usageLimit != null && used >= usageLimit!) return 'Coupon $code has been used up.';
+    if (!isActive) return tr('Coupon {code} is not active.', {'code': code});
+    if (day.compareTo(startDate) < 0) {
+      return tr('Coupon {code} starts on {startDate}.',
+        {'code': code, 'startDate': show(startDate)});
+    }
+    if (day.compareTo(expiryDate) > 0) {
+      return tr('Coupon {code} ended on {expiryDate}.',
+        {'code': code, 'expiryDate': show(expiryDate)});
+    }
+    if (usageLimit != null && used >= usageLimit!) {
+      return tr('Coupon {code} has been used up.',
+        {'code': code});
+    }
     return minBillProblem(subtotal);
   }
 
   String? minBillProblem(double subtotal) => subtotal < minBill
-      ? 'Coupon $code needs a bill of at least ${AppFormatters.formatCurrency(minBill)}.'
+      ? tr('Coupon {code} needs a bill of at least {minBill}.',
+          {'code': code, 'minBill': AppFormatters.formatCurrency(minBill)})
       : null;
 }

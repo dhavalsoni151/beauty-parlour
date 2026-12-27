@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/services/record_import.dart';
@@ -57,15 +58,15 @@ class _ImportScreenState extends State<ImportScreen> {
   }
 
   Future<void> _shareTemplate() => _run(() async {
-        await SharePlus.instance.share(ShareParams(
+        await inEnglish(() => SharePlus.instance.share(ShareParams(
           files: [
             XFile.fromData(Uint8List.fromList(buildImportTemplate(_kind)),
                 mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
           ],
           fileNameOverrides: ['${_kind.label}-Template.xlsx'],
           subject: '${_kind.label} template',
-        ));
-      }, 'The template could not be shared. Please try again.');
+        )));
+      }, tr('The template could not be shared. Please try again.'));
 
   Future<void> _choose() => _run(() async {
         final bytes = await widget.pickFile();
@@ -73,7 +74,7 @@ class _ImportScreenState extends State<ImportScreen> {
         if (mounted) setState(() => _preview = null);
         final preview = await previewImport(_kind, bytes);
         if (mounted) setState(() => _preview = preview);
-      }, 'The file could not be opened. Please try again.');
+      }, tr('The file could not be opened. Please try again.'));
 
   Future<void> _save() async {
     final preview = _preview!;
@@ -82,18 +83,20 @@ class _ImportScreenState extends State<ImportScreen> {
     final services = context.read<ServiceProvider>();
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    if (!await _run(preview.save, 'Nothing was added. Please try again.')) return;
-    messenger.say('Added ${_count(preview.newCount)}');
+    if (!await _run(preview.save, tr('Nothing was added. Please try again.'))) return;
+    messenger.say(tr('Added {count}', {'count': _count(preview.newCount)}));
     if (mounted) navigator.pop();
     await (preview.kind == ImportKind.customers
         ? customers.loadCustomers()
         : Future.wait([categories.loadCategories(), services.loadServices()]));
   }
 
-  String _count(int count) {
-    final word = _kind == ImportKind.customers ? 'customer' : 'service';
-    return '$count $word${count == 1 ? '' : 's'}';
-  }
+  String _count(int count) => switch ((_kind, count)) {
+        (ImportKind.customers, 1) => tr('1 customer'),
+        (ImportKind.customers, _) => tr('{count} customers', {'count': count}),
+        (ImportKind.services, 1) => tr('1 service'),
+        (ImportKind.services, _) => tr('{count} services', {'count': count}),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +104,7 @@ class _ImportScreenState extends State<ImportScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Import From a File'),
+        title: Text(tr('Import From a File')),
         bottom: _isBusy
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(4), child: LinearProgressIndicator())
@@ -114,7 +117,7 @@ class _ImportScreenState extends State<ImportScreen> {
                 padding: const EdgeInsets.all(16),
                 child: ElevatedButton(
                   onPressed: _isBusy ? null : _save,
-                  child: Text('Add ${_count(preview.newCount)}'),
+                  child: Text(tr('Add {count}', {'count': _count(preview.newCount)})),
                 ),
               ),
             ),
@@ -148,45 +151,45 @@ class _ImportScreenState extends State<ImportScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Get the template and fill it in on a computer or phone. Then choose the file here. '
-          'You see what will be added before anything is saved.',
+          tr('Get the template and fill it in on a computer or phone. Then choose the file here. '
+          'You see what will be added before anything is saved.'),
           style: context.text.body,
         ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: _isBusy ? null : _shareTemplate,
           icon: const Icon(Icons.table_view_rounded),
-          label: const Text('Get the Template'),
+          label: Text(tr('Get the Template')),
         ),
         const SizedBox(height: 12),
         ElevatedButton.icon(
           onPressed: _isBusy ? null : _choose,
           icon: const Icon(Icons.folder_open_rounded),
-          label: Text(_preview == null ? 'Choose a File' : 'Choose Another File'),
+          label: Text(_preview == null ? tr('Choose a File') : tr('Choose Another File')),
         ),
       ];
 
   List<Widget> _results(ImportPreview preview) => [
         if (preview.errors.isNotEmpty)
           ..._section(
-            'To Correct: ${preview.errors.length}',
-            'Nothing can be added until these rows are corrected in the file. '
-                'Then choose the file again.',
+            tr('To Correct: {errors}', {'errors': preview.errors.length}),
+            tr('Nothing can be added until these rows are corrected in the file. '
+                'Then choose the file again.'),
             context.colors.error,
             preview.errors.length,
             (i) => _skipped(preview.errors[i]),
           ),
         if (preview.duplicates.isNotEmpty)
           ..._section(
-            'Left Out: ${preview.duplicates.length}',
-            'These are already in the app, or twice in the file.',
+            tr('Left Out: {duplicates}', {'duplicates': preview.duplicates.length}),
+            tr('These are already in the app, or twice in the file.'),
             context.colors.warning,
             preview.duplicates.length,
             (i) => _skipped(preview.duplicates[i]),
           ),
         ..._section(
-          'New: ${preview.newCount}',
-          preview.newCount == 0 ? 'There is nothing new in this file.' : null,
+          tr('New: {newCount}', {'newCount': preview.newCount}),
+          preview.newCount == 0 ? tr('There is nothing new in this file.') : null,
           context.colors.success,
           preview.newCount,
           (i) => switch (preview.kind) {
@@ -195,8 +198,9 @@ class _ImportScreenState extends State<ImportScreen> {
                 return (
                   c.name,
                   [
-                    c.phone ?? 'No phone number',
-                    if (c.birthDate case final date?) 'Birthday ${AppFormatters.formatDate(DateTime.parse(date))}',
+                    c.phone ?? tr('No phone number'),
+                    if (c.birthDate case final date?) tr('Birthday {dateTime}',
+                        {'dateTime': AppFormatters.formatDate(DateTime.parse(date))}),
                   ].join(' · '),
                 );
               }(),
@@ -208,7 +212,7 @@ class _ImportScreenState extends State<ImportScreen> {
                     s.category,
                     ?s.type,
                     AppFormatters.formatCurrency(s.price),
-                    if (s.minutes case final minutes?) '$minutes min',
+                    if (s.minutes case final minutes?) tr('{minutes} min', {'minutes': minutes}),
                   ].join(' · '),
                 );
               }(),
@@ -217,7 +221,8 @@ class _ImportScreenState extends State<ImportScreen> {
       ];
 
   (String, String) _skipped(SkippedRow row) => (
-        row.name.isEmpty ? 'Row ${row.row}' : 'Row ${row.row}: ${row.name}',
+        row.name.isEmpty ? tr('Row {row}', {'row': row.row}) : tr('Row {row}: {row2}',
+            {'row': row.row, 'row2': row.name}),
         row.reason,
       );
 

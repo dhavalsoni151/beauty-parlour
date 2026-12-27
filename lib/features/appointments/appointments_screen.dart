@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/message_template.dart';
 import '../../core/providers/appointment_provider.dart';
@@ -89,11 +90,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Appointments'),
+        title: Text(tr('Appointments')),
         actions: [
           IconButton(
             icon: const Icon(Icons.hourglass_empty_rounded),
-            tooltip: 'Waiting list',
+            tooltip: tr('Waiting list'),
             onPressed: () async {
               await context.push('/waiting-list');
               if (mounted) await _loadAppointments();
@@ -101,7 +102,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.edit_note_rounded),
-            tooltip: 'Edit appointment message',
+            tooltip: tr('Edit appointment message'),
             onPressed: () => showMessageTemplateDialog(context, MessageTemplate.appointment),
           ),
         ],
@@ -109,7 +110,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _book(_selectedDate),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Appointment'),
+        label: Text(tr('Add Appointment')),
       ),
       body: Consumer<AppointmentProvider>(
         builder: (context, provider, _) {
@@ -129,10 +130,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<_View>(
-                  segments: const [
-                    ButtonSegment(value: _View.list, label: Text('List')),
-                    ButtonSegment(value: _View.day, label: Text('Day')),
-                    ButtonSegment(value: _View.week, label: Text('Week')),
+                  segments: [
+                    ButtonSegment(value: _View.list, label: Text(tr('List'))),
+                    ButtonSegment(value: _View.day, label: Text(tr('Day'))),
+                    ButtonSegment(value: _View.week, label: Text(tr('Week'))),
                   ],
                   selected: {_view},
                   onSelectionChanged: (choice) {
@@ -170,11 +171,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                     onBook: _book,
                   )
                 else if (provider.appointments.isEmpty)
-                  const SizedBox(
+                  SizedBox(
                     height: 360,
                     child: EmptyState(
-                      title: 'No appointments',
-                      subtitle: 'Schedule an appointment for this day to see it here.',
+                      title: tr('No appointments'),
+                      subtitle: tr('Schedule an appointment for this day to see it here.'),
                       icon: Icons.event_busy_rounded,
                     ),
                   )
@@ -253,13 +254,13 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: const Text('Appointment')),
+      appBar: AppBar(title: Text(tr('Appointment'))),
       body: whenLoaded(() {
         final appointment = _appointment;
         if (appointment == null) {
-          return const EmptyState(
-            title: 'Appointment Not Found',
-            subtitle: 'It may have been deleted.',
+          return EmptyState(
+            title: tr('Appointment Not Found'),
+            subtitle: tr('It may have been deleted.'),
             icon: Icons.event_busy_rounded,
           );
         }
@@ -277,8 +278,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
               AppCard(divided: true, children: [
                 AppRow(
                   leading: Icon(Icons.celebration_rounded, color: context.colors.textSecondary),
-                  title: 'Part of a Bridal Booking',
-                  subtitle: 'Its payments are on the booking',
+                  title: tr('Part of a Bridal Booking'),
+                  subtitle: tr('Its payments are on the booking'),
                   onTap: () => context.push('/bridal-booking/$booking'),
                 ),
               ])
@@ -292,7 +293,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> with LoadsData {
               button: ElevatedButton(
                 onPressed: () =>
                     context.push('/new-visit?fromAppointmentId=${_appointment!.id}'),
-                child: const Text('Start the Bill'),
+                child: Text(tr('Start the Bill')),
               ),
             )
           : null,
@@ -327,7 +328,7 @@ class _DateFilterCard extends StatelessWidget {
       children: [Row(
         children: [
           IconButton(
-            tooltip: 'Previous',
+            tooltip: tr('Previous'),
             onPressed: onPrevious,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
@@ -341,9 +342,9 @@ class _DateFilterCard extends StatelessWidget {
                   children: [
                     Text(
                       lastDate != null
-                          ? 'Week'
+                          ? tr('Week')
                           : isToday
-                              ? 'Today'
+                              ? tr('Today')
                               : AppFormatters.formatDayMonth(selectedDate),
                       style: context.text.labelStrong,
                     ),
@@ -363,7 +364,7 @@ class _DateFilterCard extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Next',
+            tooltip: tr('Next'),
             onPressed: onNext,
             icon: const Icon(Icons.chevron_right_rounded),
           ),
@@ -394,7 +395,7 @@ class _StatusFilterChips extends StatelessWidget {
       child: Row(
         children: options.map((status) {
           final selected = value == status;
-          final label = status == null ? 'All' : status.label;
+          final label = status == null ? tr('All') : status.label;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
@@ -449,7 +450,8 @@ class _AppointmentCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(appointment.customerName ?? 'Customer #${appointment.customerId}',
+                  Text(appointment.customerName ?? tr('Customer #{customerId}',
+                      {'customerId': appointment.customerId}),
                       style: context.text.heading),
                   if (appointment.eventName != null)
                     Text(appointment.eventName!, style: context.text.labelStrong),
@@ -462,7 +464,8 @@ class _AppointmentCard extends StatelessWidget {
                   if ((appointment.customerPhone ?? '').isNotEmpty)
                     Text(appointment.customerPhone!, style: context.text.label),
                   if (appointment.advance > 0)
-                    Text('${AppFormatters.formatCurrency(appointment.advance)} paid in advance',
+                    Text(tr('{advance} paid in advance',
+                        {'advance': AppFormatters.formatCurrency(appointment.advance)}),
                         style: context.text.label.copyWith(color: context.colors.success)),
                   if ((appointment.notes ?? '').trim().isNotEmpty)
                     Text(appointment.notes!.trim(), style: context.text.label),
@@ -473,56 +476,56 @@ class _AppointmentCard extends StatelessWidget {
             ),
           if (_canEdit)
             PopupMenuButton<String>(
-              tooltip: 'More for this appointment',
+              tooltip: tr('More for this appointment'),
               icon: Icon(Icons.more_vert_rounded, color: context.colors.textSecondary),
               onSelected: (value) => _handleAction(context, value),
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'confirm',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.chat_rounded),
-                    title: Text('Send Confirmation'),
+                    leading: const Icon(Icons.chat_rounded),
+                    title: Text(tr('Send Confirmation')),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'complete',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.check_circle_rounded),
-                    title: Text('Mark as Completed'),
+                    leading: const Icon(Icons.check_circle_rounded),
+                    title: Text(tr('Mark as Completed')),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'notAttended',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.person_off_rounded),
-                    title: Text('Mark as Missed'),
+                    leading: const Icon(Icons.person_off_rounded),
+                    title: Text(tr('Mark as Missed')),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'cancel',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.event_busy_rounded),
-                    title: Text('Cancel Appointment'),
+                    leading: const Icon(Icons.event_busy_rounded),
+                    title: Text(tr('Cancel Appointment')),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'edit',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.edit_rounded),
-                    title: Text('Edit'),
+                    leading: const Icon(Icons.edit_rounded),
+                    title: Text(tr('Edit')),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'delete',
                   child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.delete_outline_rounded),
-                    title: Text('Delete'),
+                    leading: const Icon(Icons.delete_outline_rounded),
+                    title: Text(tr('Delete')),
                   ),
                 ),
               ],
@@ -554,18 +557,18 @@ class _AppointmentCard extends StatelessWidget {
           if (context.mounted) await askSettleAdvance(context, appointment);
           await provider.reload();
         } else {
-          messenger.say('Marked as missed', undo: () => provider.undoNotAttended(id));
+          messenger.say(tr('Marked as missed'), undo: () => provider.undoNotAttended(id));
         }
       } else if (value == 'cancel') {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
         final all = later.isNotEmpty
-            ? await askIncludeLater(context, title: 'Cancel Appointment?', later: later.length)
+            ? await askIncludeLater(context, title: tr('Cancel Appointment?'), later: later.length)
             : await ConfirmDialog.show(
                 context,
-                title: 'Cancel Appointment?',
-                message: 'This appointment will be marked as cancelled.',
-                confirmLabel: 'Cancel Appointment',
+                title: tr('Cancel Appointment?'),
+                message: tr('This appointment will be marked as cancelled.'),
+                confirmLabel: tr('Cancel Appointment'),
                 confirmColor: context.colors.error,
               )
                 ? false
@@ -575,7 +578,8 @@ class _AppointmentCard extends StatelessWidget {
           appointment.id!,
           if (all) ...later.map((a) => a.id!),
         ]);
-        messenger.say(all ? '${later.length + 1} appointments cancelled' : 'Appointment cancelled');
+        messenger.say(all ? tr('{later} appointments cancelled',
+            {'later': later.length + 1}) : tr('Appointment cancelled'));
         for (final a in [appointment, if (all) ...later]) {
           if (a.advance > 0 && context.mounted) await askSettleAdvance(context, a);
         }
@@ -585,12 +589,12 @@ class _AppointmentCard extends StatelessWidget {
         final later = await provider.getLaterInSeries(appointment);
         if (!context.mounted) return;
         final all = later.isNotEmpty
-            ? await askIncludeLater(context, title: 'Delete Appointment?', later: later.length)
+            ? await askIncludeLater(context, title: tr('Delete Appointment?'), later: later.length)
             : await ConfirmDialog.show(
                 context,
-                title: 'Delete Appointment?',
-                message: 'This only works for appointments without a bill.',
-                confirmLabel: 'Delete',
+                title: tr('Delete Appointment?'),
+                message: tr('This only works for appointments without a bill.'),
+                confirmLabel: tr('Delete'),
                 confirmColor: context.colors.error,
               )
                 ? false
@@ -600,10 +604,11 @@ class _AppointmentCard extends StatelessWidget {
           appointment.id!,
           if (all) ...later.map((a) => a.id!),
         ]);
-        messenger.say(all ? '${later.length + 1} appointments deleted' : 'Appointment deleted');
+        messenger.say(all ? tr('{later} appointments deleted',
+            {'later': later.length + 1}) : tr('Appointment deleted'));
         if (context.mounted) await offerFreedTimes(context, [appointment, if (all) ...later]);
       }
       await onActionComplete();
-    }, failure: 'The appointment could not be updated. Please try again.');
+    }, failure: tr('The appointment could not be updated. Please try again.'));
   }
 }

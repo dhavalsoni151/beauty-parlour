@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/cash_closing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -66,7 +67,7 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
       initialDate: _date,
       firstDate: DateTime(today.year - 10),
       lastDate: today,
-      helpText: 'Select Day to Close',
+      helpText: tr('Select Day to Close'),
     );
     if (picked != null && mounted) _open(picked);
   }
@@ -87,27 +88,27 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
     setState(() => _isSaving = true);
     final closing = _typed;
     final saved = await trySave(context, () => _dao.save(closing),
-        failure: 'The closing could not be saved. Please try again.');
+        failure: tr('The closing could not be saved. Please try again.'));
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (!saved) return;
     feelSaved();
-    showMessage(context, '${AppFormatters.formatDate(_date)} closed');
+    showMessage(context, tr('{date} closed', {'date': AppFormatters.formatDate(_date)}));
     await loadData(_load);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.colors.background,
-        appBar: AppBar(title: const Text('Cash Closing')),
+        appBar: AppBar(title: Text(tr('Cash Closing'))),
         bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
-                label: 'Cash expected',
+                label: tr('Cash expected'),
                 value: AppFormatters.formatCurrency(_typed.expectedCash),
                 button: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
-                  child: Text(_day.closing == null ? 'Close Day' : 'Update Closing'),
+                  child: Text(_day.closing == null ? tr('Close Day') : tr('Update Closing')),
                 ),
               ),
         body: whenLoaded(
@@ -149,27 +150,27 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
             keyboardType: TextInputType.number,
             inputFormatters: digits,
             decoration: InputDecoration(
-              labelText: 'Cash at the Start of the Day *',
+              labelText: tr('Cash at the Start of the Day *'),
               prefixText: '₹ ',
               helperText: _day.closing == null && _day.previous != null
-                  ? 'Counted on ${AppFormatters.formatDate(DateTime.parse(_day.previous!.date))}. '
-                      'Change it if cash was added or taken out.'
+                  ? tr('Counted on {dateTime}. '
+                      'Change it if cash was added or taken out.', {'dateTime': AppFormatters.formatDate(DateTime.parse(_day.previous!.date))})
                   : null,
               helperMaxLines: 2,
             ),
-            validator: (v) => v == null || v.isEmpty ? 'Enter an amount, or 0' : null,
+            validator: (v) => v == null || v.isEmpty ? tr('Enter an amount, or 0') : null,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          ValueRow('Cash payments received', '+ ${AppFormatters.formatCurrency(_day.cashReceived)}'),
-          ValueRow('Cash expenses', '- ${AppFormatters.formatCurrency(_day.cashSpent)}'),
+          ValueRow(tr('Cash payments received'), '+ ${AppFormatters.formatCurrency(_day.cashReceived)}'),
+          ValueRow(tr('Cash expenses'), '- ${AppFormatters.formatCurrency(_day.cashSpent)}'),
           const SizedBox(height: 12),
           TextFormField(
             controller: _countedCtrl,
             keyboardType: TextInputType.number,
             inputFormatters: digits,
-            decoration: const InputDecoration(labelText: 'Cash Counted *', prefixText: '₹ '),
-            validator: (v) => v == null || v.isEmpty ? 'Enter the cash you counted' : null,
+            decoration: InputDecoration(labelText: tr('Cash Counted *'), prefixText: '₹ '),
+            validator: (v) => v == null || v.isEmpty ? tr('Enter the cash you counted') : null,
             onChanged: (_) => setState(() {}),
           ),
           if (counted) ...[
@@ -181,18 +182,18 @@ class _CashClosingScreenState extends State<CashClosingScreen> with LoadsData {
             controller: _noteCtrl,
             maxLines: 2,
             decoration: InputDecoration(
-                labelText: counted && typed.difference != 0 ? 'Reason for the Difference *' : 'Note (Optional)'),
+                labelText: counted && typed.difference != 0 ? tr('Reason for the Difference *') : tr('Note (Optional)')),
             validator: (v) => _typed.difference != 0 && (v == null || v.trim().isEmpty)
-                ? 'Please say why the cash differs'
+                ? tr('Please say why the cash differs')
                 : null,
           ),
           ]),
           const SizedBox(height: 24),
-          Text('Past Closings',
+          Text(tr('Past Closings'),
               style: context.text.heading),
           const SizedBox(height: 12),
           if (_history.isEmpty)
-            Text('No day has been closed yet.',
+            Text(tr('No day has been closed yet.'),
                 style: context.text.body),
         ],
       ),
@@ -209,7 +210,8 @@ class _Difference extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = AppFormatters.formatCurrency(amount.abs());
     return Text(
-      amount == 0 ? 'Matches' : (amount < 0 ? '$size short' : '$size extra'),
+      amount == 0 ? tr('Matches') : (amount < 0 ? tr('{size} short', {'size': size}) : tr('{size} extra',
+          {'size': size})),
       style: context.text.row.copyWith(color: amount == 0 ? context.colors.success : context.colors.error),
     );
   }
@@ -224,13 +226,18 @@ class _ChangedWarning extends StatelessWidget {
     final closed = day.closing!;
     String change(String name, double before, double now) => before == now
         ? ''
-        : '\n$name: ${AppFormatters.formatCurrency(before)} when closed, '
-            '${AppFormatters.formatCurrency(now)} now.';
+        : tr('{name}: {before} when closed, {now} now.', {
+            'name': name,
+            'before': AppFormatters.formatCurrency(before),
+            'now': AppFormatters.formatCurrency(now),
+          });
     return Notice(
-      'Cash records for this day changed after it was closed.'
-      '${change('Payments', closed.cashReceived, day.cashReceived)}'
-      '${change('Expenses', closed.cashSpent, day.cashSpent)}'
-      '\nCheck the figures, then update the closing.',
+      [
+        tr('Cash records for this day changed after it was closed.'),
+        change(tr('Payments'), closed.cashReceived, day.cashReceived),
+        change(tr('Expenses'), closed.cashSpent, day.cashSpent),
+        tr('Check the figures, then update the closing.'),
+      ].where((line) => line.isNotEmpty).join('\n'),
       tone: NoticeTone.problem,
     );
   }
@@ -259,14 +266,14 @@ class _PastClosing extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.xs),
           Text(
-            'Expected ${AppFormatters.formatCurrency(closing.expectedCash)} • '
-            'Counted ${AppFormatters.formatCurrency(closing.countedCash)}',
+            tr('Expected {expectedCash} • '
+            'Counted {countedCash}', {'expectedCash': AppFormatters.formatCurrency(closing.expectedCash), 'countedCash': AppFormatters.formatCurrency(closing.countedCash)}),
             style: context.text.label,
           ),
           if (closing.note.isNotEmpty) Text(closing.note, style: context.text.label),
           if (day.changedSinceClosing)
             StatusLabel(
-                'Records changed after closing', Icons.warning_amber_rounded, context.colors.error),
+                tr('Records changed after closing'), Icons.warning_amber_rounded, context.colors.error),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -15,7 +16,7 @@ Future<DateTime?> pickExpiry(BuildContext context, DateTime date) {
     initialDate: date.isBefore(today) ? today : date,
     firstDate: today,
     lastDate: DateTime(today.year + 10, today.month, today.day),
-    helpText: 'Last Day It Can Be Used',
+    helpText: tr('Last Day It Can Be Used'),
   );
 }
 
@@ -31,9 +32,9 @@ class ExpiryField extends StatelessWidget {
           if (picked != null) onChanged(picked);
         },
         child: InputDecorator(
-          decoration: const InputDecoration(
-            labelText: 'Can Be Used Until',
-            suffixIcon: Icon(Icons.event_rounded, size: 20),
+          decoration: InputDecoration(
+            labelText: tr('Can Be Used Until'),
+            suffixIcon: const Icon(Icons.event_rounded, size: 20),
           ),
           child: Text(AppFormatters.formatDate(date)),
         ),

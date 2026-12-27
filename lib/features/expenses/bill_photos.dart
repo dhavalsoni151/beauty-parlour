@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/photo.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/design.dart';
@@ -14,7 +15,7 @@ class BillPhotos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(children: [
-        Text('Bill Photos', style: context.text.heading),
+        Text(tr('Bill Photos'), style: context.text.heading),
         const SizedBox(height: AppSpace.s),
         if (photos.isNotEmpty) ...[
           Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
@@ -30,7 +31,7 @@ class BillPhotos extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.add_a_photo_rounded, size: 18),
-          label: const Text('Add Photo'),
+          label: Text(tr('Add Photo')),
         ),
       ]);
 }

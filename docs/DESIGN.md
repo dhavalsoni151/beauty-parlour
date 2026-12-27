@@ -88,7 +88,7 @@ In the dark theme, all of these are at least 4.5:1 on the background, cards, fie
 * Never cut a word or an amount across two lines. `MainAmount` shrinks a large figure to stay on one line.
 * Anything that can be tapped is at least 48 by 48, and an icon button has a tooltip, which screen readers read out.
 * On a wide screen, `PageWidth` keeps a page at 720 or narrower. From 900 wide, the customer list sits beside the open profile. The calendar uses the full width.
-* `test/screen_sizes_test.dart` opens every screen on a small phone, a phone on its side and a tablet, and checks all of this. A new route is added to its list.
+* `test/screen_sizes_test.dart` opens every screen on a small phone, a phone on its side and a tablet, and checks all of this. A new route is added to the list in `test/support/all_screens.dart`.
 
 ### Loading, messages and motion
 

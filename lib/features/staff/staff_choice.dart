@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/staff.dart';
 import '../../core/providers/settings_provider.dart';
@@ -24,14 +25,14 @@ List<Widget> staffRow(
   final names = [for (final s in offered) if (chosen.contains(s.id)) s.name];
   return [
     AppRow(
-      title: 'Staff',
-      subtitle: names.isEmpty ? 'Who does the work' : names.join(', '),
-      trailing: names.isEmpty ? Text('Choose', style: context.text.row) : null,
+      title: tr('Staff'),
+      subtitle: names.isEmpty ? tr('Who does the work') : names.join(', '),
+      trailing: names.isEmpty ? Text(tr('Choose'), style: context.text.row) : null,
       onTap: !isEnabled
           ? null
           : () => showAppSheet<void>(
                 context,
-                title: 'Who Does the Work',
+                title: tr('Who Does the Work'),
                 builder: (_) => _StaffChoice(offered, services, onChanged),
               ),
     ),
@@ -76,7 +77,7 @@ class _StaffChoiceState extends State<_StaffChoice> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_chosen.length > 1) ...[
-          Text('All services', style: context.text.heading),
+          Text(tr('All services'), style: context.text.heading),
           _people(everyone.length == 1 ? everyone.single : null, (id) {
             for (var i = 0; i < _chosen.length; i++) {
               _choose(i, id);
@@ -89,7 +90,7 @@ class _StaffChoiceState extends State<_StaffChoice> {
           _people(_chosen[i], (id) => _choose(i, id)),
           const SizedBox(height: AppSpace.m),
         ],
-        ElevatedButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+        ElevatedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done'))),
       ],
     );
   }

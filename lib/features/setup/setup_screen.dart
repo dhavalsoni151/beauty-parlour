@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/brand.dart';
 import '../../core/models/setup_step.dart';
 import '../../core/providers/category_provider.dart';
@@ -11,6 +12,7 @@ import '../../core/services/setup_file.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/demo_bar.dart';
+import '../../shared/widgets/language_choice.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../settings/branding_screen.dart';
 import '../settings/colour_picker.dart';
@@ -97,7 +99,7 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!mounted) return;
     var restored = false;
     await trySave(context, () async => restored = await _settings.pendingSetup() == null,
-        failure: 'Something went wrong. Please try again.');
+        failure: tr('Something went wrong. Please try again.'));
     if (restored && mounted) context.go('/');
   }
 
@@ -118,7 +120,7 @@ class _SetupScreenState extends State<SetupScreen> {
       isLoaded = true;
       await _settings.loadSettings();
       await Future.wait([categories.loadCategories(), services.loadServices()]);
-    }, failure: 'The setup file could not be used. Nothing was changed.');
+    }, failure: tr('The setup file could not be used. Nothing was changed.'));
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (!isLoaded) return;
@@ -132,19 +134,20 @@ class _SetupScreenState extends State<SetupScreen> {
 
   Future<bool> _confirmSetupFile(SetupFile file) => ConfirmDialog.show(
         context,
-        title: 'Use This Setup?',
+        title: tr('Use This Setup?'),
         message: [
           file.parlourName,
           switch (file.services.length) {
-            0 => 'No services',
-            1 => '1 service',
-            final n => '$n services',
+            0 => tr('No services'),
+            1 => tr('1 service'),
+            final n => tr('{n} services', {'n': n}),
           },
-          if (file.logo != null) 'A logo',
+          if (file.logo != null) tr('A logo'),
           if (file.upiId case final id?)
-            'UPI ID: $id\nCustomers will pay to this ID, so check that it is yours.',
+            tr('UPI ID: {id}\nCustomers will pay to this ID, so check that it is yours.',
+                {'id': id}),
         ].join('\n\n'),
-        confirmLabel: 'Use It',
+        confirmLabel: tr('Use It'),
       );
 
   @override
@@ -162,7 +165,8 @@ class _SetupScreenState extends State<SetupScreen> {
             ? null
             : AppBar(
                 leading: BackButton(onPressed: () => _goTo(previous)),
-                title: Text('Step ${_step.index} of ${SetupStep.values.length - 1}'),
+                title: Text(tr('Step {index} of {values}',
+                    {'index': _step.index, 'values': SetupStep.values.length - 1})),
                 bottom: PreferredSize(
                   preferredSize: const Size.fromHeight(4),
                   child: LinearProgressIndicator(
@@ -202,40 +206,47 @@ class _SetupScreenState extends State<SetupScreen> {
         const SizedBox(height: 48),
         Icon(Icons.spa_rounded, size: 72, color: context.brandColor),
         const SizedBox(height: 24),
-        ..._heading('Welcome', 'Keep your customers, appointments and bills in one place. '
-            'It works without the internet.'),
+        ..._heading(tr('Welcome'), tr('Keep your customers, appointments and bills in one place. '
+            'It works without the internet.')),
         _Choice(
           icon: Icons.store_rounded,
-          title: 'Set Up a New Parlour',
-          text: 'It takes about two minutes.',
+          title: tr('Set Up a New Parlour'),
+          text: tr('It takes about two minutes.'),
           onTap: () => _goTo(_step.next),
         ),
         const SizedBox(height: 12),
         _Choice(
           icon: Icons.cloud_download_rounded,
-          title: 'I Have a Backup',
-          text: 'Bring back your records from another phone.',
+          title: tr('I Have a Backup'),
+          text: tr('Bring back your records from another phone.'),
           onTap: _restore,
         ),
         const SizedBox(height: 12),
         _Choice(
           icon: Icons.file_open_rounded,
-          title: 'I Have a Setup File',
-          text: 'Use the logo, services and settings prepared for you.',
+          title: tr('I Have a Setup File'),
+          text: tr('Use the logo, services and settings prepared for you.'),
           onTap: _useSetupFile,
         ),
         const SizedBox(height: 12),
         _Choice(
           icon: Icons.visibility_rounded,
-          title: 'See a Demo',
-          text: 'Try the app with made-up records first.',
+          title: tr('See a Demo'),
+          text: tr('Try the app with made-up records first.'),
           onTap: () => showDemo(GoRouter.of(context), true),
+        ),
+        const SizedBox(height: 12),
+        _Choice(
+          icon: Icons.translate_rounded,
+          title: tr('Language'),
+          text: AppLanguage.values.map((l) => l.name).join(', '),
+          onTap: () => chooseLanguage(context),
         ),
       ];
 
   List<Widget> _details() => [
-        ..._heading('Your Parlour', 'These appear on bills and messages. '
-            'You can change them later in Settings.'),
+        ..._heading(tr('Your Parlour'), tr('These appear on bills and messages. '
+            'You can change them later in Settings.')),
         Form(
           key: _formKey,
           child: Column(
@@ -244,29 +255,29 @@ class _SetupScreenState extends State<SetupScreen> {
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Parlour Name *'),
-                validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the name of your parlour' : null,
+                decoration: InputDecoration(labelText: tr('Parlour Name *')),
+                validator: (v) => (v ?? '').trim().isEmpty ? tr('Enter the name of your parlour') : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _owner,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Owner Name'),
+                decoration: InputDecoration(labelText: tr('Owner Name')),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Phone Number'),
+                decoration: InputDecoration(labelText: tr('Phone Number')),
                 validator: (v) {
                   final text = (v ?? '').trim();
                   if (text.isEmpty) return null;
                   final digits = text.replaceAll(RegExp(r'[\s()+-]'), '');
                   return RegExp(r'^\d{7,15}$').hasMatch(digits)
                       ? null
-                      : 'Enter a full phone number, or leave it empty';
+                      : tr('Enter a full phone number, or leave it empty');
                 },
               ),
               const SizedBox(height: 16),
@@ -274,13 +285,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 controller: _address,
                 textCapitalization: TextCapitalization.words,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Address'),
+                decoration: InputDecoration(labelText: tr('Address')),
               ),
             ],
           ),
         ),
         const SizedBox(height: 24),
-        ElevatedButton(onPressed: _isSaving ? null : _saveDetails, child: const Text('Next')),
+        ElevatedButton(onPressed: _isSaving ? null : _saveDetails, child: Text(tr('Next'))),
       ];
 
   List<Widget> _lookStep() {
@@ -291,8 +302,8 @@ class _SetupScreenState extends State<SetupScreen> {
       final chosen => saved.copyWith(logo: () => chosen.logo, primary: chosen.primary),
     };
     return [
-      ..._heading('Logo and Colour', 'They appear in the app and on your bills. '
-          'You can change them later in Settings, under Branding.'),
+      ..._heading(tr('Logo and Colour'), tr('They appear in the app and on your bills. '
+          'You can change them later in Settings, under Branding.')),
       BrandPreview(brand: look),
       const SizedBox(height: AppSpace.l),
       LogoButtons(
@@ -300,7 +311,7 @@ class _SetupScreenState extends State<SetupScreen> {
         onChanged: (logo) => setState(() => _look = look.copyWith(logo: () => logo)),
       ),
       const SizedBox(height: AppSpace.xl),
-      Text('Colour', style: context.text.heading),
+      Text(tr('Colour'), style: context.text.heading),
       const SizedBox(height: AppSpace.m),
       ColourPicker(
         value: Color(look.primary),
@@ -315,38 +326,38 @@ class _SetupScreenState extends State<SetupScreen> {
                   _step.next,
                   save: _look == null ? null : () => _settings.saveBranding(look),
                 ),
-        child: Text(_look == null ? 'Skip' : 'Next'),
+        child: Text(_look == null ? tr('Skip') : tr('Next')),
       ),
     ];
   }
 
   List<Widget> _payments() => [
-        ..._heading('Taking Payments', 'Choose how customers usually pay. With a UPI ID, the app '
-            'shows them a code to scan. You can also do this later in Settings.'),
+        ..._heading(tr('Taking Payments'), tr('Choose how customers usually pay. With a UPI ID, the app '
+            'shows them a code to scan. You can also do this later in Settings.')),
         const PaymentSettings(),
         const SizedBox(height: AppSpace.xl),
         ElevatedButton(
           onPressed: _isSaving ? null : () => _goTo(_step.next),
-          child: const Text('Next'),
+          child: Text(tr('Next')),
         ),
       ];
 
   List<Widget> _safety() {
     final hasPin = context.select<SettingsProvider, bool>((s) => s.isPinEnabled);
     return [
-      ..._heading('Keep Your Records Safe', 'Two things to know before you start.'),
-      const _Note(
+      ..._heading(tr('Keep Your Records Safe'), tr('Two things to know before you start.')),
+      _Note(
         icon: Icons.cloud_upload_rounded,
-        title: 'Your records are only on this phone',
-        text: 'If the phone is lost or broken, they are gone. Make a backup often, from More and '
-            'then Backup. The home screen reminds you every week.',
+        title: tr('Your records are only on this phone'),
+        text: tr('If the phone is lost or broken, they are gone. Make a backup often, from More and '
+            'then Backup. The home screen reminds you every week.'),
       ),
       const SizedBox(height: 12),
-      const _Note(
+      _Note(
         icon: Icons.lock_rounded,
-        title: 'A PIN keeps others out',
-        text: 'The app then asks for it each time it is opened. Write it down somewhere safe: '
-            'a forgotten PIN cannot be recovered.',
+        title: tr('A PIN keeps others out'),
+        text: tr('The app then asks for it each time it is opened. Write it down somewhere safe: '
+            'a forgotten PIN cannot be recovered.'),
       ),
       const SizedBox(height: 24),
       if (hasPin)
@@ -355,18 +366,18 @@ class _SetupScreenState extends State<SetupScreen> {
           children: [
             Icon(Icons.check_circle_rounded, color: context.colors.success),
             const SizedBox(width: 8),
-            const Text('PIN is set'),
+            Text(tr('PIN is set')),
           ],
         )
       else
         OutlinedButton(
           onPressed: _isSaving ? null : () => context.push('/pin-setup'),
-          child: const Text('Set a PIN'),
+          child: Text(tr('Set a PIN')),
         ),
       const SizedBox(height: 12),
       ElevatedButton(
         onPressed: _isSaving ? null : () => _goTo(_step.next),
-        child: Text(hasPin ? 'Next' : 'Skip'),
+        child: Text(hasPin ? tr('Next') : tr('Skip')),
       ),
     ];
   }
@@ -380,21 +391,26 @@ class _SetupScreenState extends State<SetupScreen> {
     final count = context.watch<ServiceProvider>().allServices.length;
     return [
         ..._heading(
-            'Your Services',
+            tr('Your Services'),
             count > 0
-                ? 'You have ${count == 1 ? '1 service' : '$count services'}. You can add more from '
-                    'a list of common ones, now or later from More and then Services.'
-                : 'Choose from a list of common services and enter your own '
+                ? count == 1
+                    ? tr('You have 1 service. You can add more from a list of common ones, now or '
+                        'later from More and then Services.')
+                    : tr(
+                        'You have {count} services. You can add more from a list of common ones, '
+                        'now or later from More and then Services.',
+                        {'count': count})
+                : tr('Choose from a list of common services and enter your own '
                     'prices. You can change them or add others at any time, from More and then '
-                    'Services.'),
+                    'Services.')),
         OutlinedButton(
           onPressed: _isSaving ? null : _chooseServices,
-          child: const Text('Choose Services'),
+          child: Text(tr('Choose Services')),
         ),
         const SizedBox(height: 12),
         ElevatedButton(
           onPressed: _isSaving ? null : () => _goTo(_step.next),
-          child: Text(count > 0 ? 'Start' : 'Skip and Start'),
+          child: Text(count > 0 ? tr('Start') : tr('Skip and Start')),
         ),
       ];
   }

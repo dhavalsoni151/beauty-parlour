@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/coupon.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -40,9 +41,9 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
   Future<void> _delete(Coupon coupon) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete Coupon?',
-      message: '${coupon.code} will be removed.',
-      confirmLabel: 'Delete',
+      title: tr('Delete Coupon?'),
+      message: tr('{code} will be removed.', {'code': coupon.code}),
+      confirmLabel: tr('Delete'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
@@ -52,28 +53,36 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
   String _describe(Coupon c) {
     String date(String d) => AppFormatters.formatDate(DateTime.parse(d));
     final today = isoDate(DateTime.now());
+    final dates = tr('{startDate} to {expiryDate}',
+        {'startDate': date(c.startDate), 'expiryDate': date(c.expiryDate)});
     return [
-      '${c.offer}${c.minBill > 0 ? ' on bills from ${AppFormatters.formatCurrency(c.minBill)}' : ''}',
-      '${date(c.startDate)} to ${date(c.expiryDate)}'
-          '${c.expiryDate.compareTo(today) < 0 ? ' (ended)' : ''}',
-      'Used ${c.used}${c.usageLimit == null ? '' : ' of ${c.usageLimit}'}'
-          '${c.isActive ? '' : ' • Inactive'}',
+      c.minBill > 0
+          ? tr('{offer} on bills from {minBill}',
+              {'offer': c.offer, 'minBill': AppFormatters.formatCurrency(c.minBill)})
+          : c.offer,
+      c.expiryDate.compareTo(today) < 0 ? tr('{dates} (ended)', {'dates': dates}) : dates,
+      [
+        c.usageLimit == null
+            ? tr('Used {used}', {'used': c.used})
+            : tr('Used {used} of {usageLimit}', {'used': c.used, 'usageLimit': c.usageLimit}),
+        if (!c.isActive) tr('Inactive'),
+      ].join(' • '),
     ].join('\n');
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.colors.background,
-        appBar: AppBar(title: const Text('Coupons')),
+        appBar: AppBar(title: Text(tr('Coupons'))),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _edit,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add Coupon'),
+          label: Text(tr('Add Coupon')),
         ),
         body: whenLoaded(() => _coupons.isEmpty
-            ? const EmptyState(
-                title: 'No Coupons',
-                subtitle: 'Create a code that gives a discount on a bill.',
+            ? EmptyState(
+                title: tr('No Coupons'),
+                subtitle: tr('Create a code that gives a discount on a bill.'),
                 icon: Icons.local_offer_rounded,
               )
             : ListView(
@@ -88,7 +97,7 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
                           subtitle: _describe(c),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline_rounded),
-                            tooltip: 'Delete ${c.code}',
+                            tooltip: tr('Delete {code}', {'code': c.code}),
                             onPressed: () => _delete(c),
                           ),
                         ),
@@ -186,7 +195,7 @@ class _CouponFormState extends State<_CouponForm> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.colors.background,
-        appBar: AppBar(title: Text(_old == null ? 'New Coupon' : 'Edit Coupon')),
+        appBar: AppBar(title: Text(_old == null ? tr('New Coupon') : tr('Edit Coupon'))),
         body: Form(
           key: _formKey,
           child: ListView(
@@ -199,15 +208,15 @@ class _CouponFormState extends State<_CouponForm> {
                   FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
                   LengthLimitingTextInputFormatter(20),
                 ],
-                decoration: const InputDecoration(
-                    labelText: 'Code *', helperText: 'Letters and numbers, such as DIWALI10'),
-                validator: (v) => (v ?? '').isEmpty ? 'Enter a code' : null,
+                decoration: InputDecoration(
+                    labelText: tr('Code *'), helperText: tr('Letters and numbers, such as DIWALI10')),
+                validator: (v) => (v ?? '').isEmpty ? tr('Enter a code') : null,
               ),
               const SizedBox(height: 16),
               SegmentedButton<DiscountType>(
-                segments: const [
-                  ButtonSegment(value: DiscountType.percent, label: Text('Percent')),
-                  ButtonSegment(value: DiscountType.fixed, label: Text('Rupees')),
+                segments: [
+                  ButtonSegment(value: DiscountType.percent, label: Text(tr('Percent'))),
+                  ButtonSegment(value: DiscountType.fixed, label: Text(tr('Rupees'))),
                 ],
                 selected: {_type},
                 onSelectionChanged: (choice) => setState(() {
@@ -226,31 +235,31 @@ class _CouponFormState extends State<_CouponForm> {
                     FilteringTextInputFormatter.digitsOnly,
                 ],
                 decoration: InputDecoration(
-                    labelText: 'Discount *',
+                    labelText: tr('Discount *'),
                     prefixText: _type == DiscountType.fixed ? '₹' : null,
                     suffixText: _type == DiscountType.percent ? '%' : null),
                 validator: (v) =>
-                    (double.tryParse(v ?? '') ?? 0) <= 0 ? 'Enter a discount above 0' : null,
+                    (double.tryParse(v ?? '') ?? 0) <= 0 ? tr('Enter a discount above 0') : null,
               ),
               const SizedBox(height: 12),
               InkWell(
                 onTap: _pickDates,
                 child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Valid',
-                    suffixIcon: Icon(Icons.date_range_rounded, size: 18),
+                  decoration: InputDecoration(
+                    labelText: tr('Valid'),
+                    suffixIcon: const Icon(Icons.date_range_rounded, size: 18),
                   ),
-                  child: Text('${AppFormatters.formatDate(_range.start)} to '
-                      '${AppFormatters.formatDate(_range.end)}'),
+                  child: Text(tr('{start} to '
+                      '{end}', {'start': AppFormatters.formatDate(_range.start), 'end': AppFormatters.formatDate(_range.end)})),
                 ),
               ),
-              _wholeNumber(_minBill, 'Minimum Bill (Optional)', 'Before the discount',
+              _wholeNumber(_minBill, tr('Minimum Bill (Optional)'), tr('Before the discount'),
                   prefix: '₹'),
-              _wholeNumber(_limit, 'Usage Limit (Optional)', 'How many bills can use it',
-                  validator: (v) => int.tryParse(v ?? '') == 0 ? 'Must be 1 or more' : null),
+              _wholeNumber(_limit, tr('Usage Limit (Optional)'), tr('How many bills can use it'),
+                  validator: (v) => int.tryParse(v ?? '') == 0 ? tr('Must be 1 or more') : null),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Active'),
+                title: Text(tr('Active')),
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
               ),
@@ -260,7 +269,7 @@ class _CouponFormState extends State<_CouponForm> {
         bottomNavigationBar: BottomActionBar(
           button: ElevatedButton(
             onPressed: _isSaving ? null : _save,
-            child: Text(_isSaving ? 'Saving...' : 'Save'),
+            child: Text(_isSaving ? tr('Saving...') : tr('Save')),
           ),
         ),
       );

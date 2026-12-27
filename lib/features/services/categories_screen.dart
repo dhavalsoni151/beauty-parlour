@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -34,16 +35,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Services'),
+        title: Text(tr('Services')),
         actions: [
           IconButton(
             icon: const Icon(Icons.playlist_add_rounded),
-            tooltip: 'Add common services',
+            tooltip: tr('Add common services'),
             onPressed: () => context.push('/starter-services'),
           ),
           IconButton(
             icon: const Icon(Icons.picture_as_pdf_rounded),
-            tooltip: 'Share price list',
+            tooltip: tr('Share price list'),
             onPressed: () =>
                 showSharePriceList(context, context.read<CategoryProvider>().categories),
           ),
@@ -55,9 +56,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final cats = provider.categories;
           if (cats.isEmpty) {
-            return const EmptyState(
-              title: 'No Categories',
-              subtitle: 'Add categories to group your services',
+            return EmptyState(
+              title: tr('No Categories'),
+              subtitle: tr('Add categories to group your services'),
               icon: Icons.category_rounded,
             );
           }
@@ -67,13 +68,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               AppCard(padding: EdgeInsets.zero, children: [
                 AppRow(
                   leading: Icon(Icons.search_rounded, color: context.colors.textSecondary),
-                  title: 'All Services',
-                  subtitle: 'Search, edit or share them',
+                  title: tr('All Services'),
+                  subtitle: tr('Search, edit or share them'),
                   onTap: () => _open('/services'),
                 ),
               ]),
               const SizedBox(height: AppSpace.xl),
-              const SectionHeader(title: 'Categories'),
+              SectionHeader(title: tr('Categories')),
               const SizedBox(height: AppSpace.s),
               AppCard(divided: true, children: [for (final c in cats) _row(c, provider)]),
             ],
@@ -83,7 +84,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCategoryDialog(context, context.read<CategoryProvider>()),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Category'),
+        label: Text(tr('Add Category')),
       ),
     );
   }
@@ -107,9 +108,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     Text(c.name, style: context.text.row),
                     Text(
                       [
-                        '${c.serviceCount} ${c.serviceCount == 1 ? 'service' : 'services'}',
-                        if (c.serviceTypeCount > 0)
-                          '${c.serviceTypeCount} ${c.serviceTypeCount == 1 ? 'type' : 'types'}',
+                        c.serviceCount == 1
+                                ? tr('1 service')
+                                : tr('{count} services', {'count': c.serviceCount}),
+                            if (c.serviceTypeCount > 0)
+                              c.serviceTypeCount == 1
+                                  ? tr('1 type')
+                                  : tr('{count} types', {'count': c.serviceTypeCount}),
                       ].join(', '),
                       style: context.text.label,
                     ),
@@ -118,25 +123,25 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ),
               ),
               PopupMenuButton<void>(
-              tooltip: 'More for ${c.name}',
+              tooltip: tr('More for {c}', {'c': c.name}),
                 itemBuilder: (_) => [
                   PopupMenuItem(
                       onTap: () => _showCategoryDialog(context, provider, c),
-                      child: const Text('Edit')),
+                      child: Text(tr('Edit'))),
                   PopupMenuItem(
                       onTap: () => _shareCategory(context, c),
-                      child: const Text('Share on WhatsApp')),
+                      child: Text(tr('Share on WhatsApp'))),
                   PopupMenuItem(
                       onTap: () => switchActive(context,
                           name: c.name,
                           isActive: c.isActive,
                           toggle: () => provider.toggleActive(c),
                           undo: () => provider.toggleActive(c.copyWith(isActive: false))),
-                      child: Text(c.isActive ? 'Deactivate' : 'Activate')),
+                      child: Text(c.isActive ? tr('Deactivate') : tr('Activate'))),
                   PopupMenuItem(
                       onTap: () => confirmDelete(context,
-                          what: 'category', name: c.name, delete: () => provider.deleteCategory(c)),
-                      child: const Text('Delete')),
+                          failure: tr('The category could not be deleted. Please try again.'), name: c.name, delete: () => provider.deleteCategory(c)),
+                      child: Text(tr('Delete'))),
                 ],
               ),
             ],
@@ -155,7 +160,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(existing != null ? 'Edit Category' : 'New Category'),
+        title: Text(existing != null ? tr('Edit Category') : tr('New Category')),
         content: Form(
           key: formKey,
           child: Column(
@@ -163,30 +168,30 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             children: [
               TextFormField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Category Name *'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                decoration: InputDecoration(labelText: tr('Category Name *')),
+                validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                 autofocus: true,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: descCtrl,
-                decoration: const InputDecoration(labelText: 'Description (Optional)'),
+                decoration: InputDecoration(labelText: tr('Description (Optional)')),
                 maxLines: 2,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: orderCtrl,
                 decoration:
-                    const InputDecoration(labelText: 'Display Order (Optional)'),
+                    InputDecoration(labelText: tr('Display Order (Optional)')),
                 keyboardType: TextInputType.number,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
           DialogSaveButton(
-            label: existing != null ? 'Save' : 'Add',
+            label: existing != null ? tr('Save') : tr('Add'),
             onSave: () async {
               if (!formKey.currentState!.validate()) return false;
               final cat = Category(
@@ -219,10 +224,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     var services = <Service>[];
     final loaded = await trySave(context,
         () async => services = await provider.getServicesForCategory(category.id!),
-        failure: 'The services could not be loaded. Please try again.');
+        failure: tr('The services could not be loaded. Please try again.'));
     if (!loaded || !context.mounted) return;
     if (services.isEmpty) {
-      showMessage(context, '"${category.name}" has no active services to share');
+      showMessage(context, tr('"{category}" has no active services to share',
+          {'category': category.name}));
       return;
     }
     final String parlourName = context.read<SettingsProvider>().parlourName;
@@ -230,7 +236,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (parlourName.isNotEmpty) {
       buffer.writeln('*$parlourName*');
     }
-    buffer.writeln('*${category.name} — Services*');
+    buffer.writeln(tr('*{category} — Services*', {'category': category.name}));
     buffer.writeln();
     for (final s in services) {
       final typeLabel = (s.serviceTypeName != null && s.serviceTypeName!.isNotEmpty)
@@ -241,9 +247,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (!context.mounted) return;
     await WhatsAppShare.previewAndSend(
       context,
-      title: 'Share ${category.name} Services',
+      title: tr('Share {category} Services', {'category': category.name}),
       message: buffer.toString().trim(),
-      subject: '${category.name} Services',
+      subject: tr('{category} Services', {'category': category.name}),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/category_provider.dart';
@@ -83,7 +84,7 @@ class _SellPackageScreenState extends State<SellPackageScreen> with LoadsData {
     final services = context.read<ServiceProvider>().allServices.where((s) => s.isActive).toList();
     final chosen = await showAppSheet<Service>(
       context,
-      title: 'Which Service?',
+      title: tr('Which Service?'),
       builder: (sheet) => ServicePicker(
         categories: categories,
         services: services,
@@ -117,7 +118,7 @@ class _SellPackageScreenState extends State<SellPackageScreen> with LoadsData {
     if (_isSaving) return;
     if (!_formKey.currentState!.validate()) return;
     final service = _service;
-    if (service == null) return showMessage(context, 'Choose the service first.');
+    if (service == null) return showMessage(context, tr('Choose the service first.'));
     setState(() => _isSaving = true);
     var id = 0;
     final saved = await trySave(
@@ -142,70 +143,73 @@ class _SellPackageScreenState extends State<SellPackageScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Sell Prepaid Package')),
+        appBar: AppBar(title: Text(tr('Sell Prepaid Package'))),
         bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
-                label: 'Received now',
+                label: tr('Received now'),
                 value: AppFormatters.formatCurrency(double.tryParse(_paid.text) ?? 0),
                 button: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
-                  child: Text(_isSaving ? 'Saving...' : 'Sell'),
+                  child: Text(_isSaving ? tr('Saving...') : tr('Sell')),
                 ),
               ),
         body: whenLoaded(() => Form(
               key: _formKey,
               child: ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
                 Text(
-                  'Several sessions of one service for ${_customer?.name ?? 'the customer'}. '
+                  tr('Several sessions of one service for {customer}. '
                   'Each is taken off when it is used on a bill.',
+                      {'customer': _customer?.name ?? tr('the customer')}),
                   style: context.text.body,
                 ),
                 const SizedBox(height: AppSpace.l),
                 AppCard(divided: true, children: [
                   AppRow(
-                    title: _service?.name ?? 'Choose the Service',
+                    title: _service?.name ?? tr('Choose the Service'),
                     subtitle: _service == null
                         ? null
-                        : 'Usually ${AppFormatters.formatCurrency(_service!.defaultPrice)}',
+                        : tr('Usually {defaultPrice}',
+                            {'defaultPrice': AppFormatters.formatCurrency(_service!.defaultPrice)}),
                     onTap: _chooseService,
                   ),
                 ]),
                 const SizedBox(height: AppSpace.l),
                 WholeNumberField(
                   controller: _sessions,
-                  label: 'Sessions *',
+                  label: tr('Sessions *'),
                   maxLength: 3,
-                  validator: (_) => _count < 1 ? 'Enter 1 or more' : null,
+                  validator: (_) => _count < 1 ? tr('Enter 1 or more') : null,
                   onChanged: (_) => setState(_suggestPrice),
                 ),
                 const SizedBox(height: AppSpace.m),
                 WholeNumberField(
                   controller: _price,
-                  label: 'Price for All *',
+                  label: tr('Price for All *'),
                   isMoney: true,
                   helper: _count > 0 && _total >= _count
-                      ? 'About ${AppFormatters.formatCurrency((_total / _count).floorToDouble())} a session'
+                      ? tr('About {total} a session',
+                          {'total': AppFormatters.formatCurrency((_total / _count).floorToDouble())})
                       : null,
                   validator: (_) => _total < 1
-                      ? 'Enter the price'
+                      ? tr('Enter the price')
                       : _total < _count
-                          ? 'Each session must be worth ₹1 or more'
+                          ? tr('Each session must be worth ₹1 or more')
                           : null,
                   onChanged: (_) => setState(() => _ownPrice = true),
                 ),
                 const SizedBox(height: AppSpace.m),
                 ExpiryField(date: _expiry, onChanged: (d) => setState(() => _expiry = d)),
                 const SizedBox(height: AppSpace.xl),
-                const SectionHeader(title: 'Paid now'),
+                SectionHeader(title: tr('Paid now')),
                 const SizedBox(height: AppSpace.s),
                 WholeNumberField(
                   controller: _paid,
-                  label: 'Amount Received',
+                  label: tr('Amount Received'),
                   isMoney: true,
-                  helper: 'The rest can be paid later. Only sessions that are paid for can be used.',
+                  helper: tr('The rest can be paid later. Only sessions that are paid for can be used.'),
                   validator: (v) => (double.tryParse(v ?? '') ?? 0) > _total
-                      ? 'The most is ${AppFormatters.formatCurrency(_total)}'
+                      ? tr('The most is {total}', {'total': AppFormatters.formatCurrency(_total)})
                       : null,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -214,7 +218,8 @@ class _SellPackageScreenState extends State<SellPackageScreen> with LoadsData {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: ActionChip(
-                      label: Text('Full ${AppFormatters.formatCurrency(_total)}'),
+                      label: Text(tr('Full {total}',
+                          {'total': AppFormatters.formatCurrency(_total)})),
                       onPressed: () => setState(() => _paid.text = _price.text),
                     ),
                   ),
@@ -223,7 +228,7 @@ class _SellPackageScreenState extends State<SellPackageScreen> with LoadsData {
                 MethodChips(method: _method, onChanged: (m) => setState(() => _method = m)),
                 if (_method == PaymentMethod.upi) ...[
                   const SizedBox(height: AppSpace.m),
-                  UpiPaymentCode(amount: double.tryParse(_paid.text) ?? 0, note: 'Prepaid package'),
+                  UpiPaymentCode(amount: double.tryParse(_paid.text) ?? 0, note: tr('Prepaid package')),
                 ],
               ]),
             )),

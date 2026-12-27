@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/visit_provider.dart';
@@ -67,13 +68,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: const Text('Backup & Restore')),
+      appBar: AppBar(title: Text(tr('Backup & Restore'))),
       // Kept outside the list so the result is visible however far it scrolls.
       bottomNavigationBar: _buildStatus(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const SectionHeader(title: 'Back Up'),
+          SectionHeader(title: tr('Back Up')),
           const SizedBox(height: AppSpace.s),
           Consumer<SettingsProvider>(
             builder: (context, settings, _) {
@@ -81,31 +82,31 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               return AppCard(children: [
                 Text(
                   last == null
-                      ? 'No backup made yet'
-                      : 'Last backup: ${AppFormatters.formatDateTime(last)}',
+                      ? tr('No backup made yet')
+                      : tr('Last backup: {value}', {'value': AppFormatters.formatDateTime(last)}),
                   style: context.text.row,
                 ),
                 const SizedBox(height: AppSpace.xs),
                 Text(
-                  'A backup is one file with all your data and photos. Keep it away from this phone, such as '
-                  'in Google Drive, so nothing is lost if the phone is.',
+                  tr('A backup is one file with all your data and photos. Keep it away from this phone, such as '
+                  'in Google Drive, so nothing is lost if the phone is.'),
                   style: context.text.body,
                 ),
                 const SizedBox(height: AppSpace.m),
                 ElevatedButton.icon(
                   onPressed: _isLoading ? null : _createBackup,
                   icon: const Icon(Icons.cloud_upload_rounded, size: 18),
-                  label: const Text('Create Backup'),
+                  label: Text(tr('Create Backup')),
                 ),
               ]);
             },
           ),
           const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'Restore'),
+          SectionHeader(title: tr('Restore')),
           const SizedBox(height: AppSpace.s),
           AppCard(padding: EdgeInsets.zero, children: [
-            const Notice(
-              'Restoring replaces ALL the data in the app now with the data in the file.',
+            Notice(
+              tr('Restoring replaces ALL the data in the app now with the data in the file.'),
               tone: NoticeTone.problem,
               rounded: false,
             ),
@@ -115,21 +116,21 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'A copy of your current data is kept on this phone first, so you can undo it.',
+                    tr('A copy of your current data is kept on this phone first, so you can undo it.'),
                     style: context.text.body,
                   ),
                   const SizedBox(height: AppSpace.m),
                   OutlinedButton.icon(
                     onPressed: _isLoading ? null : _restoreBackup,
                     icon: const Icon(Icons.restore_rounded, size: 18),
-                    label: const Text('Restore from a Backup'),
+                    label: Text(tr('Restore from a Backup')),
                   ),
                   if (_safetyCopy != null) ...[
                     const SizedBox(height: AppSpace.s),
                     TextButton.icon(
                       onPressed: _isLoading ? null : _undoRestore,
                       icon: const Icon(Icons.undo_rounded, size: 18),
-                      label: const Text('Undo Last Restore'),
+                      label: Text(tr('Undo Last Restore')),
                     ),
                   ],
                 ],
@@ -166,19 +167,20 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       // Share file
       final result = await SharePlus.instance.share(ShareParams(
         files: [XFile(file.path)],
-        subject: '${settings.parlourName} Backup',
-        text: 'Backup created on ${now.day}/${now.month}/${now.year}',
+        subject: tr('{parlourName} Backup', {'parlourName': settings.parlourName}),
+        text: tr('Backup created on {day}/{month}/{year}',
+            {'day': now.day, 'month': now.month, 'year': now.year}),
       ));
       if (result.status == ShareResultStatus.dismissed) {
-        _setStatus('Backup not saved. Choose where to send it, such as Google Drive or WhatsApp.', isError: true);
+        _setStatus(tr('Backup not saved. Choose where to send it, such as Google Drive or WhatsApp.'), isError: true);
         return;
       }
 
       await settings.recordBackup(now);
-      _setStatus('Backup created: $fileName');
+      _setStatus(tr('Backup created: {fileName}', {'fileName': fileName}));
     } catch (e) {
       debugPrint('Backup failed: $e');
-      _setStatus('The backup could not be created. Please try again.', isError: true);
+      _setStatus(tr('The backup could not be created. Please try again.'), isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -192,13 +194,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         allowedExtensions: BackupFiles.extensions,
       );
       if (result == null || result.path == null) {
-        _setStatus('Restore cancelled. No file was selected.');
+        _setStatus(tr('Restore cancelled. No file was selected.'));
         return;
       }
       await _restoreFile(File(result.path!));
     } catch (e) {
       debugPrint('Opening a backup failed: $e');
-      _setStatus('The file could not be opened. Your data has not been changed.', isError: true);
+      _setStatus(tr('The file could not be opened. Your data has not been changed.'), isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -225,7 +227,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       try {
         decoded = jsonDecode(await BackupFiles.readData(file));
       } on FormatException {
-        throw const BackupException('This file is not a Beauty Parlour backup.');
+        throw BackupException(tr('This file is not a Beauty Parlour backup.'));
       }
       final summary = BackupService.validate(decoded);
       if (!mounted || !await _confirmRestore(summary, isUndo: isUndo)) return;
@@ -234,9 +236,9 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         await _safetyBackups.save();
       } catch (e) {
         debugPrint('Safety copy failed: $e');
-        throw const BackupException(
-            'Could not save a copy of your current data. Check that the phone '
-            'has free storage, then try again.');
+        throw BackupException(
+            tr('Could not save a copy of your current data. Check that the phone '
+            'has free storage, then try again.'));
       }
       // Before the data, so that it never names pictures that aren't there.
       await BackupFiles.restorePhotos(file);
@@ -245,12 +247,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         fromSafetyCopy: isUndo,
       );
     } on BackupException catch (e) {
-      _setStatus('${e.message} Your data has not been changed.', isError: true);
+      _setStatus(tr('{message} Your data has not been changed.',
+          {'message': e.message}), isError: true);
       return;
     } catch (e) {
       debugPrint('Restore failed: $e');
       _setStatus(
-          'This backup could not be restored. Your data has not been changed.',
+          tr('This backup could not be restored. Your data has not been changed.'),
           isError: true);
       return;
     }
@@ -261,28 +264,28 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       await refresh();
     } catch (e) {
       debugPrint('Refresh after restore failed: $e');
-      _setStatus('Data restored. Please close and reopen the app to see it.');
+      _setStatus(tr('Data restored. Please close and reopen the app to see it.'));
       return;
     }
     await _loadSafetyCopy();
     if (!mounted) return;
     await _showReport(report);
     _setStatus(report.financialMatches
-        ? (isUndo ? 'Your previous data is back.' : 'Backup restored')
-        : 'Restored, but financial totals did not reconcile. Please review the report.');
+        ? (isUndo ? tr('Your previous data is back.') : tr('Backup restored'))
+        : tr('Restored, but financial totals did not reconcile. Please review the report.'));
   }
 
   Future<bool> _confirmRestore(BackupSummary summary, {required bool isUndo}) {
     final date = summary.exportedAt == null
-        ? 'an unknown date'
+        ? tr('an unknown date')
         : AppFormatters.formatDateTime(summary.exportedAt!);
     return ConfirmDialog.show(
       context,
-      title: isUndo ? 'Undo Last Restore' : 'Replace All Data?',
-      message: 'This data is from $date and has ${summary.customers} customers '
-          'and ${summary.visits} visits.\n\nIt will REPLACE everything in the '
-          'app now. Are you sure?',
-      confirmLabel: isUndo ? 'Undo Restore' : 'Replace All',
+      title: isUndo ? tr('Undo Last Restore') : tr('Replace All Data?'),
+      message: tr('This data is from {date} and has {customers} customers '
+          'and {visits} visits.\n\nIt will REPLACE everything in the '
+          'app now. Are you sure?', {'date': date, 'customers': summary.customers, 'visits': summary.visits}),
+      confirmLabel: isUndo ? tr('Undo Restore') : tr('Replace All'),
       confirmColor: context.colors.error,
     );
   }
@@ -323,7 +326,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('What Was Restored'),
+        title: Text(tr('What Was Restored')),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
               style: ctx.text.label.copyWith(color: ctx.colors.textPrimary)),

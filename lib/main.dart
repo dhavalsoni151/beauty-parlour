@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'app.dart';
 import 'core/database/database.dart';
+import 'core/l10n/l10n.dart';
 import 'core/providers/customer_provider.dart';
 import 'core/providers/category_provider.dart';
 import 'core/providers/visit_provider.dart';
@@ -162,11 +163,11 @@ class _ApplicationInitializationError extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Unable to initialize the application.\n$error'),
+                Text(tr('Unable to initialize the application.\n{error}', {'error': error})),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: onRetry,
-                  child: const Text('Retry'),
+                  child: Text(tr('Retry')),
                 ),
               ],
             ),

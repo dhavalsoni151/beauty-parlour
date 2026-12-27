@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 /// A message the user can reword in the app. `{…}` parts are filled in for each
 /// customer.
 enum MessageTemplate {
@@ -138,18 +140,24 @@ Thank you,
   );
 
   const MessageTemplate({
-    required this.title,
+    required String title,
     required this.settingKey,
     required this.variables,
-    required this.standardText,
-  });
+    required String standardText,
+  }) : recordedAs = title,
+       // ignore: prefer_initializing_formals, so that it is called standardText above
+       _standardText = standardText;
 
-  final String title;
+  /// The title in English. Sent messages are recorded with it, so it stays the
+  /// same in every language.
+  final String recordedAs;
+  String get title => tr(recordedAs);
   final String settingKey;
   final List<String> variables;
 
   /// Used until the user writes their own.
-  final String standardText;
+  String get standardText => tr(_standardText);
+  final String _standardText;
 
   /// Festival and season messages, sent to any customer.
   static const campaigns = [diwali, karvaChauth, newYear, wedding];

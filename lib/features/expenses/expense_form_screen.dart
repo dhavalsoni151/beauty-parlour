@@ -8,6 +8,7 @@ import '../../core/providers/expense_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/photo.dart';
 import '../../core/models/visit_models.dart';
@@ -87,13 +88,13 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: Text(widget.expenseId != null ? 'Edit Expense' : 'Add Expense')),
+      appBar: AppBar(title: Text(widget.expenseId != null ? tr('Edit Expense') : tr('Add Expense'))),
       bottomNavigationBar: !isReady
           ? null
           : BottomActionBar(
               button: ElevatedButton(
                 onPressed: _isSaving ? null : _save,
-                child: Text(widget.expenseId != null ? 'Save Changes' : 'Add Expense'),
+                child: Text(widget.expenseId != null ? tr('Save Changes') : tr('Add Expense')),
               ),
             ),
       body: whenLoaded(() => Consumer<ExpenseProvider>(
@@ -110,37 +111,37 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                 AppCard(children: [
                   TextFormField(
                     controller: _amountCtrl,
-                    decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
+                    decoration: InputDecoration(labelText: tr('Amount *'), prefixText: '₹ '),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                     ],
                     validator: (v) =>
-                        (double.tryParse(v ?? '') ?? 0) > 0 ? null : 'Enter valid amount',
+                        (double.tryParse(v ?? '') ?? 0) > 0 ? null : tr('Enter valid amount'),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _descCtrl,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: 'Description *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    decoration: InputDecoration(labelText: tr('Description *')),
+                    validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
                     isExpanded: true,
                     initialValue: _categoryId,
-                    decoration: const InputDecoration(labelText: 'Category *'),
+                    decoration: InputDecoration(labelText: tr('Category *')),
                     items: cats.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
                     onChanged: (v) => setState(() => _categoryId = v),
-                    validator: (v) => v == null ? 'Required' : null,
+                    validator: (v) => v == null ? tr('Required') : null,
                   ),
                   const SizedBox(height: 12),
                   InkWell(
                     onTap: _pickDate,
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Date Paid',
-                        suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                      decoration: InputDecoration(
+                        labelText: tr('Date Paid'),
+                        suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
                       ),
                       child: Text(AppFormatters.formatDate(_date)),
                     ),
@@ -149,7 +150,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                   DropdownButtonFormField<PaymentMethod>(
                     isExpanded: true,
                     initialValue: _paymentMethod,
-                    decoration: const InputDecoration(labelText: 'Payment Method'),
+                    decoration: InputDecoration(labelText: tr('Payment Method')),
                     items: PaymentMethodX.all.map((m) =>
                       DropdownMenuItem(value: m, child: Text(m.label))).toList(),
                     onChanged: (m) => setState(() => _paymentMethod = m!),
@@ -157,8 +158,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _notesCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes (Optional)',
+                    decoration: InputDecoration(
+                      labelText: tr('Notes (Optional)'),
                     ),
                     maxLines: 2,
                   ),
@@ -180,7 +181,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
   }
 
   /// The photo is kept with the expense when that is saved.
-  Future<void> _addPhoto() => addPhoto(context, title: 'Bill Photo', keep: (picture) async {
+  Future<void> _addPhoto() => addPhoto(context, title: tr('Bill Photo'), keep: (picture) async {
         final own = await picture
             .rename('${picture.path}_${DateTime.now().microsecondsSinceEpoch}.jpg');
         if (mounted) {
@@ -233,11 +234,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
           _id = await provider.addExpense(expense);
         }
         await _keepPhotos(_id!);
-      }, failure: 'The expense could not be saved. Please try again.');
+      }, failure: tr('The expense could not be saved. Please try again.'));
       if (!saved) return;
       messenger.say(_existing != null
-          ? 'Expense saved'
-          : '${AppFormatters.formatCurrencyExact(expense.amount)} expense added');
+          ? tr('Expense saved')
+          : tr('{amount} expense added',
+              {'amount': AppFormatters.formatCurrencyExact(expense.amount)}));
       feelSaved();
       await dashboard.loadDashboard();
       if (mounted) context.pop();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/product.dart';
 import '../../core/providers/settings_provider.dart';
@@ -56,12 +57,12 @@ class _ProductScreenState extends State<ProductScreen> with LoadsData {
     final showsExpenses = context.shows(AppFeature.expenses);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Product'),
+        title: Text(tr('Product')),
         actions: [
           if (isReady)
             IconButton(
               icon: const Icon(Icons.edit_rounded),
-              tooltip: 'Edit Product',
+              tooltip: tr('Edit Product'),
               onPressed: _edit,
             ),
         ],
@@ -74,19 +75,19 @@ class _ProductScreenState extends State<ProductScreen> with LoadsData {
             MainAmount(p.stockLabel, color: p.isLow ? context.colors.warning : null),
             const SizedBox(height: AppSpace.m),
             Figures([
-              ('You pay', p.cost > 0 ? AppFormatters.formatCurrency(p.cost) : 'Not set'),
-              ('Customer pays', p.price > 0 ? AppFormatters.formatCurrency(p.price) : 'Not for sale'),
-              ('Warns at', '${p.lowStock} left'),
+              (tr('You pay'), p.cost > 0 ? AppFormatters.formatCurrency(p.cost) : tr('Not set')),
+              (tr('Customer pays'), p.price > 0 ? AppFormatters.formatCurrency(p.price) : tr('Not for sale')),
+              (tr('Warns at'), tr('{lowStock} left', {'lowStock': p.lowStock})),
             ]),
           ]),
           if (!p.isActive || p.isLow || p.stock < 0) ...[
             const SizedBox(height: AppSpace.m),
             Notice(
               !p.isActive
-                  ? 'This product is not in use.'
+                  ? tr('This product is not in use.')
                   : p.stock < 0
-                      ? 'More went out than was entered. Count what you have and use Count Again.'
-                      : 'This product is running low.',
+                      ? tr('More went out than was entered. Count what you have and use Count Again.')
+                      : tr('This product is running low.'),
               tone: p.isActive ? NoticeTone.warning : NoticeTone.info,
             ),
           ],
@@ -94,37 +95,38 @@ class _ProductScreenState extends State<ProductScreen> with LoadsData {
           AppCard(divided: true, children: [
             AppRow(
               leading: Icon(Icons.add_rounded, color: context.colors.textSecondary),
-              title: 'Add Stock',
-              subtitle: 'After buying more',
+              title: tr('Add Stock'),
+              subtitle: tr('After buying more'),
               onTap: () => _changed(showAddStock(context, p, mentionExpense: showsExpenses)),
             ),
             if (p.stock > 0)
               AppRow(
                 leading: Icon(Icons.remove_rounded, color: context.colors.textSecondary),
-                title: 'Take Out',
-                subtitle: 'Used in the parlour, damaged or expired',
+                title: tr('Take Out'),
+                subtitle: tr('Used in the parlour, damaged or expired'),
                 onTap: () => _changed(showTakeOut(context, p)),
               ),
             AppRow(
               leading: Icon(Icons.checklist_rounded, color: context.colors.textSecondary),
-              title: 'Count Again',
-              subtitle: 'When the number here is wrong',
+              title: tr('Count Again'),
+              subtitle: tr('When the number here is wrong'),
               onTap: () => _changed(showCountStock(context, p)),
             ),
           ]),
           const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'History'),
+          SectionHeader(title: tr('History')),
           const SizedBox(height: AppSpace.s),
           if (_history.isEmpty)
-            AppCard(children: [Text('Nothing came in or went out yet.', style: context.text.body)])
+            AppCard(children: [Text(tr('Nothing came in or went out yet.'), style: context.text.body)])
           else
             AppCard(divided: true, children: [
               for (final c in _history)
                 AppRow(
-                  title: c.visitId == null ? c.type.label : '${c.type.label}, bill #${c.visitId}',
+                  title: c.visitId == null ? c.type.label : tr('{type}, bill #{visitId}',
+                      {'type': c.type.label, 'visitId': c.visitId}),
                   onTap: c.visitId == null ? null : () => _openBill(c.visitId!),
                   subtitle: [
-                    '${c.day}, ${c.left} left',
+                    tr('{day}, {left} left', {'day': c.day, 'left': c.left}),
                     ?c.note,
                   ].join('\n'),
                   trailing: Text(c.quantity > 0 ? '+${c.quantity}' : '${c.quantity}',

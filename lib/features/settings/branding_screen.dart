@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -51,10 +52,10 @@ class _BrandingScreenState extends State<BrandingScreen> {
 
   Future<void> _reset() async {
     final confirmed = await ConfirmDialog.show(context,
-        title: 'Reset the Look?',
-        message: 'The logo is removed, and the tagline and colour go back to the app\'s own. '
-            'The parlour\'s name stays. Nothing changes until you save.',
-        confirmLabel: 'Reset');
+        title: tr('Reset the Look?'),
+        message: tr('The logo is removed, and the tagline and colour go back to the app\'s own. '
+            'The parlour\'s name stays. Nothing changes until you save.'),
+        confirmLabel: tr('Reset'));
     if (!confirmed || !mounted) return;
     setState(() {
       _tagline.text = Brand.defaultTagline;
@@ -70,7 +71,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     final saved = await trySave(context, () => _settings.saveBranding(_brand),
-        failure: 'The branding could not be saved. Please try again.');
+        failure: tr('The branding could not be saved. Please try again.'));
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (saved) Navigator.pop(context);
@@ -80,13 +81,13 @@ class _BrandingScreenState extends State<BrandingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Branding'),
-        actions: [TextButton(onPressed: _reset, child: const Text('Reset'))],
+        title: Text(tr('Branding')),
+        actions: [TextButton(onPressed: _reset, child: Text(tr('Reset')))],
       ),
       bottomNavigationBar: BottomActionBar(
         button: ElevatedButton(
           onPressed: _isSaving ? null : _save,
-          child: const Text('Save Branding'),
+          child: Text(tr('Save Branding')),
         ),
       ),
       body: Form(
@@ -96,14 +97,14 @@ class _BrandingScreenState extends State<BrandingScreen> {
           children: [
             BrandPreview(brand: _brand),
             const SizedBox(height: 24),
-            Text('Name and logo', style: context.text.heading),
+            Text(tr('Name and logo'), style: context.text.heading),
             const SizedBox(height: 12),
             TextFormField(
               controller: _name,
               onChanged: _retype,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Parlour Name'),
-              validator: (v) => v!.trim().isEmpty ? 'Enter your parlour\'s name' : null,
+              decoration: InputDecoration(labelText: tr('Parlour Name')),
+              validator: (v) => v!.trim().isEmpty ? tr('Enter your parlour\'s name') : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -111,9 +112,9 @@ class _BrandingScreenState extends State<BrandingScreen> {
               onChanged: _retype,
               maxLength: 60,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Tagline (Optional)',
-                helperText: 'Shown under the name when the app opens',
+              decoration: InputDecoration(
+                labelText: tr('Tagline (Optional)'),
+                helperText: tr('Shown under the name when the app opens'),
               ),
             ),
             const SizedBox(height: 12),
@@ -123,7 +124,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
               onChanged: (logo) => setState(() => _brand = _brand.copyWith(logo: () => logo)),
             ),
             const SizedBox(height: 24),
-            Text('Colour', style: context.text.heading),
+            Text(tr('Colour'), style: context.text.heading),
             const SizedBox(height: 12),
             ColourPicker(
               value: Color(_brand.primary),
@@ -150,7 +151,7 @@ class LogoButtons extends StatelessWidget {
         if (bytes == null) return;
         final logo = await fitImage(bytes, maxSide: 512);
         if (context.mounted) onChanged(logo);
-      }, failure: 'The logo could not be opened. Please try again.');
+      }, failure: tr('The logo could not be opened. Please try again.'));
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -159,10 +160,10 @@ class LogoButtons extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => _choose(context),
             icon: const Icon(Icons.image_rounded, size: 18),
-            label: Text(brand.hasLogo ? 'Replace Logo' : 'Add Logo'),
+            label: Text(brand.hasLogo ? tr('Replace Logo') : tr('Add Logo')),
           ),
           if (brand.hasLogo)
-            TextButton(onPressed: () => onChanged(null), child: const Text('Remove Logo')),
+            TextButton(onPressed: () => onChanged(null), child: Text(tr('Remove Logo'))),
         ],
       );
 }
@@ -178,7 +179,7 @@ class BrandPreview extends StatelessWidget {
         child: ExcludeFocus(
           child: IgnorePointer(
             child: AppCard(children: [
-              Text('Preview', style: context.text.labelStrong),
+              Text(tr('Preview'), style: context.text.labelStrong),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -197,12 +198,12 @@ class BrandPreview extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Wrap(spacing: 8, children: [
-                ChoiceChip(label: const Text('Cash'), selected: true, onSelected: (_) {}),
+                ChoiceChip(label: Text(tr('Cash')), selected: true, onSelected: (_) {}),
                 ChoiceChip(label: const Text('UPI'), selected: false, onSelected: (_) {}),
-                TextButton(onPressed: () {}, child: const Text('Change')),
+                TextButton(onPressed: () {}, child: Text(tr('Change'))),
               ]),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: () {}, child: const Text('Save Bill')),
+              ElevatedButton(onPressed: () {}, child: Text(tr('Save Bill'))),
             ]),
           ),
         ),

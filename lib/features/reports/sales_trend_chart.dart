@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/design.dart';
@@ -60,24 +61,26 @@ class _SalesTrendChartState extends State<SalesTrendChart> {
     final best = dates.reduce((a, b) => bars[b]! > bars[a]! ? b : a);
     final shown = bars.containsKey(_tapped) ? _tapped! : best;
     final most = bars[best]!;
-    final word = _byMonth ? 'month' : 'day';
     // The first, middle and last, so labels never run into each other.
     final labelled = {0, if (dates.length > 6) dates.length ~/ 2, dates.length - 1};
 
     return AppCard(
       children: [
-        Text('Sales by ${_byMonth ? 'Month' : 'Day'}', style: context.text.heading),
+        Text(_byMonth ? tr('Sales by Month') : tr('Sales by Day'), style: context.text.heading),
         const SizedBox(height: AppSpace.xs),
         Text(
-          '${shown == best ? 'Best $word: ' : ''}${_name(shown)}, '
+          '${shown != best ? _name(shown) : _byMonth ? tr('Best month: {month}', {'month': _name(shown)}) : tr('Best day: {day}', {'day': _name(shown)})}, '
           '${AppFormatters.formatCurrency(bars[shown]!)}',
           style: context.text.row,
         ),
-        Text('Tap a bar to see its amount.', style: context.text.label),
+        Text(tr('Tap a bar to see its amount.'), style: context.text.label),
         const SizedBox(height: AppSpace.l),
         Semantics(
-          label: 'Sales for each $word. Best: ${_name(best)}, '
-              '${AppFormatters.formatCurrency(most)}.',
+          label: _byMonth
+              ? tr('Sales for each month. Best: {name}, {amount}.',
+                  {'name': _name(best), 'amount': AppFormatters.formatCurrency(most)})
+              : tr('Sales for each day. Best: {name}, {amount}.',
+                  {'name': _name(best), 'amount': AppFormatters.formatCurrency(most)}),
           excludeSemantics: true,
           child: SizedBox(
             height: 160,

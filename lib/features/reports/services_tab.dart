@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -11,11 +12,15 @@ import '../../shared/widgets/load_and_save.dart';
 import 'report_widgets.dart';
 import 'service_profit_screen.dart';
 
-const _serviceSortOptions = {
-  'revenue': 'Highest Sales',
-  'quantity': 'Most Popular',
-  'avg': 'Highest Average',
+Map<String, String> get _serviceSortOptions => {
+  'revenue': tr('Highest Sales'),
+  'quantity': tr('Most Popular'),
+  'avg': tr('Highest Average'),
 };
+
+/// The report calls services without a type this.
+String _name(Map<String, dynamic> row) =>
+    row['name'] == '(No Type)' ? tr('(No Type)') : '${row['name']}';
 
 /// The bar for a category, type or service, by the figure [sort] orders by.
 BarItem _bar(Map<String, dynamic> row, String sort, {String? name, VoidCallback? onTap}) {
@@ -23,18 +28,20 @@ BarItem _bar(Map<String, dynamic> row, String sort, {String? name, VoidCallback?
   double figure(String column) => (row[column] as num? ?? 0).toDouble();
   final quantity = figure('quantity').toInt();
   final (amount, value) = switch (sort) {
-    'quantity' => (figure('quantity'), '$quantity times'),
+    'quantity' => (figure('quantity'), tr('{quantity} times', {'quantity': quantity})),
     'avg' => (figure('avg_price'), money(figure('avg_price'))),
     _ => (figure('revenue'), money(figure('revenue'))),
   };
   return (
-    name: name ?? '${row['name']}',
+    name: name ?? _name(row),
     value: value,
     amount: amount,
     detail: [
-      if (sort != 'quantity') quantity == 1 ? 'Done once' : 'Done $quantity times',
-      if (sort != 'revenue') '${money(figure('revenue'))} in all',
-      if (sort != 'avg' && row['avg_price'] != null) '${money(figure('avg_price'))} on average',
+      if (sort != 'quantity') quantity == 1 ? tr('Done once') : tr('Done {quantity} times',
+          {'quantity': quantity}),
+      if (sort != 'revenue') tr('{amount} in all', {'amount': money(figure('revenue'))}),
+      if (sort != 'avg' && row['avg_price'] != null) tr('{amount} on average',
+          {'amount': money(figure('avg_price'))}),
     ].join(', '),
     onTap: onTap,
   );
@@ -46,7 +53,7 @@ BarItem _serviceBar(Map<String, dynamic> row, String sort, {bool showPath = true
       sort,
       name: showPath
           ? [
-              '${row['name']}',
+              _name(row),
               [row['category'], row['service_type']]
                   .whereType<String>()
                   .where((t) => t.isNotEmpty)
@@ -81,14 +88,14 @@ class ServicesTab extends StatelessWidget {
         SortChips(value: sort, options: _serviceSortOptions, onChanged: onSortChanged),
         const SizedBox(height: 16),
         if (topCategories.isEmpty)
-          const EmptyState(
-            title: 'Nothing to Show',
-            subtitle: 'No visits in this period. Choose another one above.',
+          EmptyState(
+            title: tr('Nothing to Show'),
+            subtitle: tr('No visits in this period. Choose another one above.'),
             icon: Icons.spa_rounded,
           )
         else ...[
-          const SectionHeader(title: 'Categories'),
-          Text('Tap a category to see its services.', style: context.text.label),
+          SectionHeader(title: tr('Categories')),
+          Text(tr('Tap a category to see its services.'), style: context.text.label),
           const SizedBox(height: AppSpace.s),
           BarList([
             for (final c in topCategories)
@@ -108,15 +115,15 @@ class ServicesTab extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'Services'),
+          SectionHeader(title: tr('Services')),
           const SizedBox(height: AppSpace.s),
           BarList([for (final row in topServices) _serviceBar(row, sort)]),
           if (context.shows(AppFeature.products)) ...[
             const SizedBox(height: AppSpace.xl),
             AppCard(divided: true, children: [
               AppRow(
-                title: 'Sales Less Product Cost',
-                subtitle: 'What each service leaves after the products used',
+                title: tr('Sales Less Product Cost'),
+                subtitle: tr('What each service leaves after the products used'),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -190,9 +197,9 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
             ),
             const SizedBox(height: 16),
             if (_types.isEmpty)
-              const EmptyState(
-                title: 'Nothing to Show',
-                subtitle: 'No services billed in this period. Choose another one above.',
+              EmptyState(
+                title: tr('Nothing to Show'),
+                subtitle: tr('No services billed in this period. Choose another one above.'),
                 icon: Icons.spa_rounded,
               )
             else
@@ -273,7 +280,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
   @override
   Widget build(BuildContext context) {
     final title = widget.serviceTypeIsNull
-        ? '${widget.categoryName} (No Type)'
+        ? tr('{categoryName} (No Type)', {'categoryName': widget.categoryName})
         : '${widget.categoryName} · ${widget.serviceTypeName}';
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -292,9 +299,9 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
             ),
             const SizedBox(height: 16),
             if (_services.isEmpty)
-              const EmptyState(
-                title: 'Nothing to Show',
-                subtitle: 'No services billed in this period. Choose another one above.',
+              EmptyState(
+                title: tr('Nothing to Show'),
+                subtitle: tr('No services billed in this period. Choose another one above.'),
                 icon: Icons.spa_rounded,
               )
             else

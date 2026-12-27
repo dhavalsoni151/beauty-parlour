@@ -70,5 +70,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/translations/
     # For PDF receipts, which need a font with the rupee sign
     - assets/fonts/

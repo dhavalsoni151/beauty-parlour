@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/message_template.dart';
 import '../../core/providers/settings_provider.dart';
@@ -16,14 +16,15 @@ Future<bool?> askIncludeLater(BuildContext context, {required String title, requ
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
-        content: Text('This is a repeat booking with $later later '
-            '${later == 1 ? 'appointment' : 'appointments'}.'),
+        content: Text(later == 1
+            ? tr('This is a repeat booking with 1 later appointment.')
+            : tr('This is a repeat booking with {later} later appointments.', {'later': later})),
         actionsOverflowButtonSpacing: 4,
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Go Back')),
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Only This One')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Go Back'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Only This One'))),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true), child: const Text('This and Later Ones')),
+              onPressed: () => Navigator.pop(ctx, true), child: Text(tr('This and Later Ones'))),
         ],
       ),
     );
@@ -37,7 +38,7 @@ String confirmationMessage(String template, List<Appointment> appointments, Stri
       for (final a in appointments) AppFormatters.formatDate(DateTime.parse(a.appointmentDate)),
     ].join(', '),
     'appointment_time':
-        DateFormat('h:mm a').format(DateTime.parse('${first.appointmentDate}T${first.startTime}')),
+        AppFormatters.format('h:mm a', DateTime.parse('${first.appointmentDate}T${first.startTime}')),
     'services': first.services.isEmpty
         ? first.serviceNameSnapshot
         : first.services.map((s) => s.serviceNameSnapshot).join(', '),
@@ -53,13 +54,13 @@ Future<void> sendConfirmation(BuildContext context, List<Appointment> appointmen
   try {
     await WhatsAppShare.previewAndSend(
       context,
-      title: 'Send Confirmation?',
-      cancelLabel: 'Not Now',
+      title: tr('Send Confirmation?'),
+      cancelLabel: tr('Not Now'),
       message: confirmationMessage(settings.messageTemplate(MessageTemplate.appointment),
           appointments, settings.parlourName),
     );
   } catch (e) {
     debugPrint('Sharing a confirmation failed: $e');
-    messenger.say('The message could not be shared. Please try again.');
+    messenger.say(tr('The message could not be shared. Please try again.'));
   }
 }

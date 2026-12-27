@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -53,11 +54,11 @@ class _ParlourDetailsScreenState extends State<ParlourDetailsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Parlour Details')),
+        appBar: AppBar(title: Text(tr('Parlour Details'))),
         bottomNavigationBar: BottomActionBar(
           button: ElevatedButton(
             onPressed: _isSaving ? null : _save,
-            child: const Text('Save Details'),
+            child: Text(tr('Save Details')),
           ),
         ),
         body: Form(
@@ -65,34 +66,34 @@ class _ParlourDetailsScreenState extends State<ParlourDetailsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpace.l),
             children: [
-              Text('Used on bills, price lists and messages.', style: context.text.body),
+              Text(tr('Used on bills, price lists and messages.'), style: context.text.body),
               const SizedBox(height: AppSpace.m),
               AppCard(children: [
-              _buildField(_parlourNameCtrl, 'Parlour Name', Icons.store_rounded),
+              _buildField(_parlourNameCtrl, tr('Parlour Name'), Icons.store_rounded),
               const SizedBox(height: 12),
-              _buildField(_ownerNameCtrl, 'Owner Name', Icons.person_rounded),
+              _buildField(_ownerNameCtrl, tr('Owner Name'), Icons.person_rounded),
               const SizedBox(height: 12),
-              _buildField(_phoneCtrl, 'Phone Number', Icons.phone_rounded,
+              _buildField(_phoneCtrl, tr('Phone Number'), Icons.phone_rounded,
                 keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
-              _buildField(_addressCtrl, 'Address', Icons.location_on_rounded, maxLines: 3),
+              _buildField(_addressCtrl, tr('Address'), Icons.location_on_rounded, maxLines: 3),
               const SizedBox(height: 12),
-              _buildField(_instagramCtrl, 'Instagram (Optional)', Icons.camera_alt_rounded,
+              _buildField(_instagramCtrl, tr('Instagram (Optional)'), Icons.camera_alt_rounded,
                 hint: '@yourparlour',
                 validator: (v) => v.isEmpty || Brand.instagramName(v) != null
-                    ? null : 'Enter the name only, such as @yourparlour'),
+                    ? null : tr('Enter the name only, such as @yourparlour')),
               const SizedBox(height: 12),
-              _buildField(_websiteCtrl, 'Website (Optional)', Icons.language_rounded,
+              _buildField(_websiteCtrl, tr('Website (Optional)'), Icons.language_rounded,
                 keyboardType: TextInputType.url,
                 hint: 'www.yourparlour.in',
                 validator: (v) => v.isEmpty || RegExp(r'^\S+\.\S{2,}$').hasMatch(v)
-                    ? null : 'Enter an address such as www.yourparlour.in'),
+                    ? null : tr('Enter an address such as www.yourparlour.in')),
               const SizedBox(height: 12),
-              _buildField(_mapLinkCtrl, 'Map Link (Optional)', Icons.map_rounded,
+              _buildField(_mapLinkCtrl, tr('Map Link (Optional)'), Icons.map_rounded,
                 keyboardType: TextInputType.url,
-                hint: 'Share your place in Google Maps and copy the link',
+                hint: tr('Share your place in Google Maps and copy the link'),
                 validator: (v) => v.isEmpty || RegExp(r'^https?://\S+$').hasMatch(v)
-                    ? null : 'Paste the full link, starting with https://'),
+                    ? null : tr('Paste the full link, starting with https://')),
               ]),
             ],
           ),
@@ -129,9 +130,9 @@ class _ParlourDetailsScreenState extends State<ParlourDetailsScreen> {
         instagram: _instagramCtrl.text,
         website: _websiteCtrl.text.trim(),
         mapLink: _mapLinkCtrl.text.trim(),
-      ), failure: 'The settings could not be saved. Please try again.');
+      ), failure: tr('The settings could not be saved. Please try again.'));
       if (saved && mounted) {
-        showMessage(context, 'Parlour details saved');
+        showMessage(context, tr('Parlour details saved'));
         Navigator.pop(context);
       }
     } finally {

@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../l10n/l10n.dart';
+
 /// Repairs rows that point to a record which no longer exists. Call it with
 /// foreign keys off, inside a transaction. No row is ever deleted:
 ///
@@ -26,8 +28,8 @@ Future<void> repairBrokenLinks(DatabaseExecutor db) async {
       continue;
     }
     final label = switch (parent) {
-      'customers' => 'Unknown customer',
-      'categories' || 'expense_categories' => 'Unknown category',
+      'customers' => tr('Unknown customer'),
+      'categories' || 'expense_categories' => tr('Unknown category'),
       _ => null,
     };
     if (label == null) continue;

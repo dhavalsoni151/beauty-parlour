@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../../models/booking.dart';
 import '../app_database.dart';
 import 'db_exceptions.dart';
@@ -57,8 +58,8 @@ class BookingDao {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       if (await isLinked(txn, 'booking_id', id, const ['appointments', 'prepaid'])) {
-        throw const InUseException('This booking has events or payments, so it cannot be deleted. '
-            'Cancel its events instead.');
+        throw InUseException(tr('This booking has events or payments, so it cannot be deleted. '
+            'Cancel its events instead.'));
       }
       await txn.delete('bookings', where: 'id = ?', whereArgs: [id]);
     });

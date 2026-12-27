@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/customer_models.dart';
 import 'db_exceptions.dart';
@@ -41,7 +42,8 @@ class CategoryDao {
 
   Future<int> insert(Category category) async {
     if (await nameExists(category.name)) {
-      throw DuplicateException('A category named "${category.name}" already exists.');
+      throw DuplicateException(tr('A category named "{category}" already exists.',
+          {'category': category.name}));
     }
     final db = await AppDatabase.instance.database;
     return db.insert('categories', category.toMap());
@@ -49,7 +51,8 @@ class CategoryDao {
 
   Future<int> update(Category category) async {
     if (await nameExists(category.name, excludeId: category.id)) {
-      throw DuplicateException('A category named "${category.name}" already exists.');
+      throw DuplicateException(tr('A category named "{category}" already exists.',
+          {'category': category.name}));
     }
     final db = await AppDatabase.instance.database;
     return db.update(
@@ -80,11 +83,11 @@ class CategoryDao {
       'appointment_services',
       'package_services',
     ])) {
-      throw const InUseException(
-          'This category cannot be deleted because it still has service types '
+      throw InUseException(
+          tr('This category cannot be deleted because it still has service types '
           'or services, or is used in past visits, appointments or packages. '
           'Deactivate it instead, or remove/reassign its service types and '
-          'services first.');
+          'services first.'));
     }
     await db.delete('categories', where: 'id = ?', whereArgs: [id]);
   }

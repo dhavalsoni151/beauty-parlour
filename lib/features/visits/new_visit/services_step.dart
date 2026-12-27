@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/models/app_feature.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/package_models.dart';
@@ -64,11 +65,11 @@ class ServicesStep extends StatelessWidget {
       final validation = await provider.validate(picked.id!, dateStr);
       if (validation.isValid) validated = validation.package;
       problem = validation.message;
-    }, failure: 'The package could not be loaded. Please try again.');
+    }, failure: tr('The package could not be loaded. Please try again.'));
     if (!checked || !context.mounted) return;
     final package = validated;
     if (package == null) {
-      showMessage(context, problem ?? 'This package is not valid for the selected date.');
+      showMessage(context, problem ?? tr('This package is not valid for the selected date.'));
       return;
     }
 
@@ -78,11 +79,11 @@ class ServicesStep extends StatelessWidget {
 
   /// What a prepaid package means for [service] on this bill.
   String? _packageNote(Service service, BillLine? line) {
-    if (line?.isSession ?? false) return 'Package session';
+    if (line?.isSession ?? false) return tr('Package session');
     final package = bill.packagesFor(service).firstOrNull;
     if (package == null || !package.isUsed) return null;
     final problem = bill.problemWith(package);
-    if (problem != null) return 'Package: $problem';
+    if (problem != null) return tr('Package: {problem}', {'problem': problem});
     return line == null ? package.source.sessionsLabel : null;
   }
 
@@ -94,15 +95,15 @@ class ServicesStep extends StatelessWidget {
     note: [
       ?_packageNote(service, line),
       if (line != null) ...[
-        if (line.isPackageItem) 'In the package',
+        if (line.isPackageItem) tr('In the package'),
         if (line.quantity > 1)
           '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
       ],
     ].join(', ').orNull,
     onToggle: () {
       if (bill.isEditing && (line?.isSession ?? false)) {
-        showMessage(context, 'A package session paid for ${service.name}. '
-            'Cancel that payment on the bill to remove it.');
+        showMessage(context, tr('A package session paid for {service}. '
+            'Cancel that payment on the bill to remove it.', {'service': service.name}));
         return;
       }
       line == null ? bill.toggle(service) : bill.remove(line);
@@ -139,10 +140,10 @@ class ServicesStep extends StatelessWidget {
         const SizedBox(height: AppSpace.m),
         if (services.isEmpty && bill.lines.isEmpty)
           EmptyState(
-            title: 'No Services Yet',
-            subtitle: 'Add a service to start billing this customer',
+            title: tr('No Services Yet'),
+            subtitle: tr('Add a service to start billing this customer'),
             icon: Icons.spa_rounded,
-            actionLabel: 'Add Service',
+            actionLabel: tr('Add Service'),
             onAction: addService,
           )
         else ...[
@@ -154,7 +155,7 @@ class ServicesStep extends StatelessWidget {
               for (final line in bill.lines)
                 (serviceId: line.service.id, row: _row(context, line.service, line)),
             ],
-            chosenLabel: 'On this bill',
+            chosenLabel: tr('On this bill'),
           ),
           const SizedBox(height: AppSpace.s),
           Align(
@@ -162,7 +163,7 @@ class ServicesStep extends StatelessWidget {
             child: TextButton.icon(
               onPressed: addService,
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('Add New Service'),
+              label: Text(tr('Add New Service')),
             ),
           ),
         ],
@@ -171,7 +172,7 @@ class ServicesStep extends StatelessWidget {
   }
 
   Widget get _changeCustomer =>
-      TextButton(onPressed: onChangeCustomer, child: const Text('Change'));
+      TextButton(onPressed: onChangeCustomer, child: Text(tr('Change')));
 
   Widget _customerCard(BuildContext context) => AppCard(
     children: [
@@ -186,7 +187,8 @@ class ServicesStep extends StatelessWidget {
                 Text(customer.name, style: context.text.row),
                 if (lastVisitDate != null)
                   Text(
-                    'Last visit ${AppFormatters.formatDate(lastVisitDate!)}',
+                    tr('Last visit {lastVisitDate}',
+                        {'lastVisitDate': AppFormatters.formatDate(lastVisitDate!)}),
                     style: context.text.label,
                   )
                 else if ((customer.phone ?? '').isNotEmpty)
@@ -200,15 +202,16 @@ class ServicesStep extends StatelessWidget {
       ),
       if ((customer.allergies ?? '').isNotEmpty) ...[
         const SizedBox(height: AppSpace.s),
-        Notice('Allergies: ${customer.allergies}', tone: NoticeTone.problem),
+        Notice(tr('Allergies: {allergies}',
+            {'allergies': customer.allergies}), tone: NoticeTone.problem),
       ],
       if (bill.prepaid.any((p) => p.isPackage && !bill.isEditing)) ...[
         const SizedBox(height: AppSpace.s),
         Notice([
           for (final p in bill.prepaid)
             if (p.isPackage)
-              '${p.source.serviceName} package: '
-                  '${bill.problemWith(p) ?? p.source.sessionsLabel}',
+              tr('{serviceName} package: '
+                  '{bill}', {'serviceName': p.source.serviceName, 'bill': bill.problemWith(p) ?? p.source.sessionsLabel}),
         ].join('\n')),
       ],
     ],
@@ -220,13 +223,13 @@ class ServicesStep extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: onRepeatLastVisit,
           icon: const Icon(Icons.replay_rounded, size: 20),
-          label: const Text('Repeat Last'),
+          label: Text(tr('Repeat Last')),
         ),
       if (context.shows(AppFeature.packages))
         OutlinedButton.icon(
           onPressed: () => _addPackage(context),
           icon: const Icon(Icons.card_giftcard_rounded, size: 20),
-          label: const Text('Package'),
+          label: Text(tr('Package')),
         ),
       if (context.shows(AppFeature.products) && products.any((p) => p.isActive && p.price > 0))
         OutlinedButton.icon(
@@ -237,7 +240,7 @@ class ServicesStep extends StatelessWidget {
             onChanged();
           },
           icon: const Icon(Icons.inventory_2_rounded, size: 20),
-          label: const Text('Product'),
+          label: Text(tr('Product')),
         ),
     ];
     if (buttons.isEmpty) return const [];
@@ -263,11 +266,12 @@ class ServicesStep extends StatelessWidget {
           leading: Icon(Icons.card_giftcard_rounded, color: context.colors.textSecondary),
           title: package.name,
           subtitle: amounts.discount > 0
-              ? '${money(amounts.charged)} instead of ${money(amounts.normal)}'
+              ? tr('{charged} instead of {normal}',
+                  {'charged': money(amounts.charged), 'normal': money(amounts.normal)})
               : money(amounts.charged),
           trailing: IconButton(
             icon: const Icon(Icons.close_rounded, size: 20),
-            tooltip: 'Remove Package',
+            tooltip: tr('Remove Package'),
             onPressed: () {
               bill.removePackage();
               onChanged();
@@ -292,7 +296,7 @@ class ServicesBar extends StatelessWidget {
     value: AppFormatters.formatCurrency(bill.total),
     button: ElevatedButton(
       onPressed: bill.isEmpty ? null : onProceed,
-      child: const Text('Continue'),
+      child: Text(tr('Continue')),
     ),
   );
 }

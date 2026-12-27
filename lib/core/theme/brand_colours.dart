@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import '../l10n/l10n.dart';
+
 /// Ready-made colours for a parlour. Each is readable as it is, without being
 /// darkened.
 enum BrandColour {
@@ -12,8 +14,9 @@ enum BrandColour {
   teal('Teal', 0xFF0F6E66),
   navy('Navy', 0xFF2A4B8D);
 
-  const BrandColour(this.label, this.value);
-  final String label;
+  const BrandColour(this._label, this.value);
+  final String _label;
+  String get label => tr(_label);
 
   /// 0xAARRGGBB.
   final int value;

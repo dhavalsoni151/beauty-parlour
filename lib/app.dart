@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'core/l10n/l10n.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/providers/app_lock_provider.dart';
@@ -439,6 +440,17 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
   late final Listenable _openWhenReady =
       Listenable.merge([_tapped, _settings, _appLock, _router.routerDelegate]);
 
+  /// Text isn't looked up through a [BuildContext], so after another language is
+  /// chosen everything that is open is built again.
+  void _redraw() {
+    void mark(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
+  }
+
   bool get _showLock => _settings.isPinEnabled && _appLock.isLocked;
 
   @override
@@ -446,6 +458,7 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _openWhenReady.addListener(_openTappedAppointment);
+    AppLanguage.changes.addListener(_redraw);
   }
 
   /// Opens the appointment whose notification was tapped. It waits for the
@@ -466,6 +479,7 @@ class _AppLockGateState extends State<_AppLockGate> with WidgetsBindingObserver 
   @override
   void dispose() {
     _openWhenReady.removeListener(_openTappedAppointment);
+    AppLanguage.changes.removeListener(_redraw);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

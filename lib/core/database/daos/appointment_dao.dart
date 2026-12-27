@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/appointment_models.dart';
 import 'db_exceptions.dart';
@@ -141,7 +142,7 @@ class AppointmentDao {
         where: 'id = ? AND customer_id = ?',
         whereArgs: [appointment.bookingId, appointment.customerId]);
     if (same.isEmpty) {
-      throw const BillException('An event belongs to the customer of its booking.');
+      throw BillException(tr('An event belongs to the customer of its booking.'));
     }
   }
 
@@ -170,8 +171,8 @@ class AppointmentDao {
             whereArgs: [appointment.id, appointment.customerId],
             limit: 1);
         if (advance.isNotEmpty) {
-          throw const BillException('An advance was taken for this appointment, so it cannot be '
-              'moved to another customer. Cancel it and book a new one.');
+          throw BillException(tr('An advance was taken for this appointment, so it cannot be '
+              'moved to another customer. Cancel it and book a new one.'));
         }
         await txn.update(
           'appointments',
@@ -268,15 +269,15 @@ class AppointmentDao {
       final linked = await txn.query('appointments',
           columns: ['id'], where: 'id IN ($list) AND visit_id IS NOT NULL', limit: 1);
       if (linked.isNotEmpty) {
-        throw const InUseException(
-          'This appointment is already linked to a visit and cannot be deleted.',
+        throw InUseException(
+          tr('This appointment is already linked to a visit and cannot be deleted.'),
         );
       }
       final paid = await txn.query('prepaid',
           columns: ['id'], where: 'appointment_id IN ($list)', limit: 1);
       if (paid.isNotEmpty) {
-        throw const InUseException(
-            'An advance was taken for this appointment, so it cannot be deleted. Cancel it instead.');
+        throw InUseException(
+            tr('An advance was taken for this appointment, so it cannot be deleted. Cancel it instead.'));
       }
       await txn.delete('appointment_services', where: 'appointment_id IN ($list)');
       await txn.delete('appointments', where: 'id IN ($list)');

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 
 const int kPinLength = 4;
@@ -62,7 +63,8 @@ class PinPad extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
-          label: '${value.length} of $length digits entered',
+          label: tr('{value} of {length} digits entered',
+              {'value': value.length, 'length': length}),
           liveRegion: true,
           child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -121,7 +123,7 @@ class _PinKey extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              semanticsLabel: label == '⌫' ? 'Delete' : null,
+              semanticsLabel: label == '⌫' ? tr('Delete') : null,
               style: context.text.title,
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -28,7 +29,7 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
   late Prepaid _package;
   List<PrepaidLine> _history = const [];
 
-  String get _name => _package.customerName ?? 'the customer';
+  String get _name => _package.customerName ?? tr('the customer');
 
   @override
   void initState() {
@@ -47,9 +48,10 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
   Future<void> _receive() async {
     final money = await askMoney(
       context,
-      title: 'Receive Payment',
-      message: 'For the ${_package.serviceName} package of $_name. It counts as collected today.',
-      confirm: 'Receive',
+      title: tr('Receive Payment'),
+      message: tr('For the {serviceName} package of {name}. It counts as collected today.',
+          {'serviceName': _package.serviceName, 'name': _name}),
+      confirm: tr('Receive'),
       initial: _package.unpaid,
       max: _package.unpaid,
       askMethod: true,
@@ -57,14 +59,14 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
     );
     if (money == null || !mounted) return;
     await _change(() => _dao.payPackage(widget.id, money.amount, money.method),
-        '${AppFormatters.formatCurrency(money.amount)} received');
+        tr('{amount} received', {'amount': AppFormatters.formatCurrency(money.amount)}));
   }
 
   Future<void> _changeExpiry() async {
     final picked = await pickExpiry(context, DateTime.parse(_package.expiryDate!));
     if (picked == null || !mounted) return;
     await _change(() => _dao.setExpiry(widget.id, isoDate(picked)),
-        'Can be used until ${AppFormatters.formatDate(picked)}');
+        tr('Can be used until {picked}', {'picked': AppFormatters.formatDate(picked)}));
   }
 
   Future<void> _end() async {
@@ -72,47 +74,48 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
     if (left < 1) {
       final reason = await askReason(
         context,
-        title: 'End This Package?',
-        message: 'No more sessions can be used. Nothing is left to give back.',
-        confirm: 'End Package',
+        title: tr('End This Package?'),
+        message: tr('No more sessions can be used. Nothing is left to give back.'),
+        confirm: tr('End Package'),
       );
       if (reason == null || !mounted) return;
       return _change(
-          () => _dao.endPackage(widget.id, 0, PaymentMethod.cash, reason), 'Package ended');
+          () => _dao.endPackage(widget.id, 0, PaymentMethod.cash, reason), tr('Package ended'));
     }
     final money = await askMoney(
       context,
-      title: 'End This Package?',
-      message: 'No more sessions can be used. ${AppFormatters.formatCurrency(left)} was paid and '
-          'not used. How much is given back? The parlour keeps the rest.',
-      confirm: 'End Package',
+      title: tr('End This Package?'),
+      message: tr('No more sessions can be used. {left} was paid and '
+          'not used. How much is given back? The parlour keeps the rest.', {'left': AppFormatters.formatCurrency(left)}),
+      confirm: tr('End Package'),
       initial: left,
       max: left,
       allowZero: true,
       askMethod: true,
-      noteLabel: 'Reason *',
+      noteLabel: tr('Reason *'),
     );
     if (money == null || !mounted) return;
     await _change(
       () => _dao.endPackage(widget.id, money.amount, money.method, money.note),
       money.amount > 0
-          ? 'Package ended, ${AppFormatters.formatCurrency(money.amount)} given back'
-          : 'Package ended',
+          ? tr('Package ended, {amount} given back',
+              {'amount': AppFormatters.formatCurrency(money.amount)})
+          : tr('Package ended'),
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Prepaid Package'),
+          title: Text(tr('Prepaid Package')),
           actions: [
             if (isReady && (!_package.isEnded || _package.balance >= 1))
               PopupMenuButton<void>(
-                tooltip: 'More for this package',
+                tooltip: tr('More for this package'),
                 itemBuilder: (_) => [
                   if (!_package.isEnded)
-                    PopupMenuItem(onTap: _changeExpiry, child: const Text('Change Last Day')),
-                  PopupMenuItem(onTap: _end, child: const Text('End Package')),
+                    PopupMenuItem(onTap: _changeExpiry, child: Text(tr('Change Last Day'))),
+                  PopupMenuItem(onTap: _end, child: Text(tr('End Package'))),
                 ],
               ),
           ],
@@ -120,9 +123,9 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
         bottomNavigationBar: !isReady || _package.unpaid < 1
             ? null
             : BottomActionBar(
-                label: 'Still to pay',
+                label: tr('Still to pay'),
                 value: AppFormatters.formatCurrency(_package.unpaid),
-                button: ElevatedButton(onPressed: _receive, child: const Text('Receive')),
+                button: ElevatedButton(onPressed: _receive, child: Text(tr('Receive'))),
               ),
         body: whenLoaded(() {
           final p = _package;
@@ -130,15 +133,16 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
           final day = AppFormatters.formatDate(DateTime.parse(p.expiryDate!));
           return ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
             AppCard(children: [
-              Text('${p.serviceName} for $_name', style: context.text.body),
+              Text(tr('{serviceName} for {name}',
+                  {'serviceName': p.serviceName, 'name': _name}), style: context.text.body),
               MainAmount(p.sessionsLabel),
-              Text('Sold on ${AppFormatters.formatDate(DateTime.parse(p.createdDate))}, '
-                  'can be used until $day', style: context.text.label),
+              Text(tr('Sold on {dateTime}, '
+                  'can be used until {day}', {'dateTime': AppFormatters.formatDate(DateTime.parse(p.createdDate)), 'day': day}), style: context.text.label),
               const SizedBox(height: AppSpace.m),
               Figures([
-                ('Price', AppFormatters.formatCurrency(p.price!)),
-                ('Used', AppFormatters.formatCurrency(p.used)),
-                ('Paid, not used', AppFormatters.formatCurrency(p.balance)),
+                (tr('Price'), AppFormatters.formatCurrency(p.price!)),
+                (tr('Used'), AppFormatters.formatCurrency(p.used)),
+                (tr('Paid, not used'), AppFormatters.formatCurrency(p.balance)),
               ]),
             ]),
             if (problem != null) ...[
@@ -146,15 +150,15 @@ class _PackageSaleScreenState extends State<PackageSaleScreen> with LoadsData {
               Notice(problem, tone: NoticeTone.warning),
             ],
             const SizedBox(height: AppSpace.xl),
-            const SectionHeader(title: 'History'),
+            SectionHeader(title: tr('History')),
             const SizedBox(height: AppSpace.s),
             if (_history.isEmpty)
-              Text('Nothing was paid or used yet.', style: context.text.body)
+              Text(tr('Nothing was paid or used yet.'), style: context.text.body)
             else
               PrepaidHistory(
                 _history,
                 onCancel: (id, reason) =>
-                    _change(() => _dao.cancelEntry(id, reason), 'Entry cancelled'),
+                    _change(() => _dao.cancelEntry(id, reason), tr('Entry cancelled')),
                 onOpenBill: (id) async {
                   await context.push('/visit/$id');
                   if (mounted) await loadData(_load);

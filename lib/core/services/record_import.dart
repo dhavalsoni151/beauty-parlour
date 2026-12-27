@@ -4,6 +4,7 @@ import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart' show compute, debugPrint;
 import 'package:sqflite/sqflite.dart' show Transaction;
 
+import '../l10n/l10n.dart';
 import '../database/database.dart';
 import '../models/customer_models.dart';
 import '../utils/formatters.dart';
@@ -30,10 +31,11 @@ enum ImportKind {
     'Return After': 'Days until the customer usually needs it again, such as 30.',
   });
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final List<String> needed;
   final Map<String, String> columns;
-  const ImportKind(this.label, this.needed, this.columns);
+  const ImportKind(this._label, this.needed, this.columns);
 }
 
 /// Other headings people use for the same column.
@@ -185,30 +187,32 @@ List<int> buildImportTemplate(ImportKind kind) {
 /// Throws an [ImportException] when the file can't be used at all.
 Future<ImportPreview> previewImport(ImportKind kind, List<int> bytes) async {
   if (bytes.length > _maxBytes) {
-    throw const ImportException('This file is too large. Split it into smaller files.');
+    throw ImportException(tr('This file is too large. Split it into smaller files.'));
   }
   final List<List<Object?>> table;
   try {
     table = await compute(_readTable, (kind, bytes));
   } catch (e) {
     debugPrint('Reading an import file failed: $e');
-    throw const ImportException(
-        'This file could not be read. Save it as an Excel (.xlsx) or CSV file, then try again.');
+    throw ImportException(tr('This file could not be read. Save it as an Excel (.xlsx) or CSV file, then try again.'));
   }
   final head = _findHeadings(kind, table);
   if (head == null) {
-    throw ImportException('This file has no ${_list(kind.needed)} '
-        '${kind.needed.length == 1 ? 'column' : 'columns'}. '
-        'Copy your list into the template, then try again.');
+    throw ImportException(kind.needed.length == 1
+        ? tr('This file has no {column} column. Copy your list into the template, then try again.',
+            {'column': kind.needed.single})
+        : tr('This file has no {columns} columns. Copy your list into the template, then try again.',
+            {'columns': _list(kind.needed)}));
   }
   final rows = <_Row>[
     for (var i = head.row + 1; i < table.length; i++)
       if (table[i].any((cell) => _text(cell) != null)) _Row(i + 1, table[i], head.columns),
   ];
-  if (rows.isEmpty) throw const ImportException('This file has headings but no rows under them.');
+  if (rows.isEmpty) throw ImportException(tr('This file has headings but no rows under them.'));
   if (rows.length > _maxRows) {
-    throw const ImportException(
-        'This file has more than $_maxRows rows. Split it into smaller files.');
+    throw ImportException(
+        tr('This file has more than {maxRows} rows. Split it into smaller files.',
+            {'maxRows': _maxRows}));
   }
   return switch (kind) {
     ImportKind.customers => _previewCustomers(rows),
@@ -218,7 +222,8 @@ Future<ImportPreview> previewImport(ImportKind kind, List<int> bytes) async {
 
 String _list(List<String> words) => words.length == 1
     ? words.single
-    : '${words.sublist(0, words.length - 1).join(', ')} or ${words.last}';
+    : tr('{words} or {last}',
+        {'words': words.sublist(0, words.length - 1).join(', '), 'last': words.last});
 
 String _headingKey(Object? cell) {
   final key = (_text(cell) ?? '').toLowerCase().replaceAll(RegExp('[^a-z]'), '');
@@ -266,7 +271,7 @@ class _Row {
   String? text(String column) {
     final value = _text(_cell(column));
     if (value != null && value.startsWith('=')) {
-      problems.add('$column has a formula. Type the value instead.');
+      problems.add(tr('{column} has a formula. Type the value instead.', {'column': column}));
       return null;
     }
     return value;
@@ -275,7 +280,10 @@ class _Row {
   String needed(String column) {
     final before = problems.length;
     final value = text(column);
-    if (value == null && problems.length == before) problems.add('$column is missing.');
+    if (value == null && problems.length == before) {
+      problems.add(tr('{column} is missing.',
+        {'column': column}));
+    }
     return value ?? '';
   }
 
@@ -284,7 +292,7 @@ class _Row {
     if (value == null) return null;
     final digits = value.replaceAll(RegExp(r'[\s()+.-]'), '');
     if (RegExp(r'^\d{7,15}$').hasMatch(digits)) return value;
-    problems.add('The phone number "$value" is not complete.');
+    problems.add(tr('The phone number "{value}" is not complete.', {'value': value}));
     return null;
   }
 
@@ -294,9 +302,10 @@ class _Row {
     if (value == null) return null;
     final date = cell is DateTime ? cell : _parseDate(value);
     if (date == null) {
-      problems.add('The birthday "$value" is not a date. Write it like 25/12/1990.');
+      problems.add(tr('The birthday "{value}" is not a date. Write it like 25/12/1990.',
+          {'value': value}));
     } else if (date.year < 1900 || date.isAfter(today)) {
-      problems.add('The birthday "$value" can\'t be right.');
+      problems.add(tr('The birthday "{value}" can\'t be right.', {'value': value}));
     } else {
       return isoDate(date);
     }
@@ -309,7 +318,7 @@ class _Row {
     final number = double.tryParse(
         value.replaceAll(RegExp(r'₹|rs\.?|inr|,|/-|\s', caseSensitive: false), ''));
     if (number != null && number.isFinite && number >= 0) return number;
-    problems.add('The price "$value" is not a number.');
+    problems.add(tr('The price "{value}" is not a number.', {'value': value}));
     return 0;
   }
 
@@ -318,7 +327,8 @@ class _Row {
     if (value == null) return null;
     final number = int.tryParse(value);
     if (number != null && number > 0 && number <= max) return number;
-    problems.add('$column must be a whole number from 1 to $max.');
+    problems.add(tr('{column} must be a whole number from 1 to {max}.',
+        {'column': column, 'max': max}));
     return null;
   }
 }
@@ -364,7 +374,7 @@ Future<ImportPreview> _previewCustomers(List<_Row> rows) async {
     final skinType =
         Customer.skinTypes.where((t) => _key(t) == _key(skin ?? '')).firstOrNull;
     if (skin != null && skinType == null) {
-      row.problems.add('The skin type must be ${_list(Customer.skinTypes)}.');
+      row.problems.add(tr('The skin type must be {list}.', {'list': _list(Customer.skinTypes)}));
     }
     final customer = Customer(
       name: name,
@@ -386,16 +396,17 @@ Future<ImportPreview> _previewCustomers(List<_Row> rows) async {
     if (phone != null) {
       final key = CustomerDao.comparablePhone(phone);
       reason = phones.containsKey(key)
-          ? 'This phone number belongs to ${phones[key]}.'
+          ? tr('This phone number belongs to {value}.', {'value': phones[key]})
           : phonesInFile.containsKey(key)
-              ? 'Same phone number as row ${phonesInFile[key]}.'
+              ? tr('Same phone number as row {value}.', {'value': phonesInFile[key]})
               : null;
       phonesInFile.putIfAbsent(key, () => row.number);
     } else {
       reason = names.contains(_key(name))
-          ? 'You already have a customer with this name, and the row has no phone number.'
+          ? tr('You already have a customer with this name, and the row has no phone number.')
           : namesInFile.containsKey(_key(name))
-              ? 'Same name as row ${namesInFile[_key(name)]}, without a phone number.'
+              ? tr('Same name as row {value}, without a phone number.',
+                  {'value': namesInFile[_key(name)]})
               : null;
     }
     namesInFile.putIfAbsent(_key(name), () => row.number);
@@ -459,16 +470,18 @@ Future<ImportPreview> _previewServices(List<_Row> rows) async {
     );
     final key = serviceKey(service.category, service.type, service.name);
     if (hiddenTypes.contains(serviceTypeKey(service.category, service.type))) {
-      row.problems.add('The service type "${service.type}" is inactive. Activate it first.');
+      row.problems.add(tr('The service type "{type}" is inactive. Activate it first.',
+          {'type': service.type}));
     }
     if (row.problems.isNotEmpty) {
       errors.add((row: row.number, name: service.name, reason: row.problems.join(' ')));
       continue;
     }
     final reason = switch (saved[key]) {
-      true => 'You already have this service. Its price is not changed.',
-      false => 'You already have this service, but it is inactive.',
-      null when inFile.containsKey(key) => 'Same service as row ${inFile[key]}.',
+      true => tr('You already have this service. Its price is not changed.'),
+      false => tr('You already have this service, but it is inactive.'),
+      null when inFile.containsKey(key) => tr('Same service as row {value}.',
+          {'value': inFile[key]}),
       null => null,
     };
     inFile.putIfAbsent(key, () => row.number);

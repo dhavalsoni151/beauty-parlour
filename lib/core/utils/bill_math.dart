@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../models/visit_models.dart';
 
 /// Discount and total for a bill. The total is in whole rupees, the discount is
@@ -50,7 +51,7 @@ double amountToClear(double pending) => math.max(1.0, pending.roundToDouble());
 /// Message for an amount that can't be received, or null if it is fine.
 String? validatePayment(String? text) {
   final value = double.tryParse(text ?? '');
-  return value == null || value <= 0 ? 'Enter valid amount' : null;
+  return value == null || value <= 0 ? tr('Enter valid amount') : null;
 }
 
 /// Accepts 0 to 100 with up to two decimals. Anything else typed is ignored.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/utils/upi.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -29,7 +30,7 @@ class _UpiIdDialogState extends State<_UpiIdDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('UPI ID'),
+        title: Text(tr('UPI ID')),
         scrollable: true,
         content: Form(
           key: _formKey,
@@ -38,24 +39,24 @@ class _UpiIdDialogState extends State<_UpiIdDialog> {
             autofocus: true,
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'UPI ID',
+            decoration: InputDecoration(
+              labelText: tr('UPI ID'),
               hintText: 'name@bank',
-              helperText: 'Copy it from your UPI app. Money goes to this ID, so pay a small amount '
-                  'to it once to be sure it is yours. Leave it empty to use the uploaded image.',
+              helperText: tr('Copy it from your UPI app. Money goes to this ID, so pay a small amount '
+                  'to it once to be sure it is yours. Leave it empty to use the uploaded image.'),
               helperMaxLines: 6,
               errorMaxLines: 2,
             ),
             validator: (text) {
               final id = (text ?? '').trim();
-              return id.isEmpty || isUpiId(id) ? null : 'A UPI ID looks like name@bank';
+              return id.isEmpty || isUpiId(id) ? null : tr('A UPI ID looks like name@bank');
             },
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
           DialogSaveButton(
-            label: 'Save',
+            label: tr('Save'),
             onSave: () async {
               if (!_formKey.currentState!.validate()) return false;
               await _settings.updateSetting('upi_id', _id.text.trim());
