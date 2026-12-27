@@ -1,3 +1,5 @@
+import 'prepaid.dart';
+
 enum PaymentStatus { paid, partiallyPaid, pending, writtenOff, cancelled }
 
 extension PaymentStatusX on PaymentStatus {
@@ -47,7 +49,16 @@ extension DiscountTypeX on DiscountType {
       s.toUpperCase() == 'PERCENT' ? DiscountType.percent : DiscountType.fixed;
 }
 
-enum PaymentMethod { cash, upi, card, bankTransfer, other }
+enum PaymentMethod {
+  cash,
+  upi,
+  card,
+  bankTransfer,
+  other,
+
+  /// From money received earlier (see `Prepaid`). Never offered as a choice.
+  prepaid,
+}
 
 extension PaymentMethodX on PaymentMethod {
   String get label {
@@ -57,6 +68,7 @@ extension PaymentMethodX on PaymentMethod {
       case PaymentMethod.card: return 'Card';
       case PaymentMethod.bankTransfer: return 'Bank Transfer';
       case PaymentMethod.other: return 'Other';
+      case PaymentMethod.prepaid: return 'Paid in advance';
     }
   }
 
@@ -67,6 +79,7 @@ extension PaymentMethodX on PaymentMethod {
       case PaymentMethod.card: return 'CARD';
       case PaymentMethod.bankTransfer: return 'BANK_TRANSFER';
       case PaymentMethod.other: return 'OTHER';
+      case PaymentMethod.prepaid: return 'PREPAID';
     }
   }
 
@@ -76,10 +89,12 @@ extension PaymentMethodX on PaymentMethod {
       case 'CARD': return PaymentMethod.card;
       case 'BANK_TRANSFER': return PaymentMethod.bankTransfer;
       case 'OTHER': return PaymentMethod.other;
+      case 'PREPAID': return PaymentMethod.prepaid;
       default: return PaymentMethod.cash;
     }
   }
 
+  /// The ways to receive money.
   static List<PaymentMethod> get all =>
       [PaymentMethod.cash, PaymentMethod.upi, PaymentMethod.card, PaymentMethod.bankTransfer, PaymentMethod.other];
 }
@@ -357,6 +372,11 @@ class Payment {
   final PaymentMethod paymentMethod;
   final String? notes;
 
+  /// The prepaid money it came from, and what that is. It was already counted
+  /// as collected when it was received.
+  final int? prepaidId;
+  final PrepaidKind? prepaidKind;
+
   /// Set only by `PaymentDao.cancel` and `correct`; null while it counts.
   final String? cancelledDate;
   final String? cancelReason;
@@ -368,11 +388,15 @@ class Payment {
     required this.amount,
     required this.paymentMethod,
     this.notes,
+    this.prepaidId,
+    this.prepaidKind,
     this.cancelledDate,
     this.cancelReason,
   });
 
   bool get isCancelled => cancelledDate != null;
+  bool get isPrepaid => prepaidId != null;
+  String get label => prepaidKind?.label ?? paymentMethod.label;
 
   factory Payment.fromMap(Map<String, dynamic> map) {
     return Payment(
@@ -382,6 +406,11 @@ class Payment {
       amount: (map['amount'] as num).toDouble(),
       paymentMethod: PaymentMethodX.fromString(map['payment_method'] as String? ?? 'CASH'),
       notes: map['notes'] as String?,
+      prepaidId: map['prepaid_id'] as int?,
+      prepaidKind: switch (map['prepaid_kind']) {
+        final String kind => PrepaidKind.fromString(kind),
+        _ => null,
+      },
       cancelledDate: map['cancelled_date'] as String?,
       cancelReason: map['cancel_reason'] as String?,
     );
@@ -395,6 +424,7 @@ class Payment {
       'amount': amount,
       'payment_method': paymentMethod.dbValue,
       'notes': notes,
+      'prepaid_id': prepaidId,
     };
   }
 }

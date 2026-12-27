@@ -71,9 +71,9 @@ class VisitProvider extends ChangeNotifier with LoadState {
   /// (see [VisitDao.insertVisit]).
   Future<int> saveVisit(
       Visit visit, List<VisitService> services, List<Payment> payments,
-      {int? appointmentId}) async {
+      {int? appointmentId, BillExtra? extra}) async {
     final id = await _visitDao.insertVisit(visit, services, payments,
-        appointmentId: appointmentId);
+        appointmentId: appointmentId, extra: extra);
     await _refreshLists();
     return id;
   }
@@ -88,8 +88,10 @@ class VisitProvider extends ChangeNotifier with LoadState {
 
   /// Records a payment and returns the amount saved (see [PaymentDao.receive]).
   Future<double> receivePayment(
-      int visitId, double amount, PaymentMethod method) async {
-    final recorded = await _paymentDao.receive(visitId, amount, method);
+      int visitId, double amount, PaymentMethod method,
+      {int? prepaidId, bool keepExtra = false}) async {
+    final recorded = await _paymentDao.receive(visitId, amount, method,
+        prepaidId: prepaidId, keepExtra: keepExtra);
     await _refreshLists();
     return recorded;
   }

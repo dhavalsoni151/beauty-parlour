@@ -84,6 +84,8 @@ Future<List<ReportSheet>> loadReportSheets(
               ('Discounts', 'total_discounts'),
               ('Net sales', 'net_sales'),
               ('Collected', 'collected'),
+              ('Of which paid in advance', 'prepaid_received'),
+              ('Bills paid from earlier money', 'prepaid_used'),
               ('Still to pay', 'pending'),
               ('Written off', 'written_off'),
               ('Expenses', 'total_expenses'),

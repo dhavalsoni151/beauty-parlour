@@ -57,7 +57,7 @@ class SetupFile {
     'upi_id': ('UPI ID', isUpiId),
     'default_payment_method': (
       'payment method',
-      (v) => PaymentMethod.values.any((m) => m.dbValue == v),
+      (v) => PaymentMethodX.all.any((m) => m.dbValue == v),
     ),
     Brand.footerKey: ('message footer', _namesFrom(ContactDetail.values)),
     'hidden_features': ('hidden features', _namesFrom(AppFeature.values)),

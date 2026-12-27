@@ -69,6 +69,15 @@ To show customers a code with the amount already filled in, tap **UPI ID** in **
 
 If a customer will never pay, open the bill and tap **Write Off**. You can undo this with **Reverse Write-Off**.
 
+## Keep money a customer pays in advance
+
+- To add it, open the customer, tap the three dots and **Credit**, then **Add Credit**.
+- If they pay more than the bill, tap **Keep Extra as Credit** before you save it.
+- To use it, switch on **Credit** under **Paid earlier** on the next bill. For an older bill, tick **Use credit** in **Receive Payment**.
+- To return it, open **Credit** again and tap **Give Back**.
+
+The money counts as collected on the day you receive it, not again when it pays a bill.
+
 ## Close the day
 
 1. Tap **More**, then **Cash Closing**.

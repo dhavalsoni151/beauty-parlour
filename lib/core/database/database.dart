@@ -15,6 +15,7 @@ export 'daos/waiting_list_dao.dart';
 export 'daos/coupon_dao.dart';
 export 'daos/visit_dao.dart';
 export 'daos/payment_dao.dart';
+export 'daos/prepaid_dao.dart';
 export 'daos/write_off_dao.dart';
 export 'daos/expense_dao.dart';
 export 'daos/recurring_expense_dao.dart';

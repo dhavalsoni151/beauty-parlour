@@ -156,6 +156,18 @@ New Visit has three steps: customer, services and payment. The total and the mai
 - Bills saved before this rule can contain paise and are not changed. Paying the suggested amount clears them exactly, and editing one that is fully paid keeps it fully paid.
 - Displayed amounts are rounded to whole rupees, except the balance shown when receiving a payment.
 
+### Money paid in advance
+
+A customer's **credit** is money they paid that no bill has used yet.
+
+- It is added from the customer's profile (**Credit** in the menu), or by keeping the extra when they pay more than a bill. When receiving a payment, the extra is kept only if that is ticked, because change may have been given.
+- It pays a new bill when switched on under **Paid earlier**, before any other payment, or an old bill in **Receive Payment**. It can't go below zero or pay another customer's bill.
+- It never expires and can be given back at any time, with a reason.
+- **It counts as collected on the day it is received**, in that payment method. What is given back is taken off the collected money of that day. A bill paid with it counts as a sale but not as collected again. Cash closing follows the same rule.
+- Cancelling the bill or that payment makes the credit available again. Cancelling a bill that added credit takes that credit back, and isn't possible once it has been used.
+- What is left is worked out from the history each time and never stored. An entry made by mistake is cancelled with a reason and stays in the history.
+- A bill that used or added credit can't be moved to another customer.
+
 ### Sharing a bill
 
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.

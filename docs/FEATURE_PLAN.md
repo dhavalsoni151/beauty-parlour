@@ -154,13 +154,13 @@ More ways to take money, with accurate records of what is owed.
   * [ ] ⬜ TODO 7.3.3: Handle cancelled appointments
     * *Prompt:* "Let the user refund or keep the advance, or move it to customer credit if Task 7.4 is done. Follow Q12. Update 7.3.3 status."
 
-* **Task 7.4: Customer credit** *(Depends on: 1.4, 3.3, Q11, Q12)* — ⬜ TODO
+* **Task 7.4: Customer credit** *(Depends on: 1.4, 3.3, Q11, Q12)* — ✅ DONE
   **Task Prompt:** "Complete Task 7.4 (subtasks 7.4.1–7.4.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 7.4.1: Store credit as a list of entries
+  * [x] ✅ DONE 7.4.1: Store credit as a list of entries
     * *Prompt:* "Record every addition and use of credit, and calculate the balance from the entries. Include a migration, backup support and tests. Update 7.4.1 status."
-  * [ ] ⬜ TODO 7.4.2: Use credit when billing
+  * [x] ✅ DONE 7.4.2: Use credit when billing
     * *Prompt:* "Allow overpayment to become credit and credit to pay a bill. Never let the balance go below zero. Update 7.4.2 status."
-  * [ ] ⬜ TODO 7.4.3: Show credit on the profile
+  * [x] ✅ DONE 7.4.3: Show credit on the profile
     * *Prompt:* "Show the balance and history on the customer profile. Update 7.4.3 status."
 
 * **Task 7.5: Prepaid packages** *(Depends on: 7.4, Q11, Q12)* — ⬜ TODO

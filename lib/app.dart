@@ -15,6 +15,7 @@ import 'features/security/pin_setup_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/customers/customers_list_screen.dart';
 import 'features/customers/customer_form_screen.dart';
+import 'features/customers/credit_screen.dart';
 import 'features/customers/customer_profile_screen.dart';
 import 'features/services/categories_screen.dart';
 import 'features/services/services_screen.dart';
@@ -154,6 +155,11 @@ final GoRouter _router = GoRouter(
       path: '/customer/:id/profile',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => PageWidth(CustomerProfileScreen(customerId: int.parse(s.pathParameters['id']!))),
+    ),
+    GoRoute(
+      path: '/customer/:id/credit',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(CreditScreen(customerId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/search',

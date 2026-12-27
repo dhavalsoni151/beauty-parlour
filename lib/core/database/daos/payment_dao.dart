@@ -4,14 +4,19 @@ import '../../utils/bill_math.dart';
 import '../../utils/formatters.dart';
 import 'bill_state.dart';
 import 'db_exceptions.dart';
+import 'prepaid_dao.dart';
+import 'visit_dao.dart';
 
 class PaymentDao {
   /// Records a payment and updates the bill's balance, together or not at all.
   ///
   /// Returns the amount recorded, which is never more than the balance. It is 0
   /// when nothing was owed; the bill is then marked as paid if it wasn't.
-  Future<double> receive(
-      int visitId, double entered, PaymentMethod method) async {
+  ///
+  /// With [prepaidId] it is paid from that prepaid money, up to what is left of
+  /// it. With [keepExtra], anything above the balance becomes customer credit.
+  Future<double> receive(int visitId, double entered, PaymentMethod method,
+      {int? prepaidId, bool keepExtra = false}) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
       final bill = await BillState.read(txn, visitId);
@@ -26,6 +31,9 @@ class PaymentDao {
       if (!entered.isFinite || entered <= 0) {
         throw const BillException('Enter an amount above ₹0.');
       }
+      final customerId = (await txn.query('visits',
+          columns: ['customer_id'], where: 'id = ?', whereArgs: [visitId]))
+          .single['customer_id'] as int;
       final result = applyPayment(entered, bill.pending);
       final now = DateTime.now().toIso8601String();
       await txn.insert('payments', {
@@ -33,10 +41,17 @@ class PaymentDao {
           visitId: visitId,
           paymentDate: now,
           amount: result.amount,
-          paymentMethod: method,
+          paymentMethod: prepaidId == null ? method : PaymentMethod.prepaid,
+          prepaidId: prepaidId,
         ).toMap(),
         'created_date': now,
       });
+      if (prepaidId != null) await PrepaidDao.verifyUse(txn, prepaidId, customerId);
+      final extra = entered - amountToClear(bill.pending);
+      if (keepExtra && prepaidId == null && extra > 0) {
+        await PrepaidDao.addCreditIn(txn, customerId, extra, method,
+            visitId: visitId, note: 'Extra from bill #$visitId');
+      }
       await BillState.save(txn, visitId,
           paid: bill.paid + result.amount, pending: result.pending);
       return result.amount;
@@ -65,6 +80,10 @@ class PaymentDao {
         throw const BillException('This payment was already cancelled.');
       }
       final old = Payment.fromMap(rows.first);
+      if (old.isPrepaid && correction != null) {
+        throw const BillException('This was paid with money received earlier, so it can only '
+            'be cancelled. The money then goes back to the customer.');
+      }
       final bill = await BillState.read(txn, old.visitId);
       if (bill.isWrittenOff) {
         throw const BillException('The rest of this bill was written off. '
@@ -112,10 +131,5 @@ class PaymentDao {
     });
   }
 
-  Future<List<Payment>> getForVisit(int visitId) async {
-    final db = await AppDatabase.instance.database;
-    final rows = await db.query('payments',
-        where: 'visit_id = ?', whereArgs: [visitId], orderBy: 'payment_date ASC');
-    return rows.map((r) => Payment.fromMap(r)).toList();
-  }
+  Future<List<Payment>> getForVisit(int visitId) => VisitDao().getPaymentsForVisit(visitId);
 }
