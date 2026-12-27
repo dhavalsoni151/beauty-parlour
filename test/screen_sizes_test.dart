@@ -70,6 +70,7 @@ const _screens = [
   '/product/new',
   '/product/1',
   '/product/1/edit',
+  '/service/1/products',
   '/expenses',
   '/expense/new',
   '/recurring-expenses',

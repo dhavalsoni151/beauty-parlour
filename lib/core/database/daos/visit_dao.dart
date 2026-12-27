@@ -90,6 +90,8 @@ class VisitDao {
         'created_at': s.createdAt ?? now,
         if (s.staffId case final id? when s.commission == null)
           'commission': await StaffDao.commissionOf(db, id),
+        if (s.productCost == null)
+          'product_cost': await ProductDao.costOfService(db, s.serviceId),
       });
     }
   }

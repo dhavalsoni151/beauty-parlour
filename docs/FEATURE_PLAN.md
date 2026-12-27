@@ -339,11 +339,11 @@ Understand and grow the business.
   * [x] ✅ DONE 10.7.3: Report by staff member
     * *Prompt:* "Show services and sales per person, with optional commission. Update 10.7.3 status."
 
-* **Task 10.8: Profit per service** *(Depends on: 10.5)* — ⬜ TODO
+* **Task 10.8: Profit per service** *(Depends on: 10.5)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.8 (subtasks 10.8.1–10.8.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.8.1: Record product cost per service
+  * [x] ✅ DONE 10.8.1: Record product cost per service
     * *Prompt:* "Set which products and amounts a service uses, and store the cost on each bill line. Update 10.8.1 status."
-  * [ ] ⬜ TODO 10.8.2: Report service profit
+  * [x] ✅ DONE 10.8.2: Report service profit
     * *Prompt:* "Show sales minus product cost, and label clearly that rent, salaries and other expenses aren't included. Update 10.8.2 status."
 
 * **Task 10.9: Bridal bookings** *(Depends on: 7.3, 8.4)* — ✅ DONE

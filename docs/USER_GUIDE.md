@@ -121,6 +121,8 @@ When someone brings a voucher, make their bill as usual. On the Payment step tap
 
 To sell one, tap **Product** while making a bill. It is taken out of the stock when the bill is saved, and comes back if you cancel the bill. **Reports**, **Products** shows what you sold and what it had cost you.
 
+To see what a service really earns, open **More**, **Services**, tap the menu beside a service and then **Products Used**. Add what it uses each time. **Reports**, **Services**, **Sales Less Product Cost** then shows what is left. Rent and salaries are not taken off there.
+
 If the number in the app is wrong, count what is on the shelf and tap **Count Again**. The home screen tells you when something is running low.
 
 ## Record who did each service

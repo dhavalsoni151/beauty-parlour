@@ -27,6 +27,9 @@ class BillLine {
   int? get staffId => _staffId;
   int? _staffId;
 
+  /// What its products cost when the saved bill was made.
+  final double? _productCost;
+
   /// The commission a saved bill agreed with that person.
   double? _commission;
   set staffId(int? id) {
@@ -41,7 +44,7 @@ class BillLine {
     this.quantity = 1,
     this.packageId,
     this.normalPrice,
-  });
+  }) : _productCost = null;
 
   BillLine._saved(VisitService s, {required this._price})
     : service = Service(
@@ -57,6 +60,7 @@ class BillLine {
       quantity = s.quantity,
       _staffId = s.staffId,
       _commission = s.commission,
+      _productCost = s.productCost,
       packageId = s.isPackageItem ? s.packageId : null,
       normalPrice = s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null;
 
@@ -65,6 +69,7 @@ class BillLine {
       _price = (json['price'] as num).toDouble(),
       quantity = json['quantity'] as int,
       _staffId = json['staff_id'] as int?,
+      _productCost = null,
       packageId = json['package_id'] as int?,
       normalPrice = (json['normal_price'] as num?)?.toDouble();
 
@@ -105,6 +110,7 @@ class BillLine {
     normalPriceSnapshot: normalPrice,
     staffId: staffId,
     commission: _commission,
+    productCost: _productCost,
   );
 }
 

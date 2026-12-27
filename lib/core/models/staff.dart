@@ -1,3 +1,5 @@
+import '../utils/formatters.dart';
+
 /// Someone who works at the parlour. They don't have an account in the app.
 class Staff {
   final int? id;
@@ -19,8 +21,7 @@ class Staff {
   });
 
   /// Such as `10%` or `7.5%`.
-  String get commissionLabel =>
-      '${commission.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%';
+  String get commissionLabel => '${plainNumber(commission)}%';
 
   factory Staff.fromMap(Map<String, dynamic> map) => Staff(
         id: map['id'] as int?,

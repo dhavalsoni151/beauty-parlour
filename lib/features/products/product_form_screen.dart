@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/database/database.dart';
 import '../../core/models/product.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/whole_number_field.dart';
@@ -25,6 +26,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
   final _price = TextEditingController();
   final _stock = TextEditingController();
   final _low = TextEditingController(text: '2');
+  final _size = TextEditingController();
+  var _unit = ProductUnit.ml;
   Product? _old;
   bool _isActive = true;
   bool _isSaving = false;
@@ -37,7 +40,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
 
   @override
   void dispose() {
-    for (final c in [_name, _cost, _price, _stock, _low]) {
+    for (final c in [_name, _cost, _price, _stock, _low, _size]) {
       c.dispose();
     }
     super.dispose();
@@ -53,7 +56,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
     _price.text = money(old.price);
     _low.text = '${old.lowStock}';
     _isActive = old.isActive;
+    if (old.packSize != null) _size.text = plainNumber(old.packSize!);
+    _unit = old.unit;
   }
+
+  double? get _packSize => switch (double.tryParse(_size.text)) {
+        final size? when size > 0 => size,
+        _ => null,
+      };
 
   Future<void> _save() async {
     if (_isSaving || !_formKey.currentState!.validate()) return;
@@ -69,6 +79,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
           price: double.tryParse(_price.text) ?? 0,
           lowStock: int.tryParse(_low.text) ?? 0,
           isActive: _isActive,
+          packSize: _packSize,
+          unit: _unit,
           createdDate: _old?.createdDate ?? DateTime.now().toIso8601String(),
         ),
         openingStock: int.tryParse(_stock.text) ?? 0,
@@ -127,6 +139,23 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
                   label: 'Warn When This Many Are Left',
                   maxLength: 5,
                 ),
+                const SizedBox(height: AppSpace.m),
+                WholeNumberField(
+                  controller: _size,
+                  label: 'How Much Is in One (Optional)',
+                  helper: 'Such as 500 ml. Needed to work out what a service uses.',
+                  maxLength: 5,
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (_packSize != null)
+                  Wrap(spacing: AppSpace.s, children: [
+                    for (final u in ProductUnit.values)
+                      ChoiceChip(
+                        label: Text(u.label),
+                        selected: u == _unit,
+                        onSelected: (_) => setState(() => _unit = u),
+                      ),
+                  ]),
                 if (_old != null) ...[
                   const SizedBox(height: AppSpace.m),
                   SwitchListTile(

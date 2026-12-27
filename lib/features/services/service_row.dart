@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/models/app_feature.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/providers/category_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -77,6 +80,7 @@ class ServiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.read<ServiceProvider>();
     final s = service;
+    final hasProducts = context.shows(AppFeature.products);
     final group = [
       if (showGroup) ...[s.categoryName ?? '', s.serviceTypeName ?? ''],
       if (s.durationMinutes != null) '${s.durationMinutes} minutes',
@@ -117,6 +121,11 @@ class ServiceRow extends StatelessWidget {
               tooltip: 'More for ${s.name}',
                   itemBuilder: (_) => [
                     PopupMenuItem(onTap: edit, child: const Text('Edit')),
+                    if (hasProducts)
+                      PopupMenuItem(
+                        onTap: () => context.push('/service/${s.id}/products'),
+                        child: const Text('Products Used'),
+                      ),
                     PopupMenuItem(
                       onTap: () => switchActive(context,
                           name: s.name,

@@ -205,3 +205,7 @@ class DateRange {
     );
   }
 }
+
+/// `2.5`, or `2` without decimals that say nothing.
+String plainNumber(double value) =>
+    value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');

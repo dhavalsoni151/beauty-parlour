@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/models/app_feature.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'report_widgets.dart';
+import 'service_profit_screen.dart';
 
 const _serviceSortOptions = {
   'revenue': 'Highest Sales',
@@ -108,6 +111,22 @@ class ServicesTab extends StatelessWidget {
           const SectionHeader(title: 'Services'),
           const SizedBox(height: AppSpace.s),
           BarList([for (final row in topServices) _serviceBar(row, sort)]),
+          if (context.shows(AppFeature.products)) ...[
+            const SizedBox(height: AppSpace.xl),
+            AppCard(divided: true, children: [
+              AppRow(
+                title: 'Sales Less Product Cost',
+                subtitle: 'What each service leaves after the products used',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PageWidth(
+                        ServiceProfitScreen(startDate: startDate, endDate: endDate)),
+                  ),
+                ),
+              ),
+            ]),
+          ],
         ],
       ],
     );

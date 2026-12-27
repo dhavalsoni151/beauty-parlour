@@ -309,6 +309,23 @@ class ReportDao {
     return rows.map(_mapTopServiceRow).toList();
   }
 
+  /// What each service sold, before any discount on the bill, and what the
+  /// products used for it cost. `unknown` bill lines are older than that figure.
+  Future<List<Map<String, dynamic>>> getServiceProfit(String startDate, String endDate) async {
+    final db = await AppDatabase.instance.database;
+    return db.rawQuery('''
+      SELECT vs.service_name_snapshot AS name, SUM(vs.quantity) AS quantity,
+        SUM(vs.total) AS revenue,
+        SUM(COALESCE(vs.product_cost, 0) * vs.quantity) AS cost,
+        SUM(vs.product_cost IS NULL) AS unknown
+      FROM visit_services vs
+      JOIN visits v ON v.id = vs.visit_id
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
+      GROUP BY $_serviceGroupKey
+      ORDER BY SUM(vs.total) - SUM(COALESCE(vs.product_cost, 0) * vs.quantity) DESC, name
+    ''', [startDate, endDate]);
+  }
+
   /// What each person did, before any discount on the bill. The last row, with
   /// no id, is for services without anyone chosen.
   Future<List<Map<String, dynamic>>> getStaffSales(String startDate, String endDate) async {
