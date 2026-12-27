@@ -43,8 +43,8 @@ class BusyTimesTab extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: const [
           EmptyState(
-            title: 'No Data',
-            subtitle: 'No visits or appointments in this period',
+            title: 'Nothing to Show',
+            subtitle: 'No visits or appointments in this period. Choose another one above.',
             icon: Icons.schedule_rounded,
           ),
         ],

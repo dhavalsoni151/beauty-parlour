@@ -6,8 +6,10 @@ import '../../core/models/app_feature.dart';
 import '../../core/models/brand.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/services/demo_mode.dart';
 import '../../core/utils/formatters.dart';
 import '../security/pin_pad.dart';
+import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'message_footer_dialog.dart';
 import 'payment_settings.dart';
@@ -89,6 +91,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       (shown) => trySave(context, () => settings.setFeatureShown(feature, shown))),
               ]),
               ..._group('About', [
+                if (!demoMode.value)
+                  _row(Icons.visibility_rounded, 'See a Demo',
+                      'Show the app with made-up records. Yours stay as they are.',
+                      () => showDemo(GoRouter.of(context), true)),
                 const AppRow(title: 'App Version', trailing: Text('1.0.0', style: AppText.body)),
                 const AppRow(
                     title: 'Where Your Data Is',

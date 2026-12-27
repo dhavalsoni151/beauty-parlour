@@ -11,6 +11,19 @@ After the splash screen, a new, empty install opens a short set-up: **Set Up a N
 - Each step is saved. If the app is closed, the set-up goes on from the same step, after the PIN if one was set.
 - **I Have a Backup** opens the usual restore screen. If the restored backup holds records, the set-up is over.
 
+## First steps
+
+After the set-up, the home screen lists four things to do: add a service, add a customer, make a bill and make a backup. Each is ticked once done. The list goes away when all are done, or with **Hide**. Parlours that already used the app before the set-up existed don't see it.
+
+## Demo
+
+**See a Demo**, on the first set-up screen and in Settings under About, shows the app with a made-up parlour and two months of records.
+
+- The demo has a database file of its own, `demo.db`. It is made when the demo starts and deleted when it ends, so nothing done in it reaches the parlour's records.
+- A bar over every screen says it is a demo, and **Leave Demo** ends it. Closing the app ends it too. If a PIN is set, it is asked for on the way back.
+- The demo can't be backed up or restored, and it sets no appointment notifications. The home screen widget keeps showing the real appointments.
+- Its phone numbers start with 1, which no Indian mobile number does.
+
 ## Common services
 
 The last set-up step, and **Add common services** on the Service Categories screen, list services many parlours offer, in seven categories.

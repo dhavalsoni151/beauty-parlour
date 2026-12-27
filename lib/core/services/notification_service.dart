@@ -4,6 +4,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../models/appointment_models.dart';
+import 'demo_mode.dart';
 
 class NotificationService {
   NotificationService._();
@@ -79,7 +80,7 @@ class NotificationService {
 
   Future<void> scheduleAppointmentReminder(Appointment appointment) async {
     final id = appointment.id;
-    if (id == null) return;
+    if (id == null || demoMode.value) return;
     try {
       await initialize();
       await cancelReminder(id);
@@ -143,6 +144,8 @@ class NotificationService {
   }
 
   Future<void> cancelReminder(int appointmentId) async {
+    // A demo appointment may have the same number as a real one.
+    if (demoMode.value) return;
     try {
       await initialize();
       await _plugin.cancel(appointmentId);

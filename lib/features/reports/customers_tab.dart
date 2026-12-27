@@ -62,8 +62,8 @@ class CustomersTab extends StatelessWidget {
         const SizedBox(height: 16),
         if (topCustomers.isEmpty)
           const EmptyState(
-            title: 'No Data',
-            subtitle: 'No visits in this period',
+            title: 'Nothing to Show',
+            subtitle: 'No visits in this period. Choose another one above.',
             icon: Icons.people_rounded,
           )
         else

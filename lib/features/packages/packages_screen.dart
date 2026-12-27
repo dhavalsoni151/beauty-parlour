@@ -43,7 +43,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
           if (packages.isEmpty) {
             return const EmptyState(
               title: 'No Packages Yet',
-              subtitle: 'Bundle multiple services at a special price',
+              subtitle: 'Sell several services together at a special price.',
               icon: Icons.card_giftcard_rounded,
             );
           }

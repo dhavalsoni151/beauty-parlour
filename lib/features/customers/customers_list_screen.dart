@@ -120,7 +120,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                 if (customers.isEmpty) {
                   return const EmptyState(
                     title: 'No Customers Yet',
-                    subtitle: 'Add your first customer to get started',
+                    subtitle: 'Add one to make a bill or book an appointment.',
                     icon: Icons.people_rounded,
                   );
                 }
