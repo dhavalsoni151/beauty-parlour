@@ -4,21 +4,24 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/design.dart';
 
 /// Shows a message to check, change and share. Nothing is sent by itself: the
-/// phone's share sheet opens, which includes WhatsApp.
+/// customer's WhatsApp chat opens with the message typed in. Without a full
+/// phone number or WhatsApp, the phone's share sheet opens instead.
 class WhatsAppShare {
   WhatsAppShare._();
 
   /// Shows [message], with the parlour's message footer added, and shares it if
-  /// the user goes on. Returns false if they cancelled here or in the share
-  /// sheet.
+  /// the user goes on. [phone] is the customer it is for, if it is for one.
+  /// Returns false if they cancelled here or in the share sheet.
   static Future<bool> previewAndSend(
     BuildContext context, {
     required String title,
     required String message,
+    String? phone,
     String? subject,
     String? cancelLabel,
   }) async {
@@ -26,6 +29,12 @@ class WhatsAppShare {
     final text =
         await showMessageSheet(context, title: title, message: message, cancelLabel: cancelLabel);
     if (text == null || text.isEmpty) return false;
+    return send(text, phone: phone, subject: subject);
+  }
+
+  /// Shares [text], which the user has already checked.
+  static Future<bool> send(String text, {String? phone, String? subject}) async {
+    if (await PhoneService().sendOnWhatsApp(phone, text: text)) return true;
     final result = await SharePlus.instance.share(ShareParams(text: text, subject: subject));
     return result.status != ShareResultStatus.dismissed;
   }

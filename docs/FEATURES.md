@@ -209,7 +209,7 @@ A **prepaid package** is several sessions of one service, sold together from the
 
 A **gift voucher** is an amount paid now for anyone to use later. It is sold from **Prepaid** in the More menu or from a customer's profile.
 
-- It gets a code of eight letters and numbers, without the ones that are easy to mix up. The code can be shared as a message. The buyer is a customer, a name or left out.
+- It gets a code of eight letters and numbers, without the ones that are easy to mix up. The code can be shared as a message. The buyer is a customer, a name or left out. For a customer, sharing opens the buyer's chat.
 - It is paid in full when it is sold and has a last day, a year ahead unless another is chosen. That day can be changed later.
 - **Use a Gift Voucher** on the Payment step asks for the code. Whoever has the code can use it, for any customer's bill, in one visit or several. It is used before credit, which doesn't expire.
 - An expired or used-up voucher is refused, going by the visit date. A voucher pays only for a new bill, not for one that was saved earlier.
@@ -395,7 +395,7 @@ Once a Google review link is saved in Settings, **Ask for a Review** appears aft
 
 ### Sending
 
-Nothing is sent automatically. The app opens the phone's share sheet, so it can't tell whether a message was delivered.
+Nothing is sent automatically. A message for a customer with a full phone number opens their chat in WhatsApp, or else WhatsApp Business, with the text typed in. A PDF bill opens there too; if WhatsApp doesn't know the number, it asks who the file is for. Without a full number or WhatsApp, and for anything not meant for one customer, such as a price list, the phone's share sheet opens. A message counts as sent once the chat opens, because the app can't tell whether it was delivered.
 
 ## Turning features off
 

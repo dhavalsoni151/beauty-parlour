@@ -173,6 +173,7 @@ class _PendingCard extends StatelessWidget {
         title: tr('Remind {customer}', {'customer': dues.customerName}),
         message: dues.message(settings.messageTemplate(MessageTemplate.paymentDue),
             parlourName: settings.parlourName),
+        phone: visit.customerPhone,
       );
     }, failure: tr('The message could not be shared. Please try again.'));
     if (!shared || !context.mounted) return;

@@ -28,6 +28,9 @@ class VoucherScreen extends StatefulWidget {
 class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
   final _dao = PrepaidDao();
   late Prepaid _voucher;
+
+  /// The phone number of the customer who bought it, if they have one.
+  String? _phone;
   List<PrepaidLine> _history = const [];
 
   String get _left => AppFormatters.formatCurrency(_voucher.balance);
@@ -42,6 +45,8 @@ class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
   Future<void> _load() async {
     _voucher = await _dao.get(widget.id);
     _history = await _dao.getHistory(widget.id);
+    final buyer = _voucher.customerId;
+    _phone = buyer == null ? null : (await CustomerDao().get(buyer))?.phone;
   }
 
   Future<void> _change(Future<void> Function() save, String done) =>
@@ -50,6 +55,7 @@ class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
   Future<void> _share() => WhatsAppShare.previewAndSend(
         context,
         title: tr('Share Voucher'),
+        phone: _phone,
         message: tr('A gift voucher worth {left} for {brand}.\n\n'
             'Code: {codeLabel}\n'
             'It can be used until {lastDay}. Show the code when you pay.', {'left': _left, 'brand': context.read<SettingsProvider>().brand.name, 'codeLabel': _voucher.codeLabel, 'lastDay': _lastDay}),

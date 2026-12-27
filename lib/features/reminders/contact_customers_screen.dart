@@ -141,6 +141,7 @@ class _MonthlyAnniversaryRemindersCardState
       context,
       title: tr('Message for {customer}', {'customer': c.customer.name}),
       message: message,
+      phone: c.customer.phone,
       subject: tr('Reminder'),
     );
   }
