@@ -334,7 +334,7 @@ class BackupService {
         targetByLegacyCat[id] = _CategoryTarget(categoryId: id);
         report.categories++;
         if (res.flaggedUnmapped) {
-          report.addFlag('Category "$name" kept as category (unmapped)');
+          report.addFlag(tr('Category "{name}" was kept as it is.', {'name': name}));
         }
       }
 
@@ -368,7 +368,7 @@ class BackupService {
         report.serviceTypes++;
         targetByLegacyCat[legacyId] =
             _CategoryTarget(categoryId: parentId, serviceTypeId: serviceTypeId);
-        report.addFlag(res.reason);
+        report.addFlag(tr('"{name}" is now a service type in {category}.', {'name': res.serviceTypeName, 'category': res.parentCategoryName}));
       }
 
       // Services: re-point onto the resolved category (+ service type).
@@ -478,10 +478,6 @@ class BackupService {
     report.migratedExpensesTotal = Sqlite.firstDouble(
         await db2.rawQuery('SELECT COALESCE(SUM(amount),0) FROM expenses'));
 
-    if (!report.financialMatches) {
-      report.addFlag('Financial totals did not reconcile after migration — '
-          'please review before deleting your backup.');
-    }
     return report;
   }
 

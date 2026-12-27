@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
+import '../l10n/l10n.dart';
 import '../models/brand.dart';
 import 'broken_links.dart';
 import 'migration_mapping.dart';
@@ -1348,7 +1349,8 @@ class AppDatabase {
 
       if (!resolution.isServiceType) {
         if (resolution.flaggedUnmapped) {
-          report.addFlag('Category "$legacyName" kept as category (unmapped)');
+          report.addFlag(
+              tr('Category "{name}" was kept as it is.', {'name': legacyName}));
         }
         continue;
       }
@@ -1396,7 +1398,8 @@ class AppDatabase {
         where: 'id = ?',
         whereArgs: [legacyId],
       );
-      report.addFlag(resolution.reason);
+      report.addFlag(
+          tr('"{name}" is now a service type in {category}.', {'name': legacyName, 'category': resolution.parentCategoryName}));
     }
 
     // Fill in report counts / totals from the (now migrated) data.

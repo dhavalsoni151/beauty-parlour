@@ -1705,5 +1705,9 @@
   "Combination": "મિશ્ર",
   "Sensitive": "સંવેદનશીલ",
   "No visit yet": "હજી કોઈ વિઝિટ નથી",
-  "Google review request": "Google રિવ્યૂનો મેસેજ"
+  "Google review request": "Google રિવ્યૂનો મેસેજ",
+  "The totals are not the same as before. Check your reports, and keep the old backup.": "કુલ રકમ પહેલાં જેવી નથી. તમારા રિપોર્ટ જુઓ, અને જૂનું બૅકઅપ સાચવી રાખો.",
+  "{total} before": "{total} (પહેલાં)",
+  "Category \"{name}\" was kept as it is.": "કેટેગરી \"{name}\" એમ જ રાખી છે.",
+  "\"{name}\" is now a service type in {category}.": "\"{name}\" હવે {category} માં એક સર્વિસ પ્રકાર છે."
 }
