@@ -50,11 +50,45 @@ class NotificationService {
       final android = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       await android?.createNotificationChannel(_appointmentChannel);
-      await android?.requestNotificationsPermission();
-      await android?.requestExactAlarmsPermission();
       _initialized = true;
     } catch (e) {
       debugPrint('NotificationService.initialize failed: $e');
+    }
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  /// Asks to show notifications, unless that was answered before. Call it when
+  /// a reminder is first wanted, so the question makes sense.
+  Future<void> askToNotify() async {
+    if (demoMode.value) return;
+    try {
+      await initialize();
+      await _android?.requestNotificationsPermission();
+    } catch (e) {
+      debugPrint('Asking to show notifications failed: $e');
+    }
+  }
+
+  /// Whether reminders come on time. Otherwise Android may delay them.
+  Future<bool> canRemindOnTime() async {
+    if (demoMode.value) return true;
+    try {
+      await initialize();
+      return await _android?.canScheduleExactNotifications() ?? true;
+    } catch (e) {
+      debugPrint('Checking the alarm permission failed: $e');
+      return true;
+    }
+  }
+
+  /// Opens the phone's own page for that, and waits for the user to return.
+  Future<void> askToRemindOnTime() async {
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('Opening the alarm permission failed: $e');
     }
   }
 

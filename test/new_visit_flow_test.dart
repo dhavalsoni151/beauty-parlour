@@ -1,9 +1,11 @@
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
+import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/features/settings/settings_screen.dart';
 import 'package:beauty_parlour/features/visits/new_visit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'support/new_visit.dart';
 import 'support/test_database.dart';
@@ -45,6 +47,24 @@ void main() {
     expect([for (final s in visit.services) (s.serviceNameSnapshot, s.categoryNameSnapshot, s.price)],
         [('Cut', 'Hair', 200.0), ('Colour', 'Hair', 900.0)]);
     expect([for (final p in visit.payments) (p.amount, p.paymentMethod)], [(400, PaymentMethod.upi)]);
+  });
+
+  testWidgets('with UPI the amount stays above the code, and the button at the edge', (tester) async {
+    await openNewVisit(tester);
+    await tester.runAsync(() => tester
+        .element(find.byType(NewVisitScreen))
+        .read<SettingsProvider>()
+        .updateSetting('upi_id', 'glow@example'));
+    await tester.tap(find.text('Asha'));
+    await tester.pumpAndSettle();
+    await chooseService(tester, 'Cut');
+    await continueToPayment(tester);
+    await tester.tap(find.text('UPI'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.widgetWithText(TextField, 'Amount Received')).dy,
+        lessThan(tester.getTopLeft(find.text('Scan to Pay')).dy));
+    final screen = tester.getSize(find.byType(NewVisitScreen)).width;
+    expect(tester.getTopRight(find.widgetWithText(ElevatedButton, 'Save Bill')).dx, screen - 16);
   });
 
   testWidgets('a bill paid part in cash and part by UPI', (tester) async {

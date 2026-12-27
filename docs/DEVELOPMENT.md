@@ -117,6 +117,13 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 
 For tests that need a database, call `useTestDatabase()` from `test/support/test_database.dart` at the top of `main()`. Each test then gets its own empty database. `test/support/bills.dart` adds a sample bill. `test/support/new_visit.dart` adds sample services and opens a screen with every provider. `test/support/version1_schema.dart` has the first version's tables, for testing upgrades.
 
+## Before a release
+
+Try the release build on a phone, not only a debug build. Release builds leave out code they think is unused, which tests and debug builds don't show. `android/app/proguard-rules.pro` lists what must stay.
+
+- Book an appointment with a reminder a minute or two away, leave the app, and check that the reminder appears.
+- Share a bill as a PDF.
+
 ## Release signing
 
 Android only installs an update that is signed with the same key as the installed app. The build uses the permanent key when `android/key.properties` exists. Otherwise it uses the computer's debug key, which is only for testing.

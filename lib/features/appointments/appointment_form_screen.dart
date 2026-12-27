@@ -12,6 +12,7 @@ import '../../core/providers/category_provider.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/package_provider.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../packages/package_picker_sheet.dart';
@@ -347,6 +348,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         final others = await provider.getOverlapping(toSave);
         if (!mounted || (others.isNotEmpty && !await _confirmOverlap(others))) return;
       }
+      if (_reminderMinutesBefore != null && appointment.status == AppointmentStatus.pending) {
+        await _allowReminders();
+        if (!mounted) return;
+      }
       if (_existingAppointment == null) {
         await provider.addAppointments(toSave, services: serviceRows);
       } else {
@@ -365,6 +370,30 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  /// Asks for what reminders need, the first time one is set. The appointment
+  /// is saved whatever the answers are.
+  Future<void> _allowReminders() async {
+    final notifications = NotificationService.instance;
+    final settings = context.read<SettingsProvider>();
+    await notifications.askToNotify();
+    if (settings.wasAskedForAlarms || await notifications.canRemindOnTime() || !mounted) return;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Get Reminders on Time?'),
+        content: const Text('Android may show reminders late unless you allow alarms for this '
+            'app. Turn on the switch on the next page, then come back.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Not Now')),
+          ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true), child: const Text('Open Settings')),
+        ],
+      ),
+    );
+    await settings.setAskedForAlarms();
+    if (open ?? false) await notifications.askToRemindOnTime();
   }
 
   /// [appointment] with the others to save alongside it: its repeats when new,

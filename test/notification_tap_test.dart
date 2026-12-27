@@ -49,7 +49,7 @@ void main() {
                 },
               'initialize' => true,
               // Fails, so the service has to set itself up again next time.
-              'requestNotificationsPermission' => throw PlatformException(code: 'denied'),
+              'createNotificationChannel' => throw PlatformException(code: 'denied'),
               _ => null,
             });
 
@@ -62,6 +62,19 @@ void main() {
       service.tappedAppointment.value = null;
       await service.initialize();
       expect(service.tappedAppointment.value, isNull);
+    });
+
+    test('asks for nothing until a reminder is wanted', () async {
+      final asked = <String>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method.startsWith('request')) asked.add(call.method);
+        return call.method == 'initialize' ? true : null;
+      });
+      final service = NotificationService.forTest();
+      await service.initialize();
+      expect(asked, isEmpty);
+      await service.askToNotify();
+      expect(asked, ['requestNotificationsPermission']);
     });
 
     test('reports nothing after a normal start', () async {

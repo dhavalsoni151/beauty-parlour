@@ -307,7 +307,10 @@ class BeautyParlourApp extends StatelessWidget {
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
-          _AppLockGate(child: DemoFrame(onLeave: () => showDemo(_router, false), child: child ?? const SizedBox.shrink())),
+          AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.systemBars,
+        child: _AppLockGate(child: DemoFrame(onLeave: () => showDemo(_router, false), child: child ?? const SizedBox.shrink())),
+      ),
     );
   }
 }

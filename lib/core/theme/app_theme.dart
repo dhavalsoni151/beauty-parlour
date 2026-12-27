@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// The app's colours. See docs/DESIGN.md.
 ///
@@ -108,6 +109,15 @@ class AppSpace {
 }
 
 class AppTheme {
+  /// Android's own bars, light like the app.
+  static const systemBars = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: AppColors.surface,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
+
   /// The theme for a parlour's [brand] colour.
   static ThemeData light(Color brand) {
     final BrandPalette(color: primary, :tint) = BrandPalette.of(brand);
@@ -147,6 +157,7 @@ class AppTheme {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
+        systemOverlayStyle: systemBars,
         centerTitle: false,
         titleTextStyle: AppText.title,
         iconTheme: IconThemeData(color: AppColors.textPrimary),

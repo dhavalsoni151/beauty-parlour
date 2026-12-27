@@ -204,5 +204,14 @@ void main() {
     await AppointmentProvider(notifications: notifications).rescheduleAllReminders();
 
     expect(notifications.log, ['cancelAll', 'schedule $upcoming']);
+
+    // At every start only those still to come are set again, so a reminder
+    // that is showing stays.
+    notifications.log.clear();
+    await AppointmentProvider(notifications: notifications)
+        .restoreReminders(now: DateTime(now.year, now.month, now.day + 2, 9, 45));
+    expect(notifications.log, isEmpty);
+    await AppointmentProvider(notifications: notifications).restoreReminders();
+    expect(notifications.log, ['schedule $upcoming']);
   });
 }

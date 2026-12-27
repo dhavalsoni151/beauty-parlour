@@ -235,4 +235,4 @@ To turn it on, tap **More**, then **Settings**, and switch on **PIN Lock**. Choo
 
 - **"Could Not Load"**: tap **Retry**. Your data has not been changed.
 - **"Could not be saved"**: what you typed is still there. Try again. If it keeps failing, check that the phone has free storage.
-- **Appointment reminders don't appear**: open the phone's settings and allow notifications for the app.
+- **Appointment reminders don't appear**: open the phone's settings and allow notifications for the app. If they come late, also allow **Alarms & reminders** for it.
