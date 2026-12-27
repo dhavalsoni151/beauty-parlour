@@ -30,6 +30,9 @@ class BillLine {
   /// What its products cost when the saved bill was made.
   final double? _productCost;
 
+  /// The GST rate of a line on a saved invoice.
+  final double? _gstRate;
+
   /// The commission a saved bill agreed with that person.
   double? _commission;
   set staffId(int? id) {
@@ -44,7 +47,8 @@ class BillLine {
     this.quantity = 1,
     this.packageId,
     this.normalPrice,
-  }) : _productCost = null;
+  }) : _productCost = null,
+       _gstRate = null;
 
   BillLine._saved(VisitService s, {required this._price})
     : service = Service(
@@ -61,6 +65,7 @@ class BillLine {
       _staffId = s.staffId,
       _commission = s.commission,
       _productCost = s.productCost,
+      _gstRate = s.gstRate,
       packageId = s.isPackageItem ? s.packageId : null,
       normalPrice = s.isPackageItem ? (s.normalPriceSnapshot ?? s.price) : null;
 
@@ -70,6 +75,7 @@ class BillLine {
       quantity = json['quantity'] as int,
       _staffId = json['staff_id'] as int?,
       _productCost = null,
+      _gstRate = null,
       packageId = json['package_id'] as int?,
       normalPrice = (json['normal_price'] as num?)?.toDouble();
 
@@ -111,6 +117,7 @@ class BillLine {
     staffId: staffId,
     commission: _commission,
     productCost: _productCost,
+    gstRate: _gstRate,
   );
 }
 
@@ -124,6 +131,7 @@ class BillProduct {
 
   /// How many the saved bill has, which are already out of the stock.
   final int taken;
+  final double? _gstRate;
 
   BillProduct(Product product)
     : id = product.id!,
@@ -131,6 +139,7 @@ class BillProduct {
       price = product.price,
       cost = product.cost,
       quantity = 1,
+      _gstRate = null,
       taken = 0;
 
   BillProduct._saved(VisitProduct p)
@@ -139,6 +148,7 @@ class BillProduct {
       price = p.price,
       cost = p.cost,
       quantity = p.quantity,
+      _gstRate = p.gstRate,
       taken = p.quantity;
 
   BillProduct.fromJson(Map<String, dynamic> json)
@@ -147,12 +157,20 @@ class BillProduct {
       price = (json['price'] as num).toDouble(),
       cost = (json['cost'] as num).toDouble(),
       quantity = json['quantity'] as int,
+      _gstRate = null,
       taken = 0;
 
   double get total => price * quantity;
 
   VisitProduct toVisitProduct() =>
-      VisitProduct(productId: id, name: name, price: price, cost: cost, quantity: quantity);
+      VisitProduct(
+        productId: id,
+        name: name,
+        price: price,
+        cost: cost,
+        quantity: quantity,
+        gstRate: _gstRate,
+      );
 }
 
 /// Money received for a new bill in one way.

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
 import '../../core/models/product.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/providers/settings_provider.dart';
+import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
@@ -27,6 +30,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
   final _stock = TextEditingController();
   final _low = TextEditingController(text: '2');
   final _size = TextEditingController();
+  final _gst = TextEditingController();
   var _unit = ProductUnit.ml;
   Product? _old;
   bool _isActive = true;
@@ -40,7 +44,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
 
   @override
   void dispose() {
-    for (final c in [_name, _cost, _price, _stock, _low, _size]) {
+    for (final c in [_name, _cost, _price, _stock, _low, _size, _gst]) {
       c.dispose();
     }
     super.dispose();
@@ -58,6 +62,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
     _isActive = old.isActive;
     if (old.packSize != null) _size.text = plainNumber(old.packSize!);
     _unit = old.unit;
+    if (old.gstRate != null) _gst.text = plainNumber(old.gstRate!);
   }
 
   double? get _packSize => switch (double.tryParse(_size.text)) {
@@ -81,6 +86,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
           isActive: _isActive,
           packSize: _packSize,
           unit: _unit,
+          gstRate: double.tryParse(_gst.text),
           createdDate: _old?.createdDate ?? DateTime.now().toIso8601String(),
         ),
         openingStock: int.tryParse(_stock.text) ?? 0,
@@ -128,6 +134,19 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
                   helper: 'Leave it empty if you only use it in the parlour',
                   isMoney: true,
                 ),
+                if (context.watch<SettingsProvider>().gst case final gst when gst.isOn) ...[
+                  const SizedBox(height: AppSpace.m),
+                  TextFormField(
+                    controller: _gst,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [percentInputFormatter],
+                    decoration: InputDecoration(
+                      labelText: 'GST in the Price',
+                      suffixText: '%',
+                      helperText: 'Leave it empty for your usual ${plainNumber(gst.productRate)}%',
+                    ),
+                  ),
+                ],
                 if (_old == null) ...[
                   const SizedBox(height: AppSpace.m),
                   WholeNumberField(

@@ -2,12 +2,14 @@ import 'package:sqflite/sqflite.dart';
 
 import '../app_database.dart';
 import '../../models/appointment_models.dart';
+import '../../models/gst.dart';
 import '../../models/visit_models.dart';
 import '../../utils/formatters.dart';
 import 'bill_state.dart';
 import 'settings_dao.dart';
 import 'coupon_dao.dart';
 import 'db_exceptions.dart';
+import 'gst_dao.dart';
 import 'prepaid_dao.dart';
 import 'product_dao.dart';
 import 'reward_dao.dart';
@@ -37,10 +39,14 @@ class VisitDao {
     return db.transaction((txn) async {
       await CouponDao.verify(txn, visit, sessions: await PrepaidDao.sessionsIn(txn, payments));
       final createdAt = DateTime.now().toIso8601String();
-      final visitId = await txn.insert(
-          'visits', {...visit.toMap(), ...await RewardDao.settle(txn, visit)});
-      await _insertServices(txn, visitId, services);
-      await ProductDao.saveOnBill(txn, visitId, visit.products);
+      final gst = await GstDao.forNew(txn, visit);
+      final visitId = await txn.insert('visits', {
+        ...visit.toMap(),
+        ...await RewardDao.settle(txn, visit),
+        ...?gst?.columns,
+      });
+      await _insertServices(txn, visitId, services, gst?.settings);
+      await ProductDao.saveOnBill(txn, visitId, visit.products, gst?.settings);
       for (final p in payments) {
         final map = p.toMap()
           ..['visit_id'] = visitId
@@ -83,7 +89,7 @@ class VisitDao {
   }
 
   static Future<void> _insertServices(
-      DatabaseExecutor db, int visitId, List<VisitService> services) async {
+      DatabaseExecutor db, int visitId, List<VisitService> services, GstSettings? gst) async {
     final now = DateTime.now().toIso8601String();
     for (final s in services) {
       await db.insert('visit_services', {
@@ -94,6 +100,7 @@ class VisitDao {
           'commission': await StaffDao.commissionOf(db, id),
         if (s.productCost == null)
           'product_cost': await ProductDao.costOfService(db, s.serviceId),
+        'gst_rate': gst == null ? null : s.gstRate ?? gst.serviceRate,
       });
     }
   }
@@ -190,8 +197,9 @@ class VisitDao {
         whereArgs: [visit.id],
       );
       await txn.delete('visit_services', where: 'visit_id = ?', whereArgs: [visit.id]);
-      await _insertServices(txn, visit.id!, services);
-      await ProductDao.saveOnBill(txn, visit.id!, visit.products);
+      final gst = await GstDao.forSaved(txn, visit.id!);
+      await _insertServices(txn, visit.id!, services, gst);
+      await ProductDao.saveOnBill(txn, visit.id!, visit.products, gst);
       await PrepaidDao.verifySessionLines(txn, visit.id!);
     });
   }

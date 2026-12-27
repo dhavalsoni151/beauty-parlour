@@ -54,6 +54,7 @@ import 'features/reminders/contact_customers_screen.dart';
 import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
 import 'features/settings/branding_screen.dart';
+import 'features/settings/gst_screen.dart';
 import 'features/settings/design_preview_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/parlour_details_screen.dart';
@@ -347,6 +348,11 @@ final GoRouter _router = GoRouter(
       path: '/parlour-details',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PageWidth(ParlourDetailsScreen()),
+    ),
+    GoRoute(
+      path: '/gst',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const PageWidth(GstScreen()),
     ),
     GoRoute(
       path: '/branding',

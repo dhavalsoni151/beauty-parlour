@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../models/gst.dart';
 import '../../models/product.dart';
 import '../../models/visit_models.dart';
 import '../app_database.dart';
@@ -146,12 +147,22 @@ class ProductDao {
   /// More can be sold than the app thinks there is, because the pack is on the
   /// counter and the count may be wrong.
   static Future<void> saveOnBill(
-      DatabaseExecutor db, int visitId, List<VisitProduct> products) async {
+      DatabaseExecutor db, int visitId, List<VisitProduct> products, GstSettings? gst) async {
     await db.delete('visit_products', where: 'visit_id = ?', whereArgs: [visitId]);
     for (final p in products) {
-      await db.insert('visit_products', {'visit_id': visitId, ...p.toMap()});
+      await db.insert('visit_products', {
+        'visit_id': visitId,
+        ...p.toMap(),
+        'gst_rate': gst == null ? null : p.gstRate ?? await _gstRate(db, p.productId, gst),
+      });
     }
     await matchStock(db, visitId);
+  }
+
+  static Future<double> _gstRate(DatabaseExecutor db, int productId, GstSettings gst) async {
+    final rows = await db.query('products',
+        columns: ['gst_rate'], where: 'id = ?', whereArgs: [productId]);
+    return (rows.firstOrNull?['gst_rate'] as num?)?.toDouble() ?? gst.productRate;
   }
 
   /// Takes out what the bill sells now, less what was already taken out for it.

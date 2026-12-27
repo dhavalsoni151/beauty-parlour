@@ -54,6 +54,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: AppSpace.s),
               const PaymentSettings(),
               const SizedBox(height: AppSpace.s),
+              ..._group('Tax', [
+                _row(
+                    Icons.receipt_long_rounded,
+                    'GST Invoices',
+                    settings.gst.isOn ? settings.gst.number : 'Off',
+                    () => context.push('/gst')),
+              ]),
               ..._group('Loyalty', [
                 _switch(
                     'Loyalty Reward',

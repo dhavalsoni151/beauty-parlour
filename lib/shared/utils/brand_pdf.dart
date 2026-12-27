@@ -39,6 +39,7 @@ class BrandPdf {
   Future<Uint8List> build({
     required String title,
     required String documentTitle,
+    String? gstNumber,
     required List<pw.Widget> content,
   }) {
     final document = pw.Document(title: documentTitle, author: brand.name)
@@ -58,13 +59,13 @@ class BrandPdf {
                     style: small,
                   ),
                 ),
-          build: (_) => [_header(title), pw.Divider(color: colour, height: 20), ...content],
+          build: (_) => [_header(title, gstNumber), pw.Divider(color: colour, height: 20), ...content],
         ),
       );
     return document.save();
   }
 
-  pw.Widget _header(String title) => pw.Row(
+  pw.Widget _header(String title, String? gstNumber) => pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       if (_logo != null) ...[
@@ -81,6 +82,7 @@ class BrandPdf {
             ),
             if (brand.address.isNotEmpty) pw.Text(brand.address, style: small),
             if (brand.phone.isNotEmpty) pw.Text('Phone: ${brand.phone}', style: small),
+            if (gstNumber != null) pw.Text('GSTIN: $gstNumber', style: small),
             // The address and phone are always shown, the others when chosen.
             for (final detail in const [ContactDetail.instagram, ContactDetail.website])
               if (brand.footer.contains(detail) && brand.contact(detail).isNotEmpty)

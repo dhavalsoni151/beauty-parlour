@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 28;
+  static const int schemaVersion = 29;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -89,7 +89,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV28(db);
+    await _createTablesV29(db);
     await _createIndexesV7(db);
   }
 
@@ -113,6 +113,28 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV29(DatabaseExecutor db) async {
+    await _createTablesV28(db);
+    await _addGst(db);
+  }
+
+  /// Invoice numbers and GST rates. Null on bills that aren't GST invoices.
+  Future<void> _addGst(DatabaseExecutor db) async {
+    for (final column in [
+      'gst_number TEXT',
+      'invoice_number TEXT',
+      'invoice_year INTEGER',
+      'invoice_sequence INTEGER',
+    ]) {
+      await _addColumn(db, 'visits', column);
+    }
+    for (final table in ['products', 'visit_services', 'visit_products']) {
+      await _addColumn(db, table, 'gst_rate REAL');
+    }
+    await _createIndex(db,
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_visits_invoice ON visits(invoice_year, invoice_sequence)');
+  }
 
   Future<void> _createTablesV28(DatabaseExecutor db) async {
     await _createTablesV27(db);
@@ -999,6 +1021,9 @@ class AppDatabase {
     }
     if (oldVersion < 28) {
       await _addRewards(db);
+    }
+    if (oldVersion < 29) {
+      await _addGst(db);
     }
   }
 

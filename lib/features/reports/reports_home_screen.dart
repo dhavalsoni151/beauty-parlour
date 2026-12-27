@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/database/database.dart';
 import '../../core/models/app_feature.dart';
+import '../../core/models/gst.dart';
 import '../../core/models/package_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -67,6 +68,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
   List<Map<String, dynamic>> _productSales = [];
   List<Map<String, dynamic>> _staffSales = [];
   List<Map<String, dynamic>> _packageUsage = [];
+  List<GstInvoice> _invoices = [];
   Map<String, dynamic> _packageDiscountSummary = {};
   Map<String, List<Package>> _packageExpiry = {};
 
@@ -111,6 +113,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       before.start.toIso8601String(),
       before.endExclusive.toIso8601String(),
     );
+    _invoices = await GstDao().getInvoices(_startDate, _endDate);
     _salesTrend = await _reportDao.getDailySalesTrend(_startDate, _endDate);
     _topServices = await _reportDao.getTopServices(
       _startDate,
@@ -234,6 +237,7 @@ class _ReportsHomeScreenState extends State<ReportsHomeScreen>
       previous: _previous,
       previousDates: _currentRange.previous.datesLabel,
       paymentBreakdown: _paymentBreakdown,
+      invoices: _invoices,
       salesTrend: _salesTrend,
       range: _currentRange,
       isThisMonth: _currentRange.label == 'This Month',

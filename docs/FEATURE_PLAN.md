@@ -181,11 +181,11 @@ More ways to take money, with accurate records of what is owed.
   * [x] ✅ DONE 7.6.2: Create a PDF receipt
     * *Prompt:* "Propose a design, then build it with parlour details, bill lines, discount, payments and balance. Get approval before adding a package. Update 7.6.2 status."
 
-* **Task 7.7: GST invoices** *(Depends on: 7.6, Q13)* — ⬜ TODO
+* **Task 7.7: GST invoices** *(Depends on: 7.6, Q13)* — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 7.7 (subtasks 7.7.1–7.7.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 7.7.1: Confirm the invoice rules
+  * [ ] 🔄 IN PROGRESS 7.7.1: Confirm the invoice rules — listed in [GST.md](GST.md), waiting for the accountant. GST is off until then
     * *Prompt:* "List the required fields, rates and numbering, and have the owner's accountant confirm them before coding. Update 7.7.1 status."
-  * [ ] ⬜ TODO 7.7.2: Add GST to bills and receipts
+  * [x] ✅ DONE 7.7.2: Add GST to bills and receipts
     * *Prompt:* "Add GST settings, tax lines and invoice numbers without changing old bills. Add tests. Update 7.7.2 status."
 
 ---

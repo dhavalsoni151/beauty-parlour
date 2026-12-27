@@ -14,6 +14,7 @@ export 'daos/appointment_dao.dart';
 export 'daos/booking_dao.dart';
 export 'daos/waiting_list_dao.dart';
 export 'daos/coupon_dao.dart';
+export 'daos/gst_dao.dart';
 export 'daos/reward_dao.dart';
 export 'daos/visit_dao.dart';
 export 'daos/payment_dao.dart';
