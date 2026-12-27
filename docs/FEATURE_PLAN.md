@@ -83,6 +83,7 @@ Size is relative effort: S = small, M = medium, L = large.
 | 15.1 | Open the customer's WhatsApp chat | High | S | 8.3 |
 | 15.2 | Earlier home page, with the last 5 visits | High | M | 14.3 |
 | 15.3 | Customer groups | High | M | — |
+| 15.4 | Choose WhatsApp or WhatsApp Business | High | S | 15.1 |
 
 ---
 
@@ -642,7 +643,7 @@ Make every screen look consistent, read easily and need fewer taps.
 ## Phase 15: Client Feedback — ✅ DONE
 What the parlour asked for after trying the app, on 2026-12-28.
 
-**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 15 task by task (15.1 → 15.3) on branches per README Section 9. Run verification commands, and update statuses in both files."
+**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 15 task by task (15.1 → 15.4) on branches per README Section 9. Run verification commands, and update statuses in both files."
 
 * **Task 15.1: Open the customer's WhatsApp chat** *(Depends on: 8.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 15.1 (subtasks 15.1.1–15.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
@@ -665,6 +666,11 @@ What the parlour asked for after trying the app, on 2026-12-28.
     * *Prompt:* "Let the parlour make its own groups, such as VIP or Bridal, and put a customer in any number of them. Deleting a group keeps its customers. Include a migration, backup support and tests. Update 15.3.1 status."
   * [x] ✅ DONE 15.3.2: Show one group
     * *Prompt:* "Filter the customer list by group. Update 15.3.2 status."
+
+* **Task 15.4: Choose WhatsApp or WhatsApp Business** *(Depends on: 15.1)* — ✅ DONE
+  **Task Prompt:** "Complete Task 15.4 (subtask 15.4.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [x] ✅ DONE 15.4.1: Add the setting
+    * *Prompt:* "Let the parlour choose in Settings which WhatsApp opens for bills, messages and the profile. Use the other one when the chosen one isn't installed. Update 15.4.1 status."
 
 ---
 

@@ -33,10 +33,12 @@ class MainActivity : FlutterFragmentActivity() {
                     "dial" -> result.success(
                         open(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", call.arguments as String, null)))
                     )
-                    "openWhatsApp" -> result.success(openWhatsApp(call.arguments as String))
+                    "openWhatsApp" -> result.success(
+                        openWhatsApp(call.argument("phone")!!, call.argument("business")!!)
+                    )
                     "sendOnWhatsApp" -> result.success(
                         sendOnWhatsApp(
-                            call.argument("phone")!!, call.argument("text"),
+                            call.argument("phone")!!, call.argument("business")!!, call.argument("text"),
                             call.argument("pdf"), call.argument("pdfName")
                         )
                     )
@@ -59,27 +61,31 @@ class MainActivity : FlutterFragmentActivity() {
         false
     }
 
-    /// Opens it in WhatsApp, or else in WhatsApp Business.
-    private fun inWhatsApp(intent: () -> Intent): Boolean =
-        listOf("com.whatsapp", "com.whatsapp.w4b").any { app -> open(intent().setPackage(app)) }
+    /// Opens it in the chosen WhatsApp, or else in the other one.
+    private fun inWhatsApp(business: Boolean, intent: () -> Intent): Boolean {
+        val apps = listOf("com.whatsapp", "com.whatsapp.w4b")
+        return (if (business) apps.reversed() else apps).any { app -> open(intent().setPackage(app)) }
+    }
 
-    private fun openWhatsApp(phone: String): Boolean =
-        inWhatsApp { Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")) }
+    private fun openWhatsApp(phone: String, business: Boolean): Boolean =
+        inWhatsApp(business) { Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")) }
 
     /// Opens the chat with the text typed in, or the PDF attached. Links can't
     /// carry a file, so a PDF goes through sharing, with the chat named in
     /// "jid". WhatsApp asks who it is for if it doesn't know the number.
-    private fun sendOnWhatsApp(phone: String, text: String?, pdf: ByteArray?, pdfName: String?): Boolean {
+    private fun sendOnWhatsApp(
+        phone: String, business: Boolean, text: String?, pdf: ByteArray?, pdfName: String?
+    ): Boolean {
         if (pdf == null) {
             val link = Uri.parse("https://wa.me/$phone").buildUpon()
                 .appendQueryParameter("text", text).build()
-            return inWhatsApp { Intent(Intent.ACTION_VIEW, link) }
+            return inWhatsApp(business) { Intent(Intent.ACTION_VIEW, link) }
         }
         // share_plus shares files from this folder, and empties it itself.
         val file = File(File(cacheDir, "share_plus").apply { mkdirs() }, pdfName ?: "Bill.pdf")
         file.writeBytes(pdf)
         val uri = FileProvider.getUriForFile(this, "$packageName.flutter.share_provider", file)
-        return inWhatsApp {
+        return inWhatsApp(business) {
             Intent(Intent.ACTION_SEND).setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .putExtra("jid", "$phone@s.whatsapp.net")

@@ -49,6 +49,8 @@ You can then share the bill, open it, or start the next one. If the customer pai
 
 To share a bill later, open it and tap the share icon. Choose a message or a PDF. If the customer's mobile number is saved, their WhatsApp chat opens with it ready; just press send. Otherwise, choose who gets it.
 
+If you talk to customers in WhatsApp Business, open **Settings**, tap **WhatsApp to Use** and choose **WhatsApp Business**.
+
 ## Find anything
 
 Tap the search box at the top of the home screen. Type a name, a phone number, a bill number or a service, then tap a result to open it. The last 5 visits are on the home screen; tap one to open its bill.

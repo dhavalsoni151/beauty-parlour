@@ -4,10 +4,13 @@ import 'package:beauty_parlour/core/services/phone_service.dart';
 import 'package:beauty_parlour/features/customers/customer_form_screen.dart';
 import 'package:beauty_parlour/features/customers/customer_profile_screen.dart';
 import 'package:beauty_parlour/features/payments/pending_payments_screen.dart';
+import 'package:beauty_parlour/core/providers/settings_provider.dart';
+import 'package:beauty_parlour/features/settings/settings_screen.dart';
 import 'package:beauty_parlour/features/visits/visit_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'support/bills.dart';
 import 'support/new_visit.dart';
@@ -85,6 +88,7 @@ void main() {
       await tester.tap(find.text('Share on WhatsApp'));
       await settleApp(tester);
       expect(chats.single['phone'], '919876543210');
+      expect(chats.single['business'], isFalse);
       expect(chats.single['text'], contains('Still to pay: ₹600'));
 
       await shareBill(tester, 'Send as a PDF');
@@ -92,6 +96,29 @@ void main() {
       expect(chats.last['pdfName'], 'Bill-$id.pdf');
       expect((chats.last['pdf'] as Uint8List).length, greaterThan(1000));
       expect(shared, isEmpty);
+    });
+
+    testWidgets('WhatsApp Business is used once it is chosen, for messages and PDFs',
+        (tester) async {
+      await openScreen(tester, const SettingsScreen());
+      final row = find.text('WhatsApp to Use');
+      await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('WhatsApp Business'));
+      await settleApp(tester);
+      expect(find.text('WhatsApp Business'), findsOneWidget);
+      expect(await tester.runAsync(() => SettingsDao().getSetting('whatsapp_app')), 'business');
+
+      await openBill(tester, '98765 43210');
+      final settings = tester.element(find.byType(VisitDetailScreen)).read<SettingsProvider>();
+      await tester.runAsync(settings.loadSettings);
+      await settleApp(tester);
+      await shareBill(tester, 'Send as a Message');
+      await tester.tap(find.text('Share on WhatsApp'));
+      await settleApp(tester);
+      await shareBill(tester, 'Send as a PDF');
+      expect(chats.map((c) => c['business']), [true, true]);
     });
 
     testWidgets('a reminder for a bill opens their chat', (tester) async {
@@ -148,7 +175,9 @@ void main() {
       await tester.tap(find.text('Call'));
       await tester.tap(find.text('WhatsApp'));
       await tester.pumpAndSettle();
-      expect(calls, [('dial', '98765 43210'), ('openWhatsApp', '919876543210')]);
+      expect(calls.first, ('dial', '98765 43210'));
+      expect(calls.last.$1, 'openWhatsApp');
+      expect(calls.last.$2, {'phone': '919876543210', 'business': false});
       expect(find.byType(SnackBar), findsNothing);
     });
 
