@@ -63,7 +63,6 @@ All of these are already built. The prompts are for checking and improving them,
 * Book services for a date and time, with a reminder 15, 30 or 60 minutes before.
 * See bookings as a list or on a day or week calendar, and tap a free time to book it.
 * See today's appointments on an Android home screen widget, without customers' names unless turned on.
-* Use the app in English, Hindi or Gujarati.
 * Keep a waiting list, and see who is waiting when an appointment is cancelled.
 * Repeat a booking every few weeks, and send the customer a confirmation.
 * The end time comes from how long the services take. An overlap asks before saving. Completing an appointment opens a pre-filled visit.
@@ -113,6 +112,7 @@ All of these are already built. The prompts are for checking and improving them,
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 8 (Customer Reminders) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
 
 ##### Feature 9: Settings, PIN & Backup — built
+* Use the app in English, Hindi or Gujarati.
 * Set parlour details and a payment QR image, lock the app with a 4-digit PIN, and back up or restore all data as JSON.
 * Restoring checks the file first, keeps a safety copy and can be undone. The home screen asks for a backup when the last one is over 7 days old.
 * **AI Prompt:** "Read README.md (Sections 2, 6, 7, 9, 10) and docs/FEATURES.md. Check Feature 9 (Settings, PIN & Backup) against its rules across models, state and UI. List any gaps for approval before changing code, don't break other features, run verification commands, and update statuses."
