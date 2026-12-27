@@ -8,9 +8,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.view.WindowManager
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 /// Hides customer and money details in the recent apps view. Screenshots taken
 /// while using the app still work.
@@ -32,6 +34,12 @@ class MainActivity : FlutterFragmentActivity() {
                         open(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", call.arguments as String, null)))
                     )
                     "openWhatsApp" -> result.success(openWhatsApp(call.arguments as String))
+                    "sendOnWhatsApp" -> result.success(
+                        sendOnWhatsApp(
+                            call.argument("phone")!!, call.argument("text"),
+                            call.argument("pdf"), call.argument("pdfName")
+                        )
+                    )
                     "shortcutState" -> result.success(LogoShortcut.state(this))
                     "addShortcut" -> result.success(
                         LogoShortcut.add(this, call.argument("name")!!, call.argument("icon"))
@@ -51,11 +59,33 @@ class MainActivity : FlutterFragmentActivity() {
         false
     }
 
-    /// WhatsApp, or else WhatsApp Business.
+    /// Opens it in WhatsApp, or else in WhatsApp Business.
+    private fun inWhatsApp(intent: () -> Intent): Boolean =
+        listOf("com.whatsapp", "com.whatsapp.w4b").any { app -> open(intent().setPackage(app)) }
+
     private fun openWhatsApp(phone: String): Boolean =
-        listOf("com.whatsapp", "com.whatsapp.w4b").any { app ->
-            open(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")).setPackage(app))
+        inWhatsApp { Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")) }
+
+    /// Opens the chat with the text typed in, or the PDF attached. Links can't
+    /// carry a file, so a PDF goes through sharing, with the chat named in
+    /// "jid". WhatsApp asks who it is for if it doesn't know the number.
+    private fun sendOnWhatsApp(phone: String, text: String?, pdf: ByteArray?, pdfName: String?): Boolean {
+        if (pdf == null) {
+            val link = Uri.parse("https://wa.me/$phone").buildUpon()
+                .appendQueryParameter("text", text).build()
+            return inWhatsApp { Intent(Intent.ACTION_VIEW, link) }
         }
+        // share_plus shares files from this folder, and empties it itself.
+        val file = File(File(cacheDir, "share_plus").apply { mkdirs() }, pdfName ?: "Bill.pdf")
+        file.writeBytes(pdf)
+        val uri = FileProvider.getUriForFile(this, "$packageName.flutter.share_provider", file)
+        return inWhatsApp {
+            Intent(Intent.ACTION_SEND).setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .putExtra("jid", "$phone@s.whatsapp.net")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
 
     @Suppress("DEPRECATION") // Simpler than the newer way for one picker.
     private fun pickContact(result: MethodChannel.Result) {

@@ -58,6 +58,7 @@ Future<void> sendConfirmation(BuildContext context, List<Appointment> appointmen
       cancelLabel: tr('Not Now'),
       message: confirmationMessage(settings.messageTemplate(MessageTemplate.appointment),
           appointments, settings.parlourName),
+      phone: appointments.first.customerPhone,
     );
   } catch (e) {
     debugPrint('Sharing a confirmation failed: $e');

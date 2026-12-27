@@ -88,7 +88,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/cash_closing_test.dart` | Expected cash, closing a day and noticing later changes |
 | `test/bill_share_test.dart` | Bill messages and PDF bills |
 | `test/beauty_details_test.dart` | Beauty details, allergies when billing, and referrals |
-| `test/phone_service_test.dart` | WhatsApp numbers, calling, and choosing a contact |
+| `test/phone_service_test.dart` | WhatsApp numbers, sharing in a customer's chat, calling, and choosing a contact |
 | `test/appointment_calendar_test.dart` | End times, overlapping bookings, and the day and week views |
 | `test/repeat_booking_test.dart` | Repeat bookings, changing later ones, and confirmation messages |
 | `test/waiting_list_test.dart` | Waiting list, offering freed times, and missed appointments |

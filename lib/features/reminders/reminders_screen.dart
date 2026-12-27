@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/l10n/l10n.dart';
@@ -212,7 +211,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         if (!mounted) return;
         await trySave(
             context,
-            () => SharePlus.instance.share(ShareParams(text: message, subject: tr('Reminder'))),
+            () => WhatsAppShare.send(message, phone: c.customer.phone, subject: tr('Reminder')),
             failure: tr('The message could not be shared. Please try again.'));
       }
       if (!mounted) return;

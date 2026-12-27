@@ -19,7 +19,8 @@ Future<bool> shareAndRecord(
 }) async {
   var shared = false;
   await trySave(context, () async {
-    shared = await WhatsAppShare.previewAndSend(context, title: title, message: message);
+    shared = await WhatsAppShare.previewAndSend(context,
+        title: title, message: message, phone: customer.phone);
   }, failure: tr('The message could not be shared. Please try again.'));
   if (!shared || !context.mounted) return false;
   return trySave(

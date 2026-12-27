@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
+import '../../core/services/phone_service.dart';
 import 'bill_receipt.dart';
 import 'brand_pdf.dart';
 import 'whatsapp_share.dart';
@@ -48,11 +49,16 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
         context,
         title: tr('Share Bill'),
         message: billMessage(visit, brand.name),
+        phone: visit.customerPhone,
       );
       return;
     }
     final pdf = await inEnglish(() async => buildReceiptPdf(await BrandPdf.load(brand), visit,
         serviceCode: settings.gst.serviceCode));
+    if (await PhoneService()
+        .sendOnWhatsApp(visit.customerPhone, pdf: pdf, pdfName: 'Bill-$visitId.pdf')) {
+      return;
+    }
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(pdf, mimeType: 'application/pdf')],

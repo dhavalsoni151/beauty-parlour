@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Opens the phone's own contact picker, dialler and WhatsApp. The Android side
@@ -22,6 +23,26 @@ class PhoneService {
   /// [whatsAppNumber]. Returns false when WhatsApp isn't installed.
   Future<bool> openWhatsApp(String phone) async =>
       await _channel.invokeMethod<bool>('openWhatsApp', phone) ?? false;
+
+  /// Opens the WhatsApp chat with [phone], as typed for the customer, with
+  /// [text] or [pdf] ready to send. Returns false when that isn't possible, so
+  /// that it can be shared another way.
+  Future<bool> sendOnWhatsApp(String? phone, {String? text, Uint8List? pdf, String? pdfName}) async {
+    final number = whatsAppNumber(phone ?? '');
+    if (number == null) return false;
+    try {
+      return await _channel.invokeMethod<bool>('sendOnWhatsApp', {
+            'phone': number,
+            'text': ?text,
+            'pdf': ?pdf,
+            'pdfName': ?pdfName,
+          }) ??
+          false;
+    } catch (e) {
+      debugPrint('Opening the WhatsApp chat failed: $e');
+      return false;
+    }
+  }
 
   /// [phone] as WhatsApp needs it: digits only, with a country code. A number
   /// without one is taken as Indian. Null when it can't be a full number.

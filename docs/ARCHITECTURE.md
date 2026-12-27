@@ -44,7 +44,7 @@ If startup fails, the user sees the error and a Retry button.
 
 Tapping an appointment notification sets `NotificationService.tappedAppointment`. `_AppLockGate` opens that appointment once the splash screen is gone and the PIN has been entered.
 
-`PhoneService` opens the contact picker, dialler and WhatsApp through a method channel handled in `MainActivity.kt`.
+`PhoneService` opens the contact picker, dialler and WhatsApp through a method channel handled in `MainActivity.kt`. Anything for a customer goes through `WhatsAppShare`, or `PhoneService.sendOnWhatsApp` for a PDF, which open the customer's chat and otherwise use the share sheet. The PDF uses the shared folder and file provider of `share_plus`, so check it after updating that package.
 
 ## State
 

@@ -80,6 +80,9 @@ Size is relative effort: S = small, M = medium, L = large.
 | 14.7 | Readability & screen sizes | High | M | 12.2, 14.2 |
 | 14.8 | Wording & icons | Medium | S | 14.2 |
 | 14.9 | Test with real users | High | M | 14.4, 14.5, 14.7 |
+| 15.1 | Open the customer's WhatsApp chat | High | S | 8.3 |
+| 15.2 | Earlier home page, with the last 5 visits | High | M | 14.3 |
+| 15.3 | Customer groups | High | M | — |
 
 ---
 
@@ -633,6 +636,35 @@ Make every screen look consistent, read easily and need fewer taps.
     * *Prompt:* "Ask 3 to 5 staff to add a customer, bill a visit, receive a payment and book an appointment. Record time, mistakes and questions, without using real customer data. Update 14.9.1 status."
   * [ ] ⬜ TODO 14.9.2: Fix what they struggled with
     * *Prompt:* "Rank the problems, fix the important ones and test those tasks again. Update 14.9.2 status."
+
+---
+
+## Phase 15: Client Feedback — 🔄 IN PROGRESS
+What the parlour asked for after trying the app, on 2026-12-28.
+
+**Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 15 task by task (15.1 → 15.3) on branches per README Section 9. Run verification commands, and update statuses in both files."
+
+* **Task 15.1: Open the customer's WhatsApp chat** *(Depends on: 8.3)* — ✅ DONE
+  **Task Prompt:** "Complete Task 15.1 (subtasks 15.1.1–15.1.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [x] ✅ DONE 15.1.1: Messages
+    * *Prompt:* "When the customer has a full phone number, open their WhatsApp chat with the message typed in, for every message to a customer. Otherwise use the share sheet. Update 15.1.1 status."
+  * [x] ✅ DONE 15.1.2: PDF bills
+    * *Prompt:* "Attach the PDF bill in the customer's chat, with the share sheet as a fallback. Update 15.1.2 status."
+  > Not tried on a phone yet. WhatsApp has no official way to attach a file in a chosen chat, so check the PDF first.
+
+* **Task 15.2: Earlier home page, with the last 5 visits** *(Depends on: 14.3)* — ⬜ TODO
+  **Task Prompt:** "Complete Task 15.2 (subtasks 15.2.1–15.2.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 15.2.1: Bring back the earlier home page
+    * *Prompt:* "Show the sections the home page had before Task 14.3, in the same order, with today's design components. Keep what was added since. Update 15.2.1 status."
+  * [ ] ⬜ TODO 15.2.2: Show the last 5 visits
+    * *Prompt:* "List the 5 latest visits by visit date, newest first, without cancelled ones. A tap opens the bill. Update 15.2.2 status."
+
+* **Task 15.3: Customer groups** — ⬜ TODO
+  **Task Prompt:** "Complete Task 15.3 (subtasks 15.3.1–15.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
+  * [ ] ⬜ TODO 15.3.1: Make groups and put customers in them
+    * *Prompt:* "Let the parlour make its own groups, such as VIP or Bridal, and put a customer in any number of them. Deleting a group keeps its customers. Include a migration, backup support and tests. Update 15.3.1 status."
+  * [ ] ⬜ TODO 15.3.2: Show one group
+    * *Prompt:* "Filter the customer list by group. Update 15.3.2 status."
 
 ---
 

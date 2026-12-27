@@ -3,6 +3,8 @@ import 'package:beauty_parlour/core/models/customer_models.dart';
 import 'package:beauty_parlour/core/services/phone_service.dart';
 import 'package:beauty_parlour/features/customers/customer_form_screen.dart';
 import 'package:beauty_parlour/features/customers/customer_profile_screen.dart';
+import 'package:beauty_parlour/features/payments/pending_payments_screen.dart';
+import 'package:beauty_parlour/features/visits/visit_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ import 'support/new_visit.dart';
 import 'support/test_database.dart';
 
 const _channel = MethodChannel('beauty_parlour/phone');
+const _share = MethodChannel('dev.fluttercommunity.plus/share');
 
 void main() {
   useTestDatabase();
@@ -30,6 +33,93 @@ void main() {
     };
     for (final MapEntry(key: phone, value: number) in numbers.entries) {
       expect(PhoneService.whatsAppNumber(phone), number, reason: phone);
+    }
+  });
+
+  group('sharing with a customer', () {
+    late List<Map<Object?, Object?>> chats;
+    late List<Map<Object?, Object?>> shared;
+    late Object? Function() answer;
+    setUp(() {
+      chats = [];
+      shared = [];
+      answer = () => true;
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(_channel, (call) async {
+        expect(call.method, 'sendOnWhatsApp');
+        chats.add(call.arguments as Map<Object?, Object?>);
+        return answer();
+      });
+      messenger.setMockMethodCallHandler(_share, (call) async {
+        shared.add(call.arguments as Map<Object?, Object?>);
+        return 'com.whatsapp';
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(_channel, null);
+        messenger.setMockMethodCallHandler(_share, null);
+      });
+    });
+
+    Future<int> openBill(WidgetTester tester, String? phone) async {
+      final id = (await tester.runAsync(() async => addBill(
+          paid: 400,
+          customerId: await CustomerDao()
+              .insert(Customer(name: 'Asha', phone: phone, createdDate: billDate)))))!;
+      await openScreen(tester, VisitDetailScreen(visitId: id));
+      return id;
+    }
+
+    Future<void> shareBill(WidgetTester tester, String how) async {
+      await tester.tap(find.byTooltip('Share bill'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(how));
+      for (var i = 0; i < 4; i++) {
+        await settleApp(tester);
+      }
+    }
+
+    testWidgets('a bill opens their chat, as a message or a PDF', (tester) async {
+      final id = await openBill(tester, '98765 43210');
+      await shareBill(tester, 'Send as a Message');
+      expect(chats, isEmpty, reason: 'the message is checked first');
+      await tester.tap(find.text('Share on WhatsApp'));
+      await settleApp(tester);
+      expect(chats.single['phone'], '919876543210');
+      expect(chats.single['text'], contains('Still to pay: ₹600'));
+
+      await shareBill(tester, 'Send as a PDF');
+      expect(chats.last['phone'], '919876543210');
+      expect(chats.last['pdfName'], 'Bill-$id.pdf');
+      expect((chats.last['pdf'] as Uint8List).length, greaterThan(1000));
+      expect(shared, isEmpty);
+    });
+
+    testWidgets('a reminder for a bill opens their chat', (tester) async {
+      await openBill(tester, '98765 43210');
+      await openScreen(tester, const PendingPaymentsScreen());
+      await tester.tap(find.text('Remind'));
+      await settleApp(tester);
+      await tester.tap(find.text('Share on WhatsApp'));
+      await settleApp(tester);
+      expect(chats.single['phone'], '919876543210');
+      expect(shared, isEmpty);
+      expect((await tester.runAsync(() => ReminderDao().getForCustomer(1)))!, hasLength(1));
+    });
+
+    for (final (reason, phone, reply) in <(String, String?, Object? Function())>[
+      ('no phone number', null, () => true),
+      ('half a phone number', '43210', () => true),
+      ('no WhatsApp', '9876543210', () => false),
+      ('a chat that fails', '9876543210', () => throw PlatformException(code: 'x')),
+    ]) {
+      testWidgets('$reason means the share sheet opens', (tester) async {
+        answer = reply;
+        await openBill(tester, phone);
+        await shareBill(tester, 'Send as a Message');
+        await tester.tap(find.text('Share on WhatsApp'));
+        await settleApp(tester);
+        expect(shared.single['text'], contains('Still to pay: ₹600'));
+      });
     }
   });
 
