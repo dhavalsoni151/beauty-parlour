@@ -71,6 +71,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/collected_by_payment_date_test.dart` | Money counted in the period it was paid |
 | `test/cancel_and_correct_test.dart` | Cancelling visits, correcting payments, and leaving both out of every report |
 | `test/customer_management_test.dart` | Inactive customers and duplicate phone numbers |
+| `test/customer_group_test.dart` | Customer groups: names, members, the list of one group, backups, and the upgrade to version 31 |
 | `test/load_and_save_errors_test.dart` | Every screen's Retry, and messages when a save fails |
 | `test/notification_tap_test.dart` | Opening an appointment from its notification, after the splash screen and the PIN |
 | `test/package_price_test.dart` | Package amounts that must match the price |

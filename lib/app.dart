@@ -16,6 +16,7 @@ import 'features/security/pin_setup_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/customers/customers_list_screen.dart';
 import 'features/customers/customer_form_screen.dart';
+import 'features/customers/customer_groups_screen.dart';
 import 'features/customers/credit_screen.dart';
 import 'features/customers/customer_profile_screen.dart';
 import 'features/services/categories_screen.dart';
@@ -176,6 +177,16 @@ final GoRouter _router = GoRouter(
       path: '/customer/new',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PageWidth(CustomerFormScreen()),
+    ),
+    GoRoute(
+      path: '/customer-groups',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => const PageWidth(CustomerGroupsScreen()),
+    ),
+    GoRoute(
+      path: '/customer-group/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(GroupMembersScreen(groupId: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/customer/:id/edit',

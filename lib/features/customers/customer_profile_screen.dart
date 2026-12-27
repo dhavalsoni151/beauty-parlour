@@ -43,6 +43,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   bool _showAllVisits = false;
   List<Reminder> _reminders = [];
   Customer? _referrer;
+  List<String> _groups = const [];
   int _referred = 0;
   int _missed = 0;
   Prepaid? _credit;
@@ -69,6 +70,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final referredBy = _customer?.referredBy;
     _referrer = referredBy == null ? null : await customers.getCustomer(referredBy);
     _referred = await customers.countReferred(widget.customerId);
+    final groupIds = (await CustomerGroupDao().getMemberships())[widget.customerId] ?? const {};
+    _groups = [
+      for (final g in await CustomerGroupDao().getAll()) if (groupIds.contains(g.id)) g.name,
+    ];
     _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _credit = await PrepaidDao().getCredit(widget.customerId);
     _reward = await RewardDao().getBalance(widget.customerId);
@@ -381,6 +386,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   }
 
   List<(String, String)> get _details => [
+        if (_groups.isNotEmpty) (tr('Groups'), _groups.join(', ')),
         if (_customer!.skinType != null) (tr('Skin type'), tr(_customer!.skinType!)),
         if (_customer!.hairFormula != null) (tr('Hair colour formula'), _customer!.hairFormula!),
         if (_customer!.preferences != null) (tr('Preferences'), _customer!.preferences!),

@@ -81,6 +81,7 @@ A package bundles services at a special price between a start date and an expiry
 - **Call** on the profile opens the dialler with the number; the user starts the call. **WhatsApp** opens the chat, in WhatsApp or WhatsApp Business. A number without a country code is taken as Indian.
 - Allergies, skin type, hair colour formula and preferences are optional and shown on the profile. Allergies are also shown in red while choosing services for a bill.
 - The list shows each customer's last visit and what they still owe. On the profile, **Receive** next to the balance takes a payment, and asks which bill it is for when several are unpaid.
+- **Groups** on the customer list opens the parlour's own groups, such as VIP or Bridal. A customer can be in any number of them, chosen by ticking names in the group or on the customer's form. Once there are groups, the list can show one at a time. Two groups can't have the same name. Deleting a group keeps its customers. An inactive customer keeps their groups but isn't counted.
 - A customer can have one referrer, who can't be themselves. The Customers report lists the top referrers, counting customers added in the chosen period. The app doesn't give a reward.
 
 ### Before and after photos

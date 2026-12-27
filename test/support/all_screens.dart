@@ -38,6 +38,8 @@ const _screens = [
   '/visit/1',
   '/customer/1/profile',
   '/customer/1/edit',
+  '/customer-groups',
+  '/customer-group/1',
   '/customer/1/credit',
   '/customer/1/sell-package',
   '/prepaid',
@@ -173,6 +175,9 @@ Future<void> _addData() async {
         services: const {1: 'Cut'},
       ),
     );
+  }
+  for (final name in ['VIP', 'Brides of this wedding season', 'Family and friends']) {
+    await CustomerGroupDao().setMember(await CustomerGroupDao().save(name), 1, true);
   }
   await PrepaidDao().addCredit(
     1,

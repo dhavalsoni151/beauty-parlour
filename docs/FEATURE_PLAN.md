@@ -639,7 +639,7 @@ Make every screen look consistent, read easily and need fewer taps.
 
 ---
 
-## Phase 15: Client Feedback — 🔄 IN PROGRESS
+## Phase 15: Client Feedback — ✅ DONE
 What the parlour asked for after trying the app, on 2026-12-28.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 15 task by task (15.1 → 15.3) on branches per README Section 9. Run verification commands, and update statuses in both files."
@@ -659,11 +659,11 @@ What the parlour asked for after trying the app, on 2026-12-28.
   * [x] ✅ DONE 15.2.2: Show the last 5 visits
     * *Prompt:* "List the 5 latest visits by visit date, newest first, without cancelled ones. A tap opens the bill. Update 15.2.2 status."
 
-* **Task 15.3: Customer groups** — ⬜ TODO
+* **Task 15.3: Customer groups** — ✅ DONE
   **Task Prompt:** "Complete Task 15.3 (subtasks 15.3.1–15.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 15.3.1: Make groups and put customers in them
+  * [x] ✅ DONE 15.3.1: Make groups and put customers in them
     * *Prompt:* "Let the parlour make its own groups, such as VIP or Bridal, and put a customer in any number of them. Deleting a group keeps its customers. Include a migration, backup support and tests. Update 15.3.1 status."
-  * [ ] ⬜ TODO 15.3.2: Show one group
+  * [x] ✅ DONE 15.3.2: Show one group
     * *Prompt:* "Filter the customer list by group. Update 15.3.2 status."
 
 ---

@@ -49,6 +49,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | --- | --- |
 | `settings` | Key/value pairs (see below) |
 | `customers` | Name, phone, birth date, notes, active flag, beauty details, and `referred_by`, which points to another customer |
+| `customer_groups`, `customer_group_members` | The parlour's own groups, and which customers are in each |
 | `categories`, `service_types`, `services` | Service catalogue |
 | `packages`, `package_services` | Package definitions |
 | `appointments`, `appointment_services` | Bookings and their services |
@@ -122,8 +123,8 @@ Things to know:
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV31`, calling `_createTablesV30` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 31`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV32`, calling `_createTablesV31` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 32`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.

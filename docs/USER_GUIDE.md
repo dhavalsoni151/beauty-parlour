@@ -145,6 +145,14 @@ A red mark on a past day means the cash was different, or a payment or expense w
 
 When adding a customer under **Customers**, tap **Choose from Contacts** to fill in their name and number. To reach a customer, open their profile and tap **Call** or **WhatsApp**.
 
+## Put customers in groups
+
+1. Under **Customers**, tap **Groups**, then **New Group**, and type a name such as VIP.
+2. Tick the customers who belong in it. Each tick is saved at once.
+3. Back under **Customers**, tap the group's name to see only them, or **Everyone** to see all.
+
+You can also choose the groups while adding or editing a customer.
+
 ## Book on the calendar
 
 Under **Appointments**, choose **Day** or **Week** to see bookings by the hour. Tap a booking to open it, or a free time to book it. When the customer comes, open their booking and tap **Start the Bill**. In the week view, swipe sideways to see all the days.

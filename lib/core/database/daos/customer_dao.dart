@@ -1,19 +1,28 @@
 import '../app_database.dart';
 import '../../models/customer_models.dart';
 import 'bill_state.dart';
+import 'customer_group_dao.dart';
 import 'db_exceptions.dart';
 
 class CustomerDao {
-  Future<int> insert(Customer customer) async {
+  /// Adds [customer] to [groups] too.
+  Future<int> insert(Customer customer, {Set<int> groups = const {}}) async {
     final db = await AppDatabase.instance.database;
-    return db.insert('customers', customer.toMap());
+    return db.transaction((txn) async {
+      final id = await txn.insert('customers', customer.toMap());
+      await CustomerGroupDao.setGroups(txn, id, groups);
+      return id;
+    });
   }
 
-  Future<int> update(Customer customer) async {
+  /// Without [groups], the customer stays in the ones they are in.
+  Future<void> update(Customer customer, {Set<int>? groups}) async {
     if (customer.referredBy == customer.id) throw SelfReferralException();
     final db = await AppDatabase.instance.database;
-    return db.update('customers', customer.toMap(),
-        where: 'id = ?', whereArgs: [customer.id]);
+    await db.transaction((txn) async {
+      await txn.update('customers', customer.toMap(), where: 'id = ?', whereArgs: [customer.id]);
+      if (groups != null) await CustomerGroupDao.setGroups(txn, customer.id!, groups);
+    });
   }
 
   Future<List<Customer>> getAll({bool activeOnly = true}) async {

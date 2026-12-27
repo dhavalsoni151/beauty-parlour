@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/database/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/models/customer_group.dart';
 import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/customer_provider.dart';
@@ -10,6 +12,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/customer_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import 'customer_groups_screen.dart';
 
 class CustomerFormScreen extends StatefulWidget {
   final int? customerId;
@@ -31,6 +34,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   String? _skinType;
   Customer? _referrer;
   DateTime? _birthDate;
+  List<CustomerGroup> _groups = const [];
+  Set<int> _chosenGroups = {};
   bool _isSaving = false;
   Customer? _existing;
 
@@ -39,17 +44,17 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
   @override
   void initState() {
     super.initState();
-    if (isEditing) {
-      loadData(_loadCustomer);
-    } else {
-      isLoading = false;
-    }
+    loadData(() async {
+      _groups = await CustomerGroupDao().getAll();
+      if (isEditing) await _loadCustomer();
+    });
   }
 
   Future<void> _loadCustomer() async {
     final provider = context.read<CustomerProvider>();
     _existing = await provider.getCustomer(widget.customerId!);
     if (_existing == null) throw StateError('Customer not found');
+    _chosenGroups = {...?(await CustomerGroupDao().getMemberships())[widget.customerId]};
     final referredBy = _existing!.referredBy;
     _referrer = referredBy == null ? null : await provider.getCustomer(referredBy);
     if (mounted) {
@@ -91,6 +96,17 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     }, failure: tr('The contact could not be read. Please type the details.'));
   }
 
+  Future<void> _addGroup() async {
+    final id = await showGroupNameDialog(context);
+    if (id == null) return;
+    final groups = await CustomerGroupDao().getAll();
+    if (!mounted) return;
+    setState(() {
+      _groups = groups;
+      _chosenGroups.add(id);
+    });
+  }
+
   Future<void> _chooseReferrer() async {
     final provider = context.read<CustomerProvider>();
     await provider.loadCustomers();
@@ -130,8 +146,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       final saved = await trySave(
           context,
           () => isEditing
-              ? provider.updateCustomer(customer)
-              : provider.addCustomer(customer),
+              ? provider.updateCustomer(customer, groups: _chosenGroups)
+              : provider.addCustomer(customer, groups: _chosenGroups),
           failure: tr('The customer could not be saved. Please try again.'));
       if (saved && mounted) context.pop();
     } finally {
@@ -220,6 +236,26 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
                 ),
               ),
             ]),
+            const SizedBox(height: 16),
+            Text(tr('Groups (Optional)'), style: context.text.row),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: AppSpace.s,
+              children: [
+                for (final group in _groups)
+                  FilterChip(
+                    label: Text(group.name),
+                    selected: _chosenGroups.contains(group.id),
+                    onSelected: (chosen) => setState(() =>
+                        chosen ? _chosenGroups.add(group.id) : _chosenGroups.remove(group.id)),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(tr('New Group')),
+                  onPressed: _addGroup,
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
             Text(tr('Beauty Details (Optional)'),
                 style: context.text.row),
