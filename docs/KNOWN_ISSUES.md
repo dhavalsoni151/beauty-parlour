@@ -24,8 +24,5 @@ Task 1.2 stops bills being edited while written off or reduced below the amount 
 
 ## Cleanup
 
-- Remove the project `.zip` and `Notes.txt` from the repository.
-- Regenerate `pubspec.lock` and the Windows plugin files, which still mention Firebase.
-- Remove the unused `uuid` dependency.
 - The analyzer's 64 notes all say that Flutter's Material widgets moved to the `material_ui` package. Moving needs the owner's approval to add it: `dart fix --apply --code=migrate_design_widgets`.
 - Replace deprecated Flutter and `share_plus` calls.
