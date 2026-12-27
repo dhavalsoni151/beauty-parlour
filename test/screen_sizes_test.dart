@@ -12,6 +12,7 @@ import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/theme/brand_colours.dart';
 import 'package:beauty_parlour/core/utils/formatters.dart';
 import 'package:beauty_parlour/core/models/product.dart';
+import 'package:beauty_parlour/core/models/staff.dart';
 import 'package:beauty_parlour/features/visits/bill_draft.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -64,6 +65,7 @@ const _screens = [
   '/package/new',
   '/package/1/edit',
   '/coupons',
+  '/staff',
   '/products',
   '/product/new',
   '/product/1',
@@ -95,6 +97,11 @@ Future<void> _loadFont() async {
 /// Something on every screen, with long names and large amounts.
 Future<void> _addData() async {
   await addParlourData(package: true);
+  await StaffDao().save(const Staff(
+      name: 'Venkatanarasimharajuvaripeta Lakshmi',
+      phone: '+91 90000 00002',
+      commission: 12.5,
+      createdDate: billDate));
   final today = isoDate(DateTime.now());
   final long = await CustomerDao().insert(Customer(
     name: 'Venkatanarasimharajuvaripeta Lakshmi Subramaniam',
@@ -159,7 +166,8 @@ Future<void> _addData() async {
               categoryNameSnapshot: 'Hair',
               serviceNameSnapshot: 'Hair colour, cut and blow dry',
               price: 7654321,
-              total: 7654321),
+              total: 7654321,
+              staffId: 1),
         ]);
   }
   await PrepaidDao().sellVoucher(
@@ -178,9 +186,10 @@ Future<void> _addData() async {
   final bill = BillDraft.edit((await VisitDao().get(1))!)
     ..addProduct((await ProductDao().get(1))!);
   bill.setQuantity(bill.products.single, 123);
+  bill.lines.first.staffId = 1;
   await VisitDao().updateVisit(
       bill.toVisit(customerId: 1, visitDate: billDate, createdDate: billDate),
-      bill.editing!.services);
+      [for (final l in bill.lines) l.toVisitService(billDate)]);
   await ProductDao().changeStock(1, StockChangeType.damaged, -2, note: 'Broken on the way here');
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));

@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 25;
+  static const int schemaVersion = 26;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -89,7 +89,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV25(db);
+    await _createTablesV26(db);
     await _createIndexesV7(db);
   }
 
@@ -113,6 +113,28 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV26(DatabaseExecutor db) async {
+    await _createTablesV25(db);
+    await _addStaff(db);
+  }
+
+  /// The people who work here, and who did or will do each service.
+  Future<void> _addStaff(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS staff (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT,
+        commission REAL NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_date TEXT NOT NULL
+      )
+    ''');
+    await _addColumn(db, 'visit_services', 'staff_id INTEGER REFERENCES staff(id)');
+    await _addColumn(db, 'visit_services', 'commission REAL');
+    await _addColumn(db, 'appointment_services', 'staff_id INTEGER REFERENCES staff(id)');
+  }
 
   Future<void> _createTablesV25(DatabaseExecutor db) async {
     await _createTablesV24(db);
@@ -935,6 +957,9 @@ class AppDatabase {
     }
     if (oldVersion < 25) {
       await _addProductSales(db);
+    }
+    if (oldVersion < 26) {
+      await _addStaff(db);
     }
   }
 

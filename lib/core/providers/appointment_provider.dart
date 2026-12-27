@@ -192,6 +192,8 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
                 isPackageItem: s.isPackageItem,
                 packageId: s.packageId,
                 normalPriceSnapshot: s.normalPriceSnapshot,
+                staffId: s.staffId,
+                staffName: s.staffName,
               ))
           .toList();
     }

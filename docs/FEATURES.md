@@ -228,6 +228,16 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 - What was paid for stock isn't added to expenses by itself.
 - A product that is no longer used is switched off, not deleted.
 
+## Staff
+
+**Staff** in the More menu lists the people who work at the parlour, with an optional phone number and commission. They don't have their own login.
+
+- Once there is someone, a bill and an appointment have a **Staff** row to choose who does each service. It is always optional, and one tap chooses the same person for everything. The bill of an appointment starts with the people booked for it.
+- A bill keeps the commission it was saved with. Changing someone's percentage counts from the next bill, or when another person is chosen on an old one.
+- Two appointments at the same time don't ask about an overlap when every service has someone chosen and nobody is on both.
+- The **Staff** report shows the services, sales and commission of each person, before discounts on the whole bill, and what was done without anyone chosen. Products are left out. Commission that is paid isn't added to expenses by itself.
+- Someone on a bill or an appointment can't be deleted. With **Works Here** off they are no longer offered, and old bills still show them. The name on a shared bill is only the parlour's.
+
 ## Cash closing
 
 **More → Cash Closing** checks the cash in the drawer against the records of a day. Today or any earlier day can be closed.
@@ -345,7 +355,7 @@ Nothing is sent automatically. The app opens the phone's share sheet, so it can'
 
 ## Turning features off
 
-**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, products, coupons, reminders, expenses or cash closing. Everything is shown at first.
+**Settings → Features** hides what a parlour doesn't use: appointments, bridal bookings, packages, prepaid packages and gift vouchers, products, staff, coupons, reminders, expenses or cash closing. Everything is shown at first.
 
 - A hidden feature leaves the More menu, the home screen, billing and the reports. Hiding expenses also hides profit, and hiding reminders also hides birthdays.
 - Nothing is deleted. Records still count, old bills still show their package or coupon, and appointment notifications already set still arrive.

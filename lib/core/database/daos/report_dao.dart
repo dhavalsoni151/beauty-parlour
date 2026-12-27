@@ -309,6 +309,23 @@ class ReportDao {
     return rows.map(_mapTopServiceRow).toList();
   }
 
+  /// What each person did, before any discount on the bill. The last row, with
+  /// no id, is for services without anyone chosen.
+  Future<List<Map<String, dynamic>>> getStaffSales(String startDate, String endDate) async {
+    final db = await AppDatabase.instance.database;
+    return db.rawQuery('''
+      SELECT t.id, t.name, SUM(vs.quantity) AS quantity,
+        COUNT(DISTINCT vs.visit_id) AS visits, SUM(vs.total) AS revenue,
+        SUM(vs.total * COALESCE(vs.commission, 0) / 100) AS commission
+      FROM visit_services vs
+      JOIN visits v ON v.id = vs.visit_id
+      LEFT JOIN staff t ON t.id = vs.staff_id
+      WHERE v.visit_date >= ? AND v.visit_date < ? AND ${notCancelled('v')}
+      GROUP BY t.id
+      ORDER BY t.id IS NULL, revenue DESC, t.name
+    ''', [startDate, endDate]);
+  }
+
   /// What each product sold, before any discount on the bill, and what those
   /// packs had cost.
   Future<List<Map<String, dynamic>>> getProductSales(String startDate, String endDate) async {

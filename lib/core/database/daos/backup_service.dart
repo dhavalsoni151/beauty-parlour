@@ -31,6 +31,7 @@ class BackupService {
     'services',
     'packages',
     'package_services',
+    'staff',
     'visits',
     'bookings',
     'appointments',

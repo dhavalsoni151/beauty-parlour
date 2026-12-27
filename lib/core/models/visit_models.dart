@@ -125,6 +125,12 @@ class VisitService {
   /// normal price.
   final double? normalPriceSnapshot;
 
+  /// Who did it, if chosen, and the commission in percent agreed at that time.
+  /// Without a commission, saving the bill takes the person's current one.
+  final int? staffId;
+  final String? staffName;
+  final double? commission;
+
   const VisitService({
     this.id,
     required this.visitId,
@@ -141,6 +147,9 @@ class VisitService {
     this.isPackageItem = false,
     this.packageId,
     this.normalPriceSnapshot,
+    this.staffId,
+    this.staffName,
+    this.commission,
   });
 
   factory VisitService.fromMap(Map<String, dynamic> map) {
@@ -160,6 +169,9 @@ class VisitService {
       isPackageItem: (map['is_package_item'] as int? ?? 0) == 1,
       packageId: map['package_id'] as int?,
       normalPriceSnapshot: (map['normal_price_snapshot'] as num?)?.toDouble(),
+      staffId: map['staff_id'] as int?,
+      staffName: map['staff_name'] as String?,
+      commission: (map['commission'] as num?)?.toDouble(),
     );
   }
 
@@ -180,6 +192,8 @@ class VisitService {
       'is_package_item': isPackageItem ? 1 : 0,
       'package_id': packageId,
       'normal_price_snapshot': normalPriceSnapshot,
+      'staff_id': staffId,
+      'commission': commission,
     };
   }
 
