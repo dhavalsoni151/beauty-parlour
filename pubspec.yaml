@@ -31,6 +31,12 @@ dependencies:
   share_plus: ^13.3.0
   file_picker: ^12.1.3
 
+  # Backups with photos. It was already in the app, through excel
+  archive: ^3.6.1
+
+  # Photos of results and of expense bills
+  image_picker: ^1.2.4
+
   # Date & Time
   intl: ^0.19.0
 

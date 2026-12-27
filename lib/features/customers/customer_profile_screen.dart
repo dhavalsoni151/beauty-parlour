@@ -18,6 +18,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import '../photos/customer_photos.dart';
 import '../bookings/bookings_screen.dart';
 import '../prepaid/prepaid_screen.dart';
 
@@ -200,6 +201,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           const SectionHeader(title: 'Visits'),
           const SizedBox(height: AppSpace.s),
           _buildVisits(),
+          // Loaded again with the rest, as a visit may have new ones.
+          if (context.shows(AppFeature.photos))
+            CustomerPhotos(key: ObjectKey(_visits), customerId: id, name: customer.name),
           if (_reminders.isNotEmpty) ...[
             gap,
             const SectionHeader(title: 'Reminder History'),

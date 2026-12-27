@@ -17,7 +17,9 @@ import 'core/providers/reminder_provider.dart';
 import 'core/services/backup_files.dart';
 import 'core/services/demo_mode.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/safety_backup_service.dart';
 import 'features/visits/unfinished_bill.dart';
+import 'shared/widgets/photos.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +84,12 @@ class _StartupRootState extends State<_StartupRoot> {
     await NotificationService.instance.initialize();
     unawaited(BackupFiles().deleteOld().catchError(
         (Object e) => debugPrint('Removing old backup files failed: $e')));
+    if (!isDemo) {
+      unawaited(PhotoPicker.recover().catchError(
+          (Object e) => debugPrint('Keeping the last photo failed: $e')));
+    }
+    unawaited(PhotoDao().deleteUnused(SafetyBackupService().all).catchError(
+        (Object e) => debugPrint('Removing unused photos failed: $e')));
     if (!context.mounted) return;
     await context.read<SettingsProvider>().loadSettings();
     if (!context.mounted) return;

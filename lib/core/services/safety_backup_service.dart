@@ -47,6 +47,9 @@ class SafetyBackupService {
     return files.isEmpty ? null : files.first;
   }
 
+  /// Every copy, newest first.
+  Future<List<File>> all() => _list();
+
   /// Newest first. The timestamps in the names all have the same length, so
   /// sorting by name sorts by time.
   Future<List<File>> _list() async {

@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **29**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **30**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -30,6 +30,8 @@ erDiagram
     products ||--o{ stock_changes : lists
     products ||--o{ visit_products : "sold as"
     services ||--o{ service_products : uses
+    visits ||--o{ photos : shows
+    expenses ||--o{ photos : "bill of"
     products ||--o{ service_products : "used in"
     visits ||--o{ visit_products : sells
     visits |o--o{ stock_changes : causes
@@ -53,6 +55,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `bookings` | Bridal bookings. Their events are the appointments with this `booking_id`. The agreed price and what is still to pay are worked out from those and their bills, never stored |
 | `visits` | Bill totals, discount, balance and status. A cancelled visit has the status `CANCELLED`, a `cancelled_date` and a `cancel_reason`. `reward_used` is the loyalty reward taken off after the discount; `reward_earned` counts for the customer while the bill is paid, at the `reward_percent` it was saved with. A customer's reward is always added up from these, never stored. `invoice_number` and `gst_number` are null unless it is a GST invoice; `gst_rate` on its lines is the tax inside their price |
 | `visit_services` | Bill lines. `commission` is the percentage agreed with the person in `staff_id` when the bill was saved, and `product_cost` what the products for one cost then (null on bills older than version 27) |
+| `photos` | The file name and kind of each photo, with the visit or expense it belongs to. The pictures are files in the app's private `databases/photos` folder. A visit's customer must have a `photo_consent_date` |
 | `staff` | The people who work here, with their commission in percent. They have no account in the app |
 | `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
 | `prepaid`, `prepaid_entries` | Money received before the service. `prepaid` is one sum, such as a customer's credit, and `prepaid_entries` is every addition (above zero) and removal (below zero). An entry with a `payment_method` is money that changed hands. What is left is never stored: it is the entries that aren't cancelled, less the payments with this `prepaid_id` on bills that aren't cancelled |
@@ -78,7 +81,7 @@ Things to know:
 
 ### Settings keys
 
-`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `loyalty_percent`, `gst_on`, `gst_number`, `gst_service_rate`, `gst_product_rate`, `gst_invoice_prefix`, `gst_service_code`, `scanner_image_path`, `upi_id`, `pin_enabled`, `pin_hash`, `fingerprint_unlock`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `service_due_message_template`, `birthday_message_template`, `appointment_message_template`, `diwali_message_template`, `karva_chauth_message_template`, `new_year_message_template`, `wedding_message_template`, `review_message_template`, `review_link`, `birthday_offer`, `birthday_offer_days`, `missed_you_message_template`, `instagram`, `website`, `map_link`, `message_footer`, `hidden_features`, `setup_step`, `first_steps_hidden`, `alarms_asked`, `theme_mode`, `monthly_sales_target`, `widget_show_names`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`, `unfinished_bill`
+`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `loyalty_percent`, `gst_on`, `gst_number`, `gst_service_rate`, `gst_product_rate`, `gst_invoice_prefix`, `gst_service_code`, `scanner_image_path`, `upi_id`, `pin_enabled`, `pin_hash`, `fingerprint_unlock`, `photo_waiting_for`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `service_due_message_template`, `birthday_message_template`, `appointment_message_template`, `diwali_message_template`, `karva_chauth_message_template`, `new_year_message_template`, `wedding_message_template`, `review_message_template`, `review_link`, `birthday_offer`, `birthday_offer_days`, `missed_you_message_template`, `instagram`, `website`, `map_link`, `message_footer`, `hidden_features`, `setup_step`, `first_steps_hidden`, `alarms_asked`, `theme_mode`, `monthly_sales_target`, `widget_show_names`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`, `unfinished_bill`
 
 ## Schema history
 
@@ -112,14 +115,15 @@ Things to know:
 | 27 | What a service uses (`service_products`, `products.pack_size`, `products.unit`, `visit_services.product_cost`) |
 | 28 | Loyalty reward (`reward_percent`, `reward_earned`, `reward_used` on `visits`) |
 | 29 | GST (`gst_number`, `invoice_number`, `invoice_year` and `invoice_sequence` on `visits`; `gst_rate` on `products`, `visit_services` and `visit_products`) |
+| 30 | Photos (`photos`, `customers.photo_consent_date`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV30`, calling `_createTablesV29` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 30`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV31`, calling `_createTablesV30` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 31`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.
@@ -140,6 +144,7 @@ Restoring **replaces all data**, in this order:
 
 Files with `schemaVersion` 2 or higher, or a service types list, are loaded directly. Older files are converted.
 
+- Without photos a backup is a JSON file, as before. With photos it is a zip file with that JSON as `data.json` and the pictures in `photos/` (`BackupFiles`). Both can be restored, and so can older JSON backups. Pictures are written before the data, and a picture that a restore replaced stays until its safety copy is gone, so that Undo brings it back.
 - Backups are not encrypted. They contain customer details, so store them privately. PIN settings (`BackupService.deviceOnlySettings`) are left out, and a restore keeps the phone's own PIN. The unfinished bill (`unfinished_bill`) is left out too, and a restore removes it.
 - The files written for sharing are deleted when the app next starts, once they are an hour old. Android's automatic backup to a Google account is switched off.
 - The logo and payment QR image are included since schema version 21. Before that the payment image was a file, and backups held only its path. The app copies such a file into the database when it finds one, and removes the path (`scanner_image_path`).
