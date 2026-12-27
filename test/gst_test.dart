@@ -176,7 +176,7 @@ void main() {
     await tester.enterText(field, '27aapfu0939f1zx');
     await tester.tap(find.text('Save'));
     await settleApp(tester);
-    expect(find.textContaining('Check the number'), findsOneWidget);
+    expect(find.textContaining('There is a mistake in this number'), findsOneWidget);
     await tester.enterText(field, _number.toLowerCase());
     await tester.tap(find.text('Save'));
     await settleApp(tester);
