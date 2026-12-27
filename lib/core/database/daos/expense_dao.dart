@@ -1,5 +1,6 @@
 import '../app_database.dart';
 import '../../models/visit_models.dart';
+import 'photo_dao.dart';
 
 class ExpenseDao {
   // ── Expense categories ────────────────────────────────────────────────────
@@ -45,9 +46,15 @@ class ExpenseDao {
     );
   }
 
-  Future<int> delete(int id) async {
+  /// Deletes the expense and the photos of its bill.
+  Future<void> delete(int id) async {
+    final photos = await PhotoDao().getForExpense(id);
     final db = await AppDatabase.instance.database;
-    return db.delete('expenses', where: 'id = ?', whereArgs: [id]);
+    await db.transaction((txn) async {
+      await txn.delete('photos', where: 'expense_id = ?', whereArgs: [id]);
+      await txn.delete('expenses', where: 'id = ?', whereArgs: [id]);
+    });
+    await PhotoDao.deleteFiles(photos);
   }
 
   Future<List<Expense>> getExpenses({
@@ -72,7 +79,8 @@ class ExpenseDao {
     }
     final where = wheres.isEmpty ? '' : 'WHERE ${wheres.join(' AND ')}';
     final rows = await db.rawQuery('''
-      SELECT e.*, ec.name AS category_name
+      SELECT e.*, ec.name AS category_name,
+        (SELECT COUNT(*) FROM photos f WHERE f.expense_id = e.id) AS photo_count
       FROM expenses e
       JOIN expense_categories ec ON ec.id = e.expense_category_id
       $where

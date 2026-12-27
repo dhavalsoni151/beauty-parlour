@@ -286,6 +286,13 @@ A bill can be shared when it is saved, or at any time with the share icon on it.
 - A day has one closing, so closing it again replaces the earlier one.
 - Past closings are listed latest first, with differences in red.
 
+## Expense bill photos
+
+- An expense can have photos of its bill, taken with the camera or chosen from the phone. They are kept when the expense is saved; going back without saving keeps nothing.
+- Tapping a photo on the expense opens it, to zoom in or delete it. A photo that was already saved is deleted at once, without waiting for **Save Changes**.
+- The list of expenses says how many photos each one has. Deleting an expense deletes its photos too.
+- They are stored, backed up and hidden in Settings like [before and after photos](#before-and-after-photos).
+
 ## Recurring expenses
 
 Expenses such as rent can repeat every week, month or year. The home screen lists each one from the day it is due.

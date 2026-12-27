@@ -13,7 +13,8 @@ enum PhotoKind {
 /// A photo of a visit's result or of an expense's bill. The picture itself is
 /// [file], in the app's private folder.
 class Photo {
-  final int id;
+  /// Null until it is saved with its expense.
+  final int? id;
   final String fileName;
   final File file;
   final PhotoKind kind;
@@ -22,6 +23,15 @@ class Photo {
 
   /// Joined from the visit; null for the photo of an expense.
   final String? visitDate;
+
+  /// A bill just photographed, for an expense that isn't saved yet.
+  Photo.unsavedBill(this.file)
+      : id = null,
+        fileName = file.uri.pathSegments.last,
+        kind = PhotoKind.bill,
+        visitId = null,
+        expenseId = null,
+        visitDate = null;
 
   Photo.fromMap(Map<String, Object?> map, Directory folder)
       : id = map['id'] as int,

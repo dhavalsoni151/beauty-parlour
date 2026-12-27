@@ -113,7 +113,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/bridal_booking_test.dart` | Bridal bookings: agreed price, payments used by the bills once, settling, and the upgrade to version 23 |
 | `test/product_sale_test.dart` | Products on bills: stock follows every change to the bill, and reports keep them apart from services |
 | `test/fingerprint_test.dart` | When the lock asks for a fingerprint, and that the PIN always works |
-| `test/photo_test.dart` | Photos: consent, deletion, backups with pictures, and the upgrade to version 30 |
+| `test/photo_test.dart` | Photos: consent, deletion, bills of expenses, backups with pictures, and the upgrade to version 30 |
 | `test/gst_test.dart` | GST invoices: numbers, tax inside the price, saved rates, and the upgrade to version 29 |
 | `test/loyalty_test.dart` | Rewards earned and used on bills, edits, cancellations, and the upgrade to version 28 |
 | `test/service_profit_test.dart` | What a service uses, the cost kept on each bill, and the report |

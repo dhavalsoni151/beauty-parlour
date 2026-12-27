@@ -283,7 +283,7 @@ Bring customers back and win new ones.
 
 ---
 
-## Phase 10: Business & Reports — 🔄 IN PROGRESS
+## Phase 10: Business & Reports — ✅ DONE
 Understand and grow the business.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 10 task by task (10.1 → 10.9) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
@@ -309,9 +309,9 @@ Understand and grow the business.
   * [x] ✅ DONE 10.3.2: Add recurring expenses
     * *Prompt:* "Store repeating expenses such as rent, and ask before adding each one so nothing is entered twice. Include a migration and backup support. Update 10.3.2 status."
 
-* **Task 10.4: Expense bill photos** *(Depends on: 8.2)* — ⬜ TODO
+* **Task 10.4: Expense bill photos** *(Depends on: 8.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 10.4 (subtask 10.4.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 10.4.1: Attach photos to expenses
+  * [x] ✅ DONE 10.4.1: Attach photos to expenses
     * *Prompt:* "Reuse the photo storage and backup from Task 8.2, and allow viewing and deletion. Update 10.4.1 status."
 
 * **Task 10.5: Product stock** *(Depends on: 3.2, Q10)* — ✅ DONE

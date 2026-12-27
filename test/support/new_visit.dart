@@ -5,6 +5,7 @@ import 'package:beauty_parlour/core/providers/appointment_provider.dart';
 import 'package:beauty_parlour/core/providers/category_provider.dart';
 import 'package:beauty_parlour/core/providers/customer_provider.dart';
 import 'package:beauty_parlour/core/providers/dashboard_provider.dart';
+import 'package:beauty_parlour/core/providers/expense_provider.dart';
 import 'package:beauty_parlour/core/providers/package_provider.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/core/providers/visit_provider.dart';
@@ -38,6 +39,7 @@ Future<void> openScreen(WidgetTester tester, Widget screen) async {
       ChangeNotifierProvider(create: (_) => AppointmentProvider()),
       ChangeNotifierProvider(create: (_) => PackageProvider()),
       ChangeNotifierProvider(create: (_) => DashboardProvider()),
+      ChangeNotifierProvider(create: (_) => ExpenseProvider()),
     ],
     child: MaterialApp(home: screen),
   ));

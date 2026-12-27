@@ -200,13 +200,16 @@ Future<void> _addData() async {
   await ProductDao().changeStock(1, StockChangeType.damaged, -2, note: 'Broken on the way here');
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
-  await ExpenseDao().insert(Expense(
+  final expense = await ExpenseDao().insert(Expense(
       expenseCategoryId: category,
       expenseDate: today,
       description: 'Bill for the whole building, with last month',
       amount: 123456.75,
       paymentMethod: PaymentMethod.bankTransfer,
       createdDate: billDate));
+  for (var i = 0; i < 4; i++) {
+    await PhotoDao().addToExpense(expense, File('assets/images/logo.png'));
+  }
   await RecurringExpenseDao().save(RecurringExpense(
       categoryId: category,
       description: 'Rent for the shop and the store room',

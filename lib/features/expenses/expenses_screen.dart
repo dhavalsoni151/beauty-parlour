@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/expense_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
+import '../../core/models/app_feature.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -179,7 +181,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       context,
       title: 'Delete Expense',
       message: '${expense.description}, '
-          '${AppFormatters.formatCurrencyExact(expense.amount)}, will be removed for good.',
+          '${AppFormatters.formatCurrencyExact(expense.amount)}, will be removed for good'
+          '${expense.photoCount > 0 ? ', with the photos of its bill' : ''}.',
       confirmLabel: 'Delete',
       confirmColor: context.colors.error,
     );
@@ -209,7 +212,12 @@ class _ExpenseRow extends StatelessWidget {
             Expanded(
               child: AppRow(
                 title: expense.description,
-                subtitle: [?expense.categoryName, expense.paymentMethod.label].join(', '),
+                subtitle: [
+                  ?expense.categoryName,
+                  expense.paymentMethod.label,
+                  if (expense.photoCount > 0 && context.shows(AppFeature.photos))
+                    expense.photoCount == 1 ? '1 photo' : '${expense.photoCount} photos',
+                ].join(', '),
                 trailing: Text(AppFormatters.formatCurrencyExact(expense.amount), style: context.text.row),
               ),
             ),
