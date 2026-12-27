@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The flower of the app icon, for Android 8 and newer. The PNGs are for older phones. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="0"
+        android:translateY="0">
+    <group
+        android:pivotX="54"
+        android:pivotY="72"
+        android:rotation="-72">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,72 C45,62 45,50 54,40 C63,50 63,62 54,72 Z"
+            android:strokeWidth="2.4"
+            android:strokeColor="@color/launcher_background" />
+    </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="72"
+        android:rotation="72">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,72 C45,62 45,50 54,40 C63,50 63,62 54,72 Z"
+            android:strokeWidth="2.4"
+            android:strokeColor="@color/launcher_background" />
+    </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="72"
+        android:rotation="-37">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,72 C43,60 43,45 54,33 C65,45 65,60 54,72 Z"
+            android:strokeWidth="2.4"
+            android:strokeColor="@color/launcher_background" />
+    </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="72"
+        android:rotation="37">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,72 C43,60 43,45 54,33 C65,45 65,60 54,72 Z"
+            android:strokeWidth="2.4"
+            android:strokeColor="@color/launcher_background" />
+    </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="72"
+        android:rotation="0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,72 C43,60 43,45 54,33 C65,45 65,60 54,72 Z"
+            android:strokeWidth="2.4"
+            android:strokeColor="@color/launcher_background" />
+    </group>
+    </group>
+</vector>

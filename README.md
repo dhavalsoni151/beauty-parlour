@@ -1,7 +1,7 @@
 ### Priyanka Beauty Parlour
 **Last Updated:** 2026-12-27
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
-**Overall Status:** ⏸️ ON HOLD since 2026-12-27, at the owner's request. Start no new features until the owner says so. Everything built so far is on `dev`
+**Overall Status:** ⏸️ ON HOLD since 2026-12-27, at the owner's request, except each parlour's own logo (Tasks 12.7 and 12.10). Start no other features until the owner says so. Everything built so far is on `dev`
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
 **Last Completed:** Task 2.2 (Signing & repository cleanup), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
 **Next Action:** None while on hold. After that, the rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 5.2.1 (fingerprint, camera and home screen widget are left to try on a phone) and 5.2.2. All finished work is on `dev` and waits to be merged onward
@@ -539,7 +539,7 @@ Make the code easier to maintain, then release.
 * [x] **Q14:** One app that each parlour brands itself, or a separate build for each parlour? **Answer: one app for everyone. No separate builds.**
 * [ ] **Q15:** What licence plans will the admin offer: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly key with a 14-day trial, and view and backup access after expiry.*
 * [x] **Q16:** Google Play, or an APK sent directly? **Answer: Google Play. The admin sells and issues licences outside the app, with no payment through Google Play.**
-* [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.*
+* [ ] **Q17:** What is the product called? *It needs a neutral name and icon that don't belong to one parlour.* *Working choice since 2026-12-27: "Elite Parlour" with a flower icon.*
 * [ ] **Q18:** Is it for India only at first? *Suggested: yes. Task 12.5 can then wait.*
 * [ ] **Q19:** Who owns the app, and has everyone involved agreed to it being sold to other parlours?
 * [x] **Q20:** What style should the app have? **Answer: clean and calm, with white space, clear numbers and the brand colour used only for main actions.**

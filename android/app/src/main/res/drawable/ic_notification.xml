@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The flower beside the time when a reminder shows. Android uses only its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,19 C8.4,15 8.4,8.5 12,4 C15.6,8.5 15.6,15 12,19 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,20 C5.2,19 2,15.4 1.8,10.2 C4.6,10.8 6.8,12.2 8,14.4 C8.4,16.6 9,18.4 10,20 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,20 C18.8,19 22,15.4 22.2,10.2 C19.4,10.8 17.2,12.2 16,14.4 C15.6,16.6 15,18.4 14,20 Z" />
+</vector>

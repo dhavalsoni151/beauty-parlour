@@ -443,10 +443,11 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [x] ✅ DONE 12.6.1: Add feature switches
     * *Prompt:* "Let a parlour hide parts it doesn't use, such as packages, reminders or expenses, from menus, the home screen and reports. Hiding must never delete data. Update 12.6.1 status."
 
-* **Task 12.7: Neutral app name & icon** *(Depends on: 12.1, Q17)* — ⬜ TODO
+* **Task 12.7: Neutral app name & icon** *(Depends on: 12.1, Q17)* — 🔄 IN PROGRESS
   **Task Prompt:** "Complete Task 12.7 (subtasks 12.7.1–12.7.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 12.7.1: Rename the app and replace its icon
+  * [x] ✅ DONE 12.7.1: Rename the app and replace its icon
     * *Prompt:* "Set the agreed product name and icon in the Android project and the default splash logo. Keep the application ID com.beautyparlour.beauty_parlour, so phones already moved to the permanent signing key (Task 2.2) update normally and keep their data. Update 12.7.1 status."
+  > Note: "Elite Parlour" and the flower icon are the working choice until the owner decides (Q17). The name is `app_name` in `strings.xml`.
   * [ ] ⬜ TODO 12.7.2: Check the update on an existing install
     * *Prompt:* "Confirm that Priyanka Beauty Parlour's data and in-app branding are unchanged after updating, and tell them the icon and name on their phone will change. Update 12.7.2 status."
 

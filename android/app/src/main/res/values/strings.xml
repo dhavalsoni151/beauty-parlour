@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Under the icon on the phone. The same for every parlour. -->
+    <string name="app_name">Elite Parlour</string>
     <string name="widget_title">Appointments</string>
     <string name="widget_description">Today\'s appointments</string>
 </resources>
