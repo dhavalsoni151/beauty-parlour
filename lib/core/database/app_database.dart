@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 27;
+  static const int schemaVersion = 28;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -89,7 +89,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV27(db);
+    await _createTablesV28(db);
     await _createIndexesV7(db);
   }
 
@@ -113,6 +113,18 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV28(DatabaseExecutor db) async {
+    await _createTablesV27(db);
+    await _addRewards(db);
+  }
+
+  /// The loyalty reward each bill earned and used. See RewardDao.
+  Future<void> _addRewards(DatabaseExecutor db) async {
+    await _addColumn(db, 'visits', 'reward_percent REAL');
+    await _addColumn(db, 'visits', 'reward_earned REAL NOT NULL DEFAULT 0');
+    await _addColumn(db, 'visits', 'reward_used REAL NOT NULL DEFAULT 0');
+  }
 
   Future<void> _createTablesV27(DatabaseExecutor db) async {
     await _createTablesV26(db);
@@ -984,6 +996,9 @@ class AppDatabase {
     }
     if (oldVersion < 27) {
       await _addServiceProducts(db);
+    }
+    if (oldVersion < 28) {
+      await _addRewards(db);
     }
   }
 

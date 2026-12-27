@@ -48,6 +48,7 @@ class FinancialTab extends StatelessWidget {
     final grossSales = (summary['gross_sales'] as num? ?? 0).toDouble();
     final products = (summary['product_sales'] as num? ?? 0).toDouble();
     final discounts = (summary['total_discounts'] as num? ?? 0).toDouble();
+    final rewards = (summary['total_rewards'] as num? ?? 0).toDouble();
     final netSales = (summary['net_sales'] as num? ?? 0).toDouble();
     final collected = (summary['collected'] as num? ?? 0).toDouble();
     final pending = (summary['pending'] as num? ?? 0).toDouble();
@@ -106,6 +107,7 @@ class FinancialTab extends StatelessWidget {
           ValueRow('Billed before discounts', money(grossSales)),
           if (products > 0) ValueRow('Of which products', money(products)),
           ValueRow('Discounts', '- ${money(discounts)}'),
+          if (rewards > 0) ValueRow('Loyalty rewards used', '- ${money(rewards)}'),
           ValueRow('Net sales', money(netSales)),
           const Divider(height: AppSpace.l),
           ValueRow('Collected', money(collected)),

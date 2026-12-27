@@ -284,6 +284,14 @@ class Visit {
   final String? couponCode;
   final double? couponValue;
 
+  /// The loyalty reward taken off this bill, after the discount.
+  final double rewardUsed;
+
+  /// What this bill earns the customer once it is paid, at the percentage it was
+  /// saved with. Worked out by `RewardDao` when the bill is saved.
+  final double rewardEarned;
+  final double? rewardPercent;
+
   /// Set only by `VisitDao.cancelVisit`; null while the visit counts.
   final String? cancelledDate;
   final String? cancelReason;
@@ -317,6 +325,9 @@ class Visit {
     this.couponId,
     this.couponCode,
     this.couponValue,
+    this.rewardUsed = 0,
+    this.rewardEarned = 0,
+    this.rewardPercent,
     this.cancelledDate,
     this.cancelReason,
     this.customerName,
@@ -352,6 +363,9 @@ class Visit {
       couponId: map['coupon_id'] as int?,
       couponCode: map['coupon_code'] as String?,
       couponValue: (map['coupon_value'] as num?)?.toDouble(),
+      rewardUsed: (map['reward_used'] as num? ?? 0).toDouble(),
+      rewardEarned: (map['reward_earned'] as num? ?? 0).toDouble(),
+      rewardPercent: (map['reward_percent'] as num?)?.toDouble(),
       cancelledDate: map['cancelled_date'] as String?,
       cancelReason: map['cancel_reason'] as String?,
       customerName: map['customer_name'] as String?,
@@ -382,6 +396,7 @@ class Visit {
       'coupon_id': couponId,
       'coupon_code': couponCode,
       'coupon_value': couponValue,
+      'reward_used': rewardUsed,
     };
   }
 
@@ -414,6 +429,9 @@ class Visit {
       couponId: couponId,
       couponCode: couponCode,
       couponValue: couponValue,
+      rewardUsed: rewardUsed,
+      rewardEarned: rewardEarned,
+      rewardPercent: rewardPercent,
       cancelledDate: cancelledDate,
       cancelReason: cancelReason,
       customerName: customerName,

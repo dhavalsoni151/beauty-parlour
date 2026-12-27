@@ -193,6 +193,14 @@ class BillDraft {
   /// Gives the discount while set, in place of one typed in.
   Coupon? coupon;
 
+  /// The customer's loyalty reward and whether this bill uses it. On a saved
+  /// bill it is what that bill already used.
+  double rewardBalance = 0;
+  bool useReward = false;
+
+  /// The share of this bill that becomes a reward, or null for none.
+  double? rewardPercent;
+
   /// How a new bill is paid, with each method at most once.
   final List<BillPayment> payments;
 
@@ -219,6 +227,9 @@ class BillDraft {
       products = [for (final p in visit.products) BillProduct._saved(p)],
       discountType = visit.discountType,
       discountValue = visit.discountValue,
+      rewardBalance = visit.rewardUsed,
+      useReward = visit.rewardUsed > 0,
+      rewardPercent = visit.rewardPercent,
       payments = [] {
     for (final p in visit.payments.where((p) => !p.isCancelled && p.prepaidServiceId != null)) {
       lines
@@ -294,6 +305,7 @@ class BillDraft {
       _wanted = {...?(json['prepaid'] as List?)?.cast<int>()},
       _refused = {...?(json['prepaid_off'] as List?)?.cast<int>()},
       _vouchers = {...?(json['vouchers'] as List?)?.cast<int>()},
+      useReward = json['use_reward'] == true,
       extra = (json['extra'] as num? ?? 0).toDouble() {
     if (json['package'] case {'id': final int id, 'name': final String name, 'price': final num price}) {
       package = _savedPackage(id, name, price.toDouble(), DateTime.now().toIso8601String());
@@ -318,6 +330,7 @@ class BillDraft {
       ..._refused,
       for (final p in prepaid) if (p.isPackage && !p.isUsed) p.source.id!,
     ],
+    'use_reward': useReward,
     'extra': extra,
   };
 
@@ -465,17 +478,24 @@ class BillDraft {
   /// their price when the package was sold.
   double get discountable => subtotal - _sessions;
 
-  ({double discount, double total}) get _totals {
+  /// The reward comes off after the discount, and never off package sessions.
+  ({double discount, double reward, double total}) get _totals {
+    final wanted = useReward ? rewardBalance : 0.0;
     final rest = billTotals(
       subtotal: discountable,
       type: discountType,
       value: discountValue,
-      alreadyPaid: isEditing ? paid - _sessions : 0,
+      alreadyPaid: isEditing ? paid - _sessions + wanted : 0,
     );
-    return (discount: rest.discount, total: rest.total + _sessions);
+    final reward = wanted.clamp(0.0, rest.total);
+    return (discount: rest.discount, reward: reward, total: rest.total - reward + _sessions);
   }
 
   double get discountAmount => _totals.discount;
+  double get rewardUsed => _totals.reward;
+
+  /// What this bill adds to the reward once it is paid.
+  double get rewardEarned => rewardFor(total, rewardPercent);
   double get total => _totals.total;
   double get paid => editing?.totalPaid ?? _received + prepaidUsed;
   double get _received => payments.fold(0, (sum, p) => sum + p.amount);
@@ -594,7 +614,7 @@ class BillDraft {
   void limitPayments() {
     if (isEditing) return;
     _useSessions();
-    var left = discountable - discountAmount;
+    var left = discountable - discountAmount - rewardUsed;
     for (final p in prepaid.where((p) => !p.isPackage)) {
       p.amount = p.isUsed && problemWith(p) == null ? p.source.balance.clamp(0.0, left) : 0;
       left -= p.amount;
@@ -692,6 +712,7 @@ class BillDraft {
       couponId: coupon?.id,
       couponCode: coupon?.code,
       couponValue: coupon?.value,
+      rewardUsed: rewardUsed,
       products: [for (final p in products) p.toVisitProduct()],
     );
   }

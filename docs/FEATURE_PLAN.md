@@ -243,7 +243,7 @@ Know customers better and run a fuller diary.
 
 ---
 
-## Phase 9: Marketing & Loyalty — 🔄 IN PROGRESS
+## Phase 9: Marketing & Loyalty — ✅ DONE
 Bring customers back and win new ones.
 
 **Phase AI Prompt:** "Read README.md and docs/FEATURE_PLAN.md. Execute Phase 9 task by task (9.1 → 9.5) on branches per README Section 9. Skip tasks whose dependencies or decisions are open, and say which. Pause after each task for review, run verification commands, and update statuses in both files."
@@ -262,11 +262,11 @@ Bring customers back and win new ones.
   * [x] ✅ DONE 9.2.2: Redeem vouchers
     * *Prompt:* "Allow full or part use on a bill, and block expired or used-up vouchers. Add tests. Update 9.2.2 status."
 
-* **Task 9.3: Loyalty rewards** *(Depends on: 4.1)* — ⬜ TODO
+* **Task 9.3: Loyalty rewards** *(Depends on: 4.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 9.3 (subtasks 9.3.1–9.3.2) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 9.3.1: Agree the reward rule
+  * [x] ✅ DONE 9.3.1: Agree the reward rule
     * *Prompt:* "Propose points or a visit card, such as every 10th visit discounted, and get approval before coding. Update 9.3.1 status."
-  * [ ] ⬜ TODO 9.3.2: Earn and use rewards
+  * [x] ✅ DONE 9.3.2: Earn and use rewards
     * *Prompt:* "Calculate rewards from entries, use them on bills, and reverse them when a visit is cancelled. Include a migration, backup support and tests. Update 9.3.2 status."
 
 * **Task 9.4: Campaigns & review requests** — ✅ DONE

@@ -12,10 +12,7 @@ import '../../core/models/customer_models.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
-import '../../core/database/daos/appointment_dao.dart';
-import '../../core/database/daos/booking_dao.dart';
-import '../../core/database/daos/prepaid_dao.dart';
-import '../../core/database/daos/reminder_dao.dart';
+import '../../core/database/database.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
@@ -47,6 +44,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   int _referred = 0;
   int _missed = 0;
   Prepaid? _credit;
+  double _reward = 0;
   List<Prepaid> _advances = const [];
   List<Prepaid> _packages = const [];
   List<Booking> _bookings = const [];
@@ -71,6 +69,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     _referred = await customers.countReferred(widget.customerId);
     _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _credit = await PrepaidDao().getCredit(widget.customerId);
+    _reward = await RewardDao().getBalance(widget.customerId);
     _advances = await PrepaidDao().getOpenAdvances(widget.customerId);
     _packages = await PrepaidDao().getOpenPackages(customerId: widget.customerId);
     _bookings = [
@@ -249,6 +248,12 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             subtitle: 'Paid earlier, for the next bill',
             trailing: Text(AppFormatters.formatCurrency(credit.balance), style: context.text.row),
             onTap: () => _open('/customer/${widget.customerId}/credit'),
+          ),
+        if (_reward >= 1 && context.watch<SettingsProvider>().loyaltyPercent != null)
+          AppRow(
+            title: 'Loyalty reward',
+            subtitle: 'To take off a later bill',
+            trailing: Text(AppFormatters.formatCurrency(_reward), style: context.text.row),
           ),
         for (final advance in _advances)
           AppRow(

@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **27**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **28**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -51,7 +51,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `packages`, `package_services` | Package definitions |
 | `appointments`, `appointment_services` | Bookings and their services |
 | `bookings` | Bridal bookings. Their events are the appointments with this `booking_id`. The agreed price and what is still to pay are worked out from those and their bills, never stored |
-| `visits` | Bill totals, discount, balance and status. A cancelled visit has the status `CANCELLED`, a `cancelled_date` and a `cancel_reason` |
+| `visits` | Bill totals, discount, balance and status. A cancelled visit has the status `CANCELLED`, a `cancelled_date` and a `cancel_reason`. `reward_used` is the loyalty reward taken off after the discount; `reward_earned` counts for the customer while the bill is paid, at the `reward_percent` it was saved with. A customer's reward is always added up from these, never stored |
 | `visit_services` | Bill lines. `commission` is the percentage agreed with the person in `staff_id` when the bill was saved, and `product_cost` what the products for one cost then (null on bills older than version 27) |
 | `staff` | The people who work here, with their commission in percent. They have no account in the app |
 | `coupons` | Discount codes and their rules. A bill keeps the code and value it used in `coupon_code` and `coupon_value` |
@@ -78,7 +78,7 @@ Things to know:
 
 ### Settings keys
 
-`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `scanner_image_path`, `upi_id`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `service_due_message_template`, `birthday_message_template`, `appointment_message_template`, `diwali_message_template`, `karva_chauth_message_template`, `new_year_message_template`, `wedding_message_template`, `review_message_template`, `review_link`, `birthday_offer`, `birthday_offer_days`, `missed_you_message_template`, `instagram`, `website`, `map_link`, `message_footer`, `hidden_features`, `setup_step`, `first_steps_hidden`, `alarms_asked`, `theme_mode`, `monthly_sales_target`, `widget_show_names`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`, `unfinished_bill`
+`parlour_name`, `owner_name`, `phone`, `address`, `currency`, `default_payment_method`, `loyalty_percent`, `scanner_image_path`, `upi_id`, `pin_enabled`, `pin_hash`, `reminder_suppress_days`, `reminder_message_template`, `payment_message_template`, `service_due_message_template`, `birthday_message_template`, `appointment_message_template`, `diwali_message_template`, `karva_chauth_message_template`, `new_year_message_template`, `wedding_message_template`, `review_message_template`, `review_link`, `birthday_offer`, `birthday_offer_days`, `missed_you_message_template`, `instagram`, `website`, `map_link`, `message_footer`, `hidden_features`, `setup_step`, `first_steps_hidden`, `alarms_asked`, `theme_mode`, `monthly_sales_target`, `widget_show_names`, `pending_migration_report`, `brand_tagline`, `brand_logo`, `brand_primary`, `brand_secondary`, `brand_accent`, `last_backup_at`, `backup_reminder_snoozed_until`, `unfinished_bill`
 
 ## Schema history
 
@@ -110,14 +110,15 @@ Things to know:
 | 25 | Products on bills (`visit_products`, `stock_changes.visit_id`) |
 | 26 | Staff (`staff`, `staff_id` on `visit_services` and `appointment_services`, `visit_services.commission`) |
 | 27 | What a service uses (`service_products`, `products.pack_size`, `products.unit`, `visit_services.product_cost`) |
+| 28 | Loyalty reward (`reward_percent`, `reward_earned`, `reward_used` on `visits`) |
 
 ### Changing the schema
 
 New installs and upgrades follow different code paths, so both must be updated:
 
 1. Increase `schemaVersion`.
-2. Add `_createTablesV28`, calling `_createTablesV27` first, and call it from `_onCreate`. Do the same for indexes.
-3. Add the upgrade step to `_onUpgrade` for `oldVersion < 28`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
+2. Add `_createTablesV29`, calling `_createTablesV28` first, and call it from `_onCreate`. Do the same for indexes.
+3. Add the upgrade step to `_onUpgrade` for `oldVersion < 29`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
 6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.

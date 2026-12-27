@@ -62,6 +62,7 @@ class ReportDao {
         COUNT(*) AS visit_count,
         COALESCE(SUM(subtotal), 0) AS gross_sales,
         COALESCE(SUM(discount_amount), 0) AS total_discounts,
+        COALESCE(SUM(reward_used), 0) AS total_rewards,
         COALESCE(SUM(final_total), 0) AS net_sales,
         COALESCE(SUM(pending_amount), 0) AS pending
       FROM visits
@@ -125,6 +126,7 @@ class ReportDao {
       'gross_sales': grossSales,
       'product_sales': (products['sales'] as num).toDouble(),
       'total_discounts': (sales['total_discounts'] as num? ?? 0).toDouble(),
+      'total_rewards': (sales['total_rewards'] as num).toDouble(),
       'net_sales': (sales['net_sales'] as num? ?? 0).toDouble(),
       'collected': collected,
       'prepaid_received': (prepaid['received'] as num).toDouble(),

@@ -207,6 +207,17 @@ A **gift voucher** is an amount paid now for anyone to use later. It is sold fro
 - Cancelling the bill or that payment puts the money back on the voucher.
 - It can be given back only while no bill has used any of it.
 
+### Loyalty reward
+
+**Settings → Loyalty** turns on a reward for every customer. It is off until then, and starts at 2% of each bill.
+
+- A bill earns the reward once it is fully paid, in whole rupees, worked out from its total after any discount. Bills that are unpaid, written off or cancelled earn nothing, and neither do bills from before the reward was on.
+- On the Payment step, **Loyalty Reward** takes what the customer has off the bill. It comes off after the discount, up to what the bill comes to; the rest stays for later. The customer's profile shows what they have.
+- The reward is a discount, not money received. The Financial report shows it on its own line, and it never counts as collected.
+- Cancelling a bill returns the reward it used and takes back what it earned. If that was already used, the next bills make up for it first.
+- A saved bill keeps the percentage and the reward it was saved with. Turning the reward off hides what customers have; turning it on again brings it back.
+- The bill, its PDF and its message show the reward used, and the message says what a paid bill earned.
+
 ### Sharing a bill
 
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.
