@@ -40,6 +40,8 @@ import 'features/packages/package_form_screen.dart';
 import 'features/prepaid/package_sale_screen.dart';
 import 'features/prepaid/prepaid_screen.dart';
 import 'features/prepaid/sell_package_screen.dart';
+import 'features/prepaid/sell_voucher_screen.dart';
+import 'features/prepaid/voucher_screen.dart';
 import 'features/reminders/contact_customers_screen.dart';
 import 'features/reminders/lost_customers_screen.dart';
 import 'features/reminders/reminders_screen.dart';
@@ -173,6 +175,17 @@ final GoRouter _router = GoRouter(
       path: '/prepaid',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (c, s) => const PageWidth(PrepaidScreen()),
+    ),
+    GoRoute(
+      path: '/voucher/new',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(SellVoucherScreen(
+          customerId: int.tryParse(s.uri.queryParameters['customerId'] ?? ''))),
+    ),
+    GoRoute(
+      path: '/voucher/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (c, s) => PageWidth(VoucherScreen(id: int.parse(s.pathParameters['id']!))),
     ),
     GoRoute(
       path: '/prepaid-package/:id',

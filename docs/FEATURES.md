@@ -186,6 +186,15 @@ A **prepaid package** is several sessions of one service, sold together from the
 - Ending a package, even an expired one, gives back as much of the unused money as you choose, and the parlour keeps the rest. An entry made by mistake can be cancelled.
 - The customer's profile shows what is left. **Prepaid** in the More menu lists every open package, starting with those that expire within 30 days.
 
+A **gift voucher** is an amount paid now for anyone to use later. It is sold from **Prepaid** in the More menu or from a customer's profile.
+
+- It gets a code of eight letters and numbers, without the ones that are easy to mix up. The code can be shared as a message. The buyer is a customer, a name or left out.
+- It is paid in full when it is sold and has a last day, a year ahead unless another is chosen. That day can be changed later.
+- **Use a Gift Voucher** on the Payment step asks for the code. Whoever has the code can use it, for any customer's bill, in one visit or several. It is used before credit, which doesn't expire.
+- An expired or used-up voucher is refused, going by the visit date. A voucher pays only for a new bill, not for one that was saved earlier.
+- Cancelling the bill or that payment puts the money back on the voucher.
+- It can be given back only while no bill has used any of it.
+
 ### Sharing a bill
 
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.

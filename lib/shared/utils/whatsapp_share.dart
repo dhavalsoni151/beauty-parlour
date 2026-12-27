@@ -41,18 +41,20 @@ Future<String?> showMessageSheet(
   String sendLabel = 'Share on WhatsApp',
   String cancelLabel = 'Cancel',
   VoidCallback? onCancel,
-}) =>
-    showAppSheet<String>(
-      context,
-      title: title,
-      builder: (_) => _MessageSheet(
-        subtitle: subtitle,
-        message: context.read<SettingsProvider>().brand.withFooter(message),
-        sendLabel: sendLabel,
-        cancelLabel: cancelLabel,
-        onCancel: onCancel,
-      ),
-    );
+}) {
+  final text = context.read<SettingsProvider>().brand.withFooter(message);
+  return showAppSheet<String>(
+    context,
+    title: title,
+    builder: (_) => _MessageSheet(
+      subtitle: subtitle,
+      message: text,
+      sendLabel: sendLabel,
+      cancelLabel: cancelLabel,
+      onCancel: onCancel,
+    ),
+  );
+}
 
 class _MessageSheet extends StatefulWidget {
   final String? subtitle;

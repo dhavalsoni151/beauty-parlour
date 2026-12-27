@@ -252,7 +252,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     try {
       usable = [
         ...await PrepaidDao().getOpenPackages(customerId: customer.id),
-        ...await PrepaidDao().getUsable(customer.id!, appointmentId: _appointment?.id),
+        ...await PrepaidDao().getUsable(customer.id!,
+            appointmentId: _appointment?.id, vouchers: _bill.voucherIds),
       ];
     } catch (e) {
       debugPrint('Finding prepaid money failed: $e'); // the bill works without it

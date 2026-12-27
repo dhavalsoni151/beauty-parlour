@@ -95,6 +95,14 @@ When you add that service to the customer's next bill, one session is taken off 
 
 **More > Prepaid** lists all packages and shows which expire soon. Open one to receive the rest of the money, change its last day, or end it and give money back.
 
+## Sell and accept a gift voucher
+
+1. Tap **More**, **Prepaid**, then **Sell Gift Voucher**.
+2. Enter its value, who bought it if you like, and how it was paid.
+3. Tap **Share Voucher** to send its code, or write the code on a card.
+
+When someone brings a voucher, make their bill as usual. On the Payment step tap **Use a Gift Voucher** and type the code. If the voucher is worth more than the bill, the rest stays on it for the next visit.
+
 ## Close the day
 
 1. Tap **More**, then **Cash Closing**.
