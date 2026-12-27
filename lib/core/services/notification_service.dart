@@ -40,7 +40,7 @@ class NotificationService {
       _setBestEffortLocalTimezone();
 
       const settings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
       );
       await _plugin.initialize(
         settings,
