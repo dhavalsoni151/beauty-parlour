@@ -39,6 +39,10 @@ class FinancialTab extends StatelessWidget {
     this.showExpenses = true,
   });
 
+  /// More can be given back in a period than was received.
+  static String _signed(double amount) =>
+      '${amount < 0 ? '- ' : ''}${AppFormatters.formatCurrency(amount.abs())}';
+
   @override
   Widget build(BuildContext context) {
     final grossSales = (summary['gross_sales'] as num? ?? 0).toDouble();
@@ -50,6 +54,8 @@ class FinancialTab extends StatelessWidget {
     final expenses = (summary['total_expenses'] as num? ?? 0).toDouble();
     final profit = (summary['profit'] as num? ?? (collected - expenses)).toDouble();
 
+    final prepaid = (summary['prepaid_received'] as num? ?? 0).toDouble();
+    final prepaidUsed = (summary['prepaid_used'] as num? ?? 0).toDouble();
     final bills = (summary['visit_count'] as num? ?? 0).toInt();
     const money = AppFormatters.formatCurrency;
     const gap = SizedBox(height: AppSpace.l);
@@ -101,6 +107,8 @@ class FinancialTab extends StatelessWidget {
           ValueRow('Net sales', money(netSales)),
           const Divider(height: AppSpace.l),
           ValueRow('Collected', money(collected)),
+          if (prepaid != 0) ValueRow('Of which paid in advance', _signed(prepaid)),
+          if (prepaidUsed > 0) ValueRow('Bills paid from earlier money', money(prepaidUsed)),
           ValueRow('Still to pay', money(pending), color: pending > 0 ? context.colors.error : null),
           ValueRow('Written off', money(writtenOff)),
           if (showExpenses) ...[
@@ -111,6 +119,8 @@ class FinancialTab extends StatelessWidget {
           const SizedBox(height: AppSpace.s),
           Text(
             'Collected money counts on the day it was paid, so it can include older bills.'
+            '${prepaid != 0 || prepaidUsed > 0 ? ' Money paid in advance counts when it is '
+                'received, and is a sale when the service is given.' : ''}'
             '${showExpenses ? ' Profit is collected money less expenses.' : ''}',
             style: context.text.label,
           ),

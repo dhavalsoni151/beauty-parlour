@@ -23,7 +23,9 @@ class ReportDao {
   // ── Financial summary / P&L ───────────────────────────────────────────────
 
   /// Money counts on the day it was paid, even when the visit was earlier.
-  /// Every report of money received uses this, so they agree.
+  /// Every report of money received uses this, so they agree. Prepaid money
+  /// counts when it is received, less what is given back, and not again when it
+  /// pays a bill.
   ///
   /// Imported bills can have a paid total without the payments behind it. That
   /// money counts on the day of the visit, with the method "Other".
@@ -32,7 +34,10 @@ class ReportDao {
         SELECT p.payment_date AS paid_on, p.amount, p.payment_method
         FROM payments p
         JOIN visits v ON v.id = p.visit_id
-        WHERE p.cancelled_date IS NULL AND ${notCancelled('v')}
+        WHERE p.cancelled_date IS NULL AND p.prepaid_id IS NULL AND ${notCancelled('v')}
+        UNION ALL
+        SELECT entry_date, amount, payment_method FROM prepaid_entries
+        WHERE payment_method IS NOT NULL AND cancelled_date IS NULL
         UNION ALL
         SELECT visit_date, unrecorded, 'OTHER'
         FROM (
@@ -65,6 +70,16 @@ class ReportDao {
 
     final payments = (await db.rawQuery('''
       SELECT COALESCE(SUM(p.amount), 0) AS collected $_paymentsReceived
+    ''', [startDate, endDate])).first;
+
+    final prepaid = (await db.rawQuery('''
+      SELECT
+        (SELECT COALESCE(SUM(amount), 0) FROM prepaid_entries
+          WHERE payment_method IS NOT NULL AND cancelled_date IS NULL
+            AND DATE(entry_date) >= DATE(?1) AND DATE(entry_date) < DATE(?2)) AS received,
+        (SELECT COALESCE(SUM(p.amount), 0) FROM payments p JOIN visits v ON v.id = p.visit_id
+          WHERE p.prepaid_id IS NOT NULL AND p.cancelled_date IS NULL AND ${notCancelled('v')}
+            AND DATE(p.payment_date) >= DATE(?1) AND DATE(p.payment_date) < DATE(?2)) AS used
     ''', [startDate, endDate])).first;
 
     final writtenOff = (await db.rawQuery('''
@@ -105,6 +120,8 @@ class ReportDao {
       'total_discounts': (sales['total_discounts'] as num? ?? 0).toDouble(),
       'net_sales': (sales['net_sales'] as num? ?? 0).toDouble(),
       'collected': collected,
+      'prepaid_received': (prepaid['received'] as num).toDouble(),
+      'prepaid_used': (prepaid['used'] as num).toDouble(),
       'pending': (sales['pending'] as num? ?? 0).toDouble(),
       'written_off': (writtenOff['written_off'] as num? ?? 0).toDouble(),
       'total_expenses': totalExpenses,

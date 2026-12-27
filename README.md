@@ -3,8 +3,8 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 11.4 (Dark theme), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** The owner's answers; every task that can be done without them is done. Q10–Q13, Q15 and Q17–Q19 in Section 12 each unblock tasks. Also needed: a camera package and a backup format for photos (Task 8.2), a fingerprint package (Task 11.2), the reward rule (Task 9.3), the language (Task 11.5), a review of the common services (Task 13.3.1) and 3–5 people to try the app (Task 14.9). Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2 wait for the owner too
+**Last Completed:** Task 7.4 (Customer credit), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** Task 7.3 (Advance payments), then 7.5, 9.2 and 10.9. After these, the rest waits for the owner: Q10, Q13, Q15 and Q17–Q19 in Section 12, a camera package and a backup format for photos (Task 8.2), a fingerprint package (Task 11.2), the reward rule (Task 9.3), the language (Task 11.5), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2
 
 ---
 
@@ -19,7 +19,7 @@
 * **Platforms:** Android only. The `web/` and `windows/` folders exist but don't work with the current database plugin.
 * **Framework / Language:** Flutter (3.50.1 in CI) / Dart 3.12 or later
 * **State Management:** Provider (`ChangeNotifier`)
-* **Database / Storage:** SQLite through `sqflite`, schema version 21
+* **Database / Storage:** SQLite through `sqflite`, schema version 22
 * **Key Packages / APIs:**
   * Navigation and charts: `go_router`, `fl_chart`
   * Files and sharing: `path_provider`, `file_picker`, `share_plus`, `pdf`
@@ -33,8 +33,8 @@
 * **Install dependencies:** `flutter pub get`
 * **Code generation:** Not used
 * **Run app:** `flutter run`
-* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 140 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (411 passing)
+* **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 143 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
+* **Test:** `flutter test` (420 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -303,7 +303,7 @@ A task is only ✅ DONE when:
 | Phase 4 | Everyday Workflow Gaps | ✅ DONE | 4/4 tasks |
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
 | Phase 6 | [Quick Wins](docs/FEATURE_PLAN.md) | ✅ DONE | 5/5 tasks |
-| Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/7 tasks |
+| Phase 7 | [Billing & Payments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/7 tasks |
 | Phase 8 | [Customers & Appointments](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 5/6 tasks |
 | Phase 9 | [Marketing & Loyalty](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/5 tasks |
 | Phase 10 | [Business & Reports](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 3/9 tasks |
@@ -507,8 +507,8 @@ Make the code easier to maintain, then release.
 * [x] **Q8:** May Android's automatic backup copy the app's data to the user's Google account? **Provisional answer (the suggestion): no, it is switched off.**
 * [x] **Q9:** May the app use the cloud for Google Drive backup or several phones? **Answer: no. The app stays offline only for now.**
 * [ ] **Q10:** Does the parlour sell products or have staff? *This decides whether Tasks 10.5–10.8 are worth building.*
-* [ ] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? *Suggested: as collected when received, and as sales when the service is given.*
-* [ ] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers?
+* [x] **Q11:** When does money from advances, credit, prepaid packages and vouchers count? **Answer (the owner left the choice to us): as collected on the day it is received, less what is given back, and as a sale on the day the service is given.**
+* [x] **Q12:** What are the refund and expiry rules for advances, credit, prepaid packages and vouchers? **Answer (the owner left the choice to us): credit never expires and can be given back at any time. When an appointment is cancelled or missed, its advance becomes credit, is given back or is kept. Packages and vouchers last 12 months unless another date is chosen. Unused package money can be given back, even after that date. A voucher can be given back only while none of it is used.**
 * [ ] **Q13:** Is the parlour GST registered? *If not, skip Task 7.7.*
 * [x] **Q14:** One app that each parlour brands itself, or a separate build for each parlour? **Answer: one app for everyone. No separate builds.**
 * [ ] **Q15:** What licence plans will the admin offer: one-time, monthly or yearly, and is there a free trial? *Suggested: yearly key with a 14-day trial, and view and backup access after expiry.*
@@ -550,6 +550,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-26 | Branch policy set to `dev` → `qa` → `uat` → `prod` | Defined in the project template |
 | 2026-12-27 | The app's style is clean and calm (Q20) | Owner decision |
 | 2026-12-27 | Mock-ups for the new look approved | Owner decision |
+| 2026-12-27 | Rules for money received before the service (Q11, Q12) | The owner left the choice to us; every sum is stored as entries, so nothing is counted twice |
 
 ---
 

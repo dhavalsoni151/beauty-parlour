@@ -1,7 +1,9 @@
+import '../../core/database/database.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/coupon.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
+import '../../core/models/prepaid.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/bill_math.dart';
 
@@ -87,6 +89,14 @@ class BillPayment {
   BillPayment(this.method, [this.amount = 0]);
 }
 
+/// Prepaid money the customer has, and how much of it this bill uses.
+class BillPrepaid {
+  final Prepaid source;
+  bool isUsed;
+  double amount = 0;
+  BillPrepaid(this.source, {this.isUsed = false});
+}
+
 /// A bill while it is being made or edited, and the rules for its amounts.
 /// It knows nothing about the screen or the database.
 class BillDraft {
@@ -106,6 +116,15 @@ class BillDraft {
 
   /// How a new bill is paid, with each method at most once.
   final List<BillPayment> payments;
+
+  /// What the customer paid earlier and can use now. It is set by [offer].
+  List<BillPrepaid> prepaid = [];
+
+  /// The prepaid money an unfinished bill used, until it is offered again.
+  Set<int> _wanted = {};
+
+  /// Received above the total, to keep as the customer's credit.
+  double extra = 0;
 
   BillDraft() : editing = null, lines = [], payments = [BillPayment(PaymentMethod.cash)];
 
@@ -173,7 +192,9 @@ class BillDraft {
             PaymentMethodX.fromString(p['method'] as String),
             (p['amount'] as num).toDouble(),
           ),
-      ] {
+      ],
+      _wanted = {...?(json['prepaid'] as List?)?.cast<int>()},
+      extra = (json['extra'] as num? ?? 0).toDouble() {
     if (json['package'] case {'id': final int id, 'name': final String name, 'price': final num price}) {
       package = _savedPackage(id, name, price.toDouble(), DateTime.now().toIso8601String());
     }
@@ -190,6 +211,8 @@ class BillDraft {
     'payments': [
       for (final p in payments) {'method': p.method.dbValue, 'amount': p.amount},
     ],
+    'prepaid': [..._wanted, for (final p in prepaid) if (p.isUsed) p.source.id!],
+    'extra': extra,
   };
 
   /// The package as it was when the bill or appointment was saved, never as it
@@ -316,7 +339,12 @@ class BillDraft {
 
   double get discountAmount => _totals.discount;
   double get total => _totals.total;
-  double get paid => editing?.totalPaid ?? payments.fold(0, (sum, p) => sum + p.amount);
+  double get paid => editing?.totalPaid ?? _received + prepaidUsed;
+  double get _received => payments.fold(0, (sum, p) => sum + p.amount);
+  double get prepaidUsed => prepaid.fold(0, (sum, p) => sum + p.amount);
+
+  /// The money that changes hands now.
+  double get receivedNow => _received + extra;
   double get pending => (total - paid).clamp(0, double.infinity);
 
   PaymentStatus get status {
@@ -352,13 +380,34 @@ class BillDraft {
   void setPaid(BillPayment payment, double value) =>
       payment.amount = value.clamp(0.0, limitFor(payment));
 
-  /// Lowers what was entered once the bill has become smaller than that.
+  /// Offers what the customer paid earlier, in place of anyone else's.
+  void offer(List<Prepaid> usable) {
+    prepaid = [
+      for (final p in usable) BillPrepaid(p, isUsed: _wanted.contains(p.id)),
+    ];
+    _wanted = {};
+    limitPayments();
+  }
+
+  void usePrepaid(BillPrepaid source, bool use) {
+    source.isUsed = use;
+    limitPayments();
+  }
+
+  /// Lowers what was entered once the bill has become smaller than that. The
+  /// prepaid money goes first, as far as the bill and what is left of it allow.
   void limitPayments() {
+    if (isEditing) return;
     var left = total;
+    for (final p in prepaid) {
+      p.amount = p.isUsed ? p.source.balance.clamp(0.0, left) : 0;
+      left -= p.amount;
+    }
     for (final p in payments) {
       p.amount = p.amount.clamp(0.0, left);
       left -= p.amount;
     }
+    if (!canKeepExtra) extra = 0;
   }
 
   /// The methods [payment] can use: those no other payment has.
@@ -367,8 +416,16 @@ class BillDraft {
       if (!payments.any((p) => p != payment && p.method == m)) m,
   ];
 
+  /// Whether the customer may have handed over more than the bill.
+  bool get canKeepExtra => !isEditing && _received > 0 && pending == 0;
+
+  /// The credit to add with a new bill, in the method paid with last.
+  BillExtra? get extraToSave => canKeepExtra && extra > 0
+      ? (amount: extra, method: payments.lastWhere((p) => p.amount > 0).method)
+      : null;
+
   bool get canSplit =>
-      !isEditing && paid > 0 && pending > 0 && payments.length < PaymentMethodX.all.length;
+      !isEditing && _received > 0 && pending > 0 && payments.length < PaymentMethodX.all.length;
 
   /// Adds a payment for the rest of the bill, in a method not used yet.
   void split() => payments.add(
@@ -382,6 +439,19 @@ class BillDraft {
   List<Payment> toPayments(String paymentDate) {
     final saved = <Payment>[];
     var left = total;
+    for (final p in prepaid) {
+      final amount = p.amount.clamp(0.0, left);
+      left -= amount;
+      if (amount > 0) {
+        saved.add(Payment(
+          visitId: 0,
+          paymentDate: paymentDate,
+          amount: amount,
+          paymentMethod: PaymentMethod.prepaid,
+          prepaidId: p.source.id,
+        ));
+      }
+    }
     for (final p in payments) {
       final amount = p.amount.clamp(0.0, left);
       left -= amount;

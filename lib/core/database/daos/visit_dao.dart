@@ -6,6 +6,10 @@ import 'bill_state.dart';
 import 'settings_dao.dart';
 import 'coupon_dao.dart';
 import 'db_exceptions.dart';
+import 'prepaid_dao.dart';
+
+/// Money received above the total of a bill.
+typedef BillExtra = ({double amount, PaymentMethod method});
 
 class VisitDao {
   /// Saves a full visit (visit + visit_services + payments) atomically.
@@ -14,11 +18,14 @@ class VisitDao {
   /// With [appointmentId], that appointment is completed and linked to the visit
   /// in the same step. Throws [BillException] and saves nothing if it is no
   /// longer pending, so one appointment can't produce two visits.
+  ///
+  /// [extra] is what the customer paid above the total, kept as their credit.
   Future<int> insertVisit(
     Visit visit,
     List<VisitService> services,
     List<Payment> payments, {
     int? appointmentId,
+    BillExtra? extra,
   }) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
@@ -36,6 +43,13 @@ class VisitDao {
           ..['visit_id'] = visitId
           ..['created_date'] = createdAt;
         await txn.insert('payments', map);
+      }
+      for (final id in {for (final p in payments) ?p.prepaidId}) {
+        await PrepaidDao.verifyUse(txn, id, visit.customerId);
+      }
+      if (extra != null) {
+        await PrepaidDao.addCreditIn(txn, visit.customerId, extra.amount, extra.method,
+            visitId: visitId, note: 'Extra from bill #$visitId');
       }
       // This was that bill, or replaced it. Together with saving it, so that a
       // bill can't be continued and saved a second time.
@@ -114,6 +128,17 @@ class VisitDao {
       final bill = await BillState.read(txn, visit.id!);
       if (bill.isWrittenOff) throw const BillException(writtenOffMessage);
       await CouponDao.verify(txn, visit);
+      final others = await txn.rawQuery('''
+        SELECT 1 FROM visits v WHERE v.id = ?1 AND v.customer_id != ?2 AND (
+          EXISTS (SELECT 1 FROM payments p WHERE p.visit_id = v.id
+            AND p.prepaid_id IS NOT NULL AND p.cancelled_date IS NULL)
+          OR EXISTS (SELECT 1 FROM prepaid_entries e WHERE e.visit_id = v.id
+            AND e.cancelled_date IS NULL))
+      ''', [visit.id, visit.customerId]);
+      if (others.isNotEmpty) {
+        throw const BillException('This bill used or added credit of its customer, so it '
+            'cannot be moved to someone else. Cancel it and make a new one.');
+      }
       final paid = bill.paid;
       if (visit.finalTotal < paid - BillState.tolerance) {
         throw BillException(
@@ -149,12 +174,16 @@ class VisitDao {
   ///
   /// The appointment it came from, if any, is pending again so it can be billed
   /// correctly. Returns that appointment's id.
+  ///
+  /// Prepaid money that paid it can be used again. Credit it added is taken
+  /// back; if that was already used, this throws and nothing changes.
   Future<int?> cancelVisit(int visitId, String reason) async {
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
       final bill = await BillState.read(txn, visitId);
       await BillState.save(txn, visitId,
           paid: bill.paid, pending: 0, status: PaymentStatus.cancelled);
+      await PrepaidDao.cancelFromVisit(txn, visitId, reason);
       final now = DateTime.now().toIso8601String();
       await txn.update('visits', {'cancelled_date': now, 'cancel_reason': reason},
           where: 'id = ?', whereArgs: [visitId]);
@@ -261,8 +290,11 @@ class VisitDao {
 
   Future<List<Payment>> getPaymentsForVisit(int visitId) async {
     final db = await AppDatabase.instance.database;
-    final rows = await db.query('payments',
-        where: 'visit_id = ?', whereArgs: [visitId], orderBy: 'payment_date ASC');
+    final rows = await db.rawQuery('''
+      SELECT p.*, x.kind AS prepaid_kind
+      FROM payments p LEFT JOIN prepaid x ON x.id = p.prepaid_id
+      WHERE p.visit_id = ? ORDER BY p.payment_date, p.id
+    ''', [visitId]);
     return rows.map((r) => Payment.fromMap(r)).toList();
   }
 }

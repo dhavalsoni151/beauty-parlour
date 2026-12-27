@@ -32,6 +32,7 @@ const _screens = [
   '/visit/1',
   '/customer/1/profile',
   '/customer/1/edit',
+  '/customer/1/credit',
   '/search',
   '/pending-payments',
   '/appointment/new',
@@ -104,6 +105,8 @@ Future<void> _addData() async {
         createdDate: billDate,
         services: const {1: 'Cut'}));
   }
+  await PrepaidDao().addCredit(1, 1234567, PaymentMethod.bankTransfer,
+      note: 'Paid by her sister for the wedding');
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
   await ExpenseDao().insert(Expense(

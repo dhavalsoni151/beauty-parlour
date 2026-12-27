@@ -8,9 +8,11 @@ import '../../core/providers/customer_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
 import '../../core/models/customer_models.dart';
+import '../../core/models/prepaid.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/database/daos/appointment_dao.dart';
+import '../../core/database/daos/prepaid_dao.dart';
 import '../../core/database/daos/reminder_dao.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -40,6 +42,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   Customer? _referrer;
   int _referred = 0;
   int _missed = 0;
+  Prepaid? _credit;
 
   @override
   void initState() {
@@ -60,6 +63,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     _referrer = referredBy == null ? null : await customers.getCustomer(referredBy);
     _referred = await customers.countReferred(widget.customerId);
     _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
+    _credit = await PrepaidDao().getCredit(widget.customerId);
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
     _serviceNames = await visits.getServiceNames(widget.customerId);
@@ -99,10 +103,12 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             onPressed: () => _open('/customer/$id/edit'),
             tooltip: 'Edit customer',
           ),
-          if (customer.isActive)
-            PopupMenuButton<void>(
+          PopupMenuButton<void>(
               tooltip: 'More for this customer',
               itemBuilder: (_) => [
+                PopupMenuItem(
+                    onTap: () => _open('/customer/$id/credit'), child: const Text('Credit')),
+                if (customer.isActive)
                 PopupMenuItem(onTap: () => _setActive(false), child: const Text('Deactivate Customer')),
               ],
             ),
@@ -209,6 +215,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               ),
               OutlinedButton(onPressed: _receive, child: const Text('Receive')),
             ),
+          ),
+        if (_credit case final credit? when credit.balance >= 1)
+          AppRow(
+            title: 'Credit',
+            subtitle: 'Paid earlier, for the next bill',
+            trailing: Text(AppFormatters.formatCurrency(credit.balance), style: context.text.row),
+            onTap: () => _open('/customer/${widget.customerId}/credit'),
           ),
         Padding(
           padding: const EdgeInsets.all(AppSpace.l),

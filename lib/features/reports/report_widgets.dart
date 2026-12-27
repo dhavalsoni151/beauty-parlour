@@ -99,9 +99,12 @@ class BarList extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Text(item.name, style: context.text.row)),
-                      const SizedBox(width: AppSpace.s),
-                      Text(item.value, style: context.text.row),
+                      Expanded(
+                        child: BesideOrBelow(
+                          Text(item.name, style: context.text.row),
+                          Text(item.value, style: context.text.row),
+                        ),
+                      ),
                       if (item.onTap != null)
                         Icon(
                           Icons.chevron_right_rounded,

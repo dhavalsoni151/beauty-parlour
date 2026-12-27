@@ -164,7 +164,7 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
         pw.Text('Payments', style: strong),
         pw.SizedBox(height: 4),
         for (final p in payments)
-          pw.Text('${date(p.paymentDate)}   ${p.paymentMethod.label}   ${money(p.amount)}'),
+          pw.Text('${date(p.paymentDate)}   ${p.label}   ${money(p.amount)}'),
       ],
       pw.SizedBox(height: 24),
       pw.Center(

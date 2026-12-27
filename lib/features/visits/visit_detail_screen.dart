@@ -296,7 +296,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.paymentMethod.label, style: context.text.row),
+                      Text(p.label, style: context.text.row),
                       if (context.hasLargeText) _paymentAmount(p),
                       Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
                           style: context.text.label),
@@ -313,9 +313,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                     icon: Icon(Icons.more_vert_rounded,
                         size: 20, color: context.colors.textSecondary),
                     onSelected: (show) => _changeBill(show(context, p)),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: showCorrectPaymentDialog, child: Text('Correct payment')),
-                      PopupMenuItem(value: showCancelPaymentDialog, child: Text('Cancel payment')),
+                    itemBuilder: (_) => [
+                      if (!p.isPrepaid)
+                        const PopupMenuItem(
+                            value: showCorrectPaymentDialog, child: Text('Correct payment')),
+                      const PopupMenuItem(value: showCancelPaymentDialog, child: Text('Cancel payment')),
                     ],
                   )
                 else

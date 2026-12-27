@@ -36,7 +36,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 21;
+  static const int schemaVersion = 22;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -89,7 +89,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV21(db);
+    await _createTablesV22(db);
     await _createIndexesV7(db);
   }
 
@@ -113,6 +113,53 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV22(DatabaseExecutor db) async {
+    await _createTablesV21(db);
+    await _addPrepaid(db);
+  }
+
+  /// Money received before the service: credit, advances, prepaid packages and
+  /// gift vouchers. See PrepaidDao.
+  Future<void> _addPrepaid(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS prepaid (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        customer_id INTEGER REFERENCES customers(id),
+        appointment_id INTEGER REFERENCES appointments(id),
+        code TEXT UNIQUE,
+        buyer TEXT,
+        service_id INTEGER REFERENCES services(id),
+        service_name TEXT,
+        sessions INTEGER,
+        price REAL,
+        expiry_date TEXT,
+        created_date TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS prepaid_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        prepaid_id INTEGER NOT NULL REFERENCES prepaid(id),
+        entry_date TEXT NOT NULL,
+        amount REAL NOT NULL,
+        type TEXT NOT NULL,
+        payment_method TEXT,
+        visit_id INTEGER REFERENCES visits(id),
+        note TEXT,
+        created_date TEXT NOT NULL,
+        cancelled_date TEXT,
+        cancel_reason TEXT
+      )
+    ''');
+    await _addColumn(db, 'payments', 'prepaid_id INTEGER REFERENCES prepaid(id)');
+    await _createIndex(db, 'CREATE INDEX IF NOT EXISTS idx_prepaid_customer ON prepaid(customer_id)');
+    await _createIndex(
+        db, 'CREATE INDEX IF NOT EXISTS idx_prepaid_entries ON prepaid_entries(prepaid_id)');
+    await _createIndex(
+        db, 'CREATE INDEX IF NOT EXISTS idx_payments_prepaid ON payments(prepaid_id)');
+  }
 
   Future<void> _createTablesV21(DatabaseExecutor db) async {
     await _createTablesV20(db);
@@ -795,6 +842,9 @@ class AppDatabase {
     }
     if (oldVersion < 21) {
       await _createImages(db);
+    }
+    if (oldVersion < 22) {
+      await _addPrepaid(db);
     }
   }
 

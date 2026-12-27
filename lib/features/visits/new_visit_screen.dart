@@ -6,6 +6,7 @@ import '../../core/database/database.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
+import '../../core/models/prepaid.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/category_provider.dart';
@@ -130,7 +131,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         if (mounted && widget.repeatLastVisit) _repeatLastVisit();
       }
     }
-    if (!_isEditing) _bill.payments.first.method = method;
+    if (!_isEditing) {
+      _bill.payments.first.method = method;
+      await _offerPrepaid();
+    }
     _firstStep = _step;
   }
 
@@ -158,6 +162,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     _visitDate = found.visitDate;
     _step = found.step.clamp(1, _bill.lines.isEmpty ? 1 : 2);
     _isChanged = true;
+    await _offerPrepaid();
+    if (!mounted) return true;
     if (found.appointmentId != null) {
       final booked = await context.read<AppointmentProvider>().getAppointment(found.appointmentId!);
       if (booked?.status == AppointmentStatus.pending) _appointment = booked;
@@ -238,6 +244,19 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (mounted && _customer?.id == customer.id) setState(() => _lastVisit = last);
   }
 
+  /// Finds what the customer paid earlier, so the bill can use it.
+  Future<void> _offerPrepaid() async {
+    final customer = _customer;
+    if (customer == null) return;
+    var usable = const <Prepaid>[];
+    try {
+      usable = await PrepaidDao().getUsable(customer.id!);
+    } catch (e) {
+      debugPrint('Finding prepaid money failed: $e'); // the bill works without it
+    }
+    if (mounted && _customer?.id == customer.id) setState(() => _bill.offer(usable));
+  }
+
   void _repeatLastVisit() {
     final last = _lastVisit;
     if (last == null) return;
@@ -315,6 +334,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
           services,
           _bill.toPayments(visitDate),
           appointmentId: _appointment?.id,
+          extra: _bill.extraToSave,
         );
       }
       // The visit is saved from here on. A failed refresh must not be reported
@@ -426,10 +446,12 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                 onSelected: (chosen) {
                   setState(() {
                     _customer = chosen;
+                    _bill.offer(const []);
                     _lastVisit = null;
                     _step = 1;
                   });
                   _keep();
+                  if (!_isEditing) _offerPrepaid();
                   if (!_isEditing && _appointment == null) _findLastVisit(chosen);
                 },
               ),

@@ -134,6 +134,7 @@ class ServiceDao {
       'appointments',
       'appointment_services',
       'package_services',
+      'prepaid',
     ])) {
       throw const InUseException(
           'This service cannot be deleted because it is used in past visits, '

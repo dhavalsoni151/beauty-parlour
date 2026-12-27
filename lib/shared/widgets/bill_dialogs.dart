@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/models/prepaid.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/appointment_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -20,58 +23,168 @@ import 'load_and_save.dart';
 Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
   final provider = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  var amountText = amountToClear(visit.pendingAmount).toStringAsFixed(0);
+  final owed = amountToClear(visit.pendingAmount);
+  var amountText = owed.toStringAsFixed(0);
   var method = context.read<SettingsProvider>().defaultPaymentMethod;
+  var keepExtra = false;
+  Prepaid? credit;
+  try {
+    credit = await PrepaidDao().getCredit(visit.customerId);
+  } catch (e) {
+    debugPrint('Finding credit failed: $e'); // any other method still works
+  }
+  if (!context.mounted) return false;
+  final available = credit?.balance ?? 0;
+  var useCredit = false;
   final formKey = GlobalKey<FormState>();
 
   final confirmed = await showDialog<bool>(
     context: context,
+    builder: (ctx) => StatefulBuilder(builder: (ctx, setState) {
+      final extra = (double.tryParse(amountText) ?? 0) - owed;
+      return AlertDialog(
+        title: const Text('Receive Payment'),
+        scrollable: true,
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${visit.customerName ?? 'Unknown'} • '
+                'Still to pay: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
+                style: context.text.row.copyWith(color: context.colors.error),
+              ),
+              const SizedBox(height: 12),
+              if (available >= 1)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Use credit of ${AppFormatters.formatCurrency(available)}'),
+                  value: useCredit,
+                  onChanged: (v) => setState(() => useCredit = v!),
+                ),
+              if (useCredit)
+                Text(
+                  '${AppFormatters.formatCurrency(math.min(available, visit.pendingAmount))} '
+                  'of the credit pays this bill.',
+                  style: context.text.body,
+                )
+              else ...[
+                _PaymentFields(
+                  amount: amountText,
+                  method: method,
+                  onAmount: (v) => setState(() => amountText = v),
+                  onMethod: (m) => method = m,
+                  upiNote: 'Bill ${visit.id}',
+                ),
+                if (extra > 0)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('Keep ${AppFormatters.formatCurrency(extra)} as credit'),
+                    subtitle: const Text('Leave it off if you gave change'),
+                    value: keepExtra,
+                    onChanged: (v) => setState(() => keepExtra = v!),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) _confirm(ctx);
+            },
+            child: const Text('Confirm'),
+          ),
+        ],
+      );
+    }),
+  );
+  if (confirmed != true) return false;
+
+  await _save(messenger, 'The payment could not be saved. Please try again.', () async {
+    final entered = useCredit ? math.min(available, owed) : double.parse(amountText);
+    final recorded = await provider.receivePayment(visit.id!, entered, method,
+        prepaidId: useCredit ? credit!.id : null, keepExtra: keepExtra);
+    if (recorded == 0) return 'This bill is already fully paid. No payment was added.';
+    feelSaved();
+    final paid = AppFormatters.formatCurrencyExact(recorded);
+    if (useCredit) return '$paid paid from credit';
+    final extra = entered - owed;
+    return '$paid received from ${visit.customerName ?? 'the customer'}'
+        '${keepExtra && extra > 0 ? ', and ${AppFormatters.formatCurrency(extra)} kept as credit' : ''}';
+  });
+  return true;
+}
+
+/// Asks for an amount of money. Returns null if the user went back.
+Future<({double amount, PaymentMethod method, String note})?> askMoney(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirm,
+  double? initial,
+  double? max,
+
+  /// Asks how the money is paid too.
+  bool askMethod = false,
+
+  /// Asks for a note, such as a reason, under this label.
+  String? noteLabel,
+  String? upiNote,
+}) async {
+  var amountText = initial?.toStringAsFixed(0) ?? '';
+  var method = context.read<SettingsProvider>().defaultPaymentMethod;
+  var note = '';
+  final formKey = GlobalKey<FormState>();
+  final confirmed = await showDialog<bool>(
+    context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Receive Payment'),
+      title: Text(title),
       scrollable: true,
       content: Form(
         key: formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${visit.customerName ?? 'Unknown'} • '
-              'Still to pay: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
-              style: context.text.row.copyWith(color: context.colors.error),
-            ),
+            Text(message, style: context.text.body),
             const SizedBox(height: 12),
             _PaymentFields(
               amount: amountText,
-              method: method,
+              method: askMethod ? method : null,
+              max: max,
               onAmount: (v) => amountText = v,
               onMethod: (m) => method = m,
-              upiNote: 'Bill ${visit.id}',
+              upiNote: upiNote,
             ),
+            if (noteLabel != null) ...[
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: InputDecoration(labelText: noteLabel),
+                maxLength: 200,
+                validator: (v) => noteLabel.endsWith('*') && v!.trim().isEmpty
+                    ? 'Please enter a reason'
+                    : null,
+                onChanged: (v) => note = v,
+              ),
+            ],
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
         ElevatedButton(
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
           },
-          child: const Text('Confirm'),
+          child: Text(confirm),
         ),
       ],
     ),
   );
-  if (confirmed != true) return false;
-
-  await _save(messenger, 'The payment could not be saved. Please try again.', () async {
-    final recorded =
-        await provider.receivePayment(visit.id!, double.parse(amountText), method);
-    if (recorded == 0) return 'This bill is already fully paid. No payment was added.';
-    feelSaved();
-    return '${AppFormatters.formatCurrencyExact(recorded)} received from '
-        '${visit.customerName ?? 'the customer'}';
-  });
-  return true;
+  if (confirmed != true) return null;
+  return (amount: double.parse(amountText), method: method, note: note.trim());
 }
 
 /// Asks for a reason and writes off the balance of [visit]. See
@@ -79,7 +192,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
 Future<bool> showWriteOffDialog(BuildContext context, Visit visit) async {
   final provider = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  final reason = await _askReason(
+  final reason = await askReason(
     context,
     title: 'Write Off',
     message: 'Write off ${AppFormatters.formatCurrencyExact(visit.pendingAmount)} '
@@ -101,14 +214,20 @@ Future<bool> showCancelVisitDialog(BuildContext context, Visit visit) async {
   final provider = context.read<VisitProvider>();
   final appointments = context.read<AppointmentProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  final reason = await _askReason(
+  final prepaid = visit.payments
+      .where((p) => p.isPrepaid && !p.isCancelled)
+      .fold(0.0, (sum, p) => sum + p.amount);
+  final received = visit.totalPaid - prepaid;
+  final reason = await askReason(
     context,
     title: 'Cancel This Bill?',
     message: 'The bill stays in the history but is left out of all totals. '
         'This cannot be undone.'
-        '${visit.totalPaid > 0 ? '\n\n${AppFormatters.formatCurrencyExact(visit.totalPaid)} '
+        '${received > 0 ? '\n\n${AppFormatters.formatCurrencyExact(received)} '
             'recorded as paid will no longer count as collected. Return it to '
-            'the customer if you received it.' : ''}',
+            'the customer if you received it.' : ''}'
+        '${prepaid > 0 ? '\n\n${AppFormatters.formatCurrencyExact(prepaid)} '
+            'paid earlier can be used again.' : ''}',
     confirm: 'Cancel Bill',
   );
   if (reason == null) return false;
@@ -133,10 +252,11 @@ Future<bool> showCancelPaymentDialog(BuildContext context, Payment payment) asyn
   final provider = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
   final amount = AppFormatters.formatCurrencyExact(payment.amount);
-  final reason = await _askReason(
+  final reason = await askReason(
     context,
     title: 'Cancel This Payment?',
     message: 'This bill will have $amount more to pay. '
+        '${payment.isPrepaid ? 'The $amount paid earlier can be used again. ' : ''}'
         'The cancelled payment stays in the history.',
     confirm: 'Cancel Payment',
   );
@@ -202,7 +322,7 @@ Future<bool> showCorrectPaymentDialog(BuildContext context, Payment payment) asy
 }
 
 /// Returns the reason entered, or null if the user went back.
-Future<String?> _askReason(BuildContext context,
+Future<String?> askReason(BuildContext context,
     {required String title, required String message, required String confirm}) async {
   var reason = '';
   final formKey = GlobalKey<FormState>();
@@ -255,7 +375,10 @@ class _ReasonField extends StatelessWidget {
 
 class _PaymentFields extends StatefulWidget {
   final String amount;
-  final PaymentMethod method;
+
+  /// Null when only the amount is asked.
+  final PaymentMethod? method;
+  final double? max;
   final ValueChanged<String> onAmount;
   final ValueChanged<PaymentMethod> onMethod;
 
@@ -266,6 +389,7 @@ class _PaymentFields extends StatefulWidget {
     required this.method,
     required this.onAmount,
     required this.onMethod,
+    this.max,
     this.upiNote,
   });
 
@@ -286,12 +410,17 @@ class _PaymentFieldsState extends State<_PaymentFields> {
             decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: validatePayment,
+            validator: (v) => validatePayment(v) ?? switch (widget.max) {
+              final max? when double.parse(v!) > max =>
+                'The most is ${AppFormatters.formatCurrency(max)}',
+              _ => null,
+            },
             onChanged: (v) {
               setState(() => _amount = v);
               widget.onAmount(v);
             },
           ),
+          if (_method != null) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<PaymentMethod>(
             isExpanded: true,
@@ -305,6 +434,7 @@ class _PaymentFieldsState extends State<_PaymentFields> {
               widget.onMethod(m!);
             },
           ),
+          ],
           if (widget.upiNote case final note? when _method == PaymentMethod.upi) ...[
             const SizedBox(height: 16),
             UpiPaymentCode(amount: double.tryParse(_amount) ?? 0, note: note),

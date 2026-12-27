@@ -5,6 +5,7 @@ import '../../../core/models/visit_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/amount_field.dart';
+import '../../../shared/widgets/bill_dialogs.dart';
 import '../../../shared/widgets/design.dart';
 import '../../../shared/widgets/upi_payment_code.dart';
 import '../bill_draft.dart';
@@ -44,6 +45,9 @@ class PaymentStep extends StatelessWidget {
     if (picked != null) onDateChanged(picked);
   }
 
+  /// Nothing is left to receive, because it was all paid earlier.
+  bool get isAllPrepaid => bill.prepaidUsed > 0 && bill.prepaidUsed >= bill.total;
+
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(AppSpace.l),
@@ -56,7 +60,12 @@ class PaymentStep extends StatelessWidget {
           'received. Use Receive Payment on the bill to add one.',
         )
       else ...[
-        for (final payment in bill.payments)
+        if (bill.prepaid.isNotEmpty) ...[
+          _prepaid(context),
+          const SizedBox(height: AppSpace.xl),
+        ],
+        if (!isAllPrepaid)
+          for (final payment in bill.payments)
           _PaymentEntry(
             key: ObjectKey(payment),
             bill: bill,
@@ -79,6 +88,76 @@ class PaymentStep extends StatelessWidget {
             label: const Text('Add Another Payment Method'),
           ),
         ),
+      if (bill.extra > 0)
+        AppCard(children: [
+          AppRow(
+            title: 'Kept as credit',
+            subtitle: 'For the next bills of ${customer.name}',
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(AppFormatters.formatCurrency(bill.extra), style: context.text.row),
+              if (!isSaved)
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  tooltip: 'Remove the Extra',
+                  onPressed: () {
+                    bill.extra = 0;
+                    onChanged();
+                  },
+                ),
+            ]),
+          ),
+        ])
+      else if (bill.canKeepExtra && !isSaved)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => _keepExtra(context),
+            icon: const Icon(Icons.savings_rounded, size: 20),
+            label: const Text('Keep Extra as Credit'),
+          ),
+        ),
+    ],
+  );
+
+  /// Asks how much more than the bill was paid.
+  Future<void> _keepExtra(BuildContext context) async {
+    final money = await askMoney(
+      context,
+      title: 'Keep Extra as Credit',
+      message: 'How much more than ${AppFormatters.formatCurrency(bill.receivedNow)} did '
+          '${customer.name} pay? It can be used for later bills.',
+      confirm: 'Keep',
+    );
+    if (money == null) return;
+    bill.extra = money.amount;
+    onChanged();
+  }
+
+  Widget _prepaid(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text('Paid earlier', style: context.text.heading),
+      const SizedBox(height: AppSpace.s),
+      AppCard(
+        divided: true,
+        children: [
+          for (final p in bill.prepaid)
+            SwitchListTile(
+              title: Text(p.source.kind.label),
+              subtitle: Text(p.amount > 0
+                  ? 'Using ${AppFormatters.formatCurrency(p.amount)} of '
+                      '${AppFormatters.formatCurrency(p.source.balance)}'
+                  : '${AppFormatters.formatCurrency(p.source.balance)} to use'),
+              value: p.isUsed,
+              onChanged: isSaved
+                  ? null
+                  : (use) {
+                      bill.usePrepaid(p, use);
+                      onChanged();
+                    },
+            ),
+        ],
+      ),
     ],
   );
 
@@ -179,7 +258,7 @@ class PaymentBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BottomActionBar(
     label: bill.isEditing ? 'Total' : 'Received now',
-    value: AppFormatters.formatCurrency(bill.isEditing ? bill.total : bill.paid),
+    value: AppFormatters.formatCurrency(bill.isEditing ? bill.total : bill.receivedNow),
     button: ElevatedButton(
       onPressed: isSaving || isSaved ? null : onSave,
       child: isSaving

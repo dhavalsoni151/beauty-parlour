@@ -8,7 +8,10 @@ class CashClosingDao {
     (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
       JOIN visits v ON v.id = p.visit_id
       WHERE DATE(p.payment_date) = $day AND p.payment_method = 'CASH'
-        AND p.cancelled_date IS NULL AND ${notCancelled('v')}) AS received_now,
+        AND p.cancelled_date IS NULL AND ${notCancelled('v')})
+    + (SELECT COALESCE(SUM(e.amount), 0) FROM prepaid_entries e
+      WHERE DATE(e.entry_date) = $day AND e.payment_method = 'CASH'
+        AND e.cancelled_date IS NULL) AS received_now,
     (SELECT COALESCE(SUM(e.amount), 0) FROM expenses e
       WHERE DATE(e.expense_date) = $day AND e.payment_method = 'CASH') AS spent_now
   ''';

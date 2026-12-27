@@ -35,6 +35,8 @@ class BackupService {
     'appointments',
     'appointment_services',
     'visit_services',
+    'prepaid',
+    'prepaid_entries',
     'payments',
     'write_offs',
     'expense_categories',
