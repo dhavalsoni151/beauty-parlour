@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../l10n/l10n.dart';
 import '../models/appointment_models.dart';
 import 'demo_mode.dart';
+import 'parlour_icon.dart';
 
 class NotificationService {
   NotificationService._();
@@ -130,6 +131,7 @@ class NotificationService {
       );
       if (!remindAt.isAfter(DateTime.now())) return;
 
+      final logo = await ParlourIcon.instance.logoPath();
       final details = NotificationDetails(
         android: AndroidNotificationDetails(
           _appointmentChannel.id,
@@ -137,6 +139,7 @@ class NotificationService {
           channelDescription: _appointmentChannel.description,
           importance: Importance.high,
           priority: Priority.high,
+          largeIcon: logo == null ? null : FilePathAndroidBitmap(logo),
         ),
       );
       final body = [

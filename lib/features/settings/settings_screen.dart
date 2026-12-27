@@ -22,6 +22,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/language_choice.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/powered_by.dart';
 import 'loyalty_dialog.dart';
 import 'message_footer_dialog.dart';
 import 'payment_settings.dart';
@@ -150,6 +151,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _row(Icons.palette_rounded, tr('Design Preview'),
                       tr('Every component. Only in debug builds'), () => context.push('/design-preview')),
               ]),
+              const SizedBox(height: AppSpace.m),
+              const PoweredBy(),
             ],
           ),
         ),

@@ -19,6 +19,8 @@ void main() {
       'upi_payment_code.dart',
       'payment_settings.dart',
       'brand_logo.dart',
+      'logo_image.dart',
+      'logo_screen.dart',
     ];
     final rules = {
       'its own font size': RegExp(r'fontSize:'),

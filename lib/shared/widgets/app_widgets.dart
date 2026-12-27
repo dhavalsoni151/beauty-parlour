@@ -193,6 +193,9 @@ class ConfirmDialog extends StatelessWidget {
   final String title;
   final String message;
   final String confirmLabel;
+
+  /// "Cancel" when null.
+  final String? cancelLabel;
   final Color? confirmColor;
   final VoidCallback onConfirm;
 
@@ -201,6 +204,7 @@ class ConfirmDialog extends StatelessWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
+    this.cancelLabel,
     this.confirmColor,
     required this.onConfirm,
   });
@@ -209,6 +213,7 @@ class ConfirmDialog extends StatelessWidget {
     required String title,
     required String message,
     required String confirmLabel,
+    String? cancelLabel,
     Color? confirmColor,
   }) async {
     final result = await showDialog<bool>(
@@ -217,6 +222,7 @@ class ConfirmDialog extends StatelessWidget {
         title: title,
         message: message,
         confirmLabel: confirmLabel,
+        cancelLabel: cancelLabel,
         confirmColor: confirmColor,
         onConfirm: () => Navigator.pop(ctx, true),
       ),
@@ -232,7 +238,7 @@ class ConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(tr('Cancel')),
+          child: Text(cancelLabel ?? tr('Cancel')),
         ),
         ElevatedButton(
           onPressed: onConfirm,

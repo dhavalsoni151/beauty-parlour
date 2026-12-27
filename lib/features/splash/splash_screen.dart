@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/brand_logo.dart';
+import '../../shared/widgets/powered_by.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -60,6 +61,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   const SizedBox(height: 8),
                   Text(brand.tagline, textAlign: TextAlign.center, style: context.text.body),
                 ],
+                const SizedBox(height: AppSpace.m),
+                const PoweredBy(),
                 const SizedBox(height: 40),
                 const SizedBox.square(
                   dimension: 24,

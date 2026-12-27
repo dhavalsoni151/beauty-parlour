@@ -8,12 +8,14 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/fit_image.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/brand_logo.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import 'colour_picker.dart';
+import 'home_icon.dart';
+import 'logo_guide.dart';
+import 'logo_screen.dart';
 
 /// The parlour's name, tagline, logo and colour, with a preview before they
 /// are saved.
@@ -70,8 +72,10 @@ class _BrandingScreenState extends State<BrandingScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
+    final hasNewLogo = _brand.logo != null && _brand.logo != _settings.brand.logo;
     final saved = await trySave(context, () => _settings.saveBranding(_brand),
         failure: tr('The branding could not be saved. Please try again.'));
+    if (saved && hasNewLogo && mounted) await offerHomeIcon(context, _settings.brand);
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (saved) Navigator.pop(context);
@@ -131,6 +135,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
               onChanged: (color) =>
                   setState(() => _brand = _brand.copyWith(primary: color.toARGB32())),
             ),
+            const HomeIconRow(),
           ],
         ),
       ),
@@ -138,7 +143,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
   }
 }
 
-/// Adds, replaces or removes the logo of [brand].
+/// Adds, replaces or removes the logo of [brand], with advice on a good one.
 class LogoButtons extends StatelessWidget {
   final Brand brand;
   final Future<Uint8List?> Function() pickImage;
@@ -149,12 +154,31 @@ class LogoButtons extends StatelessWidget {
   Future<void> _choose(BuildContext context) => trySave(context, () async {
         final bytes = await pickImage();
         if (bytes == null) return;
-        final logo = await fitImage(bytes, maxSide: 512);
-        if (context.mounted) onChanged(logo);
+        if (!context.mounted) return;
+        final logo = await LogoScreen.open(context, bytes);
+        if (logo != null && context.mounted) onChanged(logo);
       }, failure: tr('The logo could not be opened. Please try again.'));
 
   @override
-  Widget build(BuildContext context) => Wrap(
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buttons(context),
+          const SizedBox(height: AppSpace.s),
+          Text(
+            tr('Best is a square picture of at least 512 × 512 pixels, '
+                'with your logo on a plain background.'),
+            style: context.text.label,
+          ),
+          TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: () => showLogoGuide(context),
+            child: Text(tr('See Examples')),
+          ),
+        ],
+      );
+
+  Widget _buttons(BuildContext context) => Wrap(
         spacing: AppSpace.s,
         children: [
           OutlinedButton.icon(

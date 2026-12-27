@@ -14,8 +14,10 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/demo_bar.dart';
 import '../../shared/widgets/language_choice.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/powered_by.dart';
 import '../settings/branding_screen.dart';
 import '../settings/colour_picker.dart';
+import '../settings/home_icon.dart';
 import '../settings/payment_settings.dart';
 
 /// Sets up a new, empty install, or restores a backup. The splash screen opens
@@ -205,6 +207,8 @@ class _SetupScreenState extends State<SetupScreen> {
   List<Widget> _welcome() => [
         const SizedBox(height: 48),
         Icon(Icons.spa_rounded, size: 72, color: context.brandColor),
+        const SizedBox(height: AppSpace.m),
+        const PoweredBy(),
         const SizedBox(height: 24),
         ..._heading(tr('Welcome'), tr('Keep your customers, appointments and bills in one place. '
             'It works without the internet.')),
@@ -294,6 +298,14 @@ class _SetupScreenState extends State<SetupScreen> {
         ElevatedButton(onPressed: _isSaving ? null : _saveDetails, child: Text(tr('Next'))),
       ];
 
+  Future<void> _saveLook(Brand look) async {
+    await _goTo(
+      _step.next,
+      save: _look == null ? null : () => _settings.saveBranding(look),
+    );
+    if (mounted && _step != SetupStep.look) await offerHomeIcon(context, _settings.brand);
+  }
+
   List<Widget> _lookStep() {
     // The name may have been changed on the step before.
     final saved = _settings.brand;
@@ -305,6 +317,8 @@ class _SetupScreenState extends State<SetupScreen> {
       ..._heading(tr('Logo and Colour'), tr('They appear in the app and on your bills. '
           'You can change them later in Settings, under Branding.')),
       BrandPreview(brand: look),
+      const SizedBox(height: AppSpace.s),
+      const PoweredBy(),
       const SizedBox(height: AppSpace.l),
       LogoButtons(
         brand: look,
@@ -322,10 +336,7 @@ class _SetupScreenState extends State<SetupScreen> {
       ElevatedButton(
         onPressed: _isSaving
             ? null
-            : () => _goTo(
-                  _step.next,
-                  save: _look == null ? null : () => _settings.saveBranding(look),
-                ),
+            : () => _saveLook(look),
         child: Text(_look == null ? tr('Skip') : tr('Next')),
       ),
     ];

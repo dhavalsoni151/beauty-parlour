@@ -6,6 +6,7 @@ import '../../core/providers/settings_provider.dart';
 import '../../core/providers/app_lock_provider.dart';
 import '../../core/services/fingerprint.dart';
 import '../../shared/widgets/brand_logo.dart';
+import '../../shared/widgets/powered_by.dart';
 import 'pin_pad.dart';
 
 /// Full-screen PIN gate shown on cold start (and whenever the app resumes
@@ -114,6 +115,8 @@ class _PinLockScreenState extends State<PinLockScreen> with WidgetsBindingObserv
                     style: context.text.body,
                   ),
                 ),
+                const SizedBox(height: AppSpace.xs),
+                const PoweredBy(),
                 if (context.watch<SettingsProvider>().usesFingerprint)
                   TextButton.icon(
                     onPressed: _askFingerprint,

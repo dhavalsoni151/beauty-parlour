@@ -11,6 +11,7 @@ import '../models/gst.dart';
 import '../models/message_template.dart';
 import '../models/setup_step.dart';
 import '../models/visit_models.dart';
+import '../services/parlour_icon.dart';
 import '../theme/brand_colours.dart';
 import '../utils/fit_image.dart';
 import '../utils/pin_hash.dart';
@@ -348,6 +349,7 @@ class SettingsProvider extends ChangeNotifier {
     await _save('brand_tagline', brand.tagline);
     await _save('brand_primary', BrandColour.codeOf(Color(brand.primary)));
     notifyListeners();
+    _updateIcon();
   }
 
   Future<void> loadSettings() async {
@@ -356,7 +358,13 @@ class SettingsProvider extends ChangeNotifier {
     await _useLanguage();
     _isLoaded = true;
     notifyListeners();
+    _updateIcon();
     await _adoptPaymentCodeFile();
+  }
+
+  /// The demo has no icon: the one on the phone is the parlour's own.
+  void _updateIcon() {
+    if (!AppDatabase.instance.isDemo) ParlourIcon.instance.update(brand);
   }
 
   Future<void> updateSetting(String key, String value) async {
@@ -382,6 +390,7 @@ class SettingsProvider extends ChangeNotifier {
     await _save('website', website);
     await _save('map_link', mapLink);
     notifyListeners();
+    _updateIcon();
   }
 }
 
