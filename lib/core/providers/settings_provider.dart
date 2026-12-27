@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../database/database.dart';
 import '../models/app_feature.dart';
 import '../models/brand.dart';
+import '../models/gst.dart';
 import '../models/message_template.dart';
 import '../models/setup_step.dart';
 import '../models/visit_models.dart';
@@ -46,6 +47,15 @@ class SettingsProvider extends ChangeNotifier {
   double? get monthlyTarget {
     final target = double.tryParse(_settings['monthly_sales_target'] ?? '') ?? 0;
     return target > 0 ? target : null;
+  }
+
+  GstSettings get gst => GstSettings.from(_settings);
+
+  Future<void> saveGst(Map<String, String> values) async {
+    for (final MapEntry(:key, :value) in values.entries) {
+      await _save(key, value);
+    }
+    notifyListeners();
   }
 
   /// The share of every bill the customer can use later, or null when off.

@@ -41,7 +41,8 @@ String billMessage(Visit visit, String parlourName) {
       '• ${p.name}${p.quantity > 1 ? ' ×${p.quantity}' : ''} — ${money(p.total)}',
     if (visit.discountAmount > 0) '${_discountLabel(visit)}: ${money(visit.discountAmount)}',
     if (visit.rewardUsed > 0) 'Loyalty reward: ${money(visit.rewardUsed)}',
-    'Total: ${money(visit.finalTotal)}',
+    'Total: ${money(visit.finalTotal)}'
+        '${visit.gstTotal > 0 ? ' (with ${money(visit.gstTotal)} GST)' : ''}',
     if (visit.pendingAmount > 0) ...[
       if (visit.totalPaid > 0) 'Paid: ${money(visit.totalPaid)}',
       'Still to pay: ${money(visit.pendingAmount)}',
@@ -52,8 +53,9 @@ String billMessage(Visit visit, String parlourName) {
   ].join('\n');
 }
 
-/// Draws the receipt of [visit].
-Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
+/// Draws the receipt of [visit], or its tax invoice when it is one. An invoice
+/// shows [serviceCode], the SAC code of the services, unless it is empty.
+Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit, {String serviceCode = ''}) {
   final brand = pdf.brand;
   final colour = pdf.colour;
   const grey = PdfColors.grey700;
@@ -92,8 +94,9 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
 
   final headStyle = pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold);
   return pdf.build(
-    title: 'BILL',
-    documentTitle: 'Bill ${visit.id}',
+    title: visit.isInvoice ? 'TAX INVOICE' : 'BILL',
+    documentTitle: visit.isInvoice ? 'Invoice ${visit.invoiceNumber}' : 'Bill ${visit.id}',
+    gstNumber: visit.gstNumber,
     content: [
       pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -111,7 +114,10 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
-              pw.Text('Bill no. ${visit.id}', style: strong),
+              pw.Text(
+                visit.isInvoice ? 'Invoice no. ${visit.invoiceNumber}' : 'Bill no. ${visit.id}',
+                style: strong,
+              ),
               pw.Text(date(visit.visitDate)),
             ],
           ),
@@ -137,8 +143,25 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
             ],
           ),
           for (final s in visit.services)
-            item(s.serviceNameSnapshot, s.serviceTypeNameSnapshot, s.quantity, s.price, s.total),
-          for (final p in visit.products) item(p.name, null, p.quantity, p.price, p.total),
+            item(
+              s.serviceNameSnapshot,
+              [
+                s.serviceTypeNameSnapshot ?? '',
+                if (visit.isInvoice && serviceCode.isNotEmpty) 'SAC $serviceCode',
+                if (visit.isInvoice) 'GST ${plainNumber(s.gstRate ?? 0)}%',
+              ].where((t) => t.isNotEmpty).join(', '),
+              s.quantity,
+              s.price,
+              s.total,
+            ),
+          for (final p in visit.products)
+            item(
+              p.name,
+              visit.isInvoice ? 'GST ${plainNumber(p.gstRate ?? 0)}%' : null,
+              p.quantity,
+              p.price,
+              p.total,
+            ),
         ],
       ),
       if (visit.hasPackage)
@@ -165,12 +188,44 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit) {
             ],
           ),
         ),
+      if (visit.isInvoice) ...[
+        pw.SizedBox(height: 12),
+        pw.Text('GST in the total', style: strong),
+        pw.SizedBox(height: 4),
+        pw.Table(
+          children: [
+            pw.TableRow(
+              children: [
+                for (final head in ['Rate', 'Taxable value', 'CGST', 'SGST', 'Total'])
+                  pw.Text(head, style: small, textAlign: head == 'Rate' ? null : pw.TextAlign.right),
+              ],
+            ),
+            for (final part in visit.gst)
+              pw.TableRow(
+                children: [
+                  pw.Text(part.rateLabel),
+                  for (final amount in [part.taxable, part.cgst, part.sgst, part.total])
+                    pw.Text(money(amount), textAlign: pw.TextAlign.right),
+                ],
+              ),
+          ],
+        ),
+        pw.SizedBox(height: 4),
+        pw.Text('Prices include GST. CGST and SGST are half of the rate each.', style: small),
+      ],
       if (payments.isNotEmpty) ...[
         pw.SizedBox(height: 16),
         pw.Text('Payments', style: strong),
         pw.SizedBox(height: 4),
         for (final p in payments)
           pw.Text('${date(p.paymentDate)}   ${p.label}   ${money(p.amount)}'),
+      ],
+      if (visit.isInvoice) ...[
+        pw.SizedBox(height: 28),
+        pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text('Authorised signatory, ${brand.name}', style: small),
+        ),
       ],
       pw.SizedBox(height: 24),
       pw.Center(

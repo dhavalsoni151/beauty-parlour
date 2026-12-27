@@ -34,7 +34,8 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
   );
   if (asPdf == null || !context.mounted) return;
 
-  final brand = context.read<SettingsProvider>().brand;
+  final settings = context.read<SettingsProvider>();
+  final brand = settings.brand;
   final messenger = ScaffoldMessenger.of(context);
   try {
     // Read again, so the payments are the latest.
@@ -49,7 +50,8 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
       );
       return;
     }
-    final pdf = await buildReceiptPdf(await BrandPdf.load(brand), visit);
+    final pdf = await buildReceiptPdf(await BrandPdf.load(brand), visit,
+        serviceCode: settings.gst.serviceCode);
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(pdf, mimeType: 'application/pdf')],

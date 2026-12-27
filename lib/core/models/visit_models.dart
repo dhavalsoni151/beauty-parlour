@@ -1,3 +1,4 @@
+import 'gst.dart';
 import 'prepaid.dart';
 
 enum PaymentStatus { paid, partiallyPaid, pending, writtenOff, cancelled }
@@ -135,6 +136,9 @@ class VisitService {
   /// than this figure; without it, saving the bill works it out.
   final double? productCost;
 
+  /// The GST in [price], in percent; null when the bill isn't a GST invoice.
+  final double? gstRate;
+
   const VisitService({
     this.id,
     required this.visitId,
@@ -155,6 +159,7 @@ class VisitService {
     this.staffName,
     this.commission,
     this.productCost,
+    this.gstRate,
   });
 
   factory VisitService.fromMap(Map<String, dynamic> map) {
@@ -178,6 +183,7 @@ class VisitService {
       staffName: map['staff_name'] as String?,
       commission: (map['commission'] as num?)?.toDouble(),
       productCost: (map['product_cost'] as num?)?.toDouble(),
+      gstRate: (map['gst_rate'] as num?)?.toDouble(),
     );
   }
 
@@ -227,12 +233,16 @@ class VisitProduct {
   final double cost;
   final int quantity;
 
+  /// The GST in [price], in percent; null when the bill isn't a GST invoice.
+  final double? gstRate;
+
   const VisitProduct({
     required this.productId,
     required this.name,
     required this.price,
     required this.cost,
     this.quantity = 1,
+    this.gstRate,
   });
 
   double get total => price * quantity;
@@ -242,6 +252,7 @@ class VisitProduct {
         name = map['product_name_snapshot'] as String,
         price = (map['price'] as num).toDouble(),
         cost = (map['cost'] as num).toDouble(),
+        gstRate = (map['gst_rate'] as num?)?.toDouble(),
         quantity = map['quantity'] as int;
 
   Map<String, dynamic> toMap() => {
@@ -292,6 +303,11 @@ class Visit {
   final double rewardEarned;
   final double? rewardPercent;
 
+  /// The invoice number and the parlour's GSTIN then. Null when this isn't a
+  /// GST invoice. Set by `GstDao` when the bill is first saved.
+  final String? invoiceNumber;
+  final String? gstNumber;
+
   /// Set only by `VisitDao.cancelVisit`; null while the visit counts.
   final String? cancelledDate;
   final String? cancelReason;
@@ -328,6 +344,8 @@ class Visit {
     this.rewardUsed = 0,
     this.rewardEarned = 0,
     this.rewardPercent,
+    this.invoiceNumber,
+    this.gstNumber,
     this.cancelledDate,
     this.cancelReason,
     this.customerName,
@@ -338,6 +356,17 @@ class Visit {
   });
 
   bool get hasPackage => packageId != null;
+  bool get isInvoice => invoiceNumber != null;
+
+  /// The GST inside [finalTotal], for each rate. Empty when this isn't a GST
+  /// invoice. Needs [services] and [products].
+  List<GstPart> get gst => !isInvoice
+      ? const []
+      : gstParts([
+          for (final s in services) (s.gstRate ?? 0, s.total),
+          for (final p in products) (p.gstRate ?? 0, p.total),
+        ], finalTotal);
+  double get gstTotal => gst.fold(0, (sum, p) => sum + p.tax);
   bool get isCancelled => paymentStatus == PaymentStatus.cancelled;
 
   factory Visit.fromMap(Map<String, dynamic> map) {
@@ -366,6 +395,8 @@ class Visit {
       rewardUsed: (map['reward_used'] as num? ?? 0).toDouble(),
       rewardEarned: (map['reward_earned'] as num? ?? 0).toDouble(),
       rewardPercent: (map['reward_percent'] as num?)?.toDouble(),
+      invoiceNumber: map['invoice_number'] as String?,
+      gstNumber: map['gst_number'] as String?,
       cancelledDate: map['cancelled_date'] as String?,
       cancelReason: map['cancel_reason'] as String?,
       customerName: map['customer_name'] as String?,
@@ -432,11 +463,14 @@ class Visit {
       rewardUsed: rewardUsed,
       rewardEarned: rewardEarned,
       rewardPercent: rewardPercent,
+      invoiceNumber: invoiceNumber,
+      gstNumber: gstNumber,
       cancelledDate: cancelledDate,
       cancelReason: cancelReason,
       customerName: customerName,
       customerPhone: customerPhone,
       services: services,
+      products: products,
       payments: payments ?? this.payments,
     );
   }

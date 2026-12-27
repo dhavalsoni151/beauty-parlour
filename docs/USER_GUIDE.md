@@ -197,6 +197,16 @@ Open **Services** from **More** and tap the PDF icon at the top. Choose the cate
 1. Tap **More**, then **Coupons**, then **Add Coupon**. Enter a code, the discount and the dates.
 2. When making a bill, tap **Discount**, then **Apply Coupon**, and type the code, or tap one that is listed.
 
+## Make GST invoices
+
+Only if your parlour is registered for GST. Ask your accountant to check the rates and a sample invoice first.
+
+1. Open **Settings**, **GST Invoices** and turn on **Make GST Invoices**.
+2. Enter your GSTIN and check the rates. Your prices stay the same, because they include GST.
+3. If you use the app on two phones, choose different letters for the invoice numbers on each.
+
+**Reports**, **Financial** shows the tax. Export it to Excel for your accountant.
+
 ## Reward customers for every visit
 
 1. Open **Settings** and turn on **Loyalty Reward**. Each paid bill then earns the customer 2%, so ₹20 on a bill of ₹1,000. Tap **Reward Size** to change it.

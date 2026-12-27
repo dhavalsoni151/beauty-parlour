@@ -267,6 +267,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
           ],
           const Divider(height: AppSpace.l),
           ValueRow('Total', AppFormatters.formatCurrency(v.finalTotal), isTotal: true),
+          if (v.isInvoice)
+            Text(
+              'Invoice ${v.invoiceNumber}, with ${AppFormatters.formatCurrencyExact(v.gstTotal)} GST',
+              style: context.text.label,
+            ),
           if (v.rewardEarned > 0 && !v.isCancelled && !_isWrittenOff)
             Text(
               v.paymentStatus == PaymentStatus.paid

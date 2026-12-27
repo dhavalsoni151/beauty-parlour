@@ -218,6 +218,16 @@ A **gift voucher** is an amount paid now for anyone to use later. It is sold fro
 - A saved bill keeps the percentage and the reward it was saved with. Turning the reward off hides what customers have; turning it on again brings it back.
 - The bill, its PDF and its message show the reward used, and the message says what a paid bill earned.
 
+### GST invoices
+
+**Settings → GST Invoices** is for a parlour that is registered for GST. It is off until then, and needs a valid GSTIN.
+
+- New bills become tax invoices with a number such as `INV/26-27/0001`, which goes up by one and starts again each April. A cancelled invoice keeps its number.
+- Prices include GST, so a customer pays the same as before. The bill shows the tax inside its total, at the rate for services, for products, or the product's own.
+- An invoice keeps its number, GSTIN and rates. Bills made while GST is off never become invoices.
+- The PDF is titled Tax Invoice and lists the taxable value, CGST and SGST for each rate. The Financial report adds them up, and its Excel export lists every invoice.
+- What an accountant should check is in [GST.md](GST.md).
+
 ### Sharing a bill
 
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.

@@ -4,6 +4,7 @@ import 'package:excel/excel.dart';
 
 import '../../core/database/database.dart';
 import '../../core/models/app_feature.dart';
+import '../../core/models/gst.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import 'busy_times_tab.dart' show weekdayNames;
@@ -73,6 +74,7 @@ Future<List<ReportSheet>> loadReportSheets(
     case ReportKind.financial:
       final before = range.previous;
       final current = await reports.getDashboardStats(start, end);
+      final invoices = await GstDao().getInvoices(start, end);
       final previous = await reports.getDashboardStats(
         before.start.toIso8601String(),
         before.endExclusive.toIso8601String(),
@@ -113,6 +115,39 @@ Future<List<ReportSheet>> loadReportSheets(
               ],
           ],
         ),
+        if (invoices.isNotEmpty) ...[
+          ReportSheet(
+            'GST',
+            period,
+            ['Rate', 'Taxable value', 'CGST', 'SGST', 'Total'],
+            [
+              for (final r in gstByRate(invoices))
+                [r.rate, r.taxable, r.cgst, r.cgst, r.total],
+            ],
+          ),
+          ReportSheet(
+            'GST invoices',
+            period,
+            ['Invoice', 'Date', 'Customer', 'Rate', 'Taxable value', 'CGST', 'SGST', 'Total'],
+            [
+              for (final i in invoices)
+                if (i.isCancelled)
+                  [i.number, _date(i.date), i.customer, 'Cancelled', 0.0, 0.0, 0.0, 0.0]
+                else
+                  for (final p in i.parts)
+                    [
+                      i.number,
+                      _date(i.date),
+                      i.customer,
+                      p.rateLabel,
+                      p.taxable,
+                      p.cgst,
+                      p.sgst,
+                      p.total,
+                    ],
+            ],
+          ),
+        ],
       ];
     case ReportKind.services:
       List<Object?> figures(Map<String, dynamic> row) => [

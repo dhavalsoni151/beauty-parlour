@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/gst.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -17,6 +18,9 @@ class FinancialTab extends StatelessWidget {
   final String previousDates;
   final List<Map<String, dynamic>> paymentBreakdown;
 
+  /// The GST invoices of the period. Empty for a parlour without GST.
+  final List<GstInvoice> invoices;
+
   /// Net sales for each day of the period.
   final List<Map<String, dynamic>> salesTrend;
   final DateRange range;
@@ -33,6 +37,7 @@ class FinancialTab extends StatelessWidget {
     required this.previous,
     required this.previousDates,
     required this.paymentBreakdown,
+    this.invoices = const [],
     required this.salesTrend,
     required this.range,
     required this.isThisMonth,
@@ -129,6 +134,25 @@ class FinancialTab extends StatelessWidget {
             style: context.text.label,
           ),
         ]),
+        if (invoices.any((i) => !i.isCancelled)) ...[
+          const SizedBox(height: AppSpace.xl),
+          const SectionHeader(title: 'GST'),
+          const SizedBox(height: AppSpace.s),
+          AppCard(children: [
+            for (final r in gstByRate(invoices)) ...[
+              Text('At ${r.rate}', style: context.text.row),
+              ValueRow('Taxable value', AppFormatters.formatCurrencyExact(r.taxable)),
+              ValueRow('CGST ${r.half}', AppFormatters.formatCurrencyExact(r.cgst)),
+              ValueRow('SGST ${r.half}', AppFormatters.formatCurrencyExact(r.cgst)),
+              const Divider(height: AppSpace.l),
+            ],
+            Text(
+              'Included in your sales, by visit date, paid or not. The Excel export lists every '
+              'invoice for your accountant.',
+              style: context.text.label,
+            ),
+          ]),
+        ],
       ],
     );
   }

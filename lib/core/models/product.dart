@@ -26,6 +26,9 @@ class Product {
   /// How much is in one, such as 500 [unit]. Null when only whole packs matter.
   final double? packSize;
   final ProductUnit unit;
+
+  /// The GST in its price, in percent. Null for the parlour's usual rate.
+  final double? gstRate;
   final String createdDate;
 
   /// Worked out from its stock changes by the database. It can be below zero
@@ -41,6 +44,7 @@ class Product {
     this.isActive = true,
     this.packSize,
     this.unit = ProductUnit.ml,
+    this.gstRate,
     required this.createdDate,
     this.stock = 0,
   });
@@ -71,6 +75,7 @@ class Product {
         packSize: (map['pack_size'] as num?)?.toDouble(),
         unit: ProductUnit.values.firstWhere((u) => u.name == map['unit'],
             orElse: () => ProductUnit.ml),
+        gstRate: (map['gst_rate'] as num?)?.toDouble(),
         createdDate: map['created_date'] as String,
         stock: (map['stock'] as num? ?? 0).toInt(),
       );
@@ -84,6 +89,7 @@ class Product {
         'is_active': isActive ? 1 : 0,
         'pack_size': packSize,
         'unit': packSize == null ? null : unit.name,
+        'gst_rate': gstRate,
         'created_date': createdDate,
       };
 }

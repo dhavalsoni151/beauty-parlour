@@ -79,6 +79,7 @@ const _screens = [
   '/settings',
   '/parlour-details',
   '/branding',
+  '/gst',
   '/backup-restore',
   '/import',
   '/pin-setup',
