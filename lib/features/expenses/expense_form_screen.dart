@@ -5,11 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/providers/expense_provider.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/providers/dashboard_provider.dart';
+import '../../core/database/database.dart';
+import '../../core/models/app_feature.dart';
+import '../../core/models/photo.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import '../../shared/widgets/photos.dart';
+import 'bill_photos.dart';
 
 class ExpenseFormScreen extends StatefulWidget {
   final int? expenseId;
@@ -29,6 +35,11 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
   PaymentMethod _paymentMethod = PaymentMethod.cash;
   bool _isSaving = false;
   Expense? _existing;
+  List<Photo> _photos = [];
+
+  /// The id of the expense once it is saved, so that trying again after a photo
+  /// couldn't be kept doesn't add it twice.
+  int? _id;
 
   @override
   void initState() {
@@ -42,7 +53,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     final provider = context.read<ExpenseProvider>();
     await provider.loadCategories();
     provider.throwIfLoadFailed();
-    if (widget.expenseId != null) _loadExpense();
+    if (widget.expenseId case final id?) {
+      _loadExpense();
+      _photos = await PhotoDao().getForExpense(id);
+    }
   }
 
   void _loadExpense() {
@@ -50,6 +64,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     final list = context.read<ExpenseProvider>().expenses;
     _existing = list.firstWhere((e) => e.id == widget.expenseId, orElse: () => throw Exception('not found'));
     if (_existing != null) {
+      _id = _existing!.id;
       _descCtrl.text = _existing!.description;
       _amountCtrl.text = _existing!.amount.toStringAsFixed(2).replaceFirst('.00', '');
       _notesCtrl.text = _existing!.notes ?? '';
@@ -64,6 +79,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     _descCtrl.dispose();
     _amountCtrl.dispose();
     _notesCtrl.dispose();
+    PhotoDao.deleteFiles(_photos.where((p) => p.id == null));
     super.dispose();
   }
 
@@ -147,12 +163,39 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
                     maxLines: 2,
                   ),
                 ]),
+                if (context.shows(AppFeature.photos)) ...[
+                  const SizedBox(height: AppSpace.m),
+                  BillPhotos(
+                    _photos,
+                    onAdd: _isSaving ? null : _addPhoto,
+                    onDeleted: (photo) => setState(() => _photos.remove(photo)),
+                  ),
+                ],
               ],
             ),
           );
         },
       )),
     );
+  }
+
+  /// The photo is kept with the expense when that is saved.
+  Future<void> _addPhoto() => addPhoto(context, title: 'Bill Photo', keep: (picture) async {
+        final own = await picture
+            .rename('${picture.path}_${DateTime.now().microsecondsSinceEpoch}.jpg');
+        if (mounted) {
+          setState(() => _photos.add(Photo.unsavedBill(own)));
+        } else {
+          await own.delete();
+        }
+      });
+
+  Future<void> _keepPhotos(int expenseId) async {
+    for (final photo in [..._photos.where((p) => p.id == null)]) {
+      await PhotoDao().addToExpense(expenseId, photo.file);
+      _photos.remove(photo);
+      await PhotoDao().delete(photo);
+    }
   }
 
   Future<void> _pickDate() async {
@@ -171,7 +214,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
     try {
       final now = DateTime.now().toIso8601String();
       final expense = Expense(
-        id: _existing?.id,
+        id: _id,
         expenseCategoryId: _categoryId!,
         expenseDate: _date.toIso8601String().substring(0, 10),
         description: _descCtrl.text.trim(),
@@ -183,12 +226,14 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> with LoadsData {
       final provider = context.read<ExpenseProvider>();
       final dashboard = context.read<DashboardProvider>();
       final messenger = ScaffoldMessenger.of(context);
-      final saved = await trySave(
-          context,
-          () => _existing != null
-              ? provider.updateExpense(expense)
-              : provider.addExpense(expense),
-          failure: 'The expense could not be saved. Please try again.');
+      final saved = await trySave(context, () async {
+        if (_id != null) {
+          await provider.updateExpense(expense);
+        } else {
+          _id = await provider.addExpense(expense);
+        }
+        await _keepPhotos(_id!);
+      }, failure: 'The expense could not be saved. Please try again.');
       if (!saved) return;
       messenger.say(_existing != null
           ? 'Expense saved'

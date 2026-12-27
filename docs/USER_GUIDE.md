@@ -259,7 +259,7 @@ Tap **More**, then **Reports**, then **Set a Monthly Sales Target**. The card th
 
 ## Record an expense
 
-Tap **More**, then **Add Expense**. Enter what it was for and the amount, then save.
+Tap **More**, then **Add Expense**. Enter what it was for and the amount, then save. To keep the bill, tap **Add Photo** before you save. To see it later, open the expense and tap the photo.
 
 ## Record rent and other repeating expenses
 

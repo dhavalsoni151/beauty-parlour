@@ -631,6 +631,9 @@ class Expense {
   final String createdDate;
   String? categoryName;
 
+  /// How many photos of its bill are kept.
+  final int photoCount;
+
   Expense({
     this.id,
     required this.expenseCategoryId,
@@ -641,6 +644,7 @@ class Expense {
     this.notes,
     required this.createdDate,
     this.categoryName,
+    this.photoCount = 0,
   });
 
   factory Expense.fromMap(Map<String, dynamic> map) {
@@ -654,6 +658,7 @@ class Expense {
       notes: map['notes'] as String?,
       createdDate: map['created_date'] as String,
       categoryName: map['category_name'] as String?,
+      photoCount: map['photo_count'] as int? ?? 0,
     );
   }
 

@@ -8,7 +8,7 @@ enum AppFeature {
   products('Products', 'What you sell and use, and how much is left'),
   staff('Staff', 'Who did each service, and their commission'),
   coupons('Coupons', 'Discount codes for bills'),
-  photos('Photos', 'Before and after photos of customers who agree'),
+  photos('Photos', 'Before and after photos, and photos of expense bills'),
   reminders('Reminders', 'Come-back reminders, birthdays and festival messages'),
   expenses('Expenses', 'Spending, recurring expenses and profit'),
   cashClosing('Cash Closing', 'Checking the cash at the end of the day');

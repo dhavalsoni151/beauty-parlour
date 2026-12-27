@@ -75,9 +75,18 @@ class PhotoDao {
   }
 
   Future<void> delete(Photo photo) async {
-    final db = await AppDatabase.instance.database;
-    await db.delete('photos', where: 'id = ?', whereArgs: [photo.id]);
+    if (photo.id case final id?) {
+      final db = await AppDatabase.instance.database;
+      await db.delete('photos', where: 'id = ?', whereArgs: [id]);
+    }
     await _deleteFile(photo.file);
+  }
+
+  /// Deletes the pictures of [photos] whose rows are already gone.
+  static Future<void> deleteFiles(Iterable<Photo> photos) async {
+    for (final photo in photos) {
+      await _deleteFile(photo.file);
+    }
   }
 
   /// A picture that can't be deleted now is found by [deleteUnused] later.
@@ -116,9 +125,7 @@ class PhotoDao {
         DELETE FROM photos WHERE visit_id IN (SELECT id FROM visits WHERE customer_id = ?)
       ''', [customerId]);
     });
-    for (final photo in photos) {
-      await _deleteFile(photo.file);
-    }
+    await deleteFiles(photos);
   }
 
   // ── Files ────────────────────────────────────────────────────────────────

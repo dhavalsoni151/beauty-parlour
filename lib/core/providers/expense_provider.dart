@@ -36,10 +36,12 @@ class ExpenseProvider extends ChangeNotifier with LoadState {
 
   double get totalExpenses => _expenses.fold(0, (sum, e) => sum + e.amount);
 
-  Future<void> addExpense(Expense expense) async {
-    await _expenseDao.insert(expense);
+  /// Returns the id of the new expense.
+  Future<int> addExpense(Expense expense) async {
+    final id = await _expenseDao.insert(expense);
     await loadExpenses(
         startDate: _startDate, endDate: _endDate, categoryId: _selectedCategoryId);
+    return id;
   }
 
   Future<void> updateExpense(Expense expense) async {
