@@ -15,7 +15,9 @@ import '../../shared/widgets/design.dart';
 
 /// Card for greeting customers on or just before their birthday.
 class BirthdaysCard extends StatefulWidget {
-  const BirthdaysCard({super.key});
+  /// The card is loaded again whenever this is another object.
+  final Object? loadedWith;
+  const BirthdaysCard({super.key, this.loadedWith});
 
   @override
   State<BirthdaysCard> createState() => _BirthdaysCardState();
@@ -28,6 +30,12 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
   void initState() {
     super.initState();
     loadData(_fetch);
+  }
+
+  @override
+  void didUpdateWidget(BirthdaysCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.loadedWith, widget.loadedWith)) loadData(_fetch);
   }
 
   Future<void> _fetch() async {

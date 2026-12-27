@@ -51,7 +51,7 @@ To share a bill later, open it and tap the share icon. Choose a message or a PDF
 
 ## Find anything
 
-Tap the search box at the top of the home screen. Type a name, a phone number, a bill number or a service, then tap a result to open it.
+Tap the search box at the top of the home screen. Type a name, a phone number, a bill number or a service, then tap a result to open it. The last 5 visits are on the home screen; tap one to open its bill.
 
 ## Receive money owed
 
@@ -228,7 +228,7 @@ The customer's page shows how much they have.
 
 ## Remind customers to come back
 
-1. Tap **Customers to contact** on the home screen, then **View Reminders**. The list shows who is due and, where it applies, for which service.
+1. On the home screen, scroll to **Not Visited for a While** and tap **View Reminders**. The list shows who is due and, where it applies, for which service.
 2. Tap **WhatsApp** under a name, check the message, then send it.
 3. To message several people, tick their names and tap **Send Reminders**. **Skip** goes on to the next one.
 
@@ -238,7 +238,7 @@ To be told when a service is due again, open the service under **Services**, tap
 
 ## Greet customers on their birthday
 
-Tap **Customers to contact** on the home screen. The **Birthdays** card shows birthdays today and in the next 7 days. Tap **Greet**, check the message, then share it. The pencil on the card changes the wording and the offer.
+On the home screen, the **Birthdays** card shows birthdays today and in the next 7 days. Tap **Greet**, check the message, then share it. The pencil on the card changes the wording and the offer.
 
 ## Send a festival message
 

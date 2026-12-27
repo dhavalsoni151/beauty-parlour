@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/models/gst.dart';
-import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -96,16 +95,7 @@ class FinancialTab extends StatelessWidget {
           const SizedBox(height: AppSpace.xl),
           SectionHeader(title: tr('How Customers Paid')),
           const SizedBox(height: AppSpace.s),
-          BarList([
-            for (final d in paymentBreakdown)
-              (
-                name: PaymentMethodX.fromString(d['payment_method'] as String? ?? 'OTHER').label,
-                value: money((d['total'] as num? ?? 0).toDouble()),
-                amount: (d['total'] as num? ?? 0).toDouble(),
-                detail: null,
-                onTap: null,
-              ),
-          ]),
+          PaymentMethodBars(paymentBreakdown),
         ],
         const SizedBox(height: AppSpace.xl),
         SectionHeader(title: tr('Details')),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/design.dart';
 
 class SortChips extends StatelessWidget {
@@ -137,4 +139,22 @@ class BarList extends StatelessWidget {
       ],
     );
   }
+}
+
+/// How much was received with each payment method.
+class PaymentMethodBars extends StatelessWidget {
+  final List<Map<String, dynamic>> breakdown;
+  const PaymentMethodBars(this.breakdown, {super.key});
+
+  @override
+  Widget build(BuildContext context) => BarList([
+    for (final d in breakdown)
+      (
+        name: PaymentMethodX.fromString(d['payment_method'] as String? ?? 'OTHER').label,
+        value: AppFormatters.formatCurrency((d['total'] as num? ?? 0).toDouble()),
+        amount: (d['total'] as num? ?? 0).toDouble(),
+        detail: null,
+        onTap: null,
+      ),
+  ]);
 }

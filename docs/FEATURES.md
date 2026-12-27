@@ -306,17 +306,18 @@ Expenses such as rent can repeat every week, month or year. The home screen list
 
 ## Reports and dashboard
 
-**Home screen.** It shows the money collected today, then what needs attention, then today's appointments:
+**Home screen.** From top to bottom: shortcuts, today's figures, the last 5 visits, appointments, customers to contact, and this month's sales, figures, top services, packages and payment methods. Parts that a parlour has hidden are left out.
 
 - *Pending payments* counts every bill that isn't fully paid, of any date.
-- *Customers to contact* counts customers who are due for a visit, came on this date last month or have a birthday soon. Someone in two of these groups counts once.
+- *Last 5 Visits* are the latest by visit date, newest first, without cancelled ones. A tap opens the bill.
 - An appointment stays on the list after its time has passed, until it is completed, cancelled or marked as missed. When there are none today, the next three are shown.
+- *Products running low* appears only when there are some.
 
 **Navigation.** The bottom bar has Home, Bookings, New Visit, Customers and More. Reports is in More, and takes the place of Bookings when appointments are hidden. Back on these screens returns to Home first.
 
 **Reports** start with a summary in words, then show the details. Sales are drawn for every day of the period, including days without any, or for every month when it is longer than two months. Lists compare the figure they are sorted by.
 
-**Sales target.** One target applies to every month until it is changed. The Financial report for this month compares it with net sales and shows how much a day is still needed, counting today.
+**Sales target.** One target applies to every month until it is changed. The home screen and the Financial report for this month compare it with net sales and show how much a day is still needed, counting today.
 
 | Figure | Meaning |
 | --- | --- |
@@ -378,7 +379,7 @@ The pencil at the top of the screen changes the standard wording. It supports `{
 
 ### Birthday messages
 
-Customers to contact, on the home screen, lists active customers whose birthday is today or in the next 7 days. **Greet** prepares a message to edit and share, and the customer leaves the list once it has been shared. They come back for their next birthday.
+The **Birthdays** card on the home screen lists active customers whose birthday is today or in the next 7 days. **Greet** prepares a message to edit and share, and the customer leaves the list once it has been shared. They come back for their next birthday.
 
 - A birthday on 29 February is shown on 28 February in other years.
 - The pencil on the card sets the wording and an optional offer, such as "20% off any facial", which can be valid for a number of days from the birthday.

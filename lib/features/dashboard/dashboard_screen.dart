@@ -19,13 +19,19 @@ import '../../shared/widgets/brand_logo.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/restored_records.dart';
+import '../reminders/birthdays_card.dart';
+import '../reminders/reminder_cards.dart';
+import '../reports/report_widgets.dart';
+import '../reports/sales_target_card.dart';
+import '../reports/sales_trend_chart.dart';
 import '../settings/backup_reminder_card.dart';
 import '../visits/unfinished_bill.dart';
 import 'due_expenses_card.dart';
 import 'first_steps_card.dart';
+import 'home_cards.dart';
 
-/// Today at a glance: money collected, what needs attention, and today's
-/// appointments. Charts and longer periods are in Reports.
+/// The parlour at a glance: shortcuts, today, the latest visits, appointments,
+/// customers to contact and this month. Longer periods are in Reports.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -97,10 +103,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         child: RefreshIndicator(
           color: context.brandColor,
           onRefresh: _load,
-          child: ListView(
+          // Not a lazy list: its cards would load again each time they scroll in.
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
                 AppSpace.l, AppSpace.l, AppSpace.l, AppSpace.xl),
-            children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const _Header(),
               const SizedBox(height: AppSpace.l),
               _SearchBox(onTap: () => _open('/search')),
@@ -111,88 +119,120 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 const LoadingRows()
               else
                 ..._content(home),
-            ],
+            ]),
           ),
         ),
       ),
     );
   }
 
-  List<Widget> _content(DashboardProvider home) => [
-        const BackupReminderCard(),
-        FirstStepsCard(onOpen: _open),
-        _TodayCard(stats: home.todayStats),
-        const SizedBox(height: AppSpace.xl),
-        SectionHeader(title: tr('Needs attention')),
-        const SizedBox(height: AppSpace.s),
-        ValueListenableBuilder(
-          valueListenable: UnfinishedBill.current,
-          builder: (context, unfinished, _) => unfinished == null
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpace.m),
-                  child: AppCard(
-                    divided: true,
-                    children: [
-                      AppRow(
-                        leading: Icon(Icons.edit_note_rounded, color: context.colors.warning),
-                        title: tr('Unfinished bill'),
-                        subtitle: unfinished.summary,
-                        onTap: () => _open('/new-visit?continue=true'),
-                      ),
-                    ],
-                  ),
-                ),
-        ),
+  List<Widget> _content(DashboardProvider home) {
+    const gap = SizedBox(height: AppSpace.xl);
+    const small = SizedBox(height: AppSpace.s);
+    return [
+      const BackupReminderCard(),
+      FirstStepsCard(onOpen: _open),
+      _unfinishedBill(),
+      if (context.shows(AppFeature.expenses)) DueExpensesCard(loadedWith: home.todayStats),
+      QuickActions(onOpen: _open),
+      gap,
+      SectionHeader(title: tr('Today')),
+      small,
+      TodayFigures(
+        stats: home.todayStats,
+        pendingBills: home.pendingBills,
+        pendingTotal: home.pendingTotal,
+        onPending: () => _open('/pending-payments'),
+      ),
+      if (context.shows(AppFeature.products) && home.lowProducts > 0) ...[
+        const SizedBox(height: AppSpace.m),
         AppCard(
           divided: true,
           children: [
-            _AttentionRow(
-              icon: Icons.schedule_rounded,
-              color: context.colors.error,
-              title: tr('Pending payments'),
-              count: home.pendingBills,
-              detail: home.pendingBills == 1 ? tr('1 bill') : tr('{pendingBills} bills',
-                  {'pendingBills': home.pendingBills}),
-              none: tr('Every bill is paid'),
-              value: AppFormatters.formatCurrency(home.pendingTotal),
-              onTap: () => _open('/pending-payments'),
+            AppRow(
+              leading: Icon(Icons.inventory_2_rounded, color: context.colors.warning),
+              title: tr('Products running low'),
+              subtitle: tr('Time to buy more'),
+              trailing: Text('${home.lowProducts}', style: context.text.row),
+              onTap: () => _open('/products'),
             ),
-            if (context.shows(AppFeature.reminders))
-              _AttentionRow(
-                icon: Icons.chat_rounded,
-                color: context.colors.textSecondary,
-                title: tr('Customers to contact'),
-                count: home.toContact,
-                detail: [
-                  if (home.dueCount > 0) tr('{dueCount} due', {'dueCount': home.dueCount}),
-                  if (home.birthdayCount > 0)
-                    home.birthdayCount == 1 ? tr('1 birthday') : tr('{birthdayCount} birthdays',
-                        {'birthdayCount': home.birthdayCount}),
-                  if (home.monthlyCount > 0) tr('{monthlyCount} came a month ago',
-                      {'monthlyCount': home.monthlyCount}),
-                ].join(', '),
-                none: tr('No one right now'),
-                value: '${home.toContact}',
-                onTap: () => _open('/contact-customers'),
-              ),
-            if (context.shows(AppFeature.products) && home.products > 0)
-              _AttentionRow(
-                icon: Icons.inventory_2_rounded,
-                color: context.colors.warning,
-                title: tr('Products running low'),
-                count: home.lowProducts,
-                detail: tr('Time to buy more'),
-                none: tr('Enough of everything'),
-                value: '${home.lowProducts}',
-                onTap: () => _open('/products'),
-              ),
           ],
         ),
-        const SizedBox(height: AppSpace.xl),
-        if (context.shows(AppFeature.expenses)) DueExpensesCard(loadedWith: home.todayStats),
-        if (context.shows(AppFeature.appointments)) _Appointments(onOpen: _open),
-      ];
+      ],
+      gap,
+      SectionHeader(title: tr('Last {count} Visits', {'count': DashboardProvider.recentVisitCount})),
+      small,
+      RecentVisits(visits: home.recentVisits, onOpen: _open),
+      gap,
+      if (context.shows(AppFeature.appointments)) ...[_Appointments(onOpen: _open), gap],
+      if (context.shows(AppFeature.reminders)) ...[
+        CustomerRemindersCard(loadedWith: home.todayStats),
+        const SizedBox(height: AppSpace.m),
+        MonthlyRemindersCard(loadedWith: home.todayStats),
+        const SizedBox(height: AppSpace.m),
+        BirthdaysCard(loadedWith: home.todayStats),
+        gap,
+      ],
+      SectionHeader(title: tr('This Month')),
+      small,
+      if (home.salesTrend.isNotEmpty) ...[
+        SalesTrendChart(data: home.salesTrend, range: home.month),
+        const SizedBox(height: AppSpace.m),
+      ],
+      SalesTargetCard(sales: (home.monthStats['net_sales'] as num? ?? 0).toDouble()),
+      const SizedBox(height: AppSpace.m),
+      MonthFigures(stats: home.monthStats),
+      if (home.topServices.isNotEmpty) ...[
+        gap,
+        SectionHeader(title: tr('Top Services This Month')),
+        small,
+        BarList([
+          for (final s in home.topServices)
+            (
+              name: '${s['name']}',
+              value: AppFormatters.formatCurrency((s['revenue'] as num? ?? 0).toDouble()),
+              amount: (s['revenue'] as num? ?? 0).toDouble(),
+              detail: s['visits'] == 1
+                  ? tr('1 visit')
+                  : tr('{visits} visits', {'visits': s['visits'] ?? 0}),
+              onTap: null,
+            ),
+        ]),
+      ],
+      if (context.shows(AppFeature.packages)) ...[
+        gap,
+        SectionHeader(title: tr('Packages This Month')),
+        small,
+        PackageFigures(stats: home.monthPackageStats),
+      ],
+      if (home.paymentBreakdown.isNotEmpty) ...[
+        gap,
+        SectionHeader(title: tr('How Customers Paid This Month')),
+        small,
+        PaymentMethodBars(home.paymentBreakdown),
+      ],
+    ];
+  }
+
+  Widget _unfinishedBill() => ValueListenableBuilder(
+        valueListenable: UnfinishedBill.current,
+        builder: (context, unfinished, _) => unfinished == null
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.l),
+                child: AppCard(
+                  divided: true,
+                  children: [
+                    AppRow(
+                      leading: Icon(Icons.edit_note_rounded, color: context.colors.warning),
+                      title: tr('Unfinished bill'),
+                      subtitle: unfinished.summary,
+                      onTap: () => _open('/new-visit?continue=true'),
+                    ),
+                  ],
+                ),
+              ),
+      );
 }
 
 class _Header extends StatelessWidget {
@@ -249,82 +289,6 @@ class _SearchBox extends StatelessWidget {
             ),
           ),
         ),
-      );
-}
-
-class _TodayCard extends StatelessWidget {
-  final Map<String, dynamic> stats;
-  const _TodayCard({required this.stats});
-
-  @override
-  Widget build(BuildContext context) {
-    String money(String key) =>
-        AppFormatters.formatCurrency((stats[key] as num? ?? 0).toDouble());
-    return AppCard(
-      divided: true,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpace.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(tr('Collected today'), style: context.text.body),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(money('collected'), style: context.text.amount),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpace.l),
-          child: Figures(
-            [
-              (tr('Visits'), '${stats['visit_count'] ?? 0}'),
-              if (context.shows(AppFeature.expenses)) ...[
-                (tr('Expenses'), money('total_expenses')),
-                (tr('Profit'), money('profit')),
-              ],
-            ],
-            colors: {if ((stats['profit'] as num? ?? 0) < 0) 2: context.colors.error},
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Stays when there is nothing to do, so its screen can always be opened.
-class _AttentionRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String title;
-  final int count;
-  final String detail;
-  final String none;
-  final String value;
-  final VoidCallback onTap;
-
-  const _AttentionRow({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.count,
-    required this.detail,
-    required this.none,
-    required this.value,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => AppRow(
-        leading: count == 0
-            ? Icon(Icons.check_circle_outline_rounded, color: context.colors.success)
-            : Icon(icon, color: color),
-        title: title,
-        subtitle: count == 0 ? none : detail,
-        trailing: count == 0 ? null : Text(value, style: context.text.row),
-        onTap: onTap,
       );
 }
 

@@ -25,7 +25,7 @@ The same screens with another parlour's colour:
 
 ### What changes
 
-* **Home** starts with money collected today, then what needs attention, then today's appointments. Charts and monthly figures move to Reports.
+* **Home** starts with shortcuts and today's figures, then the last 5 visits, appointments, customers to contact and this month. The approved mock-up was shorter; the parlour asked for its earlier sections back on 28 December 2026 (Task 15.2).
 * **Bottom bar:** appointments replace Reports, which moves to More. If a parlour switches appointments off, Reports takes that place again.
 * **Services** can be searched and filtered by category. The total and the Continue button stay on screen.
 * **Payment** shows the amount to pay first, offers Full, Half and Pay later, and says in words what is still owed. The discount moves here from the Services step.
