@@ -44,9 +44,7 @@ class PrepaidHistory extends StatelessWidget {
                   decoration: line.isCancelled ? TextDecoration.lineThrough : null,
                 ),
               ),
-              // What a bill added goes with that bill.
-              if (line.entryId case final id?
-                  when !line.isCancelled && line.visitId == null && line.method != null)
+              if (line.entryId case final id? when line.canCancel)
                 PopupMenuButton<void>(
                   tooltip: 'Change entry',
                   icon: Icon(Icons.more_vert_rounded, size: 20, color: context.colors.textSecondary),

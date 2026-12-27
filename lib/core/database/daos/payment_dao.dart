@@ -46,7 +46,10 @@ class PaymentDao {
         ).toMap(),
         'created_date': now,
       });
-      if (prepaidId != null) await PrepaidDao.verifyUse(txn, prepaidId, customerId);
+      if (prepaidId != null) {
+        await PrepaidDao.verifyUse(txn, prepaidId, customerId, amount: result.amount, date: now);
+        await PrepaidDao.verifySessionLines(txn, visitId);
+      }
       final extra = entered - amountToClear(bill.pending);
       if (keepExtra && prepaidId == null && extra > 0) {
         await PrepaidDao.addCreditIn(txn, customerId, extra, method,

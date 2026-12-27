@@ -175,6 +175,17 @@ An **advance** is money taken for one booked appointment, on that appointment's 
 - Money the parlour keeps stays in collected money, but is never a sale.
 - An appointment with an advance can't be deleted or moved to another customer.
 
+A **prepaid package** is several sessions of one service, sold together from the customer's profile. It is separate from **Packages**, which are sets of services for one visit.
+
+- It has a number of sessions, a price for all of them and a last day. The last day is a year ahead unless another is chosen, and can be changed later. The form suggests what was sold last for the same service.
+- It can be paid in parts. Only sessions that are paid for can be used, so a package never creates a debt.
+- When its service is on a new bill, one session is used by itself. It can be switched off on the Payment step. The service then costs its usual price.
+- A session puts the package's price divided by its sessions on the bill, in whole rupees. The last one takes what is left, so together they come to exactly the price. A discount or coupon applies only to the rest of the bill.
+- An expired, ended or used-up package can't be used, going by the visit date. One bill uses at most one session of a package.
+- Cancelling the bill or that payment returns the session. While a saved bill has the payment, its service can't be removed.
+- Ending a package, even an expired one, gives back as much of the unused money as you choose, and the parlour keeps the rest. An entry made by mistake can be cancelled.
+- The customer's profile shows what is left. **Prepaid** in the More menu lists every open package, starting with those that expire within 30 days.
+
 ### Sharing a bill
 
 A bill can be shared when it is saved, or at any time with the share icon on it. A cancelled bill can't be shared.

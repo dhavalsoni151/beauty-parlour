@@ -10,8 +10,12 @@ import '../../core/utils/bill_math.dart';
 /// One service on a bill.
 class BillLine {
   final Service service;
-  double price;
+  double _price;
   int quantity;
+
+  /// What a package session puts on the bill, while one pays for this line.
+  /// [price] then can't be changed, and no discount applies to it.
+  double? sessionPrice;
 
   /// Set when this line came with a package. [normalPrice] then keeps the
   /// service's own price, to show beside the package [price].
@@ -20,13 +24,13 @@ class BillLine {
 
   BillLine({
     required this.service,
-    required this.price,
+    required this._price,
     this.quantity = 1,
     this.packageId,
     this.normalPrice,
   });
 
-  BillLine._saved(VisitService s, {required this.price})
+  BillLine._saved(VisitService s, {required this._price})
     : service = Service(
         id: s.serviceId,
         categoryId: s.categoryId ?? 0,
@@ -43,7 +47,7 @@ class BillLine {
 
   BillLine.fromJson(Map<String, dynamic> json)
     : service = Service.fromMap(json['service'] as Map<String, dynamic>),
-      price = (json['price'] as num).toDouble(),
+      _price = (json['price'] as num).toDouble(),
       quantity = json['quantity'] as int,
       packageId = json['package_id'] as int?,
       normalPrice = (json['normal_price'] as num?)?.toDouble();
@@ -54,12 +58,15 @@ class BillLine {
       'category_name': service.categoryName,
       'service_type_name': service.serviceTypeName,
     },
-    'price': price,
+    'price': _price,
     'quantity': quantity,
     'package_id': packageId,
     'normal_price': normalPrice,
   };
 
+  double get price => sessionPrice ?? _price;
+  set price(double value) => _price = value;
+  bool get isSession => sessionPrice != null;
   bool get isPackageItem => packageId != null;
   double get total => price * quantity;
 
@@ -92,9 +99,13 @@ class BillPayment {
 /// Prepaid money the customer has, and how much of it this bill uses.
 class BillPrepaid {
   final Prepaid source;
+
+  /// Whether the user wants it used. For a package that is so from the start.
   bool isUsed;
   double amount = 0;
   BillPrepaid(this.source, {this.isUsed = false});
+
+  bool get isPackage => source.kind == PrepaidKind.package;
 }
 
 /// A bill while it is being made or edited, and the rules for its amounts.
@@ -120,8 +131,13 @@ class BillDraft {
   /// What the customer paid earlier and can use now. It is set by [offer].
   List<BillPrepaid> prepaid = [];
 
-  /// The prepaid money an unfinished bill used, until it is offered again.
+  /// The prepaid money an unfinished bill used, and the packages it didn't,
+  /// until they are offered again.
   Set<int> _wanted = {};
+  Set<int> _refused = {};
+
+  /// Decides whether a package has expired.
+  DateTime visitDate = DateTime.now();
 
   /// Received above the total, to keep as the customer's credit.
   double extra = 0;
@@ -132,8 +148,15 @@ class BillDraft {
     : editing = visit,
       lines = [for (final s in visit.services) BillLine._saved(s, price: s.price)],
       discountType = visit.discountType,
-      discountValue = limitDiscountValue(visit.discountType, visit.discountValue, visit.subtotal),
+      discountValue = visit.discountValue,
       payments = [] {
+    for (final p in visit.payments.where((p) => !p.isCancelled && p.prepaidServiceId != null)) {
+      lines
+          .where((l) => l.service.id == p.prepaidServiceId && !l.isSession)
+          .firstOrNull
+          ?.sessionPrice = p.amount;
+    }
+    discountValue = limitDiscountValue(discountType, discountValue, discountable);
     if (visit.couponId != null) {
       // As it was when the bill was saved. Only its discount matters here.
       applyCoupon(Coupon(
@@ -194,6 +217,7 @@ class BillDraft {
           ),
       ],
       _wanted = {...?(json['prepaid'] as List?)?.cast<int>()},
+      _refused = {...?(json['prepaid_off'] as List?)?.cast<int>()},
       extra = (json['extra'] as num? ?? 0).toDouble() {
     if (json['package'] case {'id': final int id, 'name': final String name, 'price': final num price}) {
       package = _savedPackage(id, name, price.toDouble(), DateTime.now().toIso8601String());
@@ -212,6 +236,10 @@ class BillDraft {
       for (final p in payments) {'method': p.method.dbValue, 'amount': p.amount},
     ],
     'prepaid': [..._wanted, for (final p in prepaid) if (p.isUsed) p.source.id!],
+    'prepaid_off': [
+      ..._refused,
+      for (final p in prepaid) if (p.isPackage && !p.isUsed) p.source.id!,
+    ],
     'extra': extra,
   };
 
@@ -330,12 +358,21 @@ class BillDraft {
 
   double get subtotal => lines.fold(0, (sum, l) => sum + l.total);
 
-  ({double discount, double total}) get _totals => billTotals(
-    subtotal: subtotal,
-    type: discountType,
-    value: discountValue,
-    alreadyPaid: isEditing ? paid : 0,
-  );
+  double get _sessions => lines.fold(0, (sum, l) => sum + (l.isSession ? l.total : 0));
+
+  /// The part of [subtotal] a discount applies to. Package sessions were given
+  /// their price when the package was sold.
+  double get discountable => subtotal - _sessions;
+
+  ({double discount, double total}) get _totals {
+    final rest = billTotals(
+      subtotal: discountable,
+      type: discountType,
+      value: discountValue,
+      alreadyPaid: isEditing ? paid - _sessions : 0,
+    );
+    return (discount: rest.discount, total: rest.total + _sessions);
+  }
 
   double get discountAmount => _totals.discount;
   double get total => _totals.total;
@@ -369,7 +406,7 @@ class BillDraft {
   }
 
   void setDiscount(double value) =>
-      discountValue = limitDiscountValue(discountType, value, subtotal);
+      discountValue = limitDiscountValue(discountType, value, discountable);
 
   // ─── Payments ─────────────────────────────────────────────────
 
@@ -381,14 +418,18 @@ class BillDraft {
       payment.amount = value.clamp(0.0, limitFor(payment));
 
   /// Offers what the customer paid earlier, in place of anyone else's. With
-  /// [useAdvance], an advance for this appointment is used from the start.
+  /// [useAdvance], an advance for this appointment is used from the start. A
+  /// session is always used when its service is on the bill.
   void offer(List<Prepaid> usable, {bool useAdvance = false}) {
     prepaid = [
       for (final p in usable)
         BillPrepaid(p,
-            isUsed: _wanted.contains(p.id) || (useAdvance && p.kind == PrepaidKind.advance)),
+            isUsed: p.kind == PrepaidKind.package
+                ? !_refused.contains(p.id)
+                : _wanted.contains(p.id) || (useAdvance && p.kind == PrepaidKind.advance)),
     ];
     _wanted = {};
+    _refused = {};
     limitPayments();
   }
 
@@ -397,12 +438,41 @@ class BillDraft {
     limitPayments();
   }
 
+  /// The packages for [service], the first to expire first.
+  Iterable<BillPrepaid> packagesFor(Service service) =>
+      prepaid.where((p) => p.isPackage && p.source.serviceId == service.id);
+
+  /// Why [package] can't pay for its service on this bill, or null if it can.
+  String? problemWith(BillPrepaid package) =>
+      package.source.sessionProblem(visitDate.toIso8601String());
+
+  /// Puts one session on each line that a package covers.
+  void _useSessions() {
+    for (final line in lines) {
+      line.sessionPrice = null;
+    }
+    for (final p in prepaid.where((p) => p.isPackage)) {
+      p.amount = 0;
+      if (!p.isUsed || problemWith(p) != null) continue;
+      final line = lines
+          .where((l) =>
+              l.service.id == p.source.serviceId &&
+              !l.isSession &&
+              !l.isPackageItem &&
+              l.quantity == 1)
+          .firstOrNull;
+      if (line == null) continue;
+      p.amount = line.sessionPrice = p.source.sessionValue;
+    }
+  }
+
   /// Lowers what was entered once the bill has become smaller than that. The
   /// prepaid money goes first, as far as the bill and what is left of it allow.
   void limitPayments() {
     if (isEditing) return;
-    var left = total;
-    for (final p in prepaid) {
+    _useSessions();
+    var left = discountable - discountAmount;
+    for (final p in prepaid.where((p) => !p.isPackage)) {
       p.amount = p.isUsed ? p.source.balance.clamp(0.0, left) : 0;
       left -= p.amount;
     }
@@ -483,7 +553,7 @@ class BillDraft {
       visitDate: visitDate,
       subtotal: subtotal,
       discountType: discountType,
-      discountValue: limitDiscountValue(discountType, discountValue, subtotal),
+      discountValue: limitDiscountValue(discountType, discountValue, discountable),
       discountAmount: discountAmount,
       finalTotal: total,
       totalPaid: paid.clamp(0.0, total),

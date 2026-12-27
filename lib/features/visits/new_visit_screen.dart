@@ -202,6 +202,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   void _onChanged() {
     setState(() {
       _isChanged = true;
+      _bill.visitDate = _visitDate;
       _bill.limitPayments();
     });
     _keep();
@@ -249,11 +250,18 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (customer == null) return;
     var usable = const <Prepaid>[];
     try {
-      usable = await PrepaidDao().getUsable(customer.id!, appointmentId: _appointment?.id);
+      usable = [
+        ...await PrepaidDao().getOpenPackages(customerId: customer.id),
+        ...await PrepaidDao().getUsable(customer.id!, appointmentId: _appointment?.id),
+      ];
     } catch (e) {
       debugPrint('Finding prepaid money failed: $e'); // the bill works without it
     }
-    if (mounted && _customer?.id == customer.id) setState(() => _bill.offer(usable, useAdvance: useAdvance));
+    if (!mounted || _customer?.id != customer.id) return;
+    setState(() {
+      _bill.visitDate = _visitDate;
+      _bill.offer(usable, useAdvance: useAdvance);
+    });
   }
 
   void _repeatLastVisit() {

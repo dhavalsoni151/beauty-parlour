@@ -377,6 +377,9 @@ class Payment {
   final int? prepaidId;
   final PrepaidKind? prepaidKind;
 
+  /// The service whose session paid it, when it came from a package.
+  final int? prepaidServiceId;
+
   /// Set only by `PaymentDao.cancel` and `correct`; null while it counts.
   final String? cancelledDate;
   final String? cancelReason;
@@ -390,6 +393,7 @@ class Payment {
     this.notes,
     this.prepaidId,
     this.prepaidKind,
+    this.prepaidServiceId,
     this.cancelledDate,
     this.cancelReason,
   });
@@ -411,6 +415,7 @@ class Payment {
         final String kind => PrepaidKind.fromString(kind),
         _ => null,
       },
+      prepaidServiceId: map['prepaid_service_id'] as int?,
       cancelledDate: map['cancelled_date'] as String?,
       cancelReason: map['cancel_reason'] as String?,
     );

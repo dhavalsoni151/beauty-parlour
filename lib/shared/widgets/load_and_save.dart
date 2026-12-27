@@ -126,6 +126,16 @@ mixin LoadsData<T extends StatefulWidget> on State<T> {
 
   void retryLoad() => loadData(_fetch);
 
+  /// Saves, says [done] and shows what changed. A failure is shown instead.
+  Future<void> saveAndReload(
+      Future<void> Function() save, String done, Future<void> Function() fetch) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await trySave(context, save)) return;
+    feelSaved();
+    messenger.say(done);
+    if (mounted) await loadData(fetch);
+  }
+
   /// Placeholder rows, the error with Retry, or what [builder] returns.
   Widget whenLoaded(Widget Function() builder) {
     final (state, child) = loadFailed

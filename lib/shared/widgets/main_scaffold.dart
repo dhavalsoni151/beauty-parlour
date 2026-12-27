@@ -129,6 +129,8 @@ class MainScaffold extends StatelessWidget {
       ('Services', Icons.spa_rounded, '/categories'),
       if (context.shows(AppFeature.packages))
         ('Packages', Icons.card_giftcard_rounded, '/packages'),
+      if (context.shows(AppFeature.prepaid))
+        ('Prepaid', Icons.confirmation_number_rounded, '/prepaid'),
       if (context.shows(AppFeature.coupons))
         ('Coupons', Icons.local_offer_rounded, '/coupons'),
       if (context.shows(AppFeature.appointments))

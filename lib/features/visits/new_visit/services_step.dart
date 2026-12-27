@@ -70,19 +70,35 @@ class ServicesStep extends StatelessWidget {
     onChanged();
   }
 
-  Widget _row(Service service, BillLine? line) => ServiceSelectRow(
+  /// What a prepaid package means for [service] on this bill.
+  String? _packageNote(Service service, BillLine? line) {
+    if (line?.isSession ?? false) return 'Package session';
+    final package = bill.packagesFor(service).firstOrNull;
+    if (package == null || !package.isUsed) return null;
+    final problem = bill.problemWith(package);
+    if (problem != null) return 'Package: $problem';
+    return line == null ? package.source.sessionsLabel : null;
+  }
+
+  Widget _row(BuildContext context, Service service, BillLine? line) => ServiceSelectRow(
     key: ObjectKey(line?.service ?? service),
     service: service,
     amount: line?.price,
-    fixedAmount: line?.isPackageItem ?? false,
-    note: line == null
-        ? null
-        : [
-            if (line.isPackageItem) 'In the package',
-            if (line.quantity > 1)
-              '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
-          ].join(', ').orNull,
+    fixedAmount: line != null && (line.isPackageItem || line.isSession),
+    note: [
+      ?_packageNote(service, line),
+      if (line != null) ...[
+        if (line.isPackageItem) 'In the package',
+        if (line.quantity > 1)
+          '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
+      ],
+    ].join(', ').orNull,
     onToggle: () {
+      if (bill.isEditing && (line?.isSession ?? false)) {
+        showMessage(context, 'A package session paid for ${service.name}. '
+            'Cancel that payment on the bill to remove it.');
+        return;
+      }
       line == null ? bill.toggle(service) : bill.remove(line);
       onChanged();
     },
@@ -95,7 +111,11 @@ class ServicesStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categories = context.watch<CategoryProvider>().activeCategories;
-    final services = context.watch<ServiceProvider>().allServices.where((s) => s.isActive).toList();
+    // Sessions that were sold can still be used after the service was hidden.
+    final services = [
+      for (final s in context.watch<ServiceProvider>().allServices)
+        if (s.isActive || bill.packagesFor(s).isNotEmpty) s,
+    ];
     void addService() => showServiceDialog(context, brief: true);
     return ListView(
       padding: const EdgeInsets.all(AppSpace.l),
@@ -119,10 +139,10 @@ class ServicesStep extends StatelessWidget {
           ServicePicker(
             categories: categories,
             services: services,
-            rowBuilder: (service) => _row(service, bill.lineFor(service)),
+            rowBuilder: (service) => _row(context, service, bill.lineFor(service)),
             chosen: [
               for (final line in bill.lines)
-                (serviceId: line.service.id, row: _row(line.service, line)),
+                (serviceId: line.service.id, row: _row(context, line.service, line)),
             ],
             chosenLabel: 'On this bill',
           ),
@@ -171,6 +191,15 @@ class ServicesStep extends StatelessWidget {
       if ((customer.allergies ?? '').isNotEmpty) ...[
         const SizedBox(height: AppSpace.s),
         Notice('Allergies: ${customer.allergies}', tone: NoticeTone.problem),
+      ],
+      if (bill.prepaid.any((p) => p.isPackage && !bill.isEditing)) ...[
+        const SizedBox(height: AppSpace.s),
+        Notice([
+          for (final p in bill.prepaid)
+            if (p.isPackage)
+              '${p.source.serviceName} package: '
+                  '${bill.problemWith(p) ?? p.source.sessionsLabel}',
+        ].join('\n')),
       ],
     ],
   );

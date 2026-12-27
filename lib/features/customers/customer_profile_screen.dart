@@ -19,6 +19,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
 import '../../shared/widgets/load_and_save.dart';
 import '../../shared/widgets/design.dart';
+import '../prepaid/prepaid_screen.dart';
 
 class CustomerProfileScreen extends StatefulWidget {
   final int customerId;
@@ -44,6 +45,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   int _missed = 0;
   Prepaid? _credit;
   List<Prepaid> _advances = const [];
+  List<Prepaid> _packages = const [];
 
   @override
   void initState() {
@@ -66,6 +68,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _credit = await PrepaidDao().getCredit(widget.customerId);
     _advances = await PrepaidDao().getOpenAdvances(widget.customerId);
+    _packages = await PrepaidDao().getOpenPackages(customerId: widget.customerId);
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
     _serviceNames = await visits.getServiceNames(widget.customerId);
@@ -95,6 +98,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final id = widget.customerId;
     final lastVisit = _stats?['last_visit'] as String?;
     final pending = (_stats?['total_pending'] as num? ?? 0).toDouble();
+    final sellsPackages = context.shows(AppFeature.prepaid);
     const gap = SizedBox(height: AppSpace.xl);
     return Scaffold(
       appBar: AppBar(
@@ -110,6 +114,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               itemBuilder: (_) => [
                 PopupMenuItem(
                     onTap: () => _open('/customer/$id/credit'), child: const Text('Credit')),
+                if (sellsPackages)
+                  PopupMenuItem(
+                      onTap: () => _open('/customer/$id/sell-package'),
+                      child: const Text('Sell Prepaid Package')),
                 if (customer.isActive)
                 PopupMenuItem(onTap: () => _setActive(false), child: const Text('Deactivate Customer')),
               ],
@@ -232,6 +240,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             trailing: Text(AppFormatters.formatCurrency(advance.balance), style: context.text.row),
             onTap: () => _open('/appointment/${advance.appointmentId}'),
           ),
+        for (final package in _packages)
+          PrepaidPackageRow(package, onTap: () => _open('/prepaid-package/${package.id}')),
         Padding(
           padding: const EdgeInsets.all(AppSpace.l),
           child: Figures([

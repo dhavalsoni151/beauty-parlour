@@ -33,6 +33,9 @@ const _screens = [
   '/customer/1/profile',
   '/customer/1/edit',
   '/customer/1/credit',
+  '/customer/1/sell-package',
+  '/prepaid',
+  '/prepaid-package/3',
   '/search',
   '/pending-payments',
   '/appointment/new',
@@ -108,6 +111,16 @@ Future<void> _addData() async {
   await PrepaidDao().addCredit(1, 1234567, PaymentMethod.bankTransfer,
       note: 'Paid by her sister for the wedding');
   await PrepaidDao().addAdvance(1, 234567, PaymentMethod.bankTransfer);
+  for (final expiry in [today, '2025-01-01', '2099-01-01']) {
+    await PrepaidDao().sellPackage(
+        customerId: 1,
+        serviceId: 2,
+        serviceName: 'Hair colour, cut and blow dry',
+        sessions: 100,
+        price: 1234567,
+        paid: 234567,
+        expiryDate: expiry);
+  }
   final category =
       await ExpenseDao().insertCategory(const ExpenseCategory(name: 'Electricity and water'));
   await ExpenseDao().insert(Expense(

@@ -126,6 +126,7 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
   required String confirm,
   double? initial,
   double? max,
+  bool allowZero = false,
 
   /// Asks how the money is paid too.
   bool askMethod = false,
@@ -154,6 +155,7 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
               amount: amountText,
               method: askMethod ? method : null,
               max: max,
+              allowZero: allowZero,
               onAmount: (v) => amountText = v,
               onMethod: (m) => method = m,
               upiNote: upiNote,
@@ -379,6 +381,7 @@ class _PaymentFields extends StatefulWidget {
   /// Null when only the amount is asked.
   final PaymentMethod? method;
   final double? max;
+  final bool allowZero;
   final ValueChanged<String> onAmount;
   final ValueChanged<PaymentMethod> onMethod;
 
@@ -390,6 +393,7 @@ class _PaymentFields extends StatefulWidget {
     required this.onAmount,
     required this.onMethod,
     this.max,
+    this.allowZero = false,
     this.upiNote,
   });
 
@@ -410,7 +414,8 @@ class _PaymentFieldsState extends State<_PaymentFields> {
             decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: (v) => validatePayment(v) ?? switch (widget.max) {
+            validator: (v) => (widget.allowZero && double.tryParse(v!) == 0 ? null : validatePayment(v)) ??
+                switch (widget.max) {
               final max? when double.parse(v!) > max =>
                 'The most is ${AppFormatters.formatCurrency(max)}',
               _ => null,

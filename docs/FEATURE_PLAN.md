@@ -163,15 +163,15 @@ More ways to take money, with accurate records of what is owed.
   * [x] ✅ DONE 7.4.3: Show credit on the profile
     * *Prompt:* "Show the balance and history on the customer profile. Update 7.4.3 status."
 
-* **Task 7.5: Prepaid packages** *(Depends on: 7.4, Q11, Q12)* — ⬜ TODO
+* **Task 7.5: Prepaid packages** *(Depends on: 7.4, Q11, Q12)* — ✅ DONE
   **Task Prompt:** "Complete Task 7.5 (subtasks 7.5.1–7.5.4) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 7.5.1: Design and store prepaid packages
+  * [x] ✅ DONE 7.5.1: Design and store prepaid packages
     * *Prompt:* "Propose a schema for sessions sold, used and remaining, price and expiry. Get approval, then add a migration and backup support. Keep existing single-visit packages working. Update 7.5.1 status."
-  * [ ] ⬜ TODO 7.5.2: Sell a prepaid package
+  * [x] ✅ DONE 7.5.2: Sell a prepaid package
     * *Prompt:* "Record the sale and payment, including part payment. Update 7.5.2 status."
-  * [ ] ⬜ TODO 7.5.3: Use sessions on a visit
+  * [x] ✅ DONE 7.5.3: Use sessions on a visit
     * *Prompt:* "Deduct a session when billing, block expired or used-up packages, and return the session if the visit is cancelled. Add tests. Update 7.5.3 status."
-  * [ ] ⬜ TODO 7.5.4: Show remaining sessions
+  * [x] ✅ DONE 7.5.4: Show remaining sessions
     * *Prompt:* "Show balances on the customer profile and list packages that expire soon. Update 7.5.4 status."
 
 * **Task 7.6: Bill sharing & PDF receipts** *(Depends on: 1.3)* — ✅ DONE

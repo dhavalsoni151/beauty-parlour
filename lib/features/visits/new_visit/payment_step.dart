@@ -61,7 +61,7 @@ class PaymentStep extends StatelessWidget {
           'received. Use Receive Payment on the bill to add one.',
         )
       else ...[
-        if (bill.prepaid.isNotEmpty) ...[
+        if (_offered.isNotEmpty) ...[
           _prepaid(context),
           const SizedBox(height: AppSpace.xl),
         ],
@@ -134,6 +134,37 @@ class PaymentStep extends StatelessWidget {
     onChanged();
   }
 
+  /// Money received earlier, and the packages for a service on this bill.
+  List<BillPrepaid> get _offered => [
+    for (final p in bill.prepaid)
+      if (!p.isPackage ||
+          p.amount > 0 ||
+          bill.lines.any((l) =>
+              l.service.id == p.source.serviceId &&
+              !l.isPackageItem &&
+              !l.isSession &&
+              l.quantity == 1))
+        p,
+  ];
+
+  Widget _packageTile(BillPrepaid p) {
+    final problem = bill.problemWith(p);
+    return SwitchListTile(
+      title: Text('${p.source.serviceName} session'),
+      subtitle: Text(p.amount > 0
+          ? '${AppFormatters.formatCurrency(p.amount)} from the package. '
+              '${p.source.sessionsLeft - 1} left after this'
+          : problem ?? p.source.sessionsLabel),
+      value: p.amount > 0,
+      onChanged: isSaved || problem != null
+          ? null
+          : (use) {
+              bill.usePrepaid(p, use);
+              onChanged();
+            },
+    );
+  }
+
   Widget _prepaid(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -142,8 +173,8 @@ class PaymentStep extends StatelessWidget {
       AppCard(
         divided: true,
         children: [
-          for (final p in bill.prepaid)
-            SwitchListTile(
+          for (final p in _offered)
+            if (p.isPackage) _packageTile(p) else SwitchListTile(
               title: Text(p.source.kind.label),
               subtitle: Text((p.amount > 0
                   ? 'Using ${AppFormatters.formatCurrency(p.amount)} of '
@@ -205,7 +236,7 @@ class PaymentStep extends StatelessWidget {
               ],
             ),
           )
-        else
+        else if (bill.discountable > 0)
           AppRow(
             title: 'Discount',
             trailing: Text(
