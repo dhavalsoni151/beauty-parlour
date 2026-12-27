@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/models/customer_models.dart';
+import '../../../core/models/prepaid.dart';
 import '../../../core/models/visit_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -144,10 +145,14 @@ class PaymentStep extends StatelessWidget {
           for (final p in bill.prepaid)
             SwitchListTile(
               title: Text(p.source.kind.label),
-              subtitle: Text(p.amount > 0
+              subtitle: Text((p.amount > 0
                   ? 'Using ${AppFormatters.formatCurrency(p.amount)} of '
                       '${AppFormatters.formatCurrency(p.source.balance)}'
-                  : '${AppFormatters.formatCurrency(p.source.balance)} to use'),
+                  : '${AppFormatters.formatCurrency(p.source.balance)} to use') +
+                  // Nothing is left behind on a completed appointment.
+                  (p.source.kind == PrepaidKind.advance && p.amount < p.source.balance
+                      ? '. The rest becomes credit'
+                      : '')),
               value: p.isUsed,
               onChanged: isSaved
                   ? null

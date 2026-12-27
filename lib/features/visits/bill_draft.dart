@@ -380,10 +380,13 @@ class BillDraft {
   void setPaid(BillPayment payment, double value) =>
       payment.amount = value.clamp(0.0, limitFor(payment));
 
-  /// Offers what the customer paid earlier, in place of anyone else's.
-  void offer(List<Prepaid> usable) {
+  /// Offers what the customer paid earlier, in place of anyone else's. With
+  /// [useAdvance], an advance for this appointment is used from the start.
+  void offer(List<Prepaid> usable, {bool useAdvance = false}) {
     prepaid = [
-      for (final p in usable) BillPrepaid(p, isUsed: _wanted.contains(p.id)),
+      for (final p in usable)
+        BillPrepaid(p,
+            isUsed: _wanted.contains(p.id) || (useAdvance && p.kind == PrepaidKind.advance)),
     ];
     _wanted = {};
     limitPayments();

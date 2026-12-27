@@ -366,7 +366,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       if (mounted) context.pop(true);
     } catch (e) {
       debugPrint('Saving an appointment failed: $e');
-      _showMessage('The appointment could not be saved. Please try again.');
+      _showMessage(e is UserMessageException
+          ? e.message
+          : 'The appointment could not be saved. Please try again.');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -510,7 +512,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     return showAppSheet<void>(
       context,
       title: 'Services',
-      builder: (_) => StatefulBuilder(builder: (sheet, rebuild) {
+      builder: (dialog) => StatefulBuilder(builder: (sheet, rebuild) {
         Widget row(Service service) {
           final entry = _selectedServices.where((s) => s.serviceId == service.id).firstOrNull;
           return ServiceSelectRow(
@@ -531,7 +533,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (services.isEmpty)
-              Text('Add a service first, under Services.', style: context.text.body)
+              Text('Add a service first, under Services.', style: dialog.text.body)
             else
               ServicePicker(
                 categories: categories,

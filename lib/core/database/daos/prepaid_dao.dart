@@ -47,10 +47,33 @@ class PrepaidDao {
     return (await _find(db, "x.kind = 'CREDIT' AND x.customer_id = ?", [customerId])).firstOrNull;
   }
 
-  /// Everything a bill of this customer can be paid with.
-  Future<List<Prepaid>> getUsable(int customerId) async {
+  /// Everything a bill of this customer can be paid with. With [appointmentId],
+  /// that includes the advance for that appointment.
+  Future<List<Prepaid>> getUsable(int customerId, {int? appointmentId}) async {
     final db = await AppDatabase.instance.database;
-    final all = await _find(db, "x.kind = 'CREDIT' AND x.customer_id = ?", [customerId]);
+    final all = await _find(db, """
+      x.customer_id = ?1 AND (x.kind = 'CREDIT' OR (x.kind = 'ADVANCE' AND x.appointment_id = ?2))
+    """, [customerId, appointmentId]);
+    return [for (final p in all) if (p.balance > BillState.tolerance) p];
+  }
+
+  /// What is left of the advance for the appointment [a], an alias in a query.
+  static String advanceFor(String a) => '''
+    COALESCE((SELECT balance FROM (SELECT ${_figures('x')} FROM prepaid x
+      WHERE x.kind = 'ADVANCE' AND x.appointment_id = $a.id)), 0) AS advance
+  ''';
+
+  /// The advance for an appointment, or null when none was taken.
+  Future<Prepaid?> getAdvance(int appointmentId) async =>
+      _advance(await AppDatabase.instance.database, appointmentId);
+
+  static Future<Prepaid?> _advance(DatabaseExecutor db, int appointmentId) async =>
+      (await _find(db, "x.kind = 'ADVANCE' AND x.appointment_id = ?", [appointmentId])).firstOrNull;
+
+  /// The customer's advances that aren't used or settled yet.
+  Future<List<Prepaid>> getOpenAdvances(int customerId) async {
+    final db = await AppDatabase.instance.database;
+    final all = await _find(db, "x.kind = 'ADVANCE' AND x.customer_id = ?", [customerId]);
     return [for (final p in all) if (p.balance > BillState.tolerance) p];
   }
 
@@ -97,6 +120,49 @@ class PrepaidDao {
       {String? note}) async {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) => addCreditIn(txn, customerId, amount, method, note: note));
+  }
+
+  /// Takes money for an appointment that is still booked.
+  Future<void> addAdvance(int appointmentId, double amount, PaymentMethod method,
+      {String? note}) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      _checkAmount(amount);
+      final booked = await txn.query('appointments',
+          columns: ['customer_id'],
+          where: "id = ? AND status = 'PENDING'",
+          whereArgs: [appointmentId]);
+      if (booked.isEmpty) {
+        throw const BillException('An advance can only be taken for a booked appointment.');
+      }
+      final id = (await _advance(txn, appointmentId))?.id ??
+          await txn.insert(
+              'prepaid',
+              Prepaid(
+                kind: PrepaidKind.advance,
+                customerId: booked.single['customer_id'] as int,
+                appointmentId: appointmentId,
+                createdDate: DateTime.now().toIso8601String(),
+              ).toMap());
+      await record(txn, id, PrepaidEntryType.received, amount, method: method, note: note);
+    });
+  }
+
+  /// Makes all that is left of an advance the customer's credit.
+  Future<void> moveToCredit(int id, String note) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async => _moveToCredit(txn, await _get(txn, id), note));
+  }
+
+  /// Keeps all that is left, such as when an appointment was missed. It was
+  /// collected when it was received, and is never a sale.
+  Future<void> keep(int id, String note) async {
+    final db = await AppDatabase.instance.database;
+    await db.transaction((txn) async {
+      final prepaid = await _get(txn, id);
+      _checkAmount(prepaid.balance);
+      await record(txn, id, PrepaidEntryType.kept, -prepaid.balance, note: note);
+    });
   }
 
   /// Gives back up to all that is left.
@@ -185,6 +251,22 @@ class PrepaidDao {
           problem: 'Money from this bill was kept as credit and has been used since. '
               'Cancel the bill that used it first.');
     }
+  }
+
+  static Future<void> _moveToCredit(Transaction txn, Prepaid from, String note,
+      {int? visitId}) async {
+    await addCreditIn(txn, from.customerId!, from.balance, null,
+        type: PrepaidEntryType.moved, visitId: visitId, note: note);
+    await record(txn, from.id!, PrepaidEntryType.moved, -from.balance,
+        visitId: visitId, note: note);
+  }
+
+  /// Call it once an appointment has its bill: what is left of the advance
+  /// becomes credit. Cancelling that bill puts it back.
+  static Future<void> settleAdvanceOnBill(Transaction txn, int appointmentId, int visitId) async {
+    final advance = await _advance(txn, appointmentId);
+    if (advance == null || advance.balance <= BillState.tolerance) return;
+    await _moveToCredit(txn, advance, 'Left of an advance, bill #$visitId', visitId: visitId);
   }
 
   static void _checkAmount(double amount) {

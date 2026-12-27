@@ -84,6 +84,9 @@ class AppointmentProvider extends ChangeNotifier with LoadState {
     await _reloadCurrentLists();
   }
 
+  /// Shows changes made elsewhere, such as an advance.
+  Future<void> reload() => _reloadCurrentLists();
+
   Future<Map<int, int>> getMissedCounts() => _appointmentDao.getMissedCounts();
 
   Future<List<Appointment>> getLaterInSeries(Appointment appointment) =>

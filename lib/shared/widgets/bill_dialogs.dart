@@ -53,7 +53,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
               Text(
                 '${visit.customerName ?? 'Unknown'} • '
                 'Still to pay: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
-                style: context.text.row.copyWith(color: context.colors.error),
+                style: ctx.text.row.copyWith(color: ctx.colors.error),
               ),
               const SizedBox(height: 12),
               if (available >= 1)
@@ -67,7 +67,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
                 Text(
                   '${AppFormatters.formatCurrency(math.min(available, visit.pendingAmount))} '
                   'of the credit pays this bill.',
-                  style: context.text.body,
+                  style: ctx.text.body,
                 )
               else ...[
                 _PaymentFields(
@@ -148,7 +148,7 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, style: context.text.body),
+            Text(message, style: ctx.text.body),
             const SizedBox(height: 12),
             _PaymentFields(
               amount: amountText,
@@ -336,7 +336,7 @@ Future<String?> askReason(BuildContext context,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, style: context.text.body),
+            Text(message, style: ctx.text.body),
             const SizedBox(height: 12),
             _ReasonField(autofocus: true, onChanged: (v) => reason = v),
           ],
@@ -348,7 +348,7 @@ Future<String?> askReason(BuildContext context,
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
           },
-          style: ElevatedButton.styleFrom(backgroundColor: context.colors.textSecondary),
+          style: ElevatedButton.styleFrom(backgroundColor: ctx.colors.textSecondary),
           child: Text(confirm),
         ),
       ],

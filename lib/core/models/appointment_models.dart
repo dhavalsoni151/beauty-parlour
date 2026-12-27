@@ -201,6 +201,10 @@ class Appointment {
   String? customerName;
   String? customerPhone;
 
+  /// What is left of the money paid for it in advance, worked out by the
+  /// database.
+  final double advance;
+
   /// All services booked for this appointment. Populated by
   /// [AppointmentDao.get]/[AppointmentDao.getAll]; not part of the flat
   /// `appointments` row (stored in `appointment_services`).
@@ -230,6 +234,7 @@ class Appointment {
     this.seriesId,
     this.customerName,
     this.customerPhone,
+    this.advance = 0,
     List<AppointmentService>? services,
   }) : services = services ?? const [];
 
@@ -292,6 +297,7 @@ class Appointment {
       seriesId: map['series_id'] as int?,
       customerName: map['customer_name'] as String?,
       customerPhone: map['customer_phone'] as String?,
+      advance: (map['advance'] as num? ?? 0).toDouble(),
     );
   }
 
@@ -372,6 +378,7 @@ class Appointment {
       seriesId: seriesId ?? this.seriesId,
       customerName: customerName ?? this.customerName,
       customerPhone: customerPhone ?? this.customerPhone,
+      advance: advance,
       services: services ?? this.services,
     );
   }

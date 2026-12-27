@@ -237,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(error!, style: context.text.label.copyWith(color: context.colors.error)),
+                  child: Text(error!, style: ctx.text.label.copyWith(color: ctx.colors.error)),
                 ),
               PinPad(
                 value: value,

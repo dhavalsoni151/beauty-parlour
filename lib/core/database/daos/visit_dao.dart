@@ -69,6 +69,7 @@ class VisitDao {
           throw const BillException('This appointment is no longer pending, '
               'so the visit was not saved.');
         }
+        await PrepaidDao.settleAdvanceOnBill(txn, appointmentId, visitId);
       }
       return visitId;
     });

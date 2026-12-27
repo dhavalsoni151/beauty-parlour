@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../app_database.dart';
 import '../../models/appointment_models.dart';
 import 'db_exceptions.dart';
+import 'prepaid_dao.dart';
 
 class AppointmentDao {
   Future<List<Appointment>> getAll({
@@ -39,7 +40,8 @@ class AppointmentDao {
 
     final where = wheres.isEmpty ? '' : 'WHERE ${wheres.join(' AND ')}';
     final rows = await db.rawQuery('''
-      SELECT a.*, c.name AS customer_name, c.phone AS customer_phone
+      SELECT a.*, c.name AS customer_name, c.phone AS customer_phone,
+        ${PrepaidDao.advanceFor('a')}
       FROM appointments a
       JOIN customers c ON c.id = a.customer_id
       $where
@@ -53,7 +55,8 @@ class AppointmentDao {
   Future<Appointment?> get(int id) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
-      SELECT a.*, c.name AS customer_name, c.phone AS customer_phone
+      SELECT a.*, c.name AS customer_name, c.phone AS customer_phone,
+        ${PrepaidDao.advanceFor('a')}
       FROM appointments a
       JOIN customers c ON c.id = a.customer_id
       WHERE a.id = ?
@@ -138,6 +141,15 @@ class AppointmentDao {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       for (final appointment in appointments) {
+        final advance = await txn.query('prepaid',
+            columns: ['id'],
+            where: 'appointment_id = ? AND customer_id != ?',
+            whereArgs: [appointment.id, appointment.customerId],
+            limit: 1);
+        if (advance.isNotEmpty) {
+          throw const BillException('An advance was taken for this appointment, so it cannot be '
+              'moved to another customer. Cancel it and book a new one.');
+        }
         await txn.update(
           'appointments',
           {...appointment.toMap(), 'updated_date': DateTime.now().toIso8601String()},
@@ -205,7 +217,8 @@ class AppointmentDao {
   Future<List<Appointment>> getUpcoming({int limit = 20}) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.rawQuery('''
-      SELECT a.*, c.name AS customer_name, c.phone AS customer_phone
+      SELECT a.*, c.name AS customer_name, c.phone AS customer_phone,
+        ${PrepaidDao.advanceFor('a')}
       FROM appointments a
       JOIN customers c ON c.id = a.customer_id
       WHERE a.status = ?
@@ -235,6 +248,12 @@ class AppointmentDao {
         throw const InUseException(
           'This appointment is already linked to a visit and cannot be deleted.',
         );
+      }
+      final paid = await txn.query('prepaid',
+          columns: ['id'], where: 'appointment_id IN ($list)', limit: 1);
+      if (paid.isNotEmpty) {
+        throw const InUseException(
+            'An advance was taken for this appointment, so it cannot be deleted. Cancel it instead.');
       }
       await txn.delete('appointment_services', where: 'appointment_id IN ($list)');
       await txn.delete('appointments', where: 'id IN ($list)');

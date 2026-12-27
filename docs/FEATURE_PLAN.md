@@ -145,13 +145,13 @@ More ways to take money, with accurate records of what is owed.
   * [x] ✅ DONE 7.2.3: Show closing history
     * *Prompt:* "List past closings with differences highlighted. Update 7.2.3 status."
 
-* **Task 7.3: Advance payments** *(Depends on: 1.4, 3.3, Q11, Q12)* — ⬜ TODO
+* **Task 7.3: Advance payments** *(Depends on: 1.4, 3.3, Q11, Q12)* — ✅ DONE
   **Task Prompt:** "Complete Task 7.3 (subtasks 7.3.1–7.3.3) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 7.3.1: Record an advance on an appointment
+  * [x] ✅ DONE 7.3.1: Record an advance on an appointment
     * *Prompt:* "Store the amount, date and method, with a migration and backup support. Update 7.3.1 status."
-  * [ ] ⬜ TODO 7.3.2: Use the advance on the final bill
+  * [x] ✅ DONE 7.3.2: Use the advance on the final bill
     * *Prompt:* "Deduct it when the appointment becomes a visit, without counting the money twice. Add tests. Update 7.3.2 status."
-  * [ ] ⬜ TODO 7.3.3: Handle cancelled appointments
+  * [x] ✅ DONE 7.3.3: Handle cancelled appointments
     * *Prompt:* "Let the user refund or keep the advance, or move it to customer credit if Task 7.4 is done. Follow Q12. Update 7.3.3 status."
 
 * **Task 7.4: Customer credit** *(Depends on: 1.4, 3.3, Q11, Q12)* — ✅ DONE
