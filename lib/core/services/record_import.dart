@@ -94,14 +94,17 @@ class ImportPreview {
   Future<void> save() async {
     if (!canSave) throw StateError('Nothing to import');
     final db = await AppDatabase.instance.database;
-    await db.transaction((txn) async {
-      final batch = txn.batch();
-      for (final customer in customers) {
-        batch.insert('customers', customer.toMap());
-      }
-      await batch.commit(noResult: true);
-      if (services.isNotEmpty) await _saveServices(txn);
-    });
+    await db.transaction(saveIn);
+  }
+
+  /// [save], as part of a larger change.
+  Future<void> saveIn(Transaction txn) async {
+    final batch = txn.batch();
+    for (final customer in customers) {
+      batch.insert('customers', customer.toMap());
+    }
+    await batch.commit(noResult: true);
+    if (services.isNotEmpty) await _saveServices(txn);
   }
 
   Future<void> _saveServices(Transaction txn) async {

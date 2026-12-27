@@ -527,9 +527,9 @@ Take a new parlour from first open to first bill in about ten minutes.
   * [x] ✅ DONE 13.5.3: Add a demo mode
     * *Prompt:* "Open sample data in a separate database so sales demos never mix with real records. Label it clearly as a demo and make leaving it easy. Update 13.5.3 status."
 
-* **Task 13.6: Seller setup file** *(Depends on: 12.3, 13.3)* — ⬜ TODO
+* **Task 13.6: Seller setup file** *(Depends on: 12.3, 13.3)* — ✅ DONE
   **Task Prompt:** "Complete Task 13.6 (subtask 13.6.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 13.6.1: Create and load setup files
+  * [x] ✅ DONE 13.6.1: Create and load setup files
     * *Prompt:* "Let the seller prepare branding, services and settings in one file, which the parlour loads during onboarding. Validate it fully, and never include customer data, PINs or licence keys. Update 13.6.1 status."
 
 ---

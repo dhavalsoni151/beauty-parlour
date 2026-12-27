@@ -107,6 +107,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/upi_test.dart` | UPI IDs, payment links and the QR code for a bill |
 | `test/starter_services_test.dart` | Adding common services with the parlour's own prices |
 | `test/first_use_test.dart` | The first steps on the home screen, and that the demo never touches real records |
+| `test/setup_file_test.dart` | Setup files: what they hold, what is refused, and loading one in the set-up |
 | `test/setup_test.dart` | Setting up a new install, and when it is skipped |
 | `test/search_test.dart` | Searching everything, and its speed with a large history |
 | `test/links_test.dart` | Every link in the code leads to a route |

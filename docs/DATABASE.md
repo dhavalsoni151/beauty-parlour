@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **19**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **21**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -94,7 +94,7 @@ New installs and upgrades follow different code paths, so both must be updated:
 3. Add the upgrade step to `_onUpgrade` for `oldVersion < 22`. Use `_addColumn` for columns and `_createIndex` for indexes. Don't ignore errors, so a failed upgrade is rolled back and tried again.
 4. Add any new table to `_tables` in `backup_service.dart`, with parents before children. Otherwise it is left out of backups.
 5. Update the model and DAO, then this document.
-6. Test both a new install and an upgrade from version 19. `test/database_integrity_test.dart` has examples.
+6. Test both a new install and an upgrade from the version before. `test/database_integrity_test.dart` has examples.
 
 ## Backup and restore
 
