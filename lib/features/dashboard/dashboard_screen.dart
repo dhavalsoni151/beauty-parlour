@@ -18,6 +18,7 @@ import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/brand_logo.dart';
 import '../../shared/widgets/design.dart';
 import '../../shared/widgets/load_and_save.dart';
+import '../../shared/widgets/restored_records.dart';
 import '../settings/backup_reminder_card.dart';
 import '../visits/unfinished_bill.dart';
 import 'due_expenses_card.dart';
@@ -73,21 +74,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       return;
     }
     if (!mounted) return;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Your Data Was Updated')),
-        content: SingleChildScrollView(
-          child: Text(report.buildSummary(),
-              style: ctx.text.body.copyWith(color: ctx.colors.textPrimary)),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK')),
-        ],
-      ),
-    );
+    await showRestoredRecords(context, tr('Your Data Was Updated'), report);
   }
 
   @override

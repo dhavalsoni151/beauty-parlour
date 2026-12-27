@@ -62,6 +62,7 @@ Both use Flutter 3.50.1 and the exact package versions in `pubspec.lock`. When y
 | `test/widget_test.dart` | The app starts |
 | `test/backup_restore_test.dart` | File checks, restore, old backups, safety copies and rescheduling |
 | `test/backup_restore_screen_test.dart` | Undoing a restore from the screen |
+| `test/restored_records_test.dart` | What is listed after a restore, and the warning when totals changed |
 | `test/backup_reminder_test.dart` | When the backup reminder appears |
 | `test/bill_math_test.dart` | Discounts, rounding, clearing balances and amount fields |
 | `test/save_payments_test.dart` | Payments, write-offs and appointment visits saving completely or not at all |

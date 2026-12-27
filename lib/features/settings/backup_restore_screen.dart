@@ -22,6 +22,7 @@ import '../../core/utils/formatters.dart';
 import '../visits/unfinished_bill.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/design.dart';
+import '../../shared/widgets/restored_records.dart';
 
 class BackupRestoreScreen extends StatefulWidget {
   /// Replaceable in tests; the app uses the default.
@@ -269,7 +270,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
     await _loadSafetyCopy();
     if (!mounted) return;
-    await _showReport(report);
+    await showRestoredRecords(context, tr('What Was Restored'), report);
     _setStatus(report.financialMatches
         ? (isUndo ? tr('Your previous data is back.') : tr('Backup restored'))
         : tr('Restored, but financial totals did not reconcile. Please review the report.'));
@@ -320,24 +321,5 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           dashboard.loadDashboard(),
           UnfinishedBill.load(),
         ]);
-  }
-
-  Future<void> _showReport(MigrationReport report) async {
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('What Was Restored')),
-        content: SingleChildScrollView(
-          child: Text(report.buildSummary(),
-              style: ctx.text.label.copyWith(color: ctx.colors.textPrimary)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
   }
 }

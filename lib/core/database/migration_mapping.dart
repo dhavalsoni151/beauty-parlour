@@ -55,20 +55,15 @@ class LegacyCategoryResolution {
   /// in the migration report so nothing is silently dropped.
   final bool flaggedUnmapped;
 
-  /// Human-readable explanation, primarily for the migration report.
-  final String reason;
-
   const LegacyCategoryResolution.serviceType({
     required this.parentCategoryName,
     required this.serviceTypeName,
-    required this.reason,
   })  : isServiceType = true,
         categoryName = '',
         flaggedUnmapped = false;
 
   const LegacyCategoryResolution.category({
     required this.categoryName,
-    required this.reason,
     this.flaggedUnmapped = false,
   })  : isServiceType = false,
         parentCategoryName = '',
@@ -98,7 +93,6 @@ LegacyCategoryResolution resolveLegacyCategory(
     if (_eq(trimmed, canonical)) {
       return LegacyCategoryResolution.category(
         categoryName: canonical,
-        reason: 'Canonical top-level category',
       );
     }
   }
@@ -109,8 +103,6 @@ LegacyCategoryResolution resolveLegacyCategory(
       return LegacyCategoryResolution.serviceType(
         parentCategoryName: entry.value.$1,
         serviceTypeName: entry.value.$2,
-        reason: 'Explicit mapping: "$trimmed" -> '
-            '${entry.value.$1} / ${entry.value.$2}',
       );
     }
   }
@@ -126,7 +118,6 @@ LegacyCategoryResolution resolveLegacyCategory(
       return LegacyCategoryResolution.serviceType(
         parentCategoryName: canonical,
         serviceTypeName: trimmed,
-        reason: 'Suffix heuristic: "$trimmed" nested under "$canonical"',
       );
     }
   }
@@ -134,7 +125,6 @@ LegacyCategoryResolution resolveLegacyCategory(
   // 4. Unmapped: keep as its own top-level category and flag it.
   return LegacyCategoryResolution.category(
     categoryName: trimmed,
-    reason: 'Kept as category (unmapped)',
     flaggedUnmapped: true,
   );
 }
@@ -142,7 +132,7 @@ LegacyCategoryResolution resolveLegacyCategory(
 bool _eq(String a, String b) => a.trim().toLowerCase() == b.trim().toLowerCase();
 
 /// Aggregated result of a migration run (legacy sqflite DB or legacy JSON).
-/// Carries counts, flagged records, and pre/post financial totals so callers
+/// Carries counts, changed categories, and pre/post financial totals so callers
 /// can surface mismatches instead of silently discarding data.
 class MigrationReport {
   int customers = 0;
@@ -160,7 +150,7 @@ class MigrationReport {
   int packages = 0;
   int packageServices = 0;
 
-  /// Records that could not be cleanly mapped (each with a reason).
+  /// What happened to old categories, in words for the user.
   final List<String> flagged = <String>[];
 
   // Financial totals computed from the ORIGINAL legacy source.
@@ -182,49 +172,6 @@ class MigrationReport {
       (sourceExpensesTotal - migratedExpensesTotal).abs() <= _eps;
 
   void addFlag(String message) => flagged.add(message);
-
-  String buildSummary() {
-    final b = StringBuffer();
-    b.writeln('Migration complete.');
-    b.writeln('');
-    b.writeln('Records migrated:');
-    b.writeln('  Customers: $customers');
-    b.writeln('  Categories: $categories');
-    b.writeln('  Service Types: $serviceTypes');
-    b.writeln('  Services: $services');
-    b.writeln('  Visits: $visits');
-    b.writeln('  Visit Items: $visitItems');
-    b.writeln('  Payments: $payments');
-    b.writeln('  Write-offs: $writeOffs');
-    b.writeln('  Expense Categories: $expenseCategories');
-    b.writeln('  Expenses: $expenses');
-    b.writeln('  Appointments: $appointments');
-    b.writeln('  Appointment Services: $appointmentServices');
-    b.writeln('  Packages: $packages');
-    b.writeln('  Package Services: $packageServices');
-    b.writeln('');
-    b.writeln('Financial reconciliation (source -> migrated):');
-    b.writeln('  Bills total: '
-        '${sourceVisitsTotal.toStringAsFixed(2)} -> '
-        '${migratedVisitsTotal.toStringAsFixed(2)}');
-    b.writeln('  Payments total: '
-        '${sourcePaymentsTotal.toStringAsFixed(2)} -> '
-        '${migratedPaymentsTotal.toStringAsFixed(2)}');
-    b.writeln('  Expenses total: '
-        '${sourceExpensesTotal.toStringAsFixed(2)} -> '
-        '${migratedExpensesTotal.toStringAsFixed(2)}');
-    b.writeln(financialMatches
-        ? '  ✓ Totals reconcile.'
-        : '  ⚠ Totals DO NOT reconcile — please review.');
-    if (flagged.isNotEmpty) {
-      b.writeln('');
-      b.writeln('Flagged records (${flagged.length}):');
-      for (final f in flagged) {
-        b.writeln('  • $f');
-      }
-    }
-    return b.toString();
-  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'customers': customers,
