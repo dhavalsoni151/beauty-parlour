@@ -7,6 +7,7 @@ export 'daos/db_exceptions.dart';
 export 'daos/settings_dao.dart';
 export 'daos/image_dao.dart';
 export 'daos/customer_dao.dart';
+export 'daos/customer_group_dao.dart';
 export 'daos/category_dao.dart';
 export 'daos/service_type_dao.dart';
 export 'daos/service_dao.dart';

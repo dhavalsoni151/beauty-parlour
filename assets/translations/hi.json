@@ -1734,5 +1734,21 @@
   "Packages This Month": "इस महीने के पैकेज",
   "How Customers Paid This Month": "इस महीने ग्राहकों ने पैसे कैसे दिए",
   "Packages sold": "बिके पैकेज",
-  "Active packages": "चालू पैकेज"
+  "Active packages": "चालू पैकेज",
+  "There is already a group called {group}.": "{group} नाम का ग्रुप पहले से है।",
+  "Delete {group}?": "{group} हटाएँ?",
+  "Only the group is deleted. Its customers and their bills stay.": "सिर्फ़ ग्रुप हटेगा। इसके ग्राहक और उनके बिल बने रहेंगे।",
+  "Group deleted": "ग्रुप हटाया गया",
+  "Customer Groups": "ग्राहकों के ग्रुप",
+  "New Group": "नया ग्रुप",
+  "No Groups Yet": "अभी कोई ग्रुप नहीं",
+  "Make groups of your own, such as VIP, Bridal or Family.": "अपने ग्रुप बनाएँ, जैसे VIP, दुल्हन या परिवार।",
+  "Change Name": "नाम बदलें",
+  "Such as VIP or Bridal": "जैसे VIP या दुल्हन",
+  "Tick who belongs here. In this group: {customers}": "जो इस ग्रुप में हैं उन पर टिक करें। इस ग्रुप में: {customers}",
+  "Groups": "ग्रुप",
+  "Groups (Optional)": "ग्रुप (ज़रूरी नहीं)",
+  "Everyone": "सभी",
+  "No One Here": "यहाँ कोई नहीं",
+  "No customer in this group matches. Tap Groups to add some.": "इस ग्रुप में ऐसा कोई ग्राहक नहीं है। जोड़ने के लिए ग्रुप पर टैप करें।"
 }

@@ -39,7 +39,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 30;
+  static const int schemaVersion = 31;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -94,7 +94,7 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV30(db);
+    await _createTablesV31(db);
     await _createIndexesV7(db);
   }
 
@@ -118,6 +118,32 @@ class AppDatabase {
 
   /// Shared by appointments booked together as a repeat: the id of the first.
   static const _series = 'series_id INTEGER';
+
+  Future<void> _createTablesV31(DatabaseExecutor db) async {
+    await _createTablesV30(db);
+    await _addCustomerGroups(db);
+  }
+
+  /// The parlour's own groups of customers. See CustomerGroupDao.
+  Future<void> _addCustomerGroups(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS customer_groups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        created_date TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS customer_group_members (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER NOT NULL REFERENCES customer_groups(id),
+        customer_id INTEGER NOT NULL REFERENCES customers(id),
+        UNIQUE (group_id, customer_id)
+      )
+    ''');
+    await _createIndex(db,
+        'CREATE INDEX IF NOT EXISTS idx_group_members_customer ON customer_group_members(customer_id)');
+  }
 
   Future<void> _createTablesV30(DatabaseExecutor db) async {
     await _createTablesV29(db);
@@ -1054,6 +1080,9 @@ class AppDatabase {
     }
     if (oldVersion < 30) {
       await _addPhotos(db);
+    }
+    if (oldVersion < 31) {
+      await _addCustomerGroups(db);
     }
   }
 

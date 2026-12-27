@@ -1,22 +1,33 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
+import '../models/customer_group.dart';
 import '../models/customer_models.dart';
 import 'load_state.dart';
 
 class CustomerProvider extends ChangeNotifier with LoadState {
   final _customerDao = CustomerDao();
+  final _groupDao = CustomerGroupDao();
   final _reportDao = ReportDao();
 
   List<Customer> _customers = []; // active and inactive
   Map<int, ({DateTime lastVisit, double pending})> _summaries = {};
+  List<CustomerGroup> _groups = [];
+  Map<int, Set<int>> _memberships = {};
+  int? _groupId;
   bool _showInactive = false;
   List<Customer> _filteredCustomers = [];
   String _searchQuery = '';
 
   /// What the customer list shows: active or inactive customers that match the
-  /// search.
+  /// search and are in the chosen group.
   List<Customer> get customers => _filteredCustomers;
   bool get showInactive => _showInactive;
+
+  List<CustomerGroup> get groups => _groups;
+
+  /// The group the list is limited to, or null for everyone.
+  int? get groupId => _groupId;
+  Set<int> groupsOf(int customerId) => _memberships[customerId] ?? const {};
 
   /// Every active customer, for choosing one on another screen.
   List<Customer> get allCustomers => _customers.where((c) => c.isActive).toList();
@@ -27,8 +38,29 @@ class CustomerProvider extends ChangeNotifier with LoadState {
   Future<void> loadCustomers() => load('customers', () async {
         _summaries = await _customerDao.getSummaries();
         _customers = await _customerDao.getAll(activeOnly: false);
+        await _loadGroups();
         _applyFilter();
       });
+
+  Future<void> _loadGroups() async {
+    _groups = await _groupDao.getAll();
+    _memberships = await _groupDao.getMemberships();
+    // The chosen group may have been deleted.
+    if (!_groups.any((g) => g.id == _groupId)) _groupId = null;
+  }
+
+  void setGroup(int? id) {
+    _groupId = id;
+    _applyFilter();
+    notifyListeners();
+  }
+
+  Future<void> setGroupMember(int groupId, int customerId, bool isMember) async {
+    await _groupDao.setMember(groupId, customerId, isMember);
+    await _loadGroups();
+    _applyFilter();
+    notifyListeners();
+  }
 
   void setShowInactive(bool value) {
     _showInactive = value;
@@ -47,6 +79,7 @@ class CustomerProvider extends ChangeNotifier with LoadState {
     _filteredCustomers = _customers
         .where((c) =>
             c.isActive != _showInactive &&
+            (_groupId == null || groupsOf(c.id!).contains(_groupId)) &&
             (c.name.toLowerCase().contains(q) || (c.phone?.contains(q) ?? false)))
         .toList();
   }
@@ -60,14 +93,15 @@ class CustomerProvider extends ChangeNotifier with LoadState {
     return _customerDao.search(query);
   }
 
-  Future<int> addCustomer(Customer customer) async {
-    final id = await _customerDao.insert(customer);
+  Future<int> addCustomer(Customer customer, {Set<int> groups = const {}}) async {
+    final id = await _customerDao.insert(customer, groups: groups);
     await loadCustomers();
     return id;
   }
 
-  Future<void> updateCustomer(Customer customer) async {
-    await _customerDao.update(customer);
+  /// Without [groups], the customer stays in the ones they are in.
+  Future<void> updateCustomer(Customer customer, {Set<int>? groups}) async {
+    await _customerDao.update(customer, groups: groups);
     await loadCustomers();
   }
 

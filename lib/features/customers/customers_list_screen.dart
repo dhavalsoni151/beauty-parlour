@@ -32,6 +32,7 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
       // The provider outlives this screen, so clear the last visit's filters.
       context.read<CustomerProvider>()
         ..setShowInactive(false)
+        ..setGroup(null)
         ..search('');
       _loadCustomers();
     });
@@ -90,10 +91,42 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                       selected: provider.showInactive == inactive,
                       onSelected: (_) => provider.setShowInactive(inactive),
                     ),
+                  ActionChip(
+                    avatar: const Icon(Icons.groups_rounded, size: 18),
+                    label: Text(tr('Groups')),
+                    onPressed: () =>
+                        context.push('/customer-groups').then((_) => _loadCustomers()),
+                  ),
                 ],
                 ),
               ),
             ),
+          ),
+          Consumer<CustomerProvider>(
+            builder: (context, provider, _) => provider.groups.isEmpty
+                ? const SizedBox.shrink()
+                : Container(
+                    alignment: Alignment.centerLeft,
+                    child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.xs),
+                    child: Row(
+                      spacing: AppSpace.s,
+                      children: [
+                        ChoiceChip(
+                          label: Text(tr('Everyone')),
+                          selected: provider.groupId == null,
+                          onSelected: (_) => provider.setGroup(null),
+                        ),
+                        for (final group in provider.groups)
+                          ChoiceChip(
+                            label: Text(group.name),
+                            selected: provider.groupId == group.id,
+                            onSelected: (_) => provider.setGroup(group.id),
+                          ),
+                      ],
+                    ),
+                  )),
           ),
           Expanded(
             child: Consumer<CustomerProvider>(
@@ -104,6 +137,13 @@ class _CustomersListScreenState extends State<CustomersListScreen> {
                 }
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final customers = provider.customers;
+                if (customers.isEmpty && provider.groupId != null) {
+                  return EmptyState(
+                    title: tr('No One Here'),
+                    subtitle: tr('No customer in this group matches. Tap Groups to add some.'),
+                    icon: Icons.groups_rounded,
+                  );
+                }
                 if (customers.isEmpty && provider.showInactive) {
                   return EmptyState(
                     title: tr('No Inactive Customers'),

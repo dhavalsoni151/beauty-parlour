@@ -55,6 +55,8 @@ class BackupService {
     'visit_products',
     'stock_changes',
     'photos',
+    'customer_groups',
+    'customer_group_members',
   ];
 
   /// Settings that belong to this phone's lock and privacy. They are never
