@@ -56,7 +56,8 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
     final pdf = await inEnglish(() async => buildReceiptPdf(await BrandPdf.load(brand), visit,
         serviceCode: settings.gst.serviceCode));
     if (await PhoneService()
-        .sendOnWhatsApp(visit.customerPhone, pdf: pdf, pdfName: 'Bill-$visitId.pdf')) {
+        .sendOnWhatsApp(visit.customerPhone,
+            business: settings.usesWhatsAppBusiness, pdf: pdf, pdfName: 'Bill-$visitId.pdf')) {
       return;
     }
     await SharePlus.instance.share(

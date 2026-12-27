@@ -78,7 +78,7 @@ A package bundles services at a special price between a start date and an expiry
 - A customer can be deactivated but not deleted. It happens at once, and the message offers **Undo**. Inactive customers are hidden from lists, choices and reminders, and their history is kept. The **Inactive** filter on the customer list shows them, and **Reactivate** on their profile brings them back.
 - When a new or changed phone number already belongs to another customer, the app warns and offers to open or use that customer. The user can save anyway. Spaces, dashes and country codes are ignored.
 - **Choose from Contacts** fills in a new customer's name and phone number. The phone's own picker is used, so the app needs no contacts permission and sees only the chosen contact.
-- **Call** on the profile opens the dialler with the number; the user starts the call. **WhatsApp** opens the chat, in WhatsApp or WhatsApp Business. A number without a country code is taken as Indian.
+- **Call** on the profile opens the dialler with the number; the user starts the call. **WhatsApp** opens the chat, in the app chosen with **WhatsApp to Use** in Settings. A number without a country code is taken as Indian.
 - Allergies, skin type, hair colour formula and preferences are optional and shown on the profile. Allergies are also shown in red while choosing services for a bill.
 - The list shows each customer's last visit and what they still owe. On the profile, **Receive** next to the balance takes a payment, and asks which bill it is for when several are unpaid.
 - **Groups** on the customer list opens the parlour's own groups, such as VIP or Bridal. A customer can be in any number of them, chosen by ticking names in the group or on the customer's form. Once there are groups, the list can show one at a time. Two groups can't have the same name. Deleting a group keeps its customers. An inactive customer keeps their groups but isn't counted.
@@ -397,7 +397,7 @@ Once a Google review link is saved in Settings, **Ask for a Review** appears aft
 
 ### Sending
 
-Nothing is sent automatically. A message for a customer with a full phone number opens their chat in WhatsApp, or else WhatsApp Business, with the text typed in. A PDF bill opens there too; if WhatsApp doesn't know the number, it asks who the file is for. Without a full number or WhatsApp, and for anything not meant for one customer, such as a price list, the phone's share sheet opens. A message counts as sent once the chat opens, because the app can't tell whether it was delivered.
+Nothing is sent automatically. A message for a customer with a full phone number opens their chat with the text typed in. **WhatsApp to Use** in Settings chooses between WhatsApp, which is used at first, and WhatsApp Business. When the chosen one isn't installed, the other is used. A PDF bill opens there too; if WhatsApp doesn't know the number, it asks who the file is for. Without a full number or WhatsApp, and for anything not meant for one customer, such as a price list, the phone's share sheet opens. A message counts as sent once the chat opens, because the app can't tell whether it was delivered.
 
 ## Turning features off
 

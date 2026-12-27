@@ -355,12 +355,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       await PhoneService().dial(phone) ? null : tr('This device cannot make calls.'));
 
   Future<void> _openWhatsApp() => _contact((phone) async {
+        final business = context.read<SettingsProvider>().usesWhatsAppBusiness;
         final number = PhoneService.whatsAppNumber(phone);
         if (number == null) {
           return tr('{phone} is not a full phone number. Edit the customer to correct it.',
               {'phone': phone});
         }
-        return await PhoneService().openWhatsApp(number)
+        return await PhoneService().openWhatsApp(number, business: business)
             ? null
             : tr('WhatsApp is not installed on this phone.');
       });

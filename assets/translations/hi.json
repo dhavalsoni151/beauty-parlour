@@ -1750,5 +1750,7 @@
   "Groups (Optional)": "ग्रुप (ज़रूरी नहीं)",
   "Everyone": "सभी",
   "No One Here": "यहाँ कोई नहीं",
-  "No customer in this group matches. Tap Groups to add some.": "इस ग्रुप में ऐसा कोई ग्राहक नहीं है। जोड़ने के लिए ग्रुप पर टैप करें।"
+  "No customer in this group matches. Tap Groups to add some.": "इस ग्रुप में ऐसा कोई ग्राहक नहीं है। जोड़ने के लिए ग्रुप पर टैप करें।",
+  "WhatsApp to Use": "कौन सा WhatsApp इस्तेमाल करें",
+  "Bills and messages open the customer's chat here. If it isn't on this phone, the other one is used.": "बिल और मैसेज के लिए ग्राहक की चैट इसी में खुलती है। अगर यह इस फ़ोन में नहीं है, तो दूसरा इस्तेमाल होगा।"
 }

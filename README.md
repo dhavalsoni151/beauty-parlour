@@ -3,7 +3,7 @@
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** ⏸️ ON HOLD since 2026-12-27, at the owner's request. The client's feedback of 2026-12-28 (Phase 15) was added since. Start no other features until the owner says so. Everything built so far is on `dev`
 **Active Phase:** None. Phase 15 (Client Feedback) is finished and waits for a phone test
-**Last Completed:** Phase 15: a customer's WhatsApp chat opens directly, the earlier home page with the last 5 visits, and customer groups. Before that, Task 12.10 (each parlour's own logo) and Subtask 12.7.1 (neutral app name), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Last Completed:** Phase 15: a customer's WhatsApp chat opens directly, the earlier home page with the last 5 visits, customer groups, and a choice between WhatsApp and WhatsApp Business. Before that, Task 12.10 (each parlour's own logo) and Subtask 12.7.1 (neutral app name), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
 **Next Action:** Try Phase 15 on a phone, above all a PDF bill in a customer's WhatsApp chat. After that, the rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 5.2.1 (fingerprint, camera and home screen widget are left to try on a phone) and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
@@ -33,7 +33,7 @@
 * **Code generation:** Not used
 * **Run app:** `flutter run`
 * **Lint / Analyze:** `flutter analyze`. Baseline: 0 errors, 0 warnings and 196 info notes on Flutter 3.50.1, all about one planned package change. The notes make it exit with a failure; add `--no-fatal-infos` to check only errors and warnings, as CI does. Add no new issues.
-* **Test:** `flutter test` (550 passing)
+* **Test:** `flutter test` (551 passing)
 * **Build:** `flutter build apk --release` for direct installs, `flutter build appbundle --release` for Google Play
 
 #### 4. Core Features (MVP)
@@ -338,7 +338,7 @@ A task is only ✅ DONE when:
 | Phase 12 | [White Labelling](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 6/10 tasks |
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
-| Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 3/3 tasks |
+| Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
 
 Phases 1–5 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 

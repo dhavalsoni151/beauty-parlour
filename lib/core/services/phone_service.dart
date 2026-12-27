@@ -20,19 +20,23 @@ class PhoneService {
       await _channel.invokeMethod<bool>('dial', phone) ?? false;
 
   /// Opens the WhatsApp chat with [phone], which must come from
-  /// [whatsAppNumber]. Returns false when WhatsApp isn't installed.
-  Future<bool> openWhatsApp(String phone) async =>
-      await _channel.invokeMethod<bool>('openWhatsApp', phone) ?? false;
+  /// [whatsAppNumber]. With [business], WhatsApp Business is tried first, and
+  /// otherwise last. Returns false when neither is installed.
+  Future<bool> openWhatsApp(String phone, {required bool business}) async =>
+      await _channel.invokeMethod<bool>('openWhatsApp', {'phone': phone, 'business': business}) ??
+      false;
 
   /// Opens the WhatsApp chat with [phone], as typed for the customer, with
   /// [text] or [pdf] ready to send. Returns false when that isn't possible, so
-  /// that it can be shared another way.
-  Future<bool> sendOnWhatsApp(String? phone, {String? text, Uint8List? pdf, String? pdfName}) async {
+  /// that it can be shared another way. For [business] see [openWhatsApp].
+  Future<bool> sendOnWhatsApp(String? phone,
+      {required bool business, String? text, Uint8List? pdf, String? pdfName}) async {
     final number = whatsAppNumber(phone ?? '');
     if (number == null) return false;
     try {
       return await _channel.invokeMethod<bool>('sendOnWhatsApp', {
             'phone': number,
+            'business': business,
             'text': ?text,
             'pdf': ?pdf,
             'pdfName': ?pdfName,

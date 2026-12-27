@@ -45,6 +45,13 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> setThemeMode(ThemeMode mode) => updateSetting('theme_mode', mode.name);
 
+  /// Whether customers' chats open in WhatsApp Business. The other WhatsApp is
+  /// used when the chosen one isn't installed.
+  bool get usesWhatsAppBusiness => _settings['whatsapp_app'] == 'business';
+
+  Future<void> setUsesWhatsAppBusiness(bool use) =>
+      updateSetting('whatsapp_app', use ? 'business' : 'standard');
+
   /// The home screen widget reads this setting from the database.
   static const _languageKey = 'language';
 

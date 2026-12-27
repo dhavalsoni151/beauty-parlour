@@ -211,7 +211,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
         if (!mounted) return;
         await trySave(
             context,
-            () => WhatsAppShare.send(message, phone: c.customer.phone, subject: tr('Reminder')),
+            () => WhatsAppShare.send(message,
+                settings: settings, phone: c.customer.phone, subject: tr('Reminder')),
             failure: tr('The message could not be shared. Please try again.'));
       }
       if (!mounted) return;

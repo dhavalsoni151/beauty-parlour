@@ -51,7 +51,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _row(Icons.palette_rounded, tr('Branding'), tr('Your name, logo and colour'),
                     () => context.push('/branding')),
                 _row(Icons.dark_mode_rounded, tr('Light or Dark'), _themeNames[settings.themeMode]!,
-                    _chooseTheme),
+                    () => _choose(tr('Light or Dark'), _themeNames, settings.themeMode,
+                        settings.setThemeMode)),
                 _row(Icons.translate_rounded, tr('Language'), AppLanguage.current.name,
                     () => chooseLanguage(context)),
               ]),
@@ -81,6 +82,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       () => showLoyaltyDialog(context)),
               ]),
               ..._group(tr('Messages'), [
+                _row(
+                    Icons.chat_rounded,
+                    tr('WhatsApp to Use'),
+                    _whatsAppNames[settings.usesWhatsAppBusiness]!,
+                    () => _choose(tr('WhatsApp to Use'), _whatsAppNames,
+                        settings.usesWhatsAppBusiness, settings.setUsesWhatsAppBusiness,
+                        note: tr('Bills and messages open the customer\'s chat here. If it isn\'t on '
+                            'this phone, the other one is used.'))),
                 _row(Icons.short_text_rounded, tr('Message Footer'), _footerText(settings.brand),
                     () => showMessageFooterDialog(context)),
                 _row(
@@ -199,27 +208,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ThemeMode.system: tr('Same as the phone'),
   };
 
-  Future<void> _chooseTheme() async {
-    final settings = context.read<SettingsProvider>();
-    final chosen = await showAppSheet<ThemeMode>(
+  /// By whether it is WhatsApp Business. Both are names, so not translated.
+  static const _whatsAppNames = {false: 'WhatsApp', true: 'WhatsApp Business'};
+
+  /// Asks for one of [names], with [current] ticked, and saves it.
+  Future<void> _choose<T extends Object>(
+      String title, Map<T, String> names, T current, Future<void> Function(T) save,
+      {String? note}) async {
+    final chosen = await showAppSheet<T>(
       context,
-      title: tr('Light or Dark'),
-      builder: (sheet) => AppCard(divided: true, children: [
-        for (final MapEntry(key: mode, value: name) in _themeNames.entries)
-          Semantics(
-            selected: mode == settings.themeMode,
-            child: ListTile(
-              title: Text(name),
-              trailing: mode == settings.themeMode
-                  ? Icon(Icons.check_rounded, color: sheet.brandColor)
-                  : null,
-              onTap: () => Navigator.pop(sheet, mode),
-            ),
-          ),
-      ]),
+      title: title,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (note != null) ...[
+            Text(note, style: sheet.text.body),
+            const SizedBox(height: AppSpace.m),
+          ],
+          AppCard(divided: true, children: [
+            for (final MapEntry(key: value, value: name) in names.entries)
+              Semantics(
+                selected: value == current,
+                child: ListTile(
+                  title: Text(name),
+                  trailing: value == current
+                      ? Icon(Icons.check_rounded, color: sheet.brandColor)
+                      : null,
+                  onTap: () => Navigator.pop(sheet, value),
+                ),
+              ),
+          ]),
+        ],
+      ),
     );
     if (chosen == null || !mounted) return;
-    await trySave(context, () => settings.setThemeMode(chosen));
+    await trySave(context, () => save(chosen));
   }
 
   Future<void> _shareSetupFile() async {

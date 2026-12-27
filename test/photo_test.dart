@@ -231,8 +231,15 @@ void main() {
     }
 
     Future<void> addPhoto() async {
+      final photos = find.byType(PhotoTile);
+      final before = photos.evaluate().length;
       await tap(find.text('Add Photo'));
       await tap(find.text('Take a Photo'));
+      // Copying the picture takes longer on a busy computer.
+      for (var i = 0; i < 20 && photos.evaluate().length == before; i++) {
+        await settleApp(tester);
+      }
+      expect(photos, findsNWidgets(before + 1));
     }
 
     List<File> left() => [

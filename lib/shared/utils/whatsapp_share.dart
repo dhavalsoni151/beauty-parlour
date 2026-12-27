@@ -25,16 +25,21 @@ class WhatsAppShare {
     String? subject,
     String? cancelLabel,
   }) async {
-    subject ??= context.read<SettingsProvider>().brand.name;
+    final settings = context.read<SettingsProvider>();
+    subject ??= settings.brand.name;
     final text =
         await showMessageSheet(context, title: title, message: message, cancelLabel: cancelLabel);
     if (text == null || text.isEmpty) return false;
-    return send(text, phone: phone, subject: subject);
+    return send(text, settings: settings, phone: phone, subject: subject);
   }
 
   /// Shares [text], which the user has already checked.
-  static Future<bool> send(String text, {String? phone, String? subject}) async {
-    if (await PhoneService().sendOnWhatsApp(phone, text: text)) return true;
+  static Future<bool> send(String text,
+      {required SettingsProvider settings, String? phone, String? subject}) async {
+    if (await PhoneService().sendOnWhatsApp(phone,
+        business: settings.usesWhatsAppBusiness, text: text)) {
+      return true;
+    }
     final result = await SharePlus.instance.share(ShareParams(text: text, subject: subject));
     return result.status != ShareResultStatus.dismissed;
   }
