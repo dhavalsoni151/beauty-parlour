@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_widgets.dart';
 import 'design.dart';
@@ -13,10 +14,10 @@ class LoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EmptyState(
-        title: 'Could Not Load',
-        subtitle: 'Something went wrong while loading. Your data has not been changed.',
+        title: tr('Could Not Load'),
+        subtitle: tr('Something went wrong while loading. Your data has not been changed.'),
         icon: Icons.error_outline_rounded,
-        actionLabel: 'Retry',
+        actionLabel: tr('Retry'),
         onAction: onRetry,
       );
 }
@@ -30,8 +31,8 @@ class RetryRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: [
           Expanded(
-              child: Text('Could not load.', style: context.text.body)),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+              child: Text(tr('Could not load.'), style: context.text.body)),
+          TextButton(onPressed: onRetry, child: Text(tr('Retry'))),
         ],
       );
 }
@@ -44,7 +45,7 @@ class LoadingRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Loading',
+        label: tr('Loading'),
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: const Duration(milliseconds: 400),
@@ -167,13 +168,13 @@ extension ShortMessages on ScaffoldMessengerState {
       action: undo == null
           ? null
           : SnackBarAction(
-              label: 'Undo',
+              label: tr('Undo'),
               onPressed: () async {
                 try {
                   await undo();
                 } catch (e) {
                   debugPrint('Undo failed: $e');
-                  if (mounted) say('That could not be undone. Please try again.');
+                  if (mounted) say(tr('That could not be undone. Please try again.'));
                 }
               },
             ),
@@ -194,7 +195,7 @@ void feelSaved() => HapticFeedback.mediumImpact();
 Future<bool> trySave(
   BuildContext context,
   Future<void> Function() save, {
-  String failure = 'Your changes could not be saved. Please try again.',
+  String? failure,
 }) async {
   try {
     await save();
@@ -202,7 +203,7 @@ Future<bool> trySave(
   } catch (e) {
     if (e is! UserMessageException) debugPrint('Saving failed: $e');
     if (!context.mounted) return false;
-    final message = e is UserMessageException ? e.message : failure;
+    final message = e is UserMessageException ? e.message : failure ?? tr('Your changes could not be saved. Please try again.');
     // A snack bar would be hidden behind an open dialog or bottom sheet.
     if (ModalRoute.of(context) is PopupRoute) {
       await showDialog<void>(

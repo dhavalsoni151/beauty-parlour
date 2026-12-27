@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../database/database.dart';
+import '../l10n/l10n.dart';
 import '../models/message_template.dart';
 import '../models/reminder_models.dart';
+import '../utils/formatters.dart';
 import 'load_state.dart';
 import 'settings_provider.dart';
 
@@ -23,14 +25,14 @@ class ReminderProvider extends ChangeNotifier with LoadState {
 
   // ── Settings (persisted) ─────────────────────────────────────────────────
   int _suppressWithinDays = 15;
-  String _messageTemplate = defaultTemplate;
+  String? _messageTemplate;
 
   // ── Results ──────────────────────────────────────────────────────────────
   List<ReminderCandidate> _candidates = [];
   final Set<int> _selectedIds = {};
   bool _hasSearched = false;
 
-  static const String defaultTemplate = '''Hi {customer_name} 😊
+  static String get defaultTemplate => tr('''Hi {customer_name} 😊
 
 It's been {days_since_visit} days since your last visit to {parlour_name}.
 
@@ -42,7 +44,7 @@ We'd love to welcome you again. ❤️
 Please feel free to contact us for your next visit.
 
 Thank you,
-{parlour_name}''';
+{parlour_name}''');
 
   // Getters
   int get daysSinceVisit => _daysSinceVisit;
@@ -52,7 +54,7 @@ Thank you,
   bool? get packageUsed => _packageUsed;
   ReminderSort get sort => _sort;
   int get suppressWithinDays => _suppressWithinDays;
-  String get messageTemplate => _messageTemplate;
+  String get messageTemplate => _messageTemplate ?? defaultTemplate;
   List<ReminderCandidate> get candidates => _candidates;
   Set<int> get selectedIds => _selectedIds;
   bool get hasSearched => _hasSearched;
@@ -68,7 +70,7 @@ Thank you,
     final template = await _settingsDao.getSetting('reminder_message_template');
     _messageTemplate = template != null && template.trim().isNotEmpty
         ? template
-        : defaultTemplate;
+        : null;
   }
 
   Future<void> setSuppressWithinDays(int days) async {
@@ -206,22 +208,22 @@ Thank you,
       return MessageTemplate.fill(settings.messageTemplate(MessageTemplate.serviceDue), {
         'customer_name': c.customer.name,
         'due_services': c.dueServiceNames,
-        'last_visit_date': _fmtDate(c.lastVisitDate!),
+        'last_visit_date': AppFormatters.formatDate(c.lastVisitDate!),
         'parlour_name': parlourName,
       });
     }
     final services = c.services
         .map((s) => '• ${s.pathLabel}')
         .join('\n');
-    return MessageTemplate.fill(_messageTemplate, {
+    return MessageTemplate.fill(messageTemplate, {
       'customer_name': c.customer.name,
       'days_since_visit': '${c.daysSinceVisit ?? 0}',
       'last_visit_date':
-          c.lastVisitDate != null ? _fmtDate(c.lastVisitDate!) : '',
+          c.lastVisitDate != null ? AppFormatters.formatDate(c.lastVisitDate!) : '',
       'visit_amount': c.lastVisitAmount != null
           ? '₹${c.lastVisitAmount!.toStringAsFixed(0)}'
           : '',
-      'services': services.isEmpty ? '• (your recent services)' : services,
+      'services': services.isEmpty ? tr('• (your recent services)') : services,
       'parlour_name': parlourName,
     });
   }
@@ -237,20 +239,12 @@ Thank you,
       reminderDate: DateTime.now().toIso8601String(),
       status: status,
       reason: c.dueServices.isNotEmpty
-          ? 'Due for ${c.dueServiceNames}'
+          ? tr('Due for {dueServiceNames}', {'dueServiceNames': c.dueServiceNames})
           : _showNeverVisited
               ? 'No visit yet'
-              : '$_daysSinceVisit+ days since last visit',
+              : tr('{daysSinceVisit}+ days since last visit', {'daysSinceVisit': _daysSinceVisit}),
       lastVisitId: c.lastVisitId,
       daysSinceVisit: c.daysSinceVisit,
     ));
-  }
-
-  String _fmtDate(DateTime d) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return '${d.day.toString().padLeft(2, '0')}-${months[d.month - 1]}-${d.year}';
   }
 }

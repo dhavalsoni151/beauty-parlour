@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -18,9 +19,9 @@ class PrepaidHistory extends StatelessWidget {
   Future<void> _cancel(BuildContext context, int entryId) async {
     final reason = await askReason(
       context,
-      title: 'Cancel This Entry?',
-      message: 'Use this only for a mistake. It stays in the history but no longer counts.',
-      confirm: 'Cancel Entry',
+      title: tr('Cancel This Entry?'),
+      message: tr('Use this only for a mistake. It stays in the history but no longer counts.'),
+      confirm: tr('Cancel Entry'),
     );
     if (reason != null) onCancel(entryId, reason);
   }
@@ -34,7 +35,8 @@ class PrepaidHistory extends StatelessWidget {
               AppFormatters.formatDateTime(DateTime.parse(line.date)),
               ?line.method?.label,
               ?line.note,
-              if (line.isCancelled) 'Cancelled: ${line.cancelReason}',
+              if (line.isCancelled) tr('Cancelled: {cancelReason}',
+                  {'cancelReason': line.cancelReason}),
             ].join('\n'),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(
@@ -46,11 +48,11 @@ class PrepaidHistory extends StatelessWidget {
               ),
               if (line.entryId case final id? when line.canCancel)
                 PopupMenuButton<void>(
-                  tooltip: 'Change entry',
+                  tooltip: tr('Change entry'),
                   icon: Icon(Icons.more_vert_rounded, size: 20, color: context.colors.textSecondary),
                   itemBuilder: (_) => [
                     PopupMenuItem(
-                        onTap: () => _cancel(context, id), child: const Text('Cancel entry')),
+                        onTap: () => _cancel(context, id), child: Text(tr('Cancel entry'))),
                   ],
                 ),
             ]),

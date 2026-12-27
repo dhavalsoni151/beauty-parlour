@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/prepaid.dart';
 
 /// Asks for a voucher's code. Returns the voucher if it can be used on [date],
@@ -31,15 +32,15 @@ class _VoucherCodeDialogState extends State<_VoucherCodeDialog> {
   }
 
   Future<void> _use() async {
-    if (_code.text.trim().isEmpty) return setState(() => _error = 'Enter the code');
+    if (_code.text.trim().isEmpty) return setState(() => _error = tr('Enter the code'));
     String? error;
     Prepaid? voucher;
     try {
       voucher = await PrepaidDao().findVoucher(_code.text);
-      error = voucher == null ? 'There is no voucher with this code.' : voucher.problemOn(widget.date);
+      error = voucher == null ? tr('There is no voucher with this code.') : voucher.problemOn(widget.date);
     } catch (e) {
       debugPrint('Checking a voucher failed: $e');
-      error = 'The voucher could not be checked. Please try again.';
+      error = tr('The voucher could not be checked. Please try again.');
     }
     if (!mounted) return;
     if (error == null) return Navigator.pop(context, voucher);
@@ -48,7 +49,7 @@ class _VoucherCodeDialogState extends State<_VoucherCodeDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Gift Voucher'),
+        title: Text(tr('Gift Voucher')),
         scrollable: true,
         content: TextField(
           controller: _code,
@@ -59,15 +60,15 @@ class _VoucherCodeDialogState extends State<_VoucherCodeDialog> {
             LengthLimitingTextInputFormatter(12),
           ],
           decoration: InputDecoration(
-              labelText: 'Code', hintText: 'XXXX-XXXX', errorText: _error, errorMaxLines: 3),
+              labelText: tr('Code'), hintText: 'XXXX-XXXX', errorText: _error, errorMaxLines: 3),
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
           onSubmitted: (_) => _use(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Back')),
-          ElevatedButton(onPressed: _use, child: const Text('Use')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Back'))),
+          ElevatedButton(onPressed: _use, child: Text(tr('Use'))),
         ],
       );
 }

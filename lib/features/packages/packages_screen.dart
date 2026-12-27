@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/package_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -32,7 +33,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: const Text('Packages')),
+      appBar: AppBar(title: Text(tr('Packages'))),
       body: Consumer<PackageProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading && provider.packages.isEmpty) {
@@ -41,9 +42,9 @@ class _PackagesScreenState extends State<PackagesScreen> {
           if (provider.loadFailed) return LoadError(onRetry: provider.retry);
           final packages = provider.packages;
           if (packages.isEmpty) {
-            return const EmptyState(
-              title: 'No Packages Yet',
-              subtitle: 'Sell several services together at a special price.',
+            return EmptyState(
+              title: tr('No Packages Yet'),
+              subtitle: tr('Sell several services together at a special price.'),
               icon: Icons.card_giftcard_rounded,
             );
           }
@@ -58,7 +59,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/package/new'),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Package'),
+        label: Text(tr('Add Package')),
       ),
     );
   }
@@ -83,10 +84,10 @@ class _PackageCard extends StatelessWidget {
             Expanded(child: Text(package.name, style: context.text.heading)),
             Text(money(package.packagePrice), style: context.text.heading),
             PopupMenuButton<void>(
-              tooltip: 'More for ${package.name}',
+              tooltip: tr('More for {package}', {'package': package.name}),
               itemBuilder: (_) => [
-                PopupMenuItem(onTap: edit, child: const Text('Edit')),
-                PopupMenuItem(onTap: () => _share(context), child: const Text('Share on WhatsApp')),
+                PopupMenuItem(onTap: edit, child: Text(tr('Edit'))),
+                PopupMenuItem(onTap: () => _share(context), child: Text(tr('Share on WhatsApp'))),
                 PopupMenuItem(
                   onTap: () {
                     final provider = context.read<PackageProvider>();
@@ -96,9 +97,9 @@ class _PackageCard extends StatelessWidget {
                         toggle: () => provider.toggleActive(package),
                         undo: () => provider.toggleActive(package.copyWith(isActive: false)));
                   },
-                  child: Text(package.isActive ? 'Deactivate' : 'Activate'),
+                  child: Text(package.isActive ? tr('Deactivate') : tr('Activate')),
                 ),
-                PopupMenuItem(onTap: () => _delete(context), child: const Text('Delete')),
+                PopupMenuItem(onTap: () => _delete(context), child: Text(tr('Delete'))),
               ],
             ),
           ],
@@ -113,23 +114,25 @@ class _PackageCard extends StatelessWidget {
               Text(package.services.map((s) => s.serviceNameSnapshot).join(', '),
                   style: context.text.body),
               if (package.discount > 0)
-                Text('Saves ${money(package.discount)} on ${money(package.normalTotal)}',
+                Text(tr('Saves {discount} on {normalTotal}',
+                    {'discount': money(package.discount), 'normalTotal': money(package.normalTotal)}),
                     style: context.text.label),
               if (start != null && expiry != null)
-                Text('Valid ${AppFormatters.formatDate(start)} to ${AppFormatters.formatDate(expiry)}',
+                Text(tr('Valid {start} to {expiry}',
+                    {'start': AppFormatters.formatDate(start), 'expiry': AppFormatters.formatDate(expiry)}),
                     style: context.text.label),
               const SizedBox(height: AppSpace.xs),
               if (!package.isActive)
                 const InactiveLabel()
               else if (expiry != null && expiry.isBefore(DateUtils.dateOnly(DateTime.now())))
-                StatusLabel('Expired', Icons.event_busy_rounded, context.colors.warning)
+                StatusLabel(tr('Expired'), Icons.event_busy_rounded, context.colors.warning)
               else
-                StatusLabel('Active', Icons.check_circle_rounded, context.colors.success),
+                StatusLabel(tr('Active'), Icons.check_circle_rounded, context.colors.success),
               if (!package.priceMatchesServices) ...[
                 const SizedBox(height: AppSpace.s),
                 Notice(
-                  'Bills charge ${money(package.servicesTotal)}, the total of its '
-                  'service amounts. Edit the package to correct this.',
+                  tr('Bills charge {servicesTotal}, the total of its '
+                  'service amounts. Edit the package to correct this.', {'servicesTotal': money(package.servicesTotal)}),
                   tone: NoticeTone.problem,
                 ),
               ],
@@ -145,7 +148,7 @@ class _PackageCard extends StatelessWidget {
     final message = _buildShareMessage(parlourName);
     await WhatsAppShare.previewAndSend(
       context,
-      title: 'Share Package',
+      title: tr('Share Package'),
       message: message,
       subject: package.name,
     );
@@ -163,17 +166,20 @@ class _PackageCard extends StatelessWidget {
       buffer.writeln(package.description);
     }
     buffer.writeln();
-    buffer.writeln('Included services:');
+    buffer.writeln(tr('Included services:'));
     for (final s in package.services) {
       buffer.writeln('• ${s.serviceNameSnapshot} — ${AppFormatters.formatCurrency(s.packageServiceAmount)}');
     }
     buffer.writeln();
-    buffer.writeln('Actual Price: ${AppFormatters.formatCurrency(package.normalTotal)}');
-    buffer.writeln('Package Price: ${AppFormatters.formatCurrency(package.packagePrice)}');
-    buffer.writeln('You Save: ${AppFormatters.formatCurrency(package.discount)}');
+    buffer.writeln(tr('Actual Price: {normalTotal}',
+        {'normalTotal': AppFormatters.formatCurrency(package.normalTotal)}));
+    buffer.writeln(tr('Package Price: {packagePrice}',
+        {'packagePrice': AppFormatters.formatCurrency(package.packagePrice)}));
+    buffer.writeln(tr('You Save: {discount}',
+        {'discount': AppFormatters.formatCurrency(package.discount)}));
     final expiry = DateTime.tryParse(package.expiryDate);
     if (expiry != null) {
-      buffer.writeln('Valid till: ${AppFormatters.formatDate(expiry)}');
+      buffer.writeln(tr('Valid till: {expiry}', {'expiry': AppFormatters.formatDate(expiry)}));
     }
     return buffer.toString().trim();
   }
@@ -181,6 +187,6 @@ class _PackageCard extends StatelessWidget {
   Future<void> _delete(BuildContext context) {
     final provider = context.read<PackageProvider>();
     return confirmDelete(context,
-        what: 'package', name: package.name, delete: () => provider.deletePackage(package));
+        failure: tr('The package could not be deleted. Please try again.'), name: package.name, delete: () => provider.deletePackage(package));
   }
 }

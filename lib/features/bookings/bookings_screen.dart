@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/booking.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -20,18 +21,20 @@ class BookingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = booking;
     return AppRow(
-      title: showCustomer ? '${b.customerName ?? 'Unknown'}, ${b.name}' : '${b.name} booking',
+      title: showCustomer ? '${b.customerName ?? tr('Unknown')}, ${b.name}' : tr('{b} booking',
+          {'b': b.name}),
       subtitle: [
         if (b.nextDate case final next?)
-          'Next event ${AppFormatters.formatDate(DateTime.parse(next))}'
+          tr('Next event {dateTime}', {'dateTime': AppFormatters.formatDate(DateTime.parse(next))})
         else
-          b.events == 0 ? 'No events yet' : 'No more events',
-        if (b.pending > 0) b.pending == 1 ? '1 event to come' : '${b.pending} events to come',
+          b.events == 0 ? tr('No events yet') : tr('No more events'),
+        if (b.pending > 0) b.pending == 1 ? tr('1 event to come') : tr('{pending} events to come',
+            {'pending': b.pending}),
       ].join('\n'),
       trailing: b.stillToPay >= 1
           ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(AppFormatters.formatCurrency(b.stillToPay), style: context.text.row),
-              Text('Still to pay', style: context.text.label),
+              Text(tr('Still to pay'), style: context.text.label),
             ])
           : null,
       onTap: onTap,
@@ -76,24 +79,24 @@ class _BookingsScreenState extends State<BookingsScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Bridal Bookings')),
+        appBar: AppBar(title: Text(tr('Bridal Bookings'))),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _open('/bridal-booking/new'),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('New Booking'),
+          label: Text(tr('New Booking')),
         ),
         body: whenLoaded(() => _bookings.isEmpty
-            ? const EmptyState(
-                title: 'No Bridal Bookings',
-                subtitle: 'Keep all the events of a wedding, their price and the payments in '
-                    'one place.',
+            ? EmptyState(
+                title: tr('No Bridal Bookings'),
+                subtitle: tr('Keep all the events of a wedding, their price and the payments in '
+                    'one place.'),
                 icon: Icons.celebration_rounded,
               )
             : ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, 96),
                 children: [
-                  ..._section('Open', [for (final b in _bookings) if (b.isOpen) b]),
-                  ..._section('Finished', [for (final b in _bookings) if (!b.isOpen) b]),
+                  ..._section(tr('Open'), [for (final b in _bookings) if (b.isOpen) b]),
+                  ..._section(tr('Finished'), [for (final b in _bookings) if (!b.isOpen) b]),
                 ],
               )),
       );

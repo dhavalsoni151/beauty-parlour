@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -48,48 +49,49 @@ class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
 
   Future<void> _share() => WhatsAppShare.previewAndSend(
         context,
-        title: 'Share Voucher',
-        message: 'A gift voucher worth $_left for ${context.read<SettingsProvider>().brand.name}.\n\n'
-            'Code: ${_voucher.codeLabel}\n'
-            'It can be used until $_lastDay. Show the code when you pay.',
+        title: tr('Share Voucher'),
+        message: tr('A gift voucher worth {left} for {brand}.\n\n'
+            'Code: {codeLabel}\n'
+            'It can be used until {lastDay}. Show the code when you pay.', {'left': _left, 'brand': context.read<SettingsProvider>().brand.name, 'codeLabel': _voucher.codeLabel, 'lastDay': _lastDay}),
       );
 
   Future<void> _changeExpiry() async {
     final picked = await pickExpiry(context, DateTime.parse(_voucher.expiryDate!));
     if (picked == null || !mounted) return;
     await _change(() => _dao.setExpiry(widget.id, isoDate(picked)),
-        'Can be used until ${AppFormatters.formatDate(picked)}');
+        tr('Can be used until {picked}', {'picked': AppFormatters.formatDate(picked)}));
   }
 
   Future<void> _giveBack() async {
     final money = await askMoney(
       context,
-      title: 'Give This Voucher Back?',
-      message: 'Its code stops working, and the money is taken off today\'s collected money.',
-      confirm: 'Give Back',
+      title: tr('Give This Voucher Back?'),
+      message: tr('Its code stops working, and the money is taken off today\'s collected money.'),
+      confirm: tr('Give Back'),
       initial: _voucher.balance,
       min: _voucher.balance,
       max: _voucher.balance,
       askMethod: true,
-      noteLabel: 'Reason *',
+      noteLabel: tr('Reason *'),
     );
     if (money == null || !mounted) return;
     await _change(
-        () => _dao.giveBackVoucher(widget.id, money.method, money.note), '$_left given back');
+        () => _dao.giveBackVoucher(widget.id, money.method, money.note), tr('{left} given back',
+            {'left': _left}));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Gift Voucher'),
+          title: Text(tr('Gift Voucher')),
           actions: [
             if (isReady && _voucher.balance >= 1)
               PopupMenuButton<void>(
-                tooltip: 'More for this voucher',
+                tooltip: tr('More for this voucher'),
                 itemBuilder: (_) => [
-                  PopupMenuItem(onTap: _changeExpiry, child: const Text('Change Last Day')),
+                  PopupMenuItem(onTap: _changeExpiry, child: Text(tr('Change Last Day'))),
                   if (_voucher.uses == 0)
-                    PopupMenuItem(onTap: _giveBack, child: const Text('Give Back')),
+                    PopupMenuItem(onTap: _giveBack, child: Text(tr('Give Back'))),
                 ],
               ),
           ],
@@ -100,7 +102,7 @@ class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
                 button: ElevatedButton.icon(
                   onPressed: _share,
                   icon: const Icon(Icons.share_rounded, size: 20),
-                  label: const Text('Share Voucher'),
+                  label: Text(tr('Share Voucher')),
                 ),
               ),
         body: whenLoaded(() {
@@ -108,16 +110,17 @@ class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
           final problem = v.problemOn(isoDate(DateTime.now()));
           return ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
             AppCard(children: [
-              Text(v.buyerName == null ? 'Code' : 'Code, bought by ${v.buyerName}',
+              Text(v.buyerName == null ? tr('Code') : tr('Code, bought by {buyerName}',
+                  {'buyerName': v.buyerName}),
                   style: context.text.body),
               MainAmount(v.codeLabel),
-              Text('Sold on ${AppFormatters.formatDate(DateTime.parse(v.createdDate))}, '
-                  'can be used until $_lastDay', style: context.text.label),
+              Text(tr('Sold on {dateTime}, '
+                  'can be used until {lastDay}', {'dateTime': AppFormatters.formatDate(DateTime.parse(v.createdDate)), 'lastDay': _lastDay}), style: context.text.label),
               const SizedBox(height: AppSpace.m),
               Figures([
-                ('Value', AppFormatters.formatCurrency(v.price!)),
-                ('Used', AppFormatters.formatCurrency(v.used)),
-                ('Left', _left),
+                (tr('Value'), AppFormatters.formatCurrency(v.price!)),
+                (tr('Used'), AppFormatters.formatCurrency(v.used)),
+                (tr('Left'), _left),
               ]),
             ]),
             if (problem != null) ...[
@@ -125,12 +128,12 @@ class _VoucherScreenState extends State<VoucherScreen> with LoadsData {
               Notice(problem, tone: NoticeTone.warning),
             ],
             const SizedBox(height: AppSpace.xl),
-            const SectionHeader(title: 'History'),
+            SectionHeader(title: tr('History')),
             const SizedBox(height: AppSpace.s),
             PrepaidHistory(
               _history,
               onCancel: (id, reason) =>
-                  _change(() => _dao.cancelEntry(id, reason), 'Entry cancelled'),
+                  _change(() => _dao.cancelEntry(id, reason), tr('Entry cancelled')),
               onOpenBill: (id) async {
                 await context.push('/visit/$id');
                 if (mounted) await loadData(_load);

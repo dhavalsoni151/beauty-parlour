@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/services/starter_services.dart';
 import '../../core/theme/app_theme.dart';
@@ -39,14 +40,15 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
     final saved = await trySave(
       context,
       () async => added = await addStarterServices(_prices),
-      failure: 'Nothing was added. Please try again.',
+      failure: tr('Nothing was added. Please try again.'),
     );
     if (!mounted) return;
     if (!saved) {
       setState(() => _isSaving = false);
       return;
     }
-    messenger.say('Added $added ${added == 1 ? 'service' : 'services'}');
+    messenger.say(
+        added == 1 ? tr('Added 1 service') : tr('Added {added} services', {'added': added}));
     Navigator.pop(context, true);
     await Future.wait([categories.loadCategories(), services.loadServices()]);
   }
@@ -55,9 +57,9 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
   Future<void> _leave() async {
     final leave = await ConfirmDialog.show(
       context,
-      title: 'Leave Without Adding?',
-      message: 'The prices you entered will be lost.',
-      confirmLabel: 'Leave',
+      title: tr('Leave Without Adding?'),
+      message: tr('The prices you entered will be lost.'),
+      confirmLabel: tr('Leave'),
     );
     if (leave == true && mounted) Navigator.pop(context);
   }
@@ -72,7 +74,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
       },
       child: Scaffold(
         backgroundColor: context.colors.background,
-        appBar: AppBar(title: const Text('Common Services')),
+        appBar: AppBar(title: Text(tr('Common Services'))),
         bottomNavigationBar: _services.isEmpty
             ? null
             : BottomActionBar(
@@ -80,16 +82,18 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
                   onPressed: count == 0 || _isSaving ? null : _save,
                   child: Text(
                     count == 0
-                        ? 'Enter a Price to Add'
-                        : 'Add $count ${count == 1 ? 'Service' : 'Services'}',
+                        ? tr('Enter a Price to Add')
+                        : count == 1
+                            ? tr('Add 1 Service')
+                            : tr('Add {count} Services', {'count': count}),
                   ),
                 ),
               ),
         body: whenLoaded(
           () => _services.isEmpty
-              ? const EmptyState(
-                  title: 'Nothing to Add',
-                  subtitle: 'You already have all of these services.',
+              ? EmptyState(
+                  title: tr('Nothing to Add'),
+                  subtitle: tr('You already have all of these services.'),
                   icon: Icons.spa_rounded,
                 )
               : _list(),
@@ -104,7 +108,7 @@ class _StarterServicesScreenState extends State<StarterServicesScreen> with Load
     itemBuilder: (context, i) {
       if (i == 0) {
         return Text(
-          'Enter your price beside each service you offer. The others are left out.',
+          tr('Enter your price beside each service you offer. The others are left out.'),
           style: context.text.body,
         );
       }
@@ -155,7 +159,7 @@ class _PriceRow extends StatelessWidget {
         SizedBox(
           width: context.hasLargeText ? 104 : 120,
           child: Semantics(
-            label: 'Price of $name',
+            label: tr('Price of {name}', {'name': name}),
             child: TextFormField(
               initialValue: price?.toStringAsFixed(0),
               keyboardType: TextInputType.number,
@@ -163,7 +167,7 @@ class _PriceRow extends StatelessWidget {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(6),
               ],
-              decoration: const InputDecoration(prefixText: '₹ ', hintText: 'Price', isDense: true, constraints: BoxConstraints(minHeight: 48)),
+              decoration: InputDecoration(prefixText: '₹ ', hintText: tr('Price'), isDense: true, constraints: const BoxConstraints(minHeight: 48)),
               textInputAction: TextInputAction.next,
               onChanged: (text) {
                 final price = double.tryParse(text) ?? 0;

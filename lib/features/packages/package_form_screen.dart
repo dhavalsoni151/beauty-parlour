@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/package_provider.dart';
@@ -91,7 +92,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     }
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: Text(_isEditing ? 'Edit Package' : 'New Package')),
+      appBar: AppBar(title: Text(_isEditing ? tr('Edit Package') : tr('New Package'))),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -99,45 +100,45 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
           children: [
             TextFormField(
               controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Package Name *'),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              decoration: InputDecoration(labelText: tr('Package Name *')),
+              validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _descCtrl,
-              decoration: const InputDecoration(labelText: 'Description'),
+              decoration: InputDecoration(labelText: tr('Description')),
               maxLines: 2,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _priceCtrl,
-              decoration: const InputDecoration(labelText: 'Package Price (₹) *', prefixText: '₹ '),
+              decoration: InputDecoration(labelText: tr('Package Price (₹) *'), prefixText: '₹ '),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => setState(() {}),
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Required';
-                if (double.tryParse(v) == null) return 'Enter a number';
+                if (v == null || v.isEmpty) return tr('Required');
+                if (double.tryParse(v) == null) return tr('Enter a number');
                 return null;
               },
             ),
             const SizedBox(height: 16),
             ButtonRow([
-              _buildDateTile('Start Date', _startDate, (d) => setState(() => _startDate = d)),
-              _buildDateTile('Expiry Date', _expiryDate, (d) => setState(() => _expiryDate = d)),
+              _buildDateTile(tr('Start Date'), _startDate, (d) => setState(() => _startDate = d)),
+              _buildDateTile(tr('Expiry Date'), _expiryDate, (d) => setState(() => _expiryDate = d)),
             ]),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Active'),
+              title: Text(tr('Active')),
               value: _isActive,
               onChanged: (v) => setState(() => _isActive = v),
             ),
             const Divider(height: 24),
-            Text('Package Services',
+            Text(tr('Package Services'),
               style: context.text.heading),
             const SizedBox(height: 4),
-            Text('Tap a service below to add it to this package.',
+            Text(tr('Tap a service below to add it to this package.'),
               style: context.text.label),
             const SizedBox(height: 12),
             _buildServicePicker(),
@@ -147,11 +148,12 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
         ),
       ),
       bottomNavigationBar: BottomActionBar(
-        label: _services.length == 1 ? '1 service' : '${_services.length} services',
+        label: _services.length == 1 ? tr('1 service') : tr('{services} services',
+            {'services': _services.length}),
         value: AppFormatters.formatCurrency(_packagePrice),
         button: ElevatedButton(
           onPressed: _isSaving ? null : _save,
-          child: const Text('Save Package'),
+          child: Text(tr('Save Package')),
         ),
       ),
     );
@@ -187,14 +189,14 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
         if (categories.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text('Add a category first, under Services.',
+            child: Text(tr('Add a category first, under Services.'),
               style: context.text.body),
           );
         }
         if (!hasAnyService) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text('No services available yet.', style: context.text.body),
+            child: Text(tr('No services available yet.'), style: context.text.body),
           );
         }
         return Column(
@@ -209,7 +211,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
                   if (_services.any((p) => p.serviceId == s.id))
                     (serviceId: s.id, row: _buildServiceSelectRow(s)),
               ],
-              chosenLabel: 'In this package',
+              chosenLabel: tr('In this package'),
             ),
           ],
         );
@@ -279,20 +281,23 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
 
   String get _mismatch {
     final difference = _servicesTotal - _packagePrice;
-    return 'The service amounts are ${AppFormatters.formatCurrency(difference.abs())} '
-        '${difference > 0 ? 'more' : 'less'} than the package price. They must be the same.';
+    return tr(
+        difference > 0
+            ? 'The service amounts are {difference} more than the package price. They must be the same.'
+            : 'The service amounts are {difference} less than the package price. They must be the same.',
+        {'difference': AppFormatters.formatCurrency(difference.abs())});
   }
 
   Widget _buildSummary() {
     const money = AppFormatters.formatCurrency;
     final matches = _servicesTotal == _packagePrice;
     return AppCard(children: [
-      ValueRow('Services on their own', money(_normalTotal)),
-      ValueRow('Package Price', money(_packagePrice)),
-      ValueRow('Customer saves', money(_discount), color: _discount > 0 ? context.colors.success : null),
+      ValueRow(tr('Services on their own'), money(_normalTotal)),
+      ValueRow(tr('Package Price'), money(_packagePrice)),
+      ValueRow(tr('Customer saves'), money(_discount), color: _discount > 0 ? context.colors.success : null),
       if (_services.isNotEmpty) ...[
         const Divider(height: AppSpace.l),
-        ValueRow('Service Amounts Total', money(_servicesTotal),
+        ValueRow(tr('Service Amounts Total'), money(_servicesTotal),
             color: matches ? null : context.colors.error),
         if (!matches) ...[
           const SizedBox(height: AppSpace.s),
@@ -301,7 +306,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
             TextButton.icon(
               onPressed: _sharePrice,
               icon: const Icon(Icons.call_split_rounded, size: 18),
-              label: const Text('Share Price Between Services'),
+              label: Text(tr('Share Price Between Services')),
             ),
         ],
       ],
@@ -311,7 +316,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_services.isEmpty) {
-      showMessage(context, 'Please add at least one service to the package');
+      showMessage(context, tr('Please add at least one service to the package'));
       return;
     }
     if (_servicesTotal != _packagePrice) {
@@ -319,7 +324,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
       return;
     }
     if (_expiryDate.isBefore(_startDate)) {
-      showMessage(context, 'The expiry date cannot be before the start date');
+      showMessage(context, tr('The expiry date cannot be before the start date'));
       return;
     }
     setState(() => _isSaving = true);
@@ -345,7 +350,7 @@ class _PackageFormScreenState extends State<PackageFormScreen> with LoadsData {
     } catch (e) {
       if (mounted) {
         debugPrint('Saving a package failed: $e');
-        showMessage(context, 'The package could not be saved. Please try again.');
+        showMessage(context, tr('The package could not be saved. Please try again.'));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

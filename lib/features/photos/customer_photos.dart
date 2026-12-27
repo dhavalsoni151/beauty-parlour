@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/photo.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -46,15 +47,15 @@ class _CustomerPhotosState extends State<CustomerPhotos> with LoadsData {
   Future<void> _deleteAll() async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete All Photos?',
-      message: 'Every photo of ${widget.name} is deleted for good, and the app asks again before '
-          'a new one. Backups made earlier still have them.',
-      confirmLabel: 'Delete All',
+      title: tr('Delete All Photos?'),
+      message: tr('Every photo of {widget} is deleted for good, and the app asks again before '
+          'a new one. Backups made earlier still have them.', {'widget': widget.name}),
+      confirmLabel: tr('Delete All'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
     await saveAndReload(
-        () => _dao.withdrawConsent(widget.customerId), 'Photos deleted', _load);
+        () => _dao.withdrawConsent(widget.customerId), tr('Photos deleted'), _load);
   }
 
   @override
@@ -66,7 +67,7 @@ class _CustomerPhotosState extends State<CustomerPhotos> with LoadsData {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpace.xl),
-        const SectionHeader(title: 'Photos'),
+        SectionHeader(title: tr('Photos')),
         const SizedBox(height: AppSpace.s),
         for (final photos in shown) ...[
           AppCard(children: [
@@ -80,18 +81,19 @@ class _CustomerPhotosState extends State<CustomerPhotos> with LoadsData {
         if (shown.length < _byVisit.length)
           TextButton(
             onPressed: () => setState(() => _showAll = true),
-            child: Text('Show Photos of All ${_byVisit.length} Visits'),
+            child: Text(tr('Show Photos of All {byVisit} Visits', {'byVisit': _byVisit.length})),
           ),
         Text(
-          '${consent == null ? 'Has not agreed to photos.' : 'Agreed to photos on ${AppFormatters.formatDate(consent)}.'}'
-          '${_byVisit.isEmpty ? ' Add them on a bill.' : ''}',
+          '${consent == null ? tr('Has not agreed to photos.') : tr('Agreed to photos on {consent}.',
+              {'consent': AppFormatters.formatDate(consent)})}'
+          '${_byVisit.isEmpty ? ' ${tr('Add them on a bill.')}' : ''}',
           style: context.text.label,
         ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: _deleteAll,
-            child: Text(_byVisit.isEmpty ? 'No Longer Agrees' : 'Delete All Photos'),
+            child: Text(_byVisit.isEmpty ? tr('No Longer Agrees') : tr('Delete All Photos')),
           ),
         ),
       ],

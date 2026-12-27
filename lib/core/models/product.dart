@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../utils/formatters.dart';
 
 /// What the contents of a pack are measured in.
@@ -6,8 +7,9 @@ enum ProductUnit {
   g('g'),
   pieces('pieces');
 
-  const ProductUnit(this.label);
-  final String label;
+  const ProductUnit(this._label);
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// Something the parlour sells or uses, counted in whole packs.
@@ -55,14 +57,17 @@ class Product {
   double costOf(double amount) => cost * amount / (packSize ?? 1);
 
   /// Such as `20 ml`.
-  String amountLabel(double amount) => '${plainNumber(amount)} '
-      '${packSize != null ? unit.label : amount == 1 ? 'pack' : 'packs'}';
+  String amountLabel(double amount) => packSize != null
+      ? '${plainNumber(amount)} ${unit.label}'
+      : amount == 1
+          ? tr('1 pack')
+          : tr('{amount} packs', {'amount': plainNumber(amount)});
 
   /// Such as `5 left`.
   String get stockLabel => switch (stock) {
-        0 => 'None left',
-        < 0 => '${-stock} missing',
-        _ => '$stock left',
+        0 => tr('None left'),
+        < 0 => tr('{stock} missing', {'stock': -stock}),
+        _ => tr('{stock} left', {'stock': stock}),
       };
 
   factory Product.fromMap(Map<String, dynamic> map) => Product(
@@ -103,8 +108,9 @@ enum StockChangeType {
   returned('Back from a bill'),
   counted('Counted again');
 
-  const StockChangeType(this.label);
-  final String label;
+  const StockChangeType(this._label);
+  final String _label;
+  String get label => tr(_label);
 
   static StockChangeType fromString(String s) =>
       values.firstWhere((t) => t.name == s, orElse: () => counted);

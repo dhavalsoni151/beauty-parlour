@@ -13,6 +13,7 @@ import '../../core/models/prepaid.dart';
 import '../../core/models/reminder_models.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/bill_dialogs.dart';
@@ -93,10 +94,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final customer = _customer;
     if (!isReady || customer == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Customer')),
-        body: whenLoaded(() => const EmptyState(
-              title: 'Customer Not Found',
-              subtitle: 'They may have been removed.',
+        appBar: AppBar(title: Text(tr('Customer'))),
+        body: whenLoaded(() => EmptyState(
+              title: tr('Customer Not Found'),
+              subtitle: tr('They may have been removed.'),
               icon: Icons.person_off_rounded,
             )),
       );
@@ -111,32 +112,32 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     const gap = SizedBox(height: AppSpace.xl);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customer'),
+        title: Text(tr('Customer')),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_rounded),
             onPressed: () => _open('/customer/$id/edit'),
-            tooltip: 'Edit customer',
+            tooltip: tr('Edit customer'),
           ),
           PopupMenuButton<void>(
-              tooltip: 'More for this customer',
+              tooltip: tr('More for this customer'),
               itemBuilder: (_) => [
                 PopupMenuItem(
-                    onTap: () => _open('/customer/$id/credit'), child: const Text('Credit')),
+                    onTap: () => _open('/customer/$id/credit'), child: Text(tr('Credit'))),
                 if (takesBookings)
                   PopupMenuItem(
                       onTap: () => _open('/bridal-booking/new?customerId=$id'),
-                      child: const Text('New Bridal Booking')),
+                      child: Text(tr('New Bridal Booking'))),
                 if (sellsPrepaid) ...[
                   PopupMenuItem(
                       onTap: () => _open('/customer/$id/sell-package'),
-                      child: const Text('Sell Prepaid Package')),
+                      child: Text(tr('Sell Prepaid Package'))),
                   PopupMenuItem(
                       onTap: () => _open('/voucher/new?customerId=$id'),
-                      child: const Text('Sell Gift Voucher')),
+                      child: Text(tr('Sell Gift Voucher'))),
                 ],
                 if (customer.isActive)
-                PopupMenuItem(onTap: () => _setActive(false), child: const Text('Deactivate Customer')),
+                PopupMenuItem(onTap: () => _setActive(false), child: Text(tr('Deactivate Customer'))),
               ],
             ),
         ],
@@ -157,8 +158,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                       Text(customer.phone!, style: context.text.body),
                     Text(
                       lastVisit == null
-                          ? 'No visits yet'
-                          : 'Last visit ${AppFormatters.formatDate(DateTime.parse(lastVisit))}',
+                          ? tr('No visits yet')
+                          : tr('Last visit {dateTime}',
+                              {'dateTime': AppFormatters.formatDate(DateTime.parse(lastVisit))}),
                       style: context.text.label,
                     ),
                   ],
@@ -169,21 +171,21 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           const SizedBox(height: AppSpace.l),
           if (!customer.isActive) ...[
             Notice(
-              'This customer is inactive and hidden from lists.',
-              action: TextButton(onPressed: () => _setActive(true), child: const Text('Reactivate')),
+              tr('This customer is inactive and hidden from lists.'),
+              action: TextButton(onPressed: () => _setActive(true), child: Text(tr('Reactivate'))),
             ),
             const SizedBox(height: AppSpace.l),
           ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _QuickAction(Icons.call_rounded, 'Call', _call),
-              _QuickAction(Icons.chat_rounded, 'WhatsApp', _openWhatsApp),
+              _QuickAction(Icons.call_rounded, tr('Call'), _call),
+              _QuickAction(Icons.chat_rounded, tr('WhatsApp'), _openWhatsApp),
               if (context.shows(AppFeature.appointments))
-                _QuickAction(Icons.event_rounded, 'Book',
+                _QuickAction(Icons.event_rounded, tr('Book'),
                     () => _open('/appointment/new?customerId=$id')),
               if (lastVisit != null)
-                _QuickAction(Icons.replay_rounded, 'Repeat',
+                _QuickAction(Icons.replay_rounded, tr('Repeat'),
                     () => _open('/new-visit?customerId=$id&repeat=true')),
             ],
           ),
@@ -191,14 +193,14 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           _buildSummary(customer, pending),
           if (_details.isNotEmpty) ...[
             gap,
-            const SectionHeader(title: 'Details'),
+            SectionHeader(title: tr('Details')),
             const SizedBox(height: AppSpace.s),
             AppCard(children: [
               for (final (label, value) in _details) ValueRow(label, value),
             ]),
           ],
           gap,
-          const SectionHeader(title: 'Visits'),
+          SectionHeader(title: tr('Visits')),
           const SizedBox(height: AppSpace.s),
           _buildVisits(),
           // Loaded again with the rest, as a visit may have new ones.
@@ -206,13 +208,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             CustomerPhotos(key: ObjectKey(_visits), customerId: id, name: customer.name),
           if (_reminders.isNotEmpty) ...[
             gap,
-            const SectionHeader(title: 'Reminder History'),
+            SectionHeader(title: tr('Reminder History')),
             const SizedBox(height: AppSpace.s),
             AppCard(divided: true, children: [
               for (final r in _reminders)
                 AppRow(
                   title: r.status.label,
-                  subtitle: r.reason ?? 'Reminder',
+                  subtitle: tr(r.reason ?? tr('Reminder')),
                   trailing: Text(AppFormatters.formatDate(DateTime.parse(r.reminderDate)),
                       style: context.text.label),
                 ),
@@ -224,7 +226,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         button: ElevatedButton.icon(
           onPressed: () => _open('/new-visit?customerId=$id'),
           icon: const Icon(Icons.add_rounded, size: 20),
-          label: const Text('New Visit'),
+          label: Text(tr('New Visit')),
         ),
       ),
     );
@@ -238,31 +240,31 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Still to pay', style: context.text.body),
+                  Text(tr('Still to pay'), style: context.text.body),
                   Text(AppFormatters.formatCurrency(pending),
                       style: context.text.title.copyWith(color: context.colors.error)),
                 ],
               ),
-              OutlinedButton(onPressed: _receive, child: const Text('Receive')),
+              OutlinedButton(onPressed: _receive, child: Text(tr('Receive'))),
             ),
           ),
         if (_credit case final credit? when credit.balance >= 1)
           AppRow(
-            title: 'Credit',
-            subtitle: 'Paid earlier, for the next bill',
+            title: tr('Credit'),
+            subtitle: tr('Paid earlier, for the next bill'),
             trailing: Text(AppFormatters.formatCurrency(credit.balance), style: context.text.row),
             onTap: () => _open('/customer/${widget.customerId}/credit'),
           ),
         if (_reward >= 1 && context.watch<SettingsProvider>().loyaltyPercent != null)
           AppRow(
-            title: 'Loyalty reward',
-            subtitle: 'To take off a later bill',
+            title: tr('Loyalty reward'),
+            subtitle: tr('To take off a later bill'),
             trailing: Text(AppFormatters.formatCurrency(_reward), style: context.text.row),
           ),
         for (final advance in _advances)
           AppRow(
-            title: 'Advance',
-            subtitle: 'Paid for an appointment',
+            title: tr('Advance'),
+            subtitle: tr('Paid for an appointment'),
             trailing: Text(AppFormatters.formatCurrency(advance.balance), style: context.text.row),
             onTap: () => _open('/appointment/${advance.appointmentId}'),
           ),
@@ -273,23 +275,27 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         Padding(
           padding: const EdgeInsets.all(AppSpace.l),
           child: Figures([
-            ('Visits', '${_stats?['total_visits'] ?? 0}'),
-            ('Billed', AppFormatters.formatCurrency((_stats?['total_billed'] as num? ?? 0).toDouble())),
-            ('Paid', AppFormatters.formatCurrency((_stats?['total_paid'] as num? ?? 0).toDouble())),
+            (tr('Visits'), '${_stats?['total_visits'] ?? 0}'),
+            (tr('Billed'), AppFormatters.formatCurrency((_stats?['total_billed'] as num? ?? 0).toDouble())),
+            (tr('Paid'), AppFormatters.formatCurrency((_stats?['total_paid'] as num? ?? 0).toDouble())),
           ]),
         ),
         if (customer.allergies != null)
-          Notice('Allergies: ${customer.allergies}', tone: NoticeTone.problem, rounded: false),
+          Notice(tr('Allergies: {allergies}',
+              {'allergies': customer.allergies}), tone: NoticeTone.problem, rounded: false),
         if (_missed > 0)
-          Notice('Missed $_missed ${_missed == 1 ? 'appointment' : 'appointments'}',
+          Notice(
+              _missed == 1
+                  ? tr('Missed 1 appointment')
+                  : tr('Missed {missed} appointments', {'missed': _missed}),
               tone: NoticeTone.warning, rounded: false),
       ]);
 
   Widget _buildVisits() {
     if (_visits.isEmpty) {
-      return const EmptyState(
-        title: 'No Visits Yet',
-        subtitle: 'Tap New Visit to make their first bill.',
+      return EmptyState(
+        title: tr('No Visits Yet'),
+        subtitle: tr('Tap New Visit to make their first bill.'),
         icon: Icons.spa_rounded,
       );
     }
@@ -299,7 +305,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       if (shown.length < _visits.length)
         TextButton(
           onPressed: () => setState(() => _showAllVisits = true),
-          child: Text('Show All ${_visits.length} Visits'),
+          child: Text(tr('Show All {visits} Visits', {'visits': _visits.length})),
         ),
     ]);
   }
@@ -330,7 +336,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         ? unpaid.single
         : await showAppSheet<Visit>(
             context,
-            title: 'Which bill is being paid?',
+            title: tr('Which bill is being paid?'),
             builder: (sheet) => AppCard(divided: true, children: [
               for (final v in unpaid)
                 _visitRow(v, () => Navigator.pop(sheet, v), showPending: true),
@@ -341,16 +347,17 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   }
 
   Future<void> _call() => _contact((phone) async =>
-      await PhoneService().dial(phone) ? null : 'This device cannot make calls.');
+      await PhoneService().dial(phone) ? null : tr('This device cannot make calls.'));
 
   Future<void> _openWhatsApp() => _contact((phone) async {
         final number = PhoneService.whatsAppNumber(phone);
         if (number == null) {
-          return '$phone is not a full phone number. Edit the customer to correct it.';
+          return tr('{phone} is not a full phone number. Edit the customer to correct it.',
+              {'phone': phone});
         }
         return await PhoneService().openWhatsApp(number)
             ? null
-            : 'WhatsApp is not installed on this phone.';
+            : tr('WhatsApp is not installed on this phone.');
       });
 
   /// Runs [open] with the customer's phone number, and shows the message it
@@ -360,27 +367,29 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final phone = _customer!.phone ?? '';
     String? problem;
     if (phone.isEmpty) {
-      problem = '${_customer!.name} has no phone number. Edit the customer to add one.';
+      problem = tr('{customer} has no phone number. Edit the customer to add one.',
+          {'customer': _customer!.name});
     } else {
       try {
         problem = await open(phone);
       } catch (e) {
         debugPrint('Contacting a customer failed: $e');
-        problem = 'That did not work. Please try again.';
+        problem = tr('That did not work. Please try again.');
       }
     }
     if (problem != null) messenger.say(problem);
   }
 
   List<(String, String)> get _details => [
-        if (_customer!.skinType != null) ('Skin type', _customer!.skinType!),
-        if (_customer!.hairFormula != null) ('Hair colour formula', _customer!.hairFormula!),
-        if (_customer!.preferences != null) ('Preferences', _customer!.preferences!),
-        if ((_customer!.notes ?? '').isNotEmpty) ('Notes', _customer!.notes!),
+        if (_customer!.skinType != null) (tr('Skin type'), tr(_customer!.skinType!)),
+        if (_customer!.hairFormula != null) (tr('Hair colour formula'), _customer!.hairFormula!),
+        if (_customer!.preferences != null) (tr('Preferences'), _customer!.preferences!),
+        if ((_customer!.notes ?? '').isNotEmpty) (tr('Notes'), _customer!.notes!),
         if (_customer!.birthDate != null)
-          ('Birthday', AppFormatters.formatBirthDate(_customer!.birthDate)),
-        if (_referrer != null) ('Referred by', _referrer!.name),
-        if (_referred > 0) ('Referred', _referred == 1 ? '1 customer' : '$_referred customers'),
+          (tr('Birthday'), AppFormatters.formatBirthDate(_customer!.birthDate)),
+        if (_referrer != null) (tr('Referred by'), _referrer!.name),
+        if (_referred > 0) (tr('Referred'), _referred == 1 ? tr('1 customer') : tr('{referred} customers',
+            {'referred': _referred})),
       ];
 
   /// Nothing is lost by hiding a customer, so this is undone instead of asked.
@@ -394,11 +403,11 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     }
 
     final saved = await trySave(context, () => change(active),
-        failure: 'The customer could not be changed. Please try again.');
+        failure: tr('The customer could not be changed. Please try again.'));
     if (!saved) return;
     active
-        ? messenger.say('$name is active again')
-        : messenger.say('$name is hidden from lists. Their history is kept.',
+        ? messenger.say(tr('{name} is active again', {'name': name}))
+        : messenger.say(tr('{name} is hidden from lists. Their history is kept.', {'name': name}),
             undo: () => change(true));
   }
 }

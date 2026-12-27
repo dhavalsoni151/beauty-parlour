@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -36,14 +37,14 @@ class CustomersTab extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(AppSpace.l),
               child: Figures([
-                ('New customers', '${summary['new_customers'] ?? 0}'),
-                ('Came back', '${summary['returning_customers'] ?? 0}'),
+                (tr('New customers'), '${summary['new_customers'] ?? 0}'),
+                (tr('Came back'), '${summary['returning_customers'] ?? 0}'),
               ]),
             ),
             if (context.shows(AppFeature.reminders))
               AppRow(
-                title: 'Lost Regular Customers',
-                subtitle: 'Who came regularly and has stopped',
+                title: tr('Lost Regular Customers'),
+                subtitle: tr('Who came regularly and has stopped'),
                 onTap: () => context.push('/lost-customers'),
               ),
           ],
@@ -51,29 +52,29 @@ class CustomersTab extends StatelessWidget {
         const SizedBox(height: 16),
         SortChips(
           value: sort,
-          options: const {
-            'revenue': 'Highest Spending',
-            'visits': 'Most Frequent',
-            'pending': 'Most Still to Pay',
-            'written_off': 'Written Off',
+          options: {
+            'revenue': tr('Highest Spending'),
+            'visits': tr('Most Frequent'),
+            'pending': tr('Most Still to Pay'),
+            'written_off': tr('Written Off'),
           },
           onChanged: onSortChanged,
         ),
         const SizedBox(height: 16),
         if (topCustomers.isEmpty)
-          const EmptyState(
-            title: 'Nothing to Show',
-            subtitle: 'No visits in this period. Choose another one above.',
+          EmptyState(
+            title: tr('Nothing to Show'),
+            subtitle: tr('No visits in this period. Choose another one above.'),
             icon: Icons.people_rounded,
           )
         else
           BarList([for (final c in topCustomers) _bar(context, c)]),
         if (topReferrers.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const SectionHeader(title: 'Top Referrers'),
+          SectionHeader(title: tr('Top Referrers')),
           const SizedBox(height: 4),
           Text(
-            'Who referred the customers added in this period',
+            tr('Who referred the customers added in this period'),
             style: context.text.label,
           ),
           const SizedBox(height: 8),
@@ -98,7 +99,8 @@ class CustomersTab extends StatelessWidget {
     String money(String column) => AppFormatters.formatCurrency(figure(column));
     final visits = figure('visit_count').toInt();
     final (column, value) = switch (sort) {
-      'visits' => ('visit_count', visits == 1 ? '1 visit' : '$visits visits'),
+      'visits' => ('visit_count', visits == 1 ? tr('1 visit') : tr('{visits} visits',
+          {'visits': visits})),
       'pending' => ('pending', money('pending')),
       'written_off' => ('written_off', money('written_off')),
       _ => ('collected', money('collected')),
@@ -108,13 +110,16 @@ class CustomersTab extends StatelessWidget {
       value: value,
       amount: figure(column),
       detail: [
-        if (sort != 'visits') visits == 1 ? '1 visit' : '$visits visits',
-        if (column != 'collected') '${money('collected')} paid',
-        if (column != 'pending' && figure('pending') > 0) '${money('pending')} still to pay',
+        if (sort != 'visits') visits == 1 ? tr('1 visit') : tr('{visits} visits',
+            {'visits': visits}),
+        if (column != 'collected') tr('{amount} paid', {'amount': money('collected')}),
+        if (column != 'pending' && figure('pending') > 0) tr('{amount} still to pay',
+            {'amount': money('pending')}),
         if (column != 'written_off' && figure('written_off') > 0)
-          '${money('written_off')} written off',
+          tr('{amount} written off', {'amount': money('written_off')}),
         if (c['last_visit'] != null)
-          'last came ${AppFormatters.formatDate(DateTime.parse(c['last_visit'] as String))}',
+          tr('last came {dateTime}',
+              {'dateTime': AppFormatters.formatDate(DateTime.parse(c['last_visit'] as String))}),
       ].join(', '),
       onTap: () => context.push('/customer/${c['id']}/profile'),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -16,9 +17,9 @@ class StaffTab extends StatelessWidget {
     double figure(Map<String, dynamic> row, String column) => (row[column] as num).toDouble();
     final people = [for (final row in sales) if (row['id'] != null) row];
     if (people.isEmpty) {
-      return const EmptyState(
-        title: 'Nothing to Show',
-        subtitle: 'Add your staff under More, then choose who did each service on a bill.',
+      return EmptyState(
+        title: tr('Nothing to Show'),
+        subtitle: tr('Add your staff under More, then choose who did each service on a bill.'),
         icon: Icons.badge_rounded,
       );
     }
@@ -28,30 +29,33 @@ class StaffTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.l),
       children: [
         ReportSummary(
-          label: 'Services by staff',
+          label: tr('Services by staff'),
           value: money(sum('revenue')),
-          sentence: commission > 0 ? '${money(commission)} commission' : null,
+          sentence: commission > 0 ? tr('{commission} commission',
+              {'commission': money(commission)}) : null,
         ),
         const SizedBox(height: AppSpace.xl),
-        const SectionHeader(title: 'Each Person'),
+        SectionHeader(title: tr('Each Person')),
         const SizedBox(height: AppSpace.s),
         BarList([
           for (final row in sales)
             (
-              name: '${row['name'] ?? 'No one chosen'}',
+              name: '${row['name'] ?? tr('No one chosen')}',
               value: money(figure(row, 'revenue')),
               amount: figure(row, 'revenue'),
               detail: [
-                row['quantity'] == 1 ? '1 service' : '${row['quantity']} services',
-                if (figure(row, 'commission') > 0) '${money(figure(row, 'commission'))} commission',
+                row['quantity'] == 1 ? tr('1 service') : tr('{quantity} services',
+                    {'quantity': row['quantity']}),
+                if (figure(row, 'commission') > 0) tr('{commission} commission',
+                    {'commission': money(figure(row, 'commission'))}),
               ].join(', '),
               onTap: null,
             ),
         ]),
         const SizedBox(height: AppSpace.s),
         Text(
-          'Before discounts on the whole bill. Products are left out. Commission you pay is not '
-          'added to expenses by itself.',
+          tr('Before discounts on the whole bill. Products are left out. Commission you pay is not '
+          'added to expenses by itself.'),
           style: context.text.label,
         ),
       ],

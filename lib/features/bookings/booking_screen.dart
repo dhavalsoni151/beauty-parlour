@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/booking.dart';
 import '../../core/models/prepaid.dart';
@@ -57,24 +58,25 @@ class _BookingScreenState extends State<BookingScreen> with LoadsData {
     final booking = _booking!;
     final money = await askMoney(
       context,
-      title: 'Receive Payment',
-      message: 'For the ${booking.name} booking of ${booking.customerName}. It counts as collected '
-          'today and is taken off the bills of its events.',
-      confirm: 'Receive',
+      title: tr('Receive Payment'),
+      message: tr('For the {booking} booking of {customer}. It counts as collected '
+          'today and is taken off the bills of its events.', {'booking': booking.name, 'customer': booking.customerName}),
+      confirm: tr('Receive'),
       askMethod: true,
-      noteLabel: 'Note (Optional)',
+      noteLabel: tr('Note (Optional)'),
       upiNote: '${booking.name} booking',
     );
     if (money == null || !mounted) return;
     await _change(
       () => _dao.addBookingMoney(widget.id, money.amount, money.method,
           note: money.note.isEmpty ? null : money.note),
-      '${AppFormatters.formatCurrency(money.amount)} received',
+      tr('{amount} received', {'amount': AppFormatters.formatCurrency(money.amount)}),
     );
   }
 
   Future<void> _settle() async {
-    await askSettle(context, _money!, note: 'Left of the ${_booking!.name} booking');
+    await askSettle(context, _money!, note: tr('Left of the {booking} booking',
+        {'booking': _booking!.name}));
     if (mounted) await loadData(_load);
   }
 
@@ -84,24 +86,26 @@ class _BookingScreenState extends State<BookingScreen> with LoadsData {
     ];
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Cancel This Booking?',
-      message: '${ids.length == 1 ? 'Its event' : 'All ${ids.length} events'} still to come will be '
-          'cancelled. Bills already made stay.',
-      confirmLabel: 'Cancel Booking',
+      title: tr('Cancel This Booking?'),
+      message: ids.length == 1
+          ? tr('Its event still to come will be cancelled. Bills already made stay.')
+          : tr('All {count} events still to come will be cancelled. Bills already made stay.',
+              {'count': ids.length}),
+      confirmLabel: tr('Cancel Booking'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
     final appointments = context.read<AppointmentProvider>();
-    await _change(() => appointments.cancelAppointments(ids), 'Booking cancelled');
+    await _change(() => appointments.cancelAppointments(ids), tr('Booking cancelled'));
     if (mounted && (_money?.balance ?? 0) >= 1) await _settle();
   }
 
   Future<void> _delete() async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete Booking?',
-      message: 'It has no events and no payments.',
-      confirmLabel: 'Delete',
+      title: tr('Delete Booking?'),
+      message: tr('It has no events and no payments.'),
+      confirmLabel: tr('Delete'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
@@ -114,21 +118,21 @@ class _BookingScreenState extends State<BookingScreen> with LoadsData {
     final held = _money?.balance ?? 0;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bridal Booking'),
+        title: Text(tr('Bridal Booking')),
         actions: [
           if (isReady && booking != null)
             PopupMenuButton<void>(
-              tooltip: 'More for this booking',
+              tooltip: tr('More for this booking'),
               itemBuilder: (_) => [
                 PopupMenuItem(
                     onTap: () => _open('/bridal-booking/${widget.id}/edit'),
-                    child: const Text('Edit')),
+                    child: Text(tr('Edit'))),
                 if (held >= 1)
-                  PopupMenuItem(onTap: _settle, child: const Text('Settle What Is Left')),
+                  PopupMenuItem(onTap: _settle, child: Text(tr('Settle What Is Left'))),
                 if (booking.pending > 0)
-                  PopupMenuItem(onTap: _cancelEvents, child: const Text('Cancel Booking')),
+                  PopupMenuItem(onTap: _cancelEvents, child: Text(tr('Cancel Booking'))),
                 if (booking.events == 0 && _money == null)
-                  PopupMenuItem(onTap: _delete, child: const Text('Delete')),
+                  PopupMenuItem(onTap: _delete, child: Text(tr('Delete'))),
               ],
             ),
         ],
@@ -136,40 +140,41 @@ class _BookingScreenState extends State<BookingScreen> with LoadsData {
       bottomNavigationBar: !isReady || booking == null
           ? null
           : BottomActionBar(
-              label: 'Still to pay',
+              label: tr('Still to pay'),
               value: AppFormatters.formatCurrency(booking.stillToPay),
-              button: ElevatedButton(onPressed: _receive, child: const Text('Receive Payment')),
+              button: ElevatedButton(onPressed: _receive, child: Text(tr('Receive Payment'))),
             ),
       body: whenLoaded(() {
         if (booking == null) {
-          return const EmptyState(
-            title: 'Booking Not Found',
-            subtitle: 'It may have been deleted.',
+          return EmptyState(
+            title: tr('Booking Not Found'),
+            subtitle: tr('It may have been deleted.'),
             icon: Icons.celebration_rounded,
           );
         }
         return ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
           AppCard(children: [
             Text(booking.name, style: context.text.body),
-            Text(booking.customerName ?? 'Unknown', style: context.text.title),
+            Text(booking.customerName ?? tr('Unknown'), style: context.text.title),
             if (booking.notes != null) Text(booking.notes!, style: context.text.label),
             const SizedBox(height: AppSpace.m),
             Figures([
-              ('Agreed', AppFormatters.formatCurrency(booking.agreed)),
-              ('Received', AppFormatters.formatCurrency(booking.received)),
-              ('Still to pay', AppFormatters.formatCurrency(booking.stillToPay)),
+              (tr('Agreed'), AppFormatters.formatCurrency(booking.agreed)),
+              (tr('Received'), AppFormatters.formatCurrency(booking.received)),
+              (tr('Still to pay'), AppFormatters.formatCurrency(booking.stillToPay)),
             ]),
           ]),
           if (held >= 1 && booking.pending == 0) ...[
             const SizedBox(height: AppSpace.m),
             Notice(
-              '${AppFormatters.formatCurrency(held)} is still held, and no event is to come.',
+              tr('{held} is still held, and no event is to come.',
+                  {'held': AppFormatters.formatCurrency(held)}),
               tone: NoticeTone.warning,
-              action: TextButton(onPressed: _settle, child: const Text('Settle')),
+              action: TextButton(onPressed: _settle, child: Text(tr('Settle'))),
             ),
           ],
           const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'Events'),
+          SectionHeader(title: tr('Events')),
           const SizedBox(height: AppSpace.s),
           if (_events.isNotEmpty) ...[
             AppCard(divided: true, children: [for (final e in _events) _eventRow(e)]),
@@ -178,18 +183,18 @@ class _BookingScreenState extends State<BookingScreen> with LoadsData {
           OutlinedButton.icon(
             onPressed: () => _open('/appointment/new?bookingId=${widget.id}'),
             icon: const Icon(Icons.add_rounded, size: 20),
-            label: const Text('Add Event'),
+            label: Text(tr('Add Event')),
           ),
           const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'Payments'),
+          SectionHeader(title: tr('Payments')),
           const SizedBox(height: AppSpace.s),
           if (_history.isEmpty)
-            Text('Nothing was received in advance yet.', style: context.text.body)
+            Text(tr('Nothing was received in advance yet.'), style: context.text.body)
           else
             PrepaidHistory(
               _history,
               onCancel: (id, reason) =>
-                  _change(() => _dao.cancelEntry(id, reason), 'Entry cancelled'),
+                  _change(() => _dao.cancelEntry(id, reason), tr('Entry cancelled')),
               onOpenBill: (id) => _open('/visit/$id'),
             ),
         ]);
@@ -198,7 +203,7 @@ class _BookingScreenState extends State<BookingScreen> with LoadsData {
   }
 
   Widget _eventRow(Appointment event) => AppRow(
-        title: event.eventName ?? 'Event',
+        title: event.eventName ?? tr('Event'),
         subtitle: [
           '${AppFormatters.formatDate(DateTime.parse(event.appointmentDate))}, ${event.startTime}',
           event.services.map((s) => s.serviceNameSnapshot).join(', '),

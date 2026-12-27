@@ -40,13 +40,28 @@ class TodayWidget : AppWidgetProvider() {
 
         private fun views(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.today_widget)
-            val today = SimpleDateFormat("EEE, d MMM", Locale.ENGLISH).format(Date())
+            val language = language(context)
+            val today = SimpleDateFormat("EEE, d MMM", Locale(language)).format(Date())
             views.setTextViewText(R.id.date, today)
             val lines = appointments(context)
             val message = when {
-                lines == null -> "Open the app to see appointments"
-                lines.isEmpty() -> "No more appointments today"
-                lines.size > ROWS.size -> "and ${lines.size - ROWS.size} more"
+                lines == null -> when (language) {
+                    "hi" -> "अपॉइंटमेंट देखने के लिए ऐप खोलें"
+                    "gu" -> "અપોઇન્ટમેન્ટ જોવા માટે ઍપ ખોલો"
+                    else -> "Open the app to see appointments"
+                }
+                lines.isEmpty() -> when (language) {
+                    "hi" -> "आज कोई और अपॉइंटमेंट नहीं"
+                    "gu" -> "આજે બીજી કોઈ અપોઇન્ટમેન્ટ નથી"
+                    else -> "No more appointments today"
+                }
+                lines.size > ROWS.size -> (lines.size - ROWS.size).let { more ->
+                    when (language) {
+                        "hi" -> "और $more"
+                        "gu" -> "બીજી $more"
+                        else -> "and $more more"
+                    }
+                }
                 else -> ""
             }
             ROWS.forEachIndexed { i, row -> views.show(row, lines?.getOrNull(i) ?: "") }
@@ -60,6 +75,21 @@ class TodayWidget : AppWidgetProvider() {
                 PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE),
             )
             return views
+        }
+
+        /// The code of the language chosen in the app, or English.
+        private fun language(context: Context): String {
+            val file = context.getDatabasePath("beauty_parlour.db")
+            if (!file.exists()) return "en"
+            return try {
+                SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                    db.rawQuery("SELECT value FROM settings WHERE key = 'language'", null)
+                        .use { if (it.moveToFirst()) it.getString(0) else "en" }
+                }
+            } catch (e: SQLiteException) {
+                Log.w("TodayWidget", "The language could not be read", e)
+                "en"
+            }
         }
 
         private fun RemoteViews.show(view: Int, text: String) {

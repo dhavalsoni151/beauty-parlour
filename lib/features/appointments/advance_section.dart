@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/theme/app_theme.dart';
@@ -18,24 +19,26 @@ Future<void> askSettleAdvance(BuildContext context, Appointment appointment) asy
   final advance = await PrepaidDao().getAdvance(appointment.id!);
   if (advance == null || !context.mounted) return;
   await askSettle(context, advance,
-      note: 'Advance for ${AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate))}');
+      note: tr('Advance for {dateTime}',
+          {'dateTime': AppFormatters.formatDate(DateTime.parse(appointment.appointmentDate))}));
 }
 
 /// Asks what to do with all that is left of [advance]. Its history says [note].
 Future<void> askSettle(BuildContext context, Prepaid advance, {required String note}) async {
   if (advance.balance < 1) return;
   final messenger = ScaffoldMessenger.of(context);
-  final name = advance.customerName ?? 'the customer';
+  final name = advance.customerName ?? tr('the customer');
   final amount = AppFormatters.formatCurrency(advance.balance);
 
   final choice = await showAppSheet<PrepaidEntryType>(
     context,
-    title: 'What happens to the $amount advance?',
+    title: tr('What happens to the {amount} advance?', {'amount': amount}),
     builder: (sheet) => AppCard(divided: true, children: [
       for (final (type, title, subtitle) in [
-        (PrepaidEntryType.moved, 'Keep as Credit', 'For the next bill of $name'),
-        (PrepaidEntryType.refunded, 'Give It Back', 'Taken off today\'s collected money'),
-        (PrepaidEntryType.kept, 'Keep It', 'The parlour keeps the money'),
+        (PrepaidEntryType.moved, tr('Keep as Credit'), tr('For the next bill of {name}',
+            {'name': name})),
+        (PrepaidEntryType.refunded, tr('Give It Back'), tr('Taken off today\'s collected money')),
+        (PrepaidEntryType.kept, tr('Keep It'), tr('The parlour keeps the money')),
       ])
         AppRow(title: title, subtitle: subtitle, onTap: () => Navigator.pop(sheet, type)),
     ]),
@@ -48,9 +51,9 @@ Future<void> askSettle(BuildContext context, Prepaid advance, {required String n
     case PrepaidEntryType.refunded:
       final money = await askMoney(
         context,
-        title: 'Give the Advance Back',
-        message: 'How is it returned to $name?',
-        confirm: 'Give Back',
+        title: tr('Give the Advance Back'),
+        message: tr('How is it returned to {name}?', {'name': name}),
+        confirm: tr('Give Back'),
         initial: advance.balance,
         max: advance.balance,
         askMethod: true,
@@ -58,12 +61,14 @@ Future<void> askSettle(BuildContext context, Prepaid advance, {required String n
       if (money == null) return;
       action = (
         () => dao.refund(advance.id!, money.amount, money.method, note),
-        '${AppFormatters.formatCurrency(money.amount)} given back',
+        tr('{amount} given back', {'amount': AppFormatters.formatCurrency(money.amount)}),
       );
     case PrepaidEntryType.kept:
-      action = (() => dao.keep(advance.id!, note), '$amount kept by the parlour');
+      action = (() => dao.keep(advance.id!, note), tr('{amount} kept by the parlour',
+          {'amount': amount}));
     default:
-      action = (() => dao.moveToCredit(advance.id!, note), '$amount is now credit of $name');
+      action = (() => dao.moveToCredit(advance.id!, note), tr('{amount} is now credit of {name}',
+          {'amount': amount, 'name': name}));
   }
   if (!context.mounted) return;
   if (await trySave(context, action.$1)) messenger.say(action.$2);
@@ -109,7 +114,7 @@ class _AdvanceSectionState extends State<AdvanceSection> {
       });
     } catch (e) {
       debugPrint('Loading an advance failed: $e');
-      if (mounted) showMessage(context, 'The advance could not be loaded.');
+      if (mounted) showMessage(context, tr('The advance could not be loaded.'));
     }
   }
 
@@ -125,18 +130,18 @@ class _AdvanceSectionState extends State<AdvanceSection> {
   Future<void> _take() async {
     final money = await askMoney(
       context,
-      title: 'Take an Advance',
-      message: 'It counts as collected today and is taken off the bill later.',
-      confirm: 'Take',
+      title: tr('Take an Advance'),
+      message: tr('It counts as collected today and is taken off the bill later.'),
+      confirm: tr('Take'),
       askMethod: true,
-      noteLabel: 'Note (Optional)',
+      noteLabel: tr('Note (Optional)'),
       upiNote: 'Advance',
     );
     if (money == null || !mounted) return;
     await _change(
       () => _dao.addAdvance(widget.appointment.id!, money.amount, money.method,
           note: money.note.isEmpty ? null : money.note),
-      '${AppFormatters.formatCurrency(money.amount)} advance taken',
+      tr('{amount} advance taken', {'amount': AppFormatters.formatCurrency(money.amount)}),
     );
   }
 
@@ -153,28 +158,29 @@ class _AdvanceSectionState extends State<AdvanceSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Advance'),
+        SectionHeader(title: tr('Advance')),
         const SizedBox(height: AppSpace.s),
         if (!_isBooked && left >= 1) ...[
           Notice(
-            '${AppFormatters.formatCurrency(left)} is still held for this appointment.',
+            tr('{left} is still held for this appointment.',
+                {'left': AppFormatters.formatCurrency(left)}),
             tone: NoticeTone.warning,
-            action: TextButton(onPressed: _settle, child: const Text('Settle')),
+            action: TextButton(onPressed: _settle, child: Text(tr('Settle'))),
           ),
           const SizedBox(height: AppSpace.m),
         ],
         if (_history.isNotEmpty) ...[
           PrepaidHistory(
             _history,
-            onCancel: (id, reason) => _change(() => _dao.cancelEntry(id, reason), 'Entry cancelled'),
+            onCancel: (id, reason) => _change(() => _dao.cancelEntry(id, reason), tr('Entry cancelled')),
             onOpenBill: (id) => context.push('/visit/$id'),
           ),
           const SizedBox(height: AppSpace.m),
         ],
         if (_isBooked)
           ButtonRow([
-            OutlinedButton(onPressed: _take, child: const Text('Take an Advance')),
-            if (left >= 1) OutlinedButton(onPressed: _settle, child: const Text('Settle')),
+            OutlinedButton(onPressed: _take, child: Text(tr('Take an Advance'))),
+            if (left >= 1) OutlinedButton(onPressed: _settle, child: Text(tr('Settle'))),
           ]),
       ],
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/services/demo_mode.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_widgets.dart';
@@ -31,13 +32,13 @@ class DemoFrame extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('Demo with made-up records',
+                    child: Text(tr('Demo with made-up records'),
                         style: context.text.labelStrong.copyWith(color: context.colors.warning)),
                   ),
                   TextButton(
                     onPressed: onLeave,
                     style: TextButton.styleFrom(foregroundColor: context.colors.warning),
-                    child: const Text('Leave Demo'),
+                    child: Text(tr('Leave Demo')),
                   ),
                 ],
               ),
@@ -65,10 +66,10 @@ class NoBackupInDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Backup & Restore')),
-        body: const EmptyState(
-          title: 'Not in the Demo',
-          subtitle: 'Leave the demo to back up or restore your own records.',
+        appBar: AppBar(title: Text(tr('Backup & Restore'))),
+        body: EmptyState(
+          title: tr('Not in the Demo'),
+          subtitle: tr('Leave the demo to back up or restore your own records.'),
           icon: Icons.cloud_off_rounded,
         ),
       );

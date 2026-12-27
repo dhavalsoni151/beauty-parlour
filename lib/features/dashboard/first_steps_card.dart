@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -20,12 +21,12 @@ class FirstStepsCard extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     if (!settings.showsFirstSteps) return const SizedBox.shrink();
     final steps = [
-      ('Add a service', '/categories',
+      (tr('Add a service'), '/categories',
           context.watch<ServiceProvider>().allServices.isNotEmpty),
-      ('Add a customer', '/customer/new',
+      (tr('Add a customer'), '/customer/new',
           context.watch<CustomerProvider>().allCustomers.isNotEmpty),
-      ('Make a bill', '/new-visit', context.watch<VisitProvider>().visits.isNotEmpty),
-      ('Make a backup', '/backup-restore', settings.lastBackupAt != null),
+      (tr('Make a bill'), '/new-visit', context.watch<VisitProvider>().visits.isNotEmpty),
+      (tr('Make a backup'), '/backup-restore', settings.lastBackupAt != null),
     ];
     if (steps.every((s) => s.$3)) return const SizedBox.shrink();
     return Padding(
@@ -34,8 +35,8 @@ class FirstStepsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(
-            title: 'Getting started',
-            action: 'Hide',
+            title: tr('Getting started'),
+            action: tr('Hide'),
             onAction: () => trySave(context, settings.hideFirstSteps),
           ),
           const SizedBox(height: AppSpace.s),
@@ -47,7 +48,7 @@ class FirstStepsCard extends StatelessWidget {
                   color: isDone ? context.colors.success : context.colors.textSecondary,
                 ),
                 title: title,
-                subtitle: isDone ? 'Done' : null,
+                subtitle: isDone ? tr('Done') : null,
                 onTap: isDone ? null : () => onOpen(route),
               ),
           ]),

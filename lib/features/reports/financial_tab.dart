@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/gst.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/theme/app_theme.dart';
@@ -71,14 +72,15 @@ class FinancialTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.l),
       children: [
         ReportSummary(
-          label: !showExpenses ? 'Collected' : (profit < 0 ? 'Loss' : 'Profit'),
+          label: !showExpenses ? tr('Collected') : (profit < 0 ? tr('Loss') : tr('Profit')),
           value: money(showExpenses ? profit.abs() : collected),
           color: showExpenses && profit < 0 ? context.colors.error : null,
-          sentence: showExpenses ? '${money(collected)} collected, ${money(expenses)} spent' : null,
+          sentence: showExpenses ? tr('{collected} collected, {expenses} spent',
+              {'collected': money(collected), 'expenses': money(expenses)}) : null,
           figures: [
-            ('Bills', '$bills'),
-            ('Average bill', money(bills == 0 ? 0 : netSales / bills)),
-            ('Still to pay', money(pending)),
+            (tr('Bills'), '$bills'),
+            (tr('Average bill'), money(bills == 0 ? 0 : netSales / bills)),
+            (tr('Still to pay'), money(pending)),
           ],
         ),
         if (isThisMonth) ...[gap, SalesTargetCard(sales: netSales)],
@@ -92,7 +94,7 @@ class FinancialTab extends StatelessWidget {
         ),
         if (paymentBreakdown.isNotEmpty) ...[
           const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'How Customers Paid'),
+          SectionHeader(title: tr('How Customers Paid')),
           const SizedBox(height: AppSpace.s),
           BarList([
             for (final d in paymentBreakdown)
@@ -106,31 +108,34 @@ class FinancialTab extends StatelessWidget {
           ]),
         ],
         const SizedBox(height: AppSpace.xl),
-        const SectionHeader(title: 'Details'),
+        SectionHeader(title: tr('Details')),
         const SizedBox(height: AppSpace.s),
         AppCard(children: [
-          ValueRow('Billed before discounts', money(grossSales)),
-          if (products > 0) ValueRow('Of which products', money(products)),
-          ValueRow('Discounts', '- ${money(discounts)}'),
-          if (rewards > 0) ValueRow('Loyalty rewards used', '- ${money(rewards)}'),
-          ValueRow('Net sales', money(netSales)),
+          ValueRow(tr('Billed before discounts'), money(grossSales)),
+          if (products > 0) ValueRow(tr('Of which products'), money(products)),
+          ValueRow(tr('Discounts'), '- ${money(discounts)}'),
+          if (rewards > 0) ValueRow(tr('Loyalty rewards used'), '- ${money(rewards)}'),
+          ValueRow(tr('Net sales'), money(netSales)),
           const Divider(height: AppSpace.l),
-          ValueRow('Collected', money(collected)),
-          if (prepaid != 0) ValueRow('Of which paid in advance', _signed(prepaid)),
-          if (prepaidUsed > 0) ValueRow('Bills paid from earlier money', money(prepaidUsed)),
-          ValueRow('Still to pay', money(pending), color: pending > 0 ? context.colors.error : null),
-          ValueRow('Written off', money(writtenOff)),
+          ValueRow(tr('Collected'), money(collected)),
+          if (prepaid != 0) ValueRow(tr('Of which paid in advance'), _signed(prepaid)),
+          if (prepaidUsed > 0) ValueRow(tr('Bills paid from earlier money'), money(prepaidUsed)),
+          ValueRow(tr('Still to pay'), money(pending), color: pending > 0 ? context.colors.error : null),
+          ValueRow(tr('Written off'), money(writtenOff)),
           if (showExpenses) ...[
             const Divider(height: AppSpace.l),
-            ValueRow('Expenses', '- ${money(expenses)}'),
-            ValueRow('Profit', '${profit < 0 ? '- ' : ''}${money(profit.abs())}', isTotal: true),
+            ValueRow(tr('Expenses'), '- ${money(expenses)}'),
+            ValueRow(tr('Profit'), '${profit < 0 ? '- ' : ''}${money(profit.abs())}', isTotal: true),
           ],
           const SizedBox(height: AppSpace.s),
           Text(
-            'Collected money counts on the day it was paid, so it can include older bills.'
-            '${prepaid != 0 || prepaidUsed > 0 ? ' Money paid in advance counts when it is '
-                'received, and is a sale when the service is given.' : ''}'
-            '${showExpenses ? ' Profit is collected money less expenses.' : ''}',
+            [
+            tr('Collected money counts on the day it was paid, so it can include older bills.'),
+            if (prepaid != 0 || prepaidUsed > 0)
+              tr('Money paid in advance counts when it is received, and is a sale when the service '
+                  'is given.'),
+            if (showExpenses) tr('Profit is collected money less expenses.'),
+          ].join(' '),
             style: context.text.label,
           ),
         ]),
@@ -140,15 +145,17 @@ class FinancialTab extends StatelessWidget {
           const SizedBox(height: AppSpace.s),
           AppCard(children: [
             for (final r in gstByRate(invoices)) ...[
-              Text('At ${r.rate}', style: context.text.row),
-              ValueRow('Taxable value', AppFormatters.formatCurrencyExact(r.taxable)),
-              ValueRow('CGST ${r.half}', AppFormatters.formatCurrencyExact(r.cgst)),
-              ValueRow('SGST ${r.half}', AppFormatters.formatCurrencyExact(r.cgst)),
+              Text(tr('At {rate}', {'rate': r.rate}), style: context.text.row),
+              ValueRow(tr('Taxable value'), AppFormatters.formatCurrencyExact(r.taxable)),
+              ValueRow(tr('CGST {half}',
+                  {'half': r.half}), AppFormatters.formatCurrencyExact(r.cgst)),
+              ValueRow(tr('SGST {half}',
+                  {'half': r.half}), AppFormatters.formatCurrencyExact(r.cgst)),
               const Divider(height: AppSpace.l),
             ],
             Text(
-              'Included in your sales, by visit date, paid or not. The Excel export lists every '
-              'invoice for your accountant.',
+              tr('Included in your sales, by visit date, paid or not. The Excel export lists every '
+              'invoice for your accountant.'),
               style: context.text.label,
             ),
           ]),
@@ -175,16 +182,16 @@ class _Comparison extends StatelessWidget {
   Widget build(BuildContext context) => AppCard(
         children: [
           Text(
-            'Compared With Previous Period',
+            tr('Compared With Previous Period'),
             style: context.text.heading,
           ),
           const SizedBox(height: 4),
           Text(previousDates, style: context.text.label),
           const SizedBox(height: 8),
           for (final (label, key, moreIsGood) in [
-            ('Net sales', 'net_sales', true),
-            ('Collected', 'collected', true),
-            if (showExpenses) ('Expenses', 'total_expenses', false),
+            (tr('Net sales'), 'net_sales', true),
+            (tr('Collected'), 'collected', true),
+            if (showExpenses) (tr('Expenses'), 'total_expenses', false),
           ])
             _row(
               context, label,
@@ -209,7 +216,8 @@ class _Comparison extends StatelessWidget {
           children: [
             Text(label, style: context.text.body.copyWith(color: context.colors.textPrimary)),
             Text(
-              '${AppFormatters.formatCurrency(now)}, was ${AppFormatters.formatCurrency(before)}',
+              tr('{now}, was {before}',
+                  {'now': AppFormatters.formatCurrency(now), 'before': AppFormatters.formatCurrency(before)}),
               style: context.text.label,
             ),
           ],
@@ -223,9 +231,9 @@ class _Comparison extends StatelessWidget {
 /// How [now] differs from [before], such as `+25%`. There is no percentage of
 /// zero, so the amount is given instead.
 String changeLabel(double now, double before) {
-  if (now == before) return 'No change';
+  if (now == before) return tr('No change');
   final sign = now > before ? '+' : '-';
   if (before <= 0) return '$sign${AppFormatters.formatCurrency((now - before).abs())}';
   final percent = (now - before).abs() / before * 100;
-  return percent < 1 ? '${sign}under 1%' : '$sign${percent.round()}%';
+  return percent < 1 ? tr('{sign}under 1%', {'sign': sign}) : '$sign${percent.round()}%';
 }

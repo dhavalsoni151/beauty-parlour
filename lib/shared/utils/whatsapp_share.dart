@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/design.dart';
@@ -19,7 +20,7 @@ class WhatsAppShare {
     required String title,
     required String message,
     String? subject,
-    String cancelLabel = 'Cancel',
+    String? cancelLabel,
   }) async {
     subject ??= context.read<SettingsProvider>().brand.name;
     final text =
@@ -38,8 +39,8 @@ Future<String?> showMessageSheet(
   required String title,
   String? subtitle,
   required String message,
-  String sendLabel = 'Share on WhatsApp',
-  String cancelLabel = 'Cancel',
+  String? sendLabel,
+  String? cancelLabel,
   VoidCallback? onCancel,
 }) {
   final text = context.read<SettingsProvider>().brand.withFooter(message);
@@ -49,8 +50,8 @@ Future<String?> showMessageSheet(
     builder: (_) => _MessageSheet(
       subtitle: subtitle,
       message: text,
-      sendLabel: sendLabel,
-      cancelLabel: cancelLabel,
+      sendLabel: sendLabel ?? tr('Share on WhatsApp'),
+      cancelLabel: cancelLabel ?? tr('Cancel'),
       onCancel: onCancel,
     ),
   );
@@ -96,10 +97,10 @@ class _MessageSheetState extends State<_MessageSheet> {
             controller: _text,
             minLines: 5,
             maxLines: 12,
-            decoration: const InputDecoration(labelText: 'Message', alignLabelWithHint: true),
+            decoration: InputDecoration(labelText: tr('Message'), alignLabelWithHint: true),
           ),
           const SizedBox(height: AppSpace.s),
-          Text('You can change the message. Nothing is sent until you press Send in WhatsApp.',
+          Text(tr('You can change the message. Nothing is sent until you press Send in WhatsApp.'),
               style: context.text.label),
           const SizedBox(height: AppSpace.l),
           ElevatedButton.icon(

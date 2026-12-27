@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../database/database.dart';
+import '../l10n/l10n.dart';
 import '../models/customer_dues.dart';
 import '../models/reminder_models.dart';
 import '../models/visit_models.dart';
@@ -46,7 +47,7 @@ class VisitProvider extends ChangeNotifier with LoadState {
       reminderDate: DateTime.now().toIso8601String(),
       status: ReminderStatus.opened,
       type: ReminderType.payment,
-      reason: 'Payment due: ${AppFormatters.formatCurrencyExact(dues.total)}',
+      reason: tr('Payment due: {total}', {'total': AppFormatters.formatCurrencyExact(dues.total)}),
     ));
     await loadPendingVisits();
   }

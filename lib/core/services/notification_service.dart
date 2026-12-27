@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/l10n.dart';
 import '../models/appointment_models.dart';
 import 'demo_mode.dart';
 
@@ -24,11 +25,11 @@ class NotificationService {
 
   static const _payloadPrefix = 'appointment:';
 
-  static const AndroidNotificationChannel _appointmentChannel =
+  static AndroidNotificationChannel get _appointmentChannel =>
       AndroidNotificationChannel(
     'appointments',
-    'Appointments',
-    description: 'Appointment reminders',
+    tr('Appointments'),
+    description: tr('Appointment reminders'),
     importance: Importance.high,
   );
 
@@ -143,13 +144,13 @@ class NotificationService {
           appointment.customerName!.trim(),
         if (appointment.serviceNameSnapshot.trim().isNotEmpty)
           appointment.serviceNameSnapshot.trim(),
-        'at ${appointment.startTime}',
+        tr('at {startTime}', {'startTime': appointment.startTime}),
       ].join(' • ');
 
       try {
         await _plugin.zonedSchedule(
           id,
-          'Appointment Reminder',
+          tr('Appointment Reminder'),
           body,
           tz.TZDateTime.from(remindAt, tz.local),
           details,
@@ -162,7 +163,7 @@ class NotificationService {
         debugPrint('Exact reminder scheduling failed, retrying inexact: $e');
         await _plugin.zonedSchedule(
           id,
-          'Appointment Reminder',
+          tr('Appointment Reminder'),
           body,
           tz.TZDateTime.from(remindAt, tz.local),
           details,

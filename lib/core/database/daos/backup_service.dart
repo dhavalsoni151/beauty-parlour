@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import '../../l10n/l10n.dart';
 import '../../models/brand.dart';
 import '../app_database.dart';
 import '../broken_links.dart';
@@ -66,6 +67,7 @@ class BackupService {
     'fingerprint_unlock',
     'photo_waiting_for',
     'widget_show_names',
+    'language',
   };
 
   /// Tables present in every backup format this app has produced. A file
@@ -84,31 +86,31 @@ class BackupService {
   /// shown to the user; never touches the database.
   static BackupSummary validate(Object? decoded) {
     if (decoded is! Map<String, dynamic>) {
-      throw const BackupException('This file is not a Beauty Parlour backup.');
+      throw BackupException(tr('This file is not a Beauty Parlour backup.'));
     }
     if (decoded['format'] == 'firestore-v1') {
-      throw const BackupException(
-          'This backup was made by an old online version of the app and '
-          'cannot be restored here.');
+      throw BackupException(
+          tr('This backup was made by an old online version of the app and '
+          'cannot be restored here.'));
     }
 
     for (final key in const ['schemaVersion', 'version']) {
       final version = decoded[key];
       if (version is num && version > schemaVersion) {
-        throw const BackupException(
-            'This backup was made by a newer version of the app. '
-            'Update the app, then try again.');
+        throw BackupException(
+            tr('This backup was made by a newer version of the app. '
+            'Update the app, then try again.'));
       }
     }
 
     final missing =
         _requiredTables.where((t) => !decoded.containsKey(t)).toList();
     if (missing.length == _requiredTables.length) {
-      throw const BackupException('This file is not a Beauty Parlour backup.');
+      throw BackupException(tr('This file is not a Beauty Parlour backup.'));
     }
     if (missing.isNotEmpty) {
       throw BackupException(
-          'This backup is incomplete. Missing: ${missing.join(', ')}.');
+          tr('This backup is incomplete. Missing: {missing}.', {'missing': missing.join(', ')}));
     }
 
     for (final table in _tables) {
@@ -116,14 +118,14 @@ class BackupService {
       if (rows == null && !_requiredTables.contains(table)) continue;
       if (rows is! List || rows.any((row) => row is! Map<String, dynamic>)) {
         throw BackupException(
-            'This backup is damaged. The "$table" section cannot be read.');
+            tr('This backup is damaged. The "{table}" section cannot be read.', {'table': table}));
       }
     }
 
     final hasRecords =
         _tables.any((t) => t != 'settings' && _len(decoded[t]) > 0);
     if (!hasRecords) {
-      throw const BackupException('This backup is empty. There is nothing to restore.');
+      throw BackupException(tr('This backup is empty. There is nothing to restore.'));
     }
 
     return BackupSummary(

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/customer_provider.dart';
@@ -80,28 +81,28 @@ class _SellVoucherScreenState extends State<SellVoucherScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Sell Gift Voucher')),
+        appBar: AppBar(title: Text(tr('Sell Gift Voucher'))),
         bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
-                label: 'Received now',
+                label: tr('Received now'),
                 value: AppFormatters.formatCurrency(_amount),
                 button: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
-                  child: Text(_isSaving ? 'Saving...' : 'Sell'),
+                  child: Text(_isSaving ? tr('Saving...') : tr('Sell')),
                 ),
               ),
         body: whenLoaded(() => Form(
               key: _formKey,
               child: ListView(padding: const EdgeInsets.all(AppSpace.l), children: [
-                Text('Whoever has its code can use it, in one visit or several.',
+                Text(tr('Whoever has its code can use it, in one visit or several.'),
                     style: context.text.body),
                 const SizedBox(height: AppSpace.l),
                 WholeNumberField(
                   controller: _value,
-                  label: 'Value *',
+                  label: tr('Value *'),
                   isMoney: true,
-                  validator: (_) => _amount < 1 ? 'Enter the value' : null,
+                  validator: (_) => _amount < 1 ? tr('Enter the value') : null,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: AppSpace.s),
@@ -114,24 +115,24 @@ class _SellVoucherScreenState extends State<SellVoucherScreen> with LoadsData {
                 ]),
                 const SizedBox(height: AppSpace.m),
                 if (_customer case final customer?)
-                  ValueRow('Bought by', customer.name)
+                  ValueRow(tr('Bought by'), customer.name)
                 else
                   TextFormField(
                     controller: _buyer,
                     textCapitalization: TextCapitalization.words,
                     maxLength: 60,
-                    decoration: const InputDecoration(
-                        labelText: 'Bought By (Optional)', counterText: ''),
+                    decoration: InputDecoration(
+                        labelText: tr('Bought By (Optional)'), counterText: ''),
                   ),
                 const SizedBox(height: AppSpace.m),
                 ExpiryField(date: _expiry, onChanged: (d) => setState(() => _expiry = d)),
                 const SizedBox(height: AppSpace.xl),
-                const SectionHeader(title: 'How is it paid?'),
+                SectionHeader(title: tr('How is it paid?')),
                 const SizedBox(height: AppSpace.s),
                 MethodChips(method: _method, onChanged: (m) => setState(() => _method = m)),
                 if (_method == PaymentMethod.upi) ...[
                   const SizedBox(height: AppSpace.m),
-                  UpiPaymentCode(amount: _amount, note: 'Gift voucher'),
+                  UpiPaymentCode(amount: _amount, note: tr('Gift voucher')),
                 ],
               ]),
             )),

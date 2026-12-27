@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/recurring_expense.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -45,7 +46,7 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
     await trySave(context, () async {
       final similar = await RecurringExpenseDao().findSimilar(item);
       if (mounted) added = await showAddDueExpenseDialog(context, item, similar: similar);
-    }, failure: 'Something went wrong. Please try again.');
+    }, failure: tr('Something went wrong. Please try again.'));
     if (!added || !mounted) return;
     await _load();
     await dashboard.loadDashboard();
@@ -54,14 +55,14 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
   Future<void> _skip(RecurringExpense item) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Skip This Expense',
-      message: '"${item.description}" due on ${AppFormatters.formatDate(item.nextDate)} will not '
-          'be recorded. You will be asked again on ${AppFormatters.formatDate(item.followingDate)}.',
-      confirmLabel: 'Skip',
+      title: tr('Skip This Expense'),
+      message: tr('"{description}" due on {nextDate} will not '
+          'be recorded. You will be asked again on {followingDate}.', {'description': item.description, 'nextDate': AppFormatters.formatDate(item.nextDate), 'followingDate': AppFormatters.formatDate(item.followingDate)}),
+      confirmLabel: tr('Skip'),
     );
     if (!confirmed || !mounted) return;
     await trySave(context, () => RecurringExpenseDao().skip(item),
-        failure: 'It could not be skipped. Please try again.');
+        failure: tr('It could not be skipped. Please try again.'));
     if (mounted) await _load();
   }
 
@@ -83,7 +84,7 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
             children: [
               Icon(Icons.event_repeat_rounded, color: context.colors.warning),
               const SizedBox(width: 8),
-              Text('Expenses Due',
+              Text(tr('Expenses Due'),
                   style: context.text.heading),
             ],
           ),
@@ -101,14 +102,14 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
                         Text(item.description,
                             style: context.text.row),
                         Text(
-                            '${AppFormatters.formatCurrencyExact(item.amount)}, due '
-                            '${AppFormatters.formatDate(item.nextDate)}',
+                            tr('{amount}, due '
+                            '{nextDate}', {'amount': AppFormatters.formatCurrencyExact(item.amount), 'nextDate': AppFormatters.formatDate(item.nextDate)}),
                             style: context.text.label),
                       ],
                     ),
                   ),
-                  TextButton(onPressed: () => _skip(item), child: const Text('Skip')),
-                  TextButton(onPressed: () => _add(item), child: const Text('Add')),
+                  TextButton(onPressed: () => _skip(item), child: Text(tr('Skip'))),
+                  TextButton(onPressed: () => _add(item), child: Text(tr('Add'))),
                 ],
               ),
         ],

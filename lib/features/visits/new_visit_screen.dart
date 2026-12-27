@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/package_models.dart';
@@ -175,7 +176,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     await _offerPrepaid();
     if (missing.isNotEmpty && mounted) {
       _showMessage(
-        'Left out because no longer offered: ${missing.map((l) => l.service.name).join(', ')}',
+        tr('Left out because no longer offered: {missing}',
+            {'missing': missing.map((l) => l.service.name).join(', ')}),
       );
     }
     return true;
@@ -188,13 +190,14 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       builder: (ctx) => PopScope(
         canPop: false,
         child: AlertDialog(
-          title: const Text('Unfinished Bill'),
-          content: Text('This bill was not saved: $summary.', style: ctx.text.body),
+          title: Text(tr('Unfinished Bill')),
+          content: Text(tr('This bill was not saved: {summary}.',
+              {'summary': summary}), style: ctx.text.body),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Discard It')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Discard It'))),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Continue Bill'),
+              child: Text(tr('Continue Bill')),
             ),
           ],
         ),
@@ -290,7 +293,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     // Opened from the profile to repeat it: nothing was entered here yet.
     isLoading ? setState(() {}) : _onChanged();
     if (missing.isNotEmpty) {
-      _showMessage('Left out because no longer offered: ${missing.join(', ')}');
+      _showMessage(tr('Left out because no longer offered: {missing}',
+          {'missing': missing.join(', ')}));
     }
   }
 
@@ -302,7 +306,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (_isSaving || _isSaved) return;
     final now = DateTime.now();
     if (!_isEditing && DateUtils.dateOnly(_visitDate).isAfter(DateUtils.dateOnly(now))) {
-      _showMessage('Visit date cannot be in the future');
+      _showMessage(tr('Visit date cannot be in the future'));
       return;
     }
     setState(() => _isSaving = true);
@@ -331,7 +335,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
           if (!mounted) return;
           setState(() => _isSaving = false);
           _showMessage(
-            validation.message ?? 'This package is no longer valid for the selected date.',
+            validation.message ?? tr('This package is no longer valid for the selected date.'),
           );
           return;
         }
@@ -376,7 +380,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       if (!mounted) return;
       setState(() => _isSaving = false);
       _showMessage(
-        e is UserMessageException ? e.message : 'The bill could not be saved. Please try again.',
+        e is UserMessageException ? e.message : tr('The bill could not be saved. Please try again.'),
       );
     }
   }
@@ -404,12 +408,13 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     if (_hasUnsaved) {
       final discard = await ConfirmDialog.show(
         context,
-        title: _isEditing ? 'Discard Changes?' : 'Discard This Bill?',
+        title: _isEditing ? tr('Discard Changes?') : tr('Discard This Bill?'),
         message: _isEditing
-            ? 'The bill stays as it was before.'
-            : '${_customer?.name ?? 'It'}: ${_bill.servicesLabel}, '
-                  '${AppFormatters.formatCurrency(_bill.total)}. It has not been saved.',
-        confirmLabel: 'Discard',
+            ? tr('The bill stays as it was before.')
+            : tr('{customer}: {servicesLabel}, '
+                  '{total}. It has not been saved.',
+                      {'customer': _customer?.name ?? tr('It'), 'servicesLabel': _bill.servicesLabel, 'total': AppFormatters.formatCurrency(_bill.total)}),
+        confirmLabel: tr('Discard'),
         confirmColor: context.colors.error,
       );
       if (!discard || !mounted) return;
@@ -436,13 +441,14 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       child: Scaffold(
         backgroundColor: context.colors.background,
         appBar: AppBar(
-          title: Text(const ['New Visit', 'Services', 'Payment'][_step]),
+          title: Text([tr('New Visit'), tr('Services'), tr('Payment')][_step]),
           leading: BackButton(onPressed: isReady ? _back : null),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.l),
               child: Text(
-                _isEditing ? 'Bill #${widget.editVisitId}' : 'Step ${_step + 1} of 3',
+                _isEditing ? tr('Bill #{editVisitId}', {'editVisitId': widget.editVisitId}) : tr('Step {step} of 3',
+                    {'step': _step + 1}),
                 style: context.text.body,
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
               ),

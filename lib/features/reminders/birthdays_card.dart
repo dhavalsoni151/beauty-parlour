@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/birthday.dart';
 import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
@@ -42,7 +43,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
     final done = await shareAndRecord(
       context,
       customer: birthday.customer,
-      title: 'Birthday — ${birthday.customer.name}',
+      title: tr('Birthday — {customer}', {'customer': birthday.customer.name}),
       message: birthday.message(
         settings.messageTemplate(MessageTemplate.birthday),
         parlourName: settings.parlourName,
@@ -50,7 +51,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
         offerDays: settings.birthdayOfferDays,
       ),
       type: ReminderType.birthday,
-      reason: 'Birthday message',
+      reason: MessageTemplate.birthday.recordedAs,
     );
     if (done && mounted) loadData(_fetch);
   }
@@ -62,12 +63,12 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
           Row(
             children: [
               Expanded(
-                child: Text('Birthdays',
+                child: Text(tr('Birthdays'),
                     style: context.text.heading),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_note_rounded),
-                tooltip: 'Edit birthday message',
+                tooltip: tr('Edit birthday message'),
                 onPressed: () => showMessageTemplateDialog(context, MessageTemplate.birthday),
               ),
             ],
@@ -78,7 +79,8 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
             const LoadingRows(count: 2)
           else if (_birthdays.isEmpty)
             Text(
-              'No one to greet in the next ${Birthday.daysAhead} days.',
+              tr('No one to greet in the next {daysAhead} days.',
+                  {'daysAhead': Birthday.daysAhead}),
               style: context.text.body,
             )
           else
@@ -99,7 +101,7 @@ class _BirthdaysCardState extends State<BirthdaysCard> with LoadsData {
                   TextButton.icon(
                     onPressed: () => _greet(birthday),
                     icon: const Icon(Icons.chat_rounded, size: 18),
-                    label: const Text('Greet'),
+                    label: Text(tr('Greet')),
                   ),
                 ],
               ),

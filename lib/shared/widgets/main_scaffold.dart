@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -12,8 +13,9 @@ enum _Tab {
   reports('Reports', Icons.bar_chart_rounded, '/reports'),
   customers('Customers', Icons.people_rounded, '/customers');
 
-  const _Tab(this.label, this.icon, this.route);
-  final String label;
+  const _Tab(this._label, this.icon, this.route);
+  final String _label;
+  String get label => tr(_label);
   final IconData icon;
   final String route;
 }
@@ -57,14 +59,14 @@ class MainScaffold extends StatelessWidget {
                 item(second),
                 _NavItem(
                   icon: Icons.add_rounded,
-                  label: 'New Visit',
+                  label: tr('New Visit'),
                   isMain: true,
                   onTap: () => context.push('/new-visit'),
                 ),
                 item(_Tab.customers),
                 _NavItem(
                   icon: Icons.menu_rounded,
-                  label: 'More',
+                  label: tr('More'),
                   // Reports was opened from this menu.
                   selected: location == _Tab.reports.route && second != _Tab.reports,
                   onTap: () => _showMoreMenu(context),
@@ -104,7 +106,7 @@ class MainScaffold extends StatelessWidget {
             const SizedBox(height: 24),
             Row(
               children: [
-                Expanded(child: Text('More', style: sheet.text.title)),
+                Expanded(child: Text(tr('More'), style: sheet.text.title)),
                 if (sheet.shows(AppFeature.expenses))
                   TextButton.icon(
                     onPressed: () {
@@ -112,7 +114,7 @@ class MainScaffold extends StatelessWidget {
                       context.push('/expense/new');
                     },
                     icon: const Icon(Icons.add_rounded, size: 20),
-                    label: const Text('Add Expense'),
+                    label: Text(tr('Add Expense')),
                   ),
               ],
             ),
@@ -126,30 +128,30 @@ class MainScaffold extends StatelessWidget {
 
   Widget _buildMenuGrid(BuildContext context) {
     final items = [
-      ('Services', Icons.spa_rounded, '/categories'),
+      (tr('Services'), Icons.spa_rounded, '/categories'),
       if (context.shows(AppFeature.packages))
-        ('Packages', Icons.card_giftcard_rounded, '/packages'),
+        (tr('Packages'), Icons.card_giftcard_rounded, '/packages'),
       if (context.shows(AppFeature.prepaid))
-        ('Prepaid', Icons.confirmation_number_rounded, '/prepaid'),
+        (tr('Prepaid'), Icons.confirmation_number_rounded, '/prepaid'),
       if (context.shows(AppFeature.products))
-        ('Products', Icons.inventory_2_rounded, '/products'),
+        (tr('Products'), Icons.inventory_2_rounded, '/products'),
       if (context.shows(AppFeature.staff))
-        ('Staff', Icons.badge_rounded, '/staff'),
+        (tr('Staff'), Icons.badge_rounded, '/staff'),
       if (context.shows(AppFeature.coupons))
-        ('Coupons', Icons.local_offer_rounded, '/coupons'),
+        (tr('Coupons'), Icons.local_offer_rounded, '/coupons'),
       if (context.shows(AppFeature.appointments) && context.shows(AppFeature.bridal))
-        ('Bridal', Icons.celebration_rounded, '/bridal-bookings'),
+        (tr('Bridal'), Icons.celebration_rounded, '/bridal-bookings'),
       if (context.shows(AppFeature.appointments))
         (_Tab.reports.label, _Tab.reports.icon, _Tab.reports.route),
       if (context.shows(AppFeature.reminders))
-        ('Reminders', Icons.notifications_active_rounded, '/reminders'),
+        (tr('Reminders'), Icons.notifications_active_rounded, '/reminders'),
       if (context.shows(AppFeature.expenses))
-        ('Expenses', Icons.receipt_long_rounded, '/expenses'),
-      ('Pending', Icons.pending_actions_rounded, '/pending-payments'),
+        (tr('Expenses'), Icons.receipt_long_rounded, '/expenses'),
+      (tr('Pending'), Icons.pending_actions_rounded, '/pending-payments'),
       if (context.shows(AppFeature.cashClosing))
-        ('Cash Closing', Icons.point_of_sale_rounded, '/cash-closing'),
-      ('Settings', Icons.settings_rounded, '/settings'),
-      ('Backup', Icons.cloud_upload_rounded, '/backup-restore'),
+        (tr('Cash Closing'), Icons.point_of_sale_rounded, '/cash-closing'),
+      (tr('Settings'), Icons.settings_rounded, '/settings'),
+      (tr('Backup'), Icons.cloud_upload_rounded, '/backup-restore'),
     ];
     return GridView(
       shrinkWrap: true,

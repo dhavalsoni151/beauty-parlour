@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
+
 /// A date without a time as stored, such as `2026-01-15`.
 String isoDate(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
 
@@ -16,11 +18,11 @@ class AppFormatters {
     decimalDigits: 0,
   );
 
-  static final _dateFormatter = DateFormat('dd-MMM-yyyy');
-  static final _dateTimeFormatter = DateFormat('dd-MMM-yyyy hh:mm a');
-  static final _monthYearFormatter = DateFormat('MMM yyyy');
-  static final _dayMonthFormatter = DateFormat('dd MMM');
-  static final _weekdayDateFormatter = DateFormat('EEEE, d MMMM');
+  /// Formats [date] for reading, with the names of days and months in the
+  /// language of the app. Dates that are stored use [isoDate].
+  static String format(String pattern, DateTime date) =>
+      DateFormat(pattern, AppLanguage.current == AppLanguage.english ? null : AppLanguage.current.code)
+          .format(date);
 
   static String formatCurrency(double amount) {
     return _currencyFormatter.format(amount);
@@ -33,32 +35,32 @@ class AppFormatters {
           : '₹${amount.toStringAsFixed(2)}';
 
   static String formatDate(DateTime date) {
-    return _dateFormatter.format(date);
+    return format('dd-MMM-yyyy', date);
   }
 
   static String formatDateTime(DateTime dateTime) {
-    return _dateTimeFormatter.format(dateTime);
+    return format('dd-MMM-yyyy hh:mm a', dateTime);
   }
 
   static String formatMonthYear(DateTime date) {
-    return _monthYearFormatter.format(date);
+    return format('MMM yyyy', date);
   }
 
   /// An hour of the day from 0 to 23, such as `3 PM`.
-  static String formatHour(int hour) => DateFormat('h a').format(DateTime(2000, 1, 1, hour));
+  static String formatHour(int hour) => format('h a', DateTime(2000, 1, 1, hour));
 
   /// Such as `Sunday, 27 December`.
-  static String formatWeekdayDate(DateTime date) => _weekdayDateFormatter.format(date);
+  static String formatWeekdayDate(DateTime date) => format('EEEE, d MMMM', date);
 
   static String formatDayMonth(DateTime date) {
-    return _dayMonthFormatter.format(date);
+    return format('dd MMM', date);
   }
 
   static String formatBirthDate(String? birthDate) {
-    if (birthDate == null || birthDate.isEmpty) return 'Not set';
+    if (birthDate == null || birthDate.isEmpty) return tr('Not set');
     try {
       final date = DateTime.parse(birthDate);
-      return DateFormat('dd MMMM').format(date);
+      return format('dd MMMM', date);
     } catch (e) {
       return birthDate;
     }
@@ -67,12 +69,12 @@ class AppFormatters {
   static String timeAgo(DateTime date) {
     final now = DateTime.now();
     final diff = now.difference(date);
-    if (diff.inDays == 0) return 'Today';
-    if (diff.inDays == 1) return 'Yesterday';
-    if (diff.inDays < 7) return '${diff.inDays} days ago';
-    if (diff.inDays < 30) return '${(diff.inDays / 7).floor()} weeks ago';
-    if (diff.inDays < 365) return '${(diff.inDays / 30).floor()} months ago';
-    return '${(diff.inDays / 365).floor()} years ago';
+    if (diff.inDays == 0) return tr('Today');
+    if (diff.inDays == 1) return tr('Yesterday');
+    if (diff.inDays < 7) return tr('{inDays} days ago', {'inDays': diff.inDays});
+    if (diff.inDays < 30) return tr('{inDays} weeks ago', {'inDays': (diff.inDays / 7).floor()});
+    if (diff.inDays < 365) return tr('{inDays} months ago', {'inDays': (diff.inDays / 30).floor()});
+    return tr('{inDays} years ago', {'inDays': (diff.inDays / 365).floor()});
   }
 }
 
@@ -94,7 +96,7 @@ class DateRange {
   String get datesLabel {
     final first = AppFormatters.formatDate(start);
     final last = AppFormatters.formatDate(end);
-    return first == last ? first : '$first to $last';
+    return first == last ? first : tr('{first} to {last}', {'first': first, 'last': last});
   }
 
   /// How often [weekday] (see [DateTime.weekday]) occurs in it.

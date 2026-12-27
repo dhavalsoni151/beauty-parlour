@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_colours.dart';
 import '../../shared/widgets/design.dart';
@@ -60,7 +61,7 @@ class _ColourPickerState extends State<ColourPicker> {
   void _type(String text) {
     final color = BrandColour.parse(text);
     setState(() {
-      _error = color == null ? 'Enter 6 letters or numbers, such as C2176F' : null;
+      _error = color == null ? tr('Enter 6 letters or numbers, such as C2176F') : null;
       if (color != null) _own = HSLColor.fromColor(color);
     });
     if (color != null) widget.onChanged(color);
@@ -87,7 +88,7 @@ class _ColourPickerState extends State<ColourPicker> {
               ),
             ChoiceChip(
               avatar: const Icon(Icons.tune_rounded, size: 18),
-              label: const Text('Your Own'),
+              label: Text(tr('Your Own')),
               selected: _isOwn,
               onSelected: (_) => setState(() => _isOwn = true),
             ),
@@ -95,21 +96,21 @@ class _ColourPickerState extends State<ColourPicker> {
         ),
         if (_isOwn) ...[
           const SizedBox(height: 16),
-          Text('Colour', style: context.text.label),
+          Text(tr('Colour'), style: context.text.label),
           Slider(
             value: _own.hue,
             max: 360,
-            label: 'Colour',
-            semanticFormatterCallback: (hue) => '${hue.round()} of 360',
+            label: tr('Colour'),
+            semanticFormatterCallback: (hue) => tr('{hue} of 360', {'hue': hue.round()}),
             onChanged: (hue) => _slide(HSLColor.fromAHSL(1, hue,
                 _own.saturation < 0.2 ? 0.7 : _own.saturation, _own.lightness.clamp(0.15, 0.6))),
           ),
-          Text('Darker or lighter', style: context.text.label),
+          Text(tr('Darker or lighter'), style: context.text.label),
           Slider(
             value: _own.lightness.clamp(0.1, 0.9),
             min: 0.1,
             max: 0.9,
-            label: 'Darker or lighter',
+            label: tr('Darker or lighter'),
             onChanged: (lightness) => _slide(_own.withLightness(lightness)),
           ),
           const SizedBox(height: 8),
@@ -118,17 +119,17 @@ class _ColourPickerState extends State<ColourPicker> {
             onChanged: _type,
             autocorrect: false,
             decoration: InputDecoration(
-              labelText: 'Colour Code',
+              labelText: tr('Colour Code'),
               prefixText: '#',
               errorText: _error,
-              helperText: 'From your logo or designer, if you have one',
+              helperText: tr('From your logo or designer, if you have one'),
             ),
           ),
         ],
         if (BrandPalette.of(widget.value).isAdjusted) ...[
           const SizedBox(height: 12),
-          const Notice(
-            'This colour is too light to read white text on, so the app uses a darker shade of it.',
+          Notice(
+            tr('This colour is too light to read white text on, so the app uses a darker shade of it.'),
             tone: NoticeTone.warning,
           ),
         ],

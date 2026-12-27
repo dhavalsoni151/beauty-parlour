@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/staff.dart';
 import '../app_database.dart';
 import 'db_exceptions.dart';
@@ -22,7 +23,8 @@ class StaffDao {
           where: 'name = ? COLLATE NOCASE AND id != ?',
           whereArgs: [staff.name, staff.id ?? 0]);
       if (same.isNotEmpty) {
-        throw DuplicateException('There is already someone called ${staff.name}.');
+        throw DuplicateException(tr('There is already someone called {staff}.',
+            {'staff': staff.name}));
       }
       if (staff.id == null) return txn.insert('staff', staff.toMap());
       await txn.update('staff', staff.toMap(), where: 'id = ?', whereArgs: [staff.id]);
@@ -35,8 +37,8 @@ class StaffDao {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       if (await isLinked(txn, 'staff_id', id, const ['visit_services', 'appointment_services'])) {
-        throw const InUseException('This person is on a bill or an appointment, so they cannot '
-            'be deleted. Turn off Works Here instead.');
+        throw InUseException(tr('This person is on a bill or an appointment, so they cannot '
+            'be deleted. Turn off Works Here instead.'));
       }
       await txn.delete('staff', where: 'id = ?', whereArgs: [id]);
     });

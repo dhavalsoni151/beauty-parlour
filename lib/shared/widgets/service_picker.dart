@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -103,13 +104,13 @@ class _ServicePickerState extends State<ServicePicker> {
           controller: _query,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            hintText: 'Search services',
+            hintText: tr('Search services'),
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: _query.text.isEmpty
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.close_rounded),
-                    tooltip: 'Clear search',
+                    tooltip: tr('Clear search'),
                     onPressed: () => setState(_query.clear),
                   ),
           ),
@@ -121,8 +122,8 @@ class _ServicePickerState extends State<ServicePicker> {
             child: Row(
               children: [
                 for (final (value, label) in [
-                  if (favourites.isNotEmpty) (_favourites, 'Favourites'),
-                  (_all, 'All'),
+                  if (favourites.isNotEmpty) (_favourites, tr('Favourites')),
+                  (_all, tr('All')),
                   for (final c in categories) (c.id!, c.name),
                 ])
                   Padding(
@@ -144,7 +145,7 @@ class _ServicePickerState extends State<ServicePicker> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpace.l),
             child: Text(
-              'No service matches "${_query.text.trim()}".',
+              tr('No service matches "{text}".', {'text': _query.text.trim()}),
               style: context.text.body,
               textAlign: TextAlign.center,
             ),

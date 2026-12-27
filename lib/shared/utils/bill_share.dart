@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
@@ -20,12 +21,12 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
         children: [
           ListTile(
             leading: const Icon(Icons.chat_rounded),
-            title: const Text('Send as a Message'),
+            title: Text(tr('Send as a Message')),
             onTap: () => Navigator.pop(ctx, false),
           ),
           ListTile(
             leading: const Icon(Icons.picture_as_pdf_rounded),
-            title: const Text('Send as a PDF'),
+            title: Text(tr('Send as a PDF')),
             onTap: () => Navigator.pop(ctx, true),
           ),
         ],
@@ -45,22 +46,22 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
       if (!context.mounted) return;
       await WhatsAppShare.previewAndSend(
         context,
-        title: 'Share Bill',
+        title: tr('Share Bill'),
         message: billMessage(visit, brand.name),
       );
       return;
     }
-    final pdf = await buildReceiptPdf(await BrandPdf.load(brand), visit,
-        serviceCode: settings.gst.serviceCode);
+    final pdf = await inEnglish(() async => buildReceiptPdf(await BrandPdf.load(brand), visit,
+        serviceCode: settings.gst.serviceCode));
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(pdf, mimeType: 'application/pdf')],
         fileNameOverrides: ['Bill-$visitId.pdf'],
-        subject: '${brand.name} bill',
+        subject: tr('{brand} bill', {'brand': brand.name}),
       ),
     );
   } catch (e) {
     debugPrint('Sharing a bill failed: $e');
-    messenger.say('The bill could not be shared. Please try again.');
+    messenger.say(tr('The bill could not be shared. Please try again.'));
   }
 }

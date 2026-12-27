@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/lost_customer.dart';
 import '../../core/models/message_template.dart';
@@ -55,7 +56,7 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
         'parlour_name': settings.parlourName,
       }),
       type: ReminderType.comeBack,
-      reason: _template.title,
+      reason: _template.recordedAs,
     );
     if (done && mounted) await _load();
   }
@@ -64,11 +65,11 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.colors.background,
         appBar: AppBar(
-          title: const Text('Lost Regular Customers'),
+          title: Text(tr('Lost Regular Customers')),
           actions: [
             IconButton(
               icon: const Icon(Icons.edit_note_rounded),
-              tooltip: 'Edit this message',
+              tooltip: tr('Edit this message'),
               onPressed: () => showMessageTemplateDialog(context, _template),
             ),
           ],
@@ -76,17 +77,17 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
         body: whenLoaded(() => ListView(
               padding: const EdgeInsets.all(16),
               children: _customers.isEmpty
-                  ? const [
+                  ? [
                       EmptyState(
-                        title: 'No Lost Customers',
-                        subtitle: 'Customers with a regular pattern who stop coming are listed here.',
+                        title: tr('No Lost Customers'),
+                        subtitle: tr('Customers with a regular pattern who stop coming are listed here.'),
                         icon: Icons.favorite_rounded,
                       ),
                     ]
                   : [
                       Text(
-                        'They came regularly, but have been away for more than twice their usual '
-                        'time. Those with an appointment booked are left out.',
+                        tr('They came regularly, but have been away for more than twice their usual '
+                        'time. Those with an appointment booked are left out.'),
                         style: context.text.body,
                       ),
                       const SizedBox(height: 12),
@@ -108,14 +109,17 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
           AppRow(
             title: c.name,
             subtitle: [
-              'Usually every ${c.usualGap == 1 ? 'day' : '${c.usualGap} days'}, ${c.visitDays} visits',
-              'Last came on ${AppFormatters.formatDate(c.lastVisit)}',
-              if ((c.phone ?? '').isEmpty) 'No phone number',
-              if (waiting) 'Message sent on ${AppFormatters.formatDate(sent)}',
+              c.usualGap == 1
+                ? tr('Usually every day, {visitDays} visits', {'visitDays': c.visitDays})
+                : tr('Usually every {usualGap} days, {visitDays} visits',
+                    {'usualGap': c.usualGap, 'visitDays': c.visitDays}),
+              tr('Last came on {lastVisit}', {'lastVisit': AppFormatters.formatDate(c.lastVisit)}),
+              if ((c.phone ?? '').isEmpty) tr('No phone number'),
+              if (waiting) tr('Message sent on {sent}', {'sent': AppFormatters.formatDate(sent)}),
             ].join('\n'),
             trailing: TextButton(
               onPressed: () => _send(c),
-              child: Text(waiting ? 'Send Again' : 'Send'),
+              child: Text(waiting ? tr('Send Again') : tr('Send')),
             ),
           ),
         ],

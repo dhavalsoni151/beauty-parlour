@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' show Barcode, BarcodeBar;
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -34,7 +35,8 @@ class UpiPaymentCode extends StatelessWidget {
               amount: amount,
               note: note,
             ),
-            label: 'Code to pay ${AppFormatters.formatCurrencyExact(amount)}',
+            label: tr('Code to pay {amount}',
+                {'amount': AppFormatters.formatCurrencyExact(amount)}),
           ),
           Text(
             AppFormatters.formatCurrencyExact(amount),
@@ -49,7 +51,7 @@ class UpiPaymentCode extends StatelessWidget {
       code = ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.medium),
         child: Image.memory(image,
-            height: 200, fit: BoxFit.contain, semanticLabel: 'Payment QR code'),
+            height: 200, fit: BoxFit.contain, semanticLabel: tr('Payment QR code')),
       );
     } else {
       return const SizedBox.shrink();
@@ -66,14 +68,14 @@ class UpiPaymentCode extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text('Scan to Pay',
+          Text(tr('Scan to Pay'),
               style: AppText.light.row),
           const SizedBox(height: 8),
           code,
           const SizedBox(height: 8),
           Text(
-            'The app can\'t see whether the money arrived. '
-            'Check your UPI app before you save.',
+            tr('The app can\'t see whether the money arrived. '
+            'Check your UPI app before you save.'),
             style: AppText.light.label,
             textAlign: TextAlign.center,
           ),

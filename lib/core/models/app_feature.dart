@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 /// A part of the app that a parlour can hide when it doesn't use it. Hiding
 /// only takes it off menus and screens; its records stay and still count.
 enum AppFeature {
@@ -13,7 +15,9 @@ enum AppFeature {
   expenses('Expenses', 'Spending, recurring expenses and profit'),
   cashClosing('Cash Closing', 'Checking the cash at the end of the day');
 
-  const AppFeature(this.label, this.description);
-  final String label;
-  final String description;
+  const AppFeature(this._label, this._description);
+  final String _label;
+  String get label => tr(_label);
+  final String _description;
+  String get description => tr(_description);
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/utils/formatters.dart';
@@ -93,7 +94,7 @@ Future<void> showSharePriceList(BuildContext context, List<Category> categories)
   final offered = [for (final c in categories) if (c.isActive && c.serviceCount > 0) c];
   final messenger = ScaffoldMessenger.of(context);
   if (offered.isEmpty) {
-    messenger.say('There are no active services to list.');
+    messenger.say(tr('There are no active services to list.'));
     return;
   }
   final chosen = await showDialog<List<Category>>(
@@ -102,7 +103,7 @@ Future<void> showSharePriceList(BuildContext context, List<Category> categories)
   );
   if (chosen == null || !context.mounted) return;
   final brand = context.read<SettingsProvider>().brand;
-  await trySave(context, () async {
+  await trySave(context, () => inEnglish(() async {
     final now = DateTime.now();
     final pdf =
         await buildPriceListPdf(await BrandPdf.load(brand), await loadPriceSections(chosen), now);
@@ -113,7 +114,7 @@ Future<void> showSharePriceList(BuildContext context, List<Category> categories)
         subject: '${brand.name} price list',
       ),
     );
-  }, failure: 'The price list could not be shared. Please try again.');
+  }), failure: tr('The price list could not be shared. Please try again.'));
 }
 
 class _ChooseCategories extends StatefulWidget {
@@ -129,7 +130,7 @@ class _ChooseCategoriesState extends State<_ChooseCategories> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Share Price List'),
+    title: Text(tr('Share Price List')),
     content: SizedBox(
       width: 400,
       child: ListView(
@@ -146,12 +147,12 @@ class _ChooseCategoriesState extends State<_ChooseCategories> {
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
       ElevatedButton(
         onPressed: _chosen.isEmpty
             ? null
             : () => Navigator.pop(context, widget.categories.where(_chosen.contains).toList()),
-        child: const Text('Share PDF'),
+        child: Text(tr('Share PDF')),
       ),
     ],
   );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/providers/category_provider.dart';
@@ -19,7 +20,7 @@ class InactiveLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      StatusLabel('Inactive', Icons.visibility_off_rounded, context.colors.textSecondary);
+      StatusLabel(tr('Inactive'), Icons.visibility_off_rounded, context.colors.textSecondary);
 }
 
 /// Runs [toggle] and says so. [undo] is offered when it was switched off, by
@@ -35,31 +36,31 @@ Future<bool> switchActive(
   final done = await trySave(context, toggle);
   if (done) {
     isActive
-        ? messenger.say('"$name" is no longer offered', undo: undo)
-        : messenger.say('"$name" is offered again');
+        ? messenger.say(tr('"{name}" is no longer offered', {'name': name}), undo: undo)
+        : messenger.say(tr('"{name}" is offered again', {'name': name}));
   }
   return done;
 }
 
-/// Asks, then runs [delete] and says it is done. [what] is such as "service".
+/// Asks, then runs [delete] and says it is done, or shows [failure].
 Future<bool> confirmDelete(
   BuildContext context, {
-  required String what,
+  required String failure,
   required String name,
   required Future<void> Function() delete,
 }) async {
   final confirmed = await ConfirmDialog.show(
     context,
-    title: 'Delete "$name"?',
-    message: 'This cannot be undone.',
-    confirmLabel: 'Delete',
+    title: tr('Delete "{name}"?', {'name': name}),
+    message: tr('This cannot be undone.'),
+    confirmLabel: tr('Delete'),
     confirmColor: context.colors.error,
   );
   if (!confirmed || !context.mounted) return false;
   final messenger = ScaffoldMessenger.of(context);
   final deleted = await trySave(context, delete,
-      failure: 'The $what could not be deleted. Please try again.');
-  if (deleted) messenger.say('"$name" deleted');
+      failure: failure);
+  if (deleted) messenger.say(tr('"{name}" deleted', {'name': name}));
   return deleted;
 }
 
@@ -83,7 +84,8 @@ class ServiceRow extends StatelessWidget {
     final hasProducts = context.shows(AppFeature.products);
     final group = [
       if (showGroup) ...[s.categoryName ?? '', s.serviceTypeName ?? ''],
-      if (s.durationMinutes != null) '${s.durationMinutes} minutes',
+      if (s.durationMinutes != null) tr('{durationMinutes} minutes',
+          {'durationMinutes': s.durationMinutes}),
     ].where((t) => t.isNotEmpty).join(', ');
     void edit() => showServiceDialog(context, existing: s);
     return Material(
@@ -114,17 +116,17 @@ class ServiceRow extends StatelessWidget {
                 IconButton(
                   icon: Icon(s.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                       color: s.isFavorite ? context.brandColor : context.colors.textSecondary, size: 22),
-                  tooltip: s.isFavorite ? 'Remove from favourites' : 'Add to favourites',
+                  tooltip: s.isFavorite ? tr('Remove from favourites') : tr('Add to favourites'),
                   onPressed: () => trySave(context, () => provider.toggleFavorite(s)),
                 ),
                 PopupMenuButton<void>(
-              tooltip: 'More for ${s.name}',
+              tooltip: tr('More for {s}', {'s': s.name}),
                   itemBuilder: (_) => [
-                    PopupMenuItem(onTap: edit, child: const Text('Edit')),
+                    PopupMenuItem(onTap: edit, child: Text(tr('Edit'))),
                     if (hasProducts)
                       PopupMenuItem(
                         onTap: () => context.push('/service/${s.id}/products'),
-                        child: const Text('Products Used'),
+                        child: Text(tr('Products Used')),
                       ),
                     PopupMenuItem(
                       onTap: () => switchActive(context,
@@ -132,12 +134,12 @@ class ServiceRow extends StatelessWidget {
                           isActive: s.isActive,
                           toggle: () => provider.toggleActive(s),
                           undo: () => provider.toggleActive(s.copyWith(isActive: false))),
-                      child: Text(s.isActive ? 'Deactivate' : 'Activate'),
+                      child: Text(s.isActive ? tr('Deactivate') : tr('Activate')),
                     ),
                     PopupMenuItem(
                       onTap: () => confirmDelete(context,
-                          what: 'service', name: s.name, delete: () => provider.deleteService(s)),
-                      child: const Text('Delete'),
+                          failure: tr('The service could not be deleted. Please try again.'), name: s.name, delete: () => provider.deleteService(s)),
+                      child: Text(tr('Delete')),
                     ),
                   ],
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/app_lock_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -43,14 +44,14 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       // time the app is opened.
       context.read<AppLockProvider>().unlock();
       if (await trySave(context, () => settings.setPin(v),
-          failure: 'The PIN could not be saved. Please try again.')) {
+          failure: tr('The PIN could not be saved. Please try again.'))) {
         if (mounted) Navigator.pop(context, true);
       } else if (mounted) {
         setState(() => _value = '');
       }
     } else {
       setState(() {
-        _error = 'PINs did not match. Try again.';
+        _error = tr('PINs did not match. Try again.');
         _isConfirming = false;
         _firstPin = '';
         _value = '';
@@ -62,19 +63,20 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(title: const Text('Set App PIN')),
+      appBar: AppBar(title: Text(tr('Set App PIN'))),
       body: SafeArea(
         child: PinLayout(
           header: [
               Icon(Icons.lock_rounded, size: 48, color: context.brandColor),
               const SizedBox(height: 16),
               Text(
-                _isConfirming ? 'Confirm your PIN' : 'Create a $kPinLength-digit PIN',
+                _isConfirming ? tr('Confirm your PIN') : tr('Create a {kPinLength}-digit PIN',
+                    {'kPinLength': kPinLength}),
                 style: context.text.heading,
               ),
               const SizedBox(height: 8),
               Text(
-                'You will be asked for this PIN every time you open the app.',
+                tr('You will be asked for this PIN every time you open the app.'),
                 textAlign: TextAlign.center,
                 style: context.text.label,
               ),

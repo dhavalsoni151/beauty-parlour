@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/staff.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/bill_math.dart';
@@ -35,16 +36,16 @@ class _StaffScreenState extends State<StaffScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Staff')),
+        appBar: AppBar(title: Text(tr('Staff'))),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _edit,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add Person'),
+          label: Text(tr('Add Person')),
         ),
         body: whenLoaded(() => _staff.isEmpty
-            ? const EmptyState(
-                title: 'No Staff Yet',
-                subtitle: 'Add the people who work with you to record who did each service.',
+            ? EmptyState(
+                title: tr('No Staff Yet'),
+                subtitle: tr('Add the people who work with you to record who did each service.'),
                 icon: Icons.badge_rounded,
               )
             : ListView(
@@ -57,8 +58,9 @@ class _StaffScreenState extends State<StaffScreen> with LoadsData {
                         title: s.name,
                         subtitle: [
                           if ((s.phone ?? '').isNotEmpty) s.phone!,
-                          if (s.commission > 0) '${s.commissionLabel} commission',
-                          if (!s.isActive) 'No longer works here',
+                          if (s.commission > 0) tr('{commissionLabel} commission',
+                              {'commissionLabel': s.commissionLabel}),
+                          if (!s.isActive) tr('No longer works here'),
                         ].join('\n'),
                         onTap: () => _edit(s),
                       ),
@@ -100,9 +102,9 @@ class _StaffDialogState extends State<_StaffDialog> {
   Future<void> _delete() async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete ${widget.old!.name}?',
-      message: 'Only for someone added by mistake.',
-      confirmLabel: 'Delete',
+      title: tr('Delete {old}?', {'old': widget.old!.name}),
+      message: tr('Only for someone added by mistake.'),
+      confirmLabel: tr('Delete'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
@@ -113,7 +115,7 @@ class _StaffDialogState extends State<_StaffDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.old == null ? 'Add Person' : 'Edit Person'),
+        title: Text(widget.old == null ? tr('Add Person') : tr('Edit Person')),
         scrollable: true,
         content: Form(
           key: _formKey,
@@ -125,8 +127,8 @@ class _StaffDialogState extends State<_StaffDialog> {
                 autofocus: widget.old == null,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 40,
-                decoration: const InputDecoration(labelText: 'Name *', counterText: ''),
-                validator: (v) => v!.trim().isEmpty ? 'Enter the name' : null,
+                decoration: InputDecoration(labelText: tr('Name *'), counterText: ''),
+                validator: (v) => v!.trim().isEmpty ? tr('Enter the name') : null,
                 onChanged: (v) => _name = v,
               ),
               const SizedBox(height: AppSpace.m),
@@ -134,7 +136,7 @@ class _StaffDialogState extends State<_StaffDialog> {
                 initialValue: _phone,
                 keyboardType: TextInputType.phone,
                 maxLength: 20,
-                decoration: const InputDecoration(labelText: 'Phone (Optional)', counterText: ''),
+                decoration: InputDecoration(labelText: tr('Phone (Optional)'), counterText: ''),
                 onChanged: (v) => _phone = v,
               ),
               const SizedBox(height: AppSpace.m),
@@ -142,10 +144,10 @@ class _StaffDialogState extends State<_StaffDialog> {
                 initialValue: _commission,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [percentInputFormatter],
-                decoration: const InputDecoration(
-                  labelText: 'Commission (Optional)',
+                decoration: InputDecoration(
+                  labelText: tr('Commission (Optional)'),
                   suffixText: '%',
-                  helperText: 'Their share of the services they do. A change counts from the next bill.',
+                  helperText: tr('Their share of the services they do. A change counts from the next bill.'),
                   helperMaxLines: 3,
                 ),
                 onChanged: (v) => _commission = v,
@@ -153,7 +155,7 @@ class _StaffDialogState extends State<_StaffDialog> {
               if (widget.old != null) ...[
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Works Here'),
+                  title: Text(tr('Works Here')),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
@@ -162,7 +164,7 @@ class _StaffDialogState extends State<_StaffDialog> {
                   child: TextButton(
                     onPressed: _delete,
                     style: TextButton.styleFrom(foregroundColor: context.colors.error),
-                    child: const Text('Delete'),
+                    child: Text(tr('Delete')),
                   ),
                 ),
               ],
@@ -170,8 +172,8 @@ class _StaffDialogState extends State<_StaffDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Back')),
-          DialogSaveButton(label: 'Save', result: true, onSave: _save),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Back'))),
+          DialogSaveButton(label: tr('Save'), result: true, onSave: _save),
         ],
       );
 }

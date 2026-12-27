@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/prepaid.dart';
 import '../../models/visit_models.dart';
 import '../../utils/formatters.dart';
@@ -39,7 +40,7 @@ class PrepaidDao {
 
   static Future<Prepaid> _get(DatabaseExecutor db, int id) async {
     final found = await _find(db, 'x.id = ?', [id]);
-    if (found.isEmpty) throw const BillException('This prepaid money no longer exists.');
+    if (found.isEmpty) throw BillException(tr('This prepaid money no longer exists.'));
     return found.single;
   }
 
@@ -82,7 +83,7 @@ class PrepaidDao {
     String? note,
   }) async {
     if (sessions < 1 || !price.isFinite || price < sessions) {
-      throw const BillException('A package needs at least one session, each worth ₹1 or more.');
+      throw BillException(tr('A package needs at least one session, each worth ₹1 or more.'));
     }
     final db = await AppDatabase.instance.database;
     return db.transaction((txn) async {
@@ -115,8 +116,9 @@ class PrepaidDao {
     final unpaid = (await _get(txn, id)).unpaid;
     if (amount > unpaid + BillState.tolerance) {
       throw BillException(unpaid < BillState.tolerance
-          ? 'Nothing is left to pay for this package.'
-          : 'Only ${AppFormatters.formatCurrency(unpaid)} is left to pay for this package.');
+          ? tr('Nothing is left to pay for this package.')
+          : tr('Only {unpaid} is left to pay for this package.',
+              {'unpaid': AppFormatters.formatCurrency(unpaid)}));
     }
     await record(txn, id, PrepaidEntryType.received, amount, method: method, note: note);
   }
@@ -134,7 +136,7 @@ class PrepaidDao {
       final package = await _get(txn, id);
       if (package.kind != PrepaidKind.package ||
           (package.isEnded && package.balance <= BillState.tolerance)) {
-        throw const BillException('This package was already ended.');
+        throw BillException(tr('This package was already ended.'));
       }
       if (giveBack != 0) {
         _checkAmount(giveBack);
@@ -219,7 +221,7 @@ class PrepaidDao {
     await db.transaction((txn) async {
       final voucher = await _get(txn, id);
       if (voucher.uses > 0) {
-        throw const BillException('Part of this voucher was used, so it cannot be given back.');
+        throw BillException(tr('Part of this voucher was used, so it cannot be given back.'));
       }
       _checkAmount(voucher.balance);
       await record(txn, id, PrepaidEntryType.refunded, -voucher.balance,
@@ -247,8 +249,8 @@ class PrepaidDao {
           AND s.service_id = x.service_id AND s.total >= p.amount - ${BillState.tolerance})
     ''', [visitId]);
     if (missing.isEmpty) return;
-    throw BillException('${missing.first['service_name']} was paid with a package session. '
-        'Cancel that payment before changing it.');
+    throw BillException(tr('{service_name} was paid with a package session. '
+        'Cancel that payment before changing it.', {'service_name': missing.first['service_name']}));
   }
 
   /// What is left of the advance for the appointment [a], an alias in a query.
@@ -334,7 +336,7 @@ class PrepaidDao {
         PrepaidLine(
           date: u['payment_date'] as String,
           amount: -(u['amount'] as num).toDouble(),
-          label: 'Paid bill #${u['visit_id']}',
+          label: tr('Paid bill #{visit_id}', {'visit_id': u['visit_id']}),
           visitId: u['visit_id'] as int,
           cancelReason: u['cancelled_date'] != null
               ? u['cancel_reason'] as String? ?? ''
@@ -362,7 +364,7 @@ class PrepaidDao {
           where: "id = ? AND status = 'PENDING'",
           whereArgs: [appointmentId]);
       if (booked.isEmpty) {
-        throw const BillException('An advance can only be taken for a booked appointment.');
+        throw BillException(tr('An advance can only be taken for a booked appointment.'));
       }
       final id = (await _advance(txn, appointmentId))?.id ??
           await txn.insert(
@@ -410,7 +412,7 @@ class PrepaidDao {
     await db.transaction((txn) async {
       final rows = await txn.query('prepaid_entries',
           where: 'id = ? AND cancelled_date IS NULL', whereArgs: [entryId]);
-      if (rows.isEmpty) throw const BillException('This was already cancelled.');
+      if (rows.isEmpty) throw BillException(tr('This was already cancelled.'));
       await txn.update('prepaid_entries',
           {'cancelled_date': DateTime.now().toIso8601String(), 'cancel_reason': reason},
           where: 'id = ?', whereArgs: [entryId]);
@@ -463,7 +465,7 @@ class PrepaidDao {
       {required double amount, required String date}) async {
     final prepaid = await _get(txn, id);
     if (prepaid.kind != PrepaidKind.voucher && prepaid.customerId != customerId) {
-      throw const BillException('This prepaid money belongs to another customer.');
+      throw BillException(tr('This prepaid money belongs to another customer.'));
     }
     // As it was before this payment.
     final before = Prepaid.fromMap({
@@ -475,11 +477,12 @@ class PrepaidDao {
     });
     final problem = before.problemOn(date);
     if (problem != null) {
-      throw BillException('${prepaid.serviceName ?? 'Voucher ${prepaid.codeLabel}'}: $problem');
+      throw BillException('${prepaid.serviceName ?? tr('Voucher {codeLabel}',
+          {'codeLabel': prepaid.codeLabel})}: $problem');
     }
     if (prepaid.kind == PrepaidKind.package &&
         (amount - before.sessionValue).abs() > BillState.tolerance) {
-      throw const BillException('The package was changed. Please choose its session again.');
+      throw BillException(tr('The package was changed. Please choose its session again.'));
     }
     await _checkBalance(txn, id);
   }
@@ -494,8 +497,8 @@ class PrepaidDao {
         where: 'visit_id = ? AND cancelled_date IS NULL', whereArgs: [visitId]);
     for (final id in {for (final r in rows) r['prepaid_id'] as int}) {
       await _checkBalance(txn, id,
-          problem: 'Money from this bill was kept as credit and has been used since. '
-              'Cancel the bill that used it first.');
+          problem: tr('Money from this bill was kept as credit and has been used since. '
+              'Cancel the bill that used it first.'));
     }
   }
 
@@ -512,12 +515,13 @@ class PrepaidDao {
   static Future<void> settleAdvanceOnBill(Transaction txn, int appointmentId, int visitId) async {
     final advance = await _advance(txn, appointmentId);
     if (advance == null || advance.balance <= BillState.tolerance) return;
-    await _moveToCredit(txn, advance, 'Left of an advance, bill #$visitId', visitId: visitId);
+    await _moveToCredit(txn, advance, tr('Left of an advance, bill #{visitId}',
+        {'visitId': visitId}), visitId: visitId);
   }
 
   static void _checkAmount(double amount) {
     if (!amount.isFinite || amount <= 0) {
-      throw const BillException('Enter an amount above ₹0.');
+      throw BillException(tr('Enter an amount above ₹0.'));
     }
   }
 
@@ -525,6 +529,7 @@ class PrepaidDao {
     final prepaid = await _get(txn, id);
     if (prepaid.balance >= -BillState.tolerance) return;
     throw BillException(problem ??
-        'There is ${AppFormatters.formatCurrency(-prepaid.balance)} too little left for that.');
+        tr('There is {balance} too little left for that.',
+            {'balance': AppFormatters.formatCurrency(-prepaid.balance)}));
   }
 }

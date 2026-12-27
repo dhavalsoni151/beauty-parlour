@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/product.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -41,7 +42,7 @@ class _ProductsScreenState extends State<ProductsScreen> with LoadsData {
             for (final p in found)
               AppRow(
                 title: p.name,
-                subtitle: p.price > 0 ? AppFormatters.formatCurrency(p.price) : 'Not for sale',
+                subtitle: p.price > 0 ? AppFormatters.formatCurrency(p.price) : tr('Not for sale'),
                 trailing: Text(p.stockLabel,
                     style: context.text.row
                         .copyWith(color: p.isLow ? context.colors.warning : null)),
@@ -54,18 +55,18 @@ class _ProductsScreenState extends State<ProductsScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Products')),
+        appBar: AppBar(title: Text(tr('Products'))),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _show('/product/new'),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add Product'),
+          label: Text(tr('Add Product')),
         ),
         body: whenLoaded(() {
           if (_products.isEmpty) {
-            return const EmptyState(
-              title: 'No Products Yet',
-              subtitle: 'Add what you sell or use, such as shampoo or hair colour, '
-                  'to see how much is left.',
+            return EmptyState(
+              title: tr('No Products Yet'),
+              subtitle: tr('Add what you sell or use, such as shampoo or hair colour, '
+                  'to see how much is left.'),
               icon: Icons.inventory_2_rounded,
             );
           }
@@ -76,15 +77,15 @@ class _ProductsScreenState extends State<ProductsScreen> with LoadsData {
             children: [
               AppCard(children: [
                 Figures([
-                  ('Products', '${active.length}'),
-                  ('Running low', '${active.where((p) => p.isLow).length}'),
-                  ('Worth at cost', AppFormatters.formatCurrency(worth)),
+                  (tr('Products'), '${active.length}'),
+                  (tr('Running low'), '${active.where((p) => p.isLow).length}'),
+                  (tr('Worth at cost'), AppFormatters.formatCurrency(worth)),
                 ]),
               ]),
               const SizedBox(height: AppSpace.xl),
-              ..._section('Running low', active.where((p) => p.isLow)),
-              ..._section('In stock', active.where((p) => !p.isLow)),
-              ..._section('Not in use', _products.where((p) => !p.isActive)),
+              ..._section(tr('Running low'), active.where((p) => p.isLow)),
+              ..._section(tr('In stock'), active.where((p) => !p.isLow)),
+              ..._section(tr('Not in use'), _products.where((p) => !p.isActive)),
             ],
           );
         }),

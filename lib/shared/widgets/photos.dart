@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/photo.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_widgets.dart';
@@ -58,12 +59,12 @@ Future<bool> addPhoto(
     builder: (sheet) => AppCard(divided: true, children: [
       AppRow(
         leading: Icon(Icons.photo_camera_rounded, color: sheet.colors.textSecondary),
-        title: 'Take a Photo',
+        title: tr('Take a Photo'),
         onTap: () => Navigator.pop(sheet, true),
       ),
       AppRow(
         leading: Icon(Icons.photo_library_rounded, color: sheet.colors.textSecondary),
-        title: 'Choose From This Phone',
+        title: tr('Choose From This Phone'),
         onTap: () => Navigator.pop(sheet, false),
       ),
     ]),
@@ -80,7 +81,7 @@ Future<bool> addPhoto(
       // What the picker made is only a copy, and shouldn't be left behind.
       await picture.delete().catchError((Object _) => picture);
     }
-  }, failure: 'The photo could not be added. Please try again.');
+  }, failure: tr('The photo could not be added. Please try again.'));
   return kept;
 }
 
@@ -102,7 +103,7 @@ class PhotoTile extends StatelessWidget {
         child: Semantics(
           button: true,
           image: true,
-          label: '${photo.kind.label} photo',
+          label: tr('{kind} photo', {'kind': photo.kind.label}),
           child: InkWell(
             onTap: () => _open(context),
             child: ClipRRect(
@@ -127,7 +128,7 @@ Widget _missing(BuildContext context, Object error, StackTrace? stack) => Colore
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s),
-          child: Text('Photo not on this phone',
+          child: Text(tr('Photo not on this phone'),
               textAlign: TextAlign.center, style: context.text.label),
         ),
       ),
@@ -142,9 +143,9 @@ class PhotoScreen extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Delete This Photo?',
-      message: 'It is deleted for good. Backups made earlier still have it.',
-      confirmLabel: 'Delete',
+      title: tr('Delete This Photo?'),
+      message: tr('It is deleted for good. Backups made earlier still have it.'),
+      confirmLabel: tr('Delete'),
       confirmColor: context.colors.error,
     );
     if (!confirmed || !context.mounted) return;
@@ -156,12 +157,12 @@ class PhotoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: Text('${photo.kind.label} Photo'),
+          title: Text(tr('{kind} Photo', {'kind': photo.kind.label})),
           actions: [
             if (canDelete)
               IconButton(
                 icon: const Icon(Icons.delete_outline_rounded),
-                tooltip: 'Delete photo',
+                tooltip: tr('Delete photo'),
                 onPressed: () => _delete(context),
               ),
           ],
@@ -171,7 +172,7 @@ class PhotoScreen extends StatelessWidget {
             maxScale: 5,
             child: Image.file(photo.file,
                 fit: BoxFit.contain,
-                semanticLabel: '${photo.kind.label} photo',
+                semanticLabel: tr('{kind} photo', {'kind': photo.kind.label}),
                 errorBuilder: _missing),
           ),
         ),

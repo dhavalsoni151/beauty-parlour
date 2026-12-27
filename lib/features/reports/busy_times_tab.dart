@@ -2,20 +2,21 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/design.dart';
 
 /// Monday to Sunday, as numbered by [DateTime.weekday].
-const weekdayNames = {
-  1: 'Monday',
-  2: 'Tuesday',
-  3: 'Wednesday',
-  4: 'Thursday',
-  5: 'Friday',
-  6: 'Saturday',
-  7: 'Sunday',
+Map<int, String> get weekdayNames => {
+  1: tr('Monday'),
+  2: tr('Tuesday'),
+  3: tr('Wednesday'),
+  4: tr('Thursday'),
+  5: tr('Friday'),
+  6: tr('Saturday'),
+  7: tr('Sunday'),
 };
 
 /// Which days of the week and hours of the day are busiest.
@@ -41,10 +42,10 @@ class BusyTimesTab extends StatelessWidget {
     if (visitsByWeekday.isEmpty && bookingsByHour.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(16),
-        children: const [
+        children: [
           EmptyState(
-            title: 'Nothing to Show',
-            subtitle: 'No visits or appointments in this period. Choose another one above.',
+            title: tr('Nothing to Show'),
+            subtitle: tr('No visits or appointments in this period. Choose another one above.'),
             icon: Icons.schedule_rounded,
           ),
         ],
@@ -55,25 +56,26 @@ class BusyTimesTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         _BarCard(
-          title: 'Visits by Day',
-          note: 'The average is for each such day in the period.',
-          empty: 'No visits in this period.',
+          title: tr('Visits by Day'),
+          note: tr('The average is for each such day in the period.'),
+          empty: tr('No visits in this period.'),
           bars: [
             if (visitsByWeekday.isNotEmpty)
               for (final MapEntry(key: day, value: name) in weekdayNames.entries)
                 (
                   name,
                   visitsByWeekday[day] ?? 0,
-                  'avg ${_average(visitsByWeekday[day] ?? 0, range.countWeekday(day))}',
+                  tr('avg {average}',
+                      {'average': _average(visitsByWeekday[day] ?? 0, range.countWeekday(day))}),
                 ),
           ],
         ),
         const SizedBox(height: 16),
         if (showHours)
           _BarCard(
-            title: 'Appointments by Hour',
-            note: 'By start time. Cancelled appointments and visits without one are not counted.',
-            empty: 'No appointments in this period.',
+            title: tr('Appointments by Hour'),
+            note: tr('By start time. Cancelled appointments and visits without one are not counted.'),
+            empty: tr('No appointments in this period.'),
             bars: [
               if (hours.isNotEmpty)
                 for (var hour = hours.reduce(min); hour <= hours.reduce(max); hour++)

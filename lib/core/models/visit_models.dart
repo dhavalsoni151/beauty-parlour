@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'gst.dart';
 import 'prepaid.dart';
 
@@ -6,11 +7,11 @@ enum PaymentStatus { paid, partiallyPaid, pending, writtenOff, cancelled }
 extension PaymentStatusX on PaymentStatus {
   String get label {
     switch (this) {
-      case PaymentStatus.paid: return 'Paid';
-      case PaymentStatus.partiallyPaid: return 'Partly paid';
-      case PaymentStatus.pending: return 'Not paid';
-      case PaymentStatus.writtenOff: return 'Written off';
-      case PaymentStatus.cancelled: return 'Cancelled';
+      case PaymentStatus.paid: return tr('Paid');
+      case PaymentStatus.partiallyPaid: return tr('Partly paid');
+      case PaymentStatus.pending: return tr('Not paid');
+      case PaymentStatus.writtenOff: return tr('Written off');
+      case PaymentStatus.cancelled: return tr('Cancelled');
     }
   }
 
@@ -64,12 +65,12 @@ enum PaymentMethod {
 extension PaymentMethodX on PaymentMethod {
   String get label {
     switch (this) {
-      case PaymentMethod.cash: return 'Cash';
+      case PaymentMethod.cash: return tr('Cash');
       case PaymentMethod.upi: return 'UPI';
-      case PaymentMethod.card: return 'Card';
-      case PaymentMethod.bankTransfer: return 'Bank Transfer';
-      case PaymentMethod.other: return 'Other';
-      case PaymentMethod.prepaid: return 'Paid in advance';
+      case PaymentMethod.card: return tr('Card');
+      case PaymentMethod.bankTransfer: return tr('Bank Transfer');
+      case PaymentMethod.other: return tr('Other');
+      case PaymentMethod.prepaid: return tr('Paid in advance');
     }
   }
 

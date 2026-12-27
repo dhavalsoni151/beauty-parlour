@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../database/database.dart';
+import '../l10n/l10n.dart';
 import '../models/app_feature.dart';
 import '../models/brand.dart';
 import '../models/gst.dart';
@@ -42,6 +43,28 @@ class SettingsProvider extends ChangeNotifier {
       ThemeMode.values.asNameMap()[_settings['theme_mode']] ?? ThemeMode.light;
 
   Future<void> setThemeMode(ThemeMode mode) => updateSetting('theme_mode', mode.name);
+
+  /// The home screen widget reads this setting from the database.
+  static const _languageKey = 'language';
+
+  Future<void> setLanguage(AppLanguage language) async {
+    await _settingsDao.setSetting(_languageKey, language.code);
+    _settings[_languageKey] = language.code;
+    await language.use();
+    notifyListeners();
+  }
+
+  /// English until the user chooses another. The demo has no setting of its
+  /// own, and goes on in the language that was used before it.
+  Future<void> _useLanguage() async {
+    final code = _settings[_languageKey];
+    if (code == null && AppDatabase.instance.isDemo) return;
+    try {
+      await AppLanguage.fromCode(code).use();
+    } catch (e) {
+      debugPrint('Loading the translations failed: $e');
+    }
+  }
 
   /// Net sales to reach each month, or null when not set.
   double? get monthlyTarget {
@@ -261,7 +284,7 @@ class SettingsProvider extends ChangeNotifier {
   Future<String?> checkPin(String pin, {DateTime? now}) async {
     final at = now ?? DateTime.now();
     final stored = _settings['pin_hash'] ?? '';
-    if (stored.isEmpty) return 'No PIN is set.';
+    if (stored.isEmpty) return tr('No PIN is set.');
 
     final until = DateTime.tryParse(_settings['pin_locked_until'] ?? '');
     if (until != null && at.isBefore(until)) {
@@ -278,7 +301,7 @@ class SettingsProvider extends ChangeNotifier {
       await _clearFailedAttempts();
       return null;
     }
-    if (attempts < freeAttempts) return 'Incorrect PIN. Try again.';
+    if (attempts < freeAttempts) return tr('Incorrect PIN. Try again.');
 
     final doublings = (attempts - freeAttempts).clamp(0, 5);
     final wait = Duration(seconds: 30 * (1 << doublings));
@@ -289,9 +312,10 @@ class SettingsProvider extends ChangeNotifier {
 
   String _waitMessage(Duration wait) {
     final time = wait.inSeconds <= 60
-        ? '${wait.inSeconds + (wait.inMilliseconds % 1000 > 0 ? 1 : 0)} seconds'
-        : '${(wait.inSeconds / 60).ceil()} minutes';
-    return 'Too many wrong PINs. Try again in $time.';
+        ? tr('{count} seconds',
+            {'count': wait.inSeconds + (wait.inMilliseconds % 1000 > 0 ? 1 : 0)})
+        : tr('{count} minutes', {'count': (wait.inSeconds / 60).ceil()});
+    return tr('Too many wrong PINs. Try again in {time}.', {'time': time});
   }
 
   Future<void> _clearFailedAttempts() async {
@@ -329,6 +353,7 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> loadSettings() async {
     _settings = await _settingsDao.getSettings();
     _images = await _imageDao.getAll();
+    await _useLanguage();
     _isLoaded = true;
     notifyListeners();
     await _adoptPaymentCodeFile();

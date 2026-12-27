@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../app_database.dart';
 import '../../models/appointment_models.dart';
 import '../../models/gst.dart';
@@ -62,7 +63,7 @@ class VisitDao {
       await PrepaidDao.verifySessionLines(txn, visitId);
       if (extra != null) {
         await PrepaidDao.addCreditIn(txn, visit.customerId, extra.amount, extra.method,
-            visitId: visitId, note: 'Extra from bill #$visitId');
+            visitId: visitId, note: tr('Extra from bill #{visitId}', {'visitId': visitId}));
       }
       // This was that bill, or replaced it. Together with saving it, so that a
       // bill can't be continued and saved a second time.
@@ -79,8 +80,8 @@ class VisitDao {
           whereArgs: [appointmentId, AppointmentStatus.pending.dbValue],
         );
         if (completed == 0) {
-          throw const BillException('This appointment is no longer pending, '
-              'so the visit was not saved.');
+          throw BillException(tr('This appointment is no longer pending, '
+              'so the visit was not saved.'));
         }
         await PrepaidDao.settleAdvanceOnBill(txn, appointmentId, visitId);
       }
@@ -161,7 +162,7 @@ class VisitDao {
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
       final bill = await BillState.read(txn, visit.id!);
-      if (bill.isWrittenOff) throw const BillException(writtenOffMessage);
+      if (bill.isWrittenOff) throw BillException(writtenOffMessage);
       final payments = await txn.query('payments', where: 'visit_id = ?', whereArgs: [visit.id]);
       await CouponDao.verify(txn, visit,
           sessions: await PrepaidDao.sessionsIn(txn, payments.map(Payment.fromMap).toList()));
@@ -173,14 +174,14 @@ class VisitDao {
             AND e.cancelled_date IS NULL))
       ''', [visit.id, visit.customerId]);
       if (others.isNotEmpty) {
-        throw const BillException('This bill used or added credit of its customer, so it '
-            'cannot be moved to someone else. Cancel it and make a new one.');
+        throw BillException(tr('This bill used or added credit of its customer, so it '
+            'cannot be moved to someone else. Cancel it and make a new one.'));
       }
       final paid = bill.paid;
       if (visit.finalTotal < paid - BillState.tolerance) {
         throw BillException(
-            '${AppFormatters.formatCurrency(paid)} has already been paid on this '
-            'bill, so its total cannot be less than that.');
+            tr('{paid} has already been paid on this '
+            'bill, so its total cannot be less than that.', {'paid': AppFormatters.formatCurrency(paid)}));
       }
       final pending = bill.pendingFor(visit.finalTotal);
       await txn.update(
@@ -240,8 +241,8 @@ class VisitDao {
     });
   }
 
-  static const writtenOffMessage =
-      'This balance was written off. Reverse the write-off before editing the bill.';
+  static String get writtenOffMessage =>
+      tr('This balance was written off. Reverse the write-off before editing the bill.');
 
   Future<Visit?> get(int id) async {
     final db = await AppDatabase.instance.database;

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/utils/formatters.dart';
 import 'brand_pdf.dart';
@@ -30,26 +31,36 @@ List<(String, String)> receiptAmounts(Visit visit) {
 /// gives the date.
 String billMessage(Visit visit, String parlourName) {
   final customer = (visit.customerName ?? '').trim();
-  final thanks = 'thank you for visiting $parlourName!';
   String money(double amount) => AppFormatters.formatCurrencyExact(amount);
   return [
-    customer.isEmpty ? 'T${thanks.substring(1)}' : 'Hi $customer, $thanks',
-    'Your visit on ${AppFormatters.formatDate(DateTime.parse(visit.visitDate))}:',
+    customer.isEmpty
+        ? tr('Thank you for visiting {parlour}!', {'parlour': parlourName})
+        : tr('Hi {customer}, thank you for visiting {parlour}!',
+            {'customer': customer, 'parlour': parlourName}),
+    tr('Your visit on {date}:',
+        {'date': AppFormatters.formatDate(DateTime.parse(visit.visitDate))}),
     for (final s in visit.services)
       '• ${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''} — ${money(s.total)}',
     for (final p in visit.products)
       '• ${p.name}${p.quantity > 1 ? ' ×${p.quantity}' : ''} — ${money(p.total)}',
-    if (visit.discountAmount > 0) '${_discountLabel(visit)}: ${money(visit.discountAmount)}',
-    if (visit.rewardUsed > 0) 'Loyalty reward: ${money(visit.rewardUsed)}',
-    'Total: ${money(visit.finalTotal)}'
-        '${visit.gstTotal > 0 ? ' (with ${money(visit.gstTotal)} GST)' : ''}',
+    if (visit.discountAmount > 0)
+      visit.couponCode == null
+          ? '${tr('Discount')}: ${money(visit.discountAmount)}'
+          : tr('Discount ({code}): {amount}',
+              {'code': visit.couponCode, 'amount': money(visit.discountAmount)}),
+    if (visit.rewardUsed > 0) '${tr('Loyalty reward')}: ${money(visit.rewardUsed)}',
+    visit.gstTotal > 0
+        ? tr('Total: {total} (with {gst} GST)',
+            {'total': money(visit.finalTotal), 'gst': money(visit.gstTotal)})
+        : '${tr('Total')}: ${money(visit.finalTotal)}',
     if (visit.pendingAmount > 0) ...[
-      if (visit.totalPaid > 0) 'Paid: ${money(visit.totalPaid)}',
-      'Still to pay: ${money(visit.pendingAmount)}',
+      if (visit.totalPaid > 0) '${tr('Paid')}: ${money(visit.totalPaid)}',
+      '${tr('Still to pay')}: ${money(visit.pendingAmount)}',
     ],
     if (visit.rewardEarned > 0 && visit.paymentStatus == PaymentStatus.paid)
-      'You earned a reward of ${money(visit.rewardEarned)} for a later visit.',
-    'See you again soon!',
+      tr('You earned a reward of {amount} for a later visit.',
+          {'amount': money(visit.rewardEarned)}),
+    tr('See you again soon!'),
   ].join('\n');
 }
 

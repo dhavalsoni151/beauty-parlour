@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/customer_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/visit_provider.dart';
@@ -33,13 +34,13 @@ class BackupReminderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Back up your data',
+            tr('Back up your data'),
             style: context.text.heading,
           ),
           const SizedBox(height: 4),
           Text(
-            '${last == null ? 'You have not made a backup yet.' : 'Your last backup was on ${AppFormatters.formatDate(last)}.'} '
-            'Your data is only on this phone, so keep a copy somewhere else.',
+            '${last == null ? tr('You have not made a backup yet.') : tr('Your last backup was on {last}.', {'last': AppFormatters.formatDate(last)})} '
+            '${tr('Your data is only on this phone, so keep a copy somewhere else.')}',
             style: context.text.body.copyWith(color: context.colors.textPrimary),
           ),
           Row(
@@ -47,11 +48,11 @@ class BackupReminderCard extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: settings.snoozeBackupReminder,
-                child: const Text('Later'),
+                child: Text(tr('Later')),
               ),
               TextButton(
                 onPressed: () => context.push('/backup-restore'),
-                child: const Text('Back Up'),
+                child: Text(tr('Back Up')),
               ),
             ],
           ),

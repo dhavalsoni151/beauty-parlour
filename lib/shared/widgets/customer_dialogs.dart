@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
@@ -13,14 +14,17 @@ Future<bool?> showDuplicatePhoneDialog(BuildContext context, Customer existing,
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Phone Number Already Used'),
-      content: Text('${existing.phone} belongs to ${existing.name}'
-          '${existing.isActive ? '' : ', who is inactive'}.'),
+      title: Text(tr('Phone Number Already Used')),
+      content: Text(tr(
+          existing.isActive
+              ? '{phone} belongs to {existing}.'
+              : '{phone} belongs to {existing}, who is inactive.',
+          {'phone': existing.phone, 'existing': existing.name})),
       actionsOverflowButtonSpacing: 4,
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Back'))),
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false), child: const Text('Save Anyway')),
+            onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Save Anyway'))),
         ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(useLabel)),
       ],
     ),
@@ -48,15 +52,15 @@ Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> 
             child: Column(
               children: [
                 TextField(
-                  decoration: const InputDecoration(
-                      hintText: 'Search by name or phone',
-                      prefixIcon: Icon(Icons.search_rounded)),
+                  decoration: InputDecoration(
+                      hintText: tr('Search by name or phone'),
+                      prefixIcon: const Icon(Icons.search_rounded)),
                   onChanged: (v) => setState(() => query = v),
                 ),
                 const SizedBox(height: 8),
                 Expanded(
                   child: found.isEmpty
-                      ? const Center(child: Text('No customers found'))
+                      ? Center(child: Text(tr('No customers found')))
                       : ListView.builder(
                           itemCount: found.length,
                           itemBuilder: (_, i) => ListTile(
@@ -71,7 +75,7 @@ Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> 
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
           ],
         );
       },
@@ -114,7 +118,7 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
       if (customer != null && mounted) Navigator.pop(context, customer);
     } catch (e) {
       debugPrint('Saving a customer failed: $e');
-      _error = 'The customer could not be saved. Please try again.';
+      _error = tr('The customer could not be saved. Please try again.');
     }
     if (mounted) setState(() => _isSaving = false);
   }
@@ -126,7 +130,7 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
     if (existing != null) {
       if (!mounted) return null;
       final useExisting = await showDuplicatePhoneDialog(context, existing,
-          useLabel: existing.isActive ? 'Use This Customer' : 'Reactivate and Use');
+          useLabel: existing.isActive ? tr('Use This Customer') : tr('Reactivate and Use'));
       if (useExisting == null) return null;
       if (useExisting) {
         if (existing.isActive) return existing;
@@ -145,7 +149,7 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('New Customer'),
+      title: Text(tr('New Customer')),
       scrollable: true,
       content: Form(
         key: _formKey,
@@ -155,15 +159,15 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
             TextFormField(
               initialValue: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Name *'),
+              decoration: InputDecoration(labelText: tr('Name *')),
               autofocus: true,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
               onChanged: (v) => _name = v,
             ),
             const SizedBox(height: 12),
             TextFormField(
               initialValue: _phone,
-              decoration: const InputDecoration(labelText: 'Phone (Optional)'),
+              decoration: InputDecoration(labelText: tr('Phone (Optional)')),
               keyboardType: TextInputType.phone,
               onChanged: (v) => _phone = v,
             ),
@@ -175,8 +179,8 @@ class _NewCustomerDialogState extends State<_NewCustomerDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        ElevatedButton(onPressed: _isSaving ? null : _create, child: const Text('Create')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        ElevatedButton(onPressed: _isSaving ? null : _create, child: Text(tr('Create'))),
       ],
     );
   }

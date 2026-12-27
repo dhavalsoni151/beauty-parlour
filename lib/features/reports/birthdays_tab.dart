@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/design.dart';
 
@@ -19,13 +21,13 @@ class BirthdaysTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         if (birthdays.isEmpty)
-          const EmptyState(
-            title: 'No Birthdays',
-            subtitle: 'No customer birthdays this month',
+          EmptyState(
+            title: tr('No Birthdays'),
+            subtitle: tr('No customer birthdays this month'),
             icon: Icons.cake_rounded,
           )
         else ...[
-          const SectionHeader(title: 'Birthdays This Month'),
+          SectionHeader(title: tr('Birthdays This Month')),
           const SizedBox(height: AppSpace.s),
           AppCard(
             divided: true,
@@ -35,7 +37,7 @@ class BirthdaysTab extends StatelessWidget {
                   title: '${b['name']}',
                   subtitle: (b['phone'] as String? ?? '').isEmpty ? null : '${b['phone']}',
                   trailing: b['mm_dd'] == todayMmdd
-                      ? StatusLabel('Today', Icons.cake_rounded, context.brandColor)
+                      ? StatusLabel(tr('Today'), Icons.cake_rounded, context.brandColor)
                       : Text(_formatMmdd(b['mm_dd'] as String? ?? ''), style: context.text.row),
                   onTap: () => context.push('/customer/${b['id']}/profile'),
                 ),
@@ -49,21 +51,7 @@ class BirthdaysTab extends StatelessWidget {
   String _formatMmdd(String mmdd) {
     final parts = mmdd.split('-');
     if (parts.length != 2) return mmdd;
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
     final month = int.tryParse(parts[0]) ?? 1;
-    return '${parts[1]} ${months[month - 1]}';
+    return AppFormatters.format('dd MMM', DateTime(2000, month, int.tryParse(parts[1]) ?? 1));
   }
 }

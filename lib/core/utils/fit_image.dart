@@ -3,12 +3,13 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import '../database/daos/db_exceptions.dart';
+import '../l10n/l10n.dart';
 
 class NotAnImageException implements UserMessageException {
   const NotAnImageException();
 
   @override
-  String get message => 'This file is not an image the app can read.';
+  String get message => tr('This file is not an image the app can read.');
 }
 
 /// Android can't read a database row over 2 MB, and storing an image as text

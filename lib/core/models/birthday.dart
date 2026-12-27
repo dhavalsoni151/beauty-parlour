@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../utils/formatters.dart';
 import 'customer_models.dart';
 import 'message_template.dart';
@@ -48,9 +49,10 @@ class Birthday {
   }
 
   String get when => switch (daysLeft) {
-        0 => 'Today',
-        1 => 'Tomorrow',
-        _ => 'In $daysLeft days, ${AppFormatters.formatDayMonth(date)}',
+        0 => tr('Today'),
+        1 => tr('Tomorrow'),
+        _ => tr('In {daysLeft} days, {date}',
+            {'daysLeft': daysLeft, 'date': AppFormatters.formatDayMonth(date)}),
       };
 
   /// Lines about the offer or its last day are left out when there is none.

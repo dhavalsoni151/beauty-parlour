@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/models/app_feature.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/prepaid.dart';
@@ -48,7 +49,7 @@ class PaymentStep extends StatelessWidget {
       initialDate: visitDate.isAfter(today) ? today : visitDate,
       firstDate: DateTime(today.year - 10),
       lastDate: today,
-      helpText: 'Select Visit Date',
+      helpText: tr('Select Visit Date'),
     );
     if (picked != null) onDateChanged(picked);
   }
@@ -64,8 +65,8 @@ class PaymentStep extends StatelessWidget {
       const SizedBox(height: AppSpace.xl),
       if (bill.isEditing)
         Notice(
-          'Payments stay as they are: ${AppFormatters.formatCurrency(bill.paid)} '
-          'received. Use Receive Payment on the bill to add one.',
+          tr('Payments stay as they are: {paid} '
+          'received. Use Receive Payment on the bill to add one.', {'paid': AppFormatters.formatCurrency(bill.paid)}),
         )
       else ...[
         if (_offered.isNotEmpty) ...[
@@ -78,7 +79,7 @@ class PaymentStep extends StatelessWidget {
             child: TextButton.icon(
               onPressed: () => _useVoucher(context),
               icon: const Icon(Icons.redeem_rounded, size: 20),
-              label: const Text('Use a Gift Voucher'),
+              label: Text(tr('Use a Gift Voucher')),
             ),
           ),
           const SizedBox(height: AppSpace.s),
@@ -104,20 +105,20 @@ class PaymentStep extends StatelessWidget {
               onChanged();
             },
             icon: const Icon(Icons.add_rounded, size: 20),
-            label: const Text('Add Another Payment Method'),
+            label: Text(tr('Add Another Payment Method')),
           ),
         ),
       if (bill.extra > 0)
         AppCard(children: [
           AppRow(
-            title: 'Kept as credit',
-            subtitle: 'For the next bills of ${customer.name}',
+            title: tr('Kept as credit'),
+            subtitle: tr('For the next bills of {customer}', {'customer': customer.name}),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(AppFormatters.formatCurrency(bill.extra), style: context.text.row),
               if (!isSaved)
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 20),
-                  tooltip: 'Remove the Extra',
+                  tooltip: tr('Remove the Extra'),
                   onPressed: () {
                     bill.extra = 0;
                     onChanged();
@@ -132,7 +133,7 @@ class PaymentStep extends StatelessWidget {
           child: TextButton.icon(
             onPressed: () => _keepExtra(context),
             icon: const Icon(Icons.savings_rounded, size: 20),
-            label: const Text('Keep Extra as Credit'),
+            label: Text(tr('Keep Extra as Credit')),
           ),
         ),
     ],
@@ -149,10 +150,10 @@ class PaymentStep extends StatelessWidget {
   Future<void> _keepExtra(BuildContext context) async {
     final money = await askMoney(
       context,
-      title: 'Keep Extra as Credit',
-      message: 'How much more than ${AppFormatters.formatCurrency(bill.receivedNow)} did '
-          '${customer.name} pay? It can be used for later bills.',
-      confirm: 'Keep',
+      title: tr('Keep Extra as Credit'),
+      message: tr('How much more than {receivedNow} did '
+          '{customer} pay? It can be used for later bills.', {'receivedNow': AppFormatters.formatCurrency(bill.receivedNow), 'customer': customer.name}),
+      confirm: tr('Keep'),
     );
     if (money == null) return;
     bill.extra = money.amount;
@@ -175,10 +176,10 @@ class PaymentStep extends StatelessWidget {
   Widget _packageTile(BillPrepaid p) {
     final problem = bill.problemWith(p);
     return SwitchListTile(
-      title: Text('${p.source.serviceName} session'),
+      title: Text(tr('{serviceName} session', {'serviceName': p.source.serviceName})),
       subtitle: Text(p.amount > 0
-          ? '${AppFormatters.formatCurrency(p.amount)} from the package. '
-              '${p.source.sessionsLeft - 1} left after this'
+          ? tr('{amount} from the package. '
+              '{sessionsLeft} left after this', {'amount': AppFormatters.formatCurrency(p.amount), 'sessionsLeft': p.source.sessionsLeft - 1})
           : problem ?? p.source.sessionsLabel),
       value: p.amount > 0,
       onChanged: isSaved || problem != null
@@ -193,21 +194,23 @@ class PaymentStep extends StatelessWidget {
   Widget _prepaid(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text('Paid earlier', style: context.text.heading),
+      Text(tr('Paid earlier'), style: context.text.heading),
       const SizedBox(height: AppSpace.s),
       AppCard(
         divided: true,
         children: [
           for (final p in _offered)
             if (p.isPackage) _packageTile(p) else SwitchListTile(
-              title: Text(p.isVoucher ? 'Voucher ${p.source.codeLabel}' : p.source.kind.label),
+              title: Text(p.isVoucher ? tr('Voucher {codeLabel}',
+                  {'codeLabel': p.source.codeLabel}) : p.source.kind.label),
               subtitle: Text(bill.problemWith(p) ?? (p.amount > 0
-                  ? 'Using ${AppFormatters.formatCurrency(p.amount)} of '
-                      '${AppFormatters.formatCurrency(p.source.balance)}'
-                  : '${AppFormatters.formatCurrency(p.source.balance)} to use') +
+                  ? tr('Using {amount} of '
+                      '{balance}', {'amount': AppFormatters.formatCurrency(p.amount), 'balance': AppFormatters.formatCurrency(p.source.balance)})
+                  : tr('{balance} to use',
+                      {'balance': AppFormatters.formatCurrency(p.source.balance)})) +
                   // Nothing is left behind on a completed appointment.
                   (p.source.kind == PrepaidKind.advance && p.amount < p.source.balance
-                      ? '. The rest becomes credit'
+                      ? '. ${tr('The rest becomes credit')}'
                       : '')),
               value: p.isUsed,
               onChanged: isSaved
@@ -233,7 +236,7 @@ class PaymentStep extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('To pay', style: context.text.body),
+              Text(tr('To pay'), style: context.text.body),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(AppFormatters.formatCurrency(bill.total), style: context.text.amount),
@@ -241,7 +244,8 @@ class PaymentStep extends StatelessWidget {
               Text('${customer.name}, ${bill.servicesLabel}', style: context.text.label),
               if (bill.rewardEarned > 0)
                 Text(
-                  'Earns a reward of ${AppFormatters.formatCurrency(bill.rewardEarned)} once paid',
+                  tr('Earns a reward of {rewardEarned} once paid',
+                      {'rewardEarned': AppFormatters.formatCurrency(bill.rewardEarned)}),
                   style: context.text.label,
                 ),
             ],
@@ -249,7 +253,7 @@ class PaymentStep extends StatelessWidget {
         ),
         if (bill.coupon case final coupon?)
           AppRow(
-            title: 'Coupon ${coupon.code} (${coupon.offer})',
+            title: tr('Coupon {code} ({offer})', {'code': coupon.code, 'offer': coupon.offer}),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -257,7 +261,7 @@ class PaymentStep extends StatelessWidget {
                 if (!isSaved)
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 20),
-                    tooltip: 'Remove Coupon',
+                    tooltip: tr('Remove Coupon'),
                     onPressed: () {
                       bill.removeCoupon();
                       onChanged();
@@ -268,11 +272,11 @@ class PaymentStep extends StatelessWidget {
           )
         else if (bill.discountable > 0)
           AppRow(
-            title: 'Discount',
+            title: tr('Discount'),
             trailing: Text(
               bill.discountAmount > 0
                   ? '- ${AppFormatters.formatCurrency(bill.discountAmount)}'
-                  : 'Add',
+                  : tr('Add'),
               style: context.text.row,
             ),
             onTap: isSaved
@@ -286,11 +290,12 @@ class PaymentStep extends StatelessWidget {
           ),
         if (bill.rewardBalance > 0)
           SwitchListTile(
-            title: const Text('Loyalty Reward'),
+            title: Text(tr('Loyalty Reward')),
             subtitle: Text(bill.rewardUsed > 0
-                ? '- ${AppFormatters.formatCurrency(bill.rewardUsed)} of '
-                    '${AppFormatters.formatCurrency(bill.rewardBalance)}'
-                : '${AppFormatters.formatCurrency(bill.rewardBalance)} to use'),
+                ? tr('- {rewardUsed} of '
+                    '{rewardBalance}', {'rewardUsed': AppFormatters.formatCurrency(bill.rewardUsed), 'rewardBalance': AppFormatters.formatCurrency(bill.rewardBalance)})
+                : tr('{rewardBalance} to use',
+                    {'rewardBalance': AppFormatters.formatCurrency(bill.rewardBalance)})),
             value: bill.useReward,
             onChanged: isSaved
                 ? null
@@ -311,8 +316,9 @@ class PaymentStep extends StatelessWidget {
             },
           ),
         AppRow(
-          title: 'Visit date',
-          trailing: Text(isToday ? 'Today, $date' : date, style: context.text.row),
+          title: tr('Visit date'),
+          trailing: Text(isToday ? tr('Today, {date}',
+              {'date': date}) : date, style: context.text.row),
           onTap: isSaved ? null : () => _pickDate(context),
         ),
       ],
@@ -322,12 +328,13 @@ class PaymentStep extends StatelessWidget {
   Widget _status() {
     final left = AppFormatters.formatCurrency(bill.pending);
     return switch (bill.status) {
-      PaymentStatus.paid => const Notice('Paid in full', tone: NoticeTone.success),
+      PaymentStatus.paid => Notice(tr('Paid in full'), tone: NoticeTone.success),
       PaymentStatus.partiallyPaid => Notice(
-        'Partly paid, $left still to pay',
+        tr('Partly paid, {left} still to pay', {'left': left}),
         tone: NoticeTone.warning,
       ),
-      _ => Notice('Not paid yet, $left still to pay', tone: NoticeTone.warning),
+      _ => Notice(tr('Not paid yet, {left} still to pay',
+          {'left': left}), tone: NoticeTone.warning),
     };
   }
 }
@@ -349,7 +356,7 @@ class PaymentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BottomActionBar(
-    label: bill.isEditing ? 'Total' : 'Received now',
+    label: bill.isEditing ? tr('Total') : tr('Received now'),
     value: AppFormatters.formatCurrency(bill.isEditing ? bill.total : bill.receivedNow),
     button: ElevatedButton(
       onPressed: isSaving || isSaved ? null : onSave,
@@ -357,10 +364,10 @@ class PaymentBar extends StatelessWidget {
           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
           : Text(
               isSaved
-                  ? 'Saved'
+                  ? tr('Saved')
                   : bill.isEditing
-                  ? 'Update Bill'
-                  : 'Save Bill',
+                  ? tr('Update Bill')
+                  : tr('Save Bill'),
             ),
     ),
   );
@@ -400,7 +407,7 @@ class _PaymentEntry extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(isFirst ? 'How is it paid?' : 'And the rest?', style: context.text.heading),
+                child: Text(isFirst ? tr('How is it paid?') : tr('And the rest?'), style: context.text.heading),
               ),
               if (!isFirst)
                 IconButton(
@@ -409,7 +416,7 @@ class _PaymentEntry extends StatelessWidget {
                     onChanged();
                   },
                   icon: const Icon(Icons.close_rounded, size: 20),
-                  tooltip: 'Remove This Payment',
+                  tooltip: tr('Remove This Payment'),
                 ),
             ],
           ),
@@ -430,12 +437,13 @@ class _PaymentEntry extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.m),
           AmountField(
-            label: isOnly ? 'Amount Received' : '${payment.method.label} Amount',
+            label: isOnly ? tr('Amount Received') : tr('{method} Amount',
+                {'method': payment.method.label}),
             amount: payment.amount,
             max: limit,
             limitMessage: isOnly
-                ? 'The bill is ${money(limit)}, so that is the most to enter.'
-                : 'Only ${money(limit)} is left to pay.',
+                ? tr('The bill is {limit}, so that is the most to enter.', {'limit': money(limit)})
+                : tr('Only {limit} is left to pay.', {'limit': money(limit)}),
             style: context.text.title,
             onChanged: _setAmount,
           ),
@@ -444,12 +452,15 @@ class _PaymentEntry extends StatelessWidget {
               spacing: AppSpace.s,
               children: [
                 ActionChip(
-                  label: Text('${isOnly ? 'Full' : 'Rest'} ${money(limit)}'),
+                  label: Text(isOnly
+                    ? tr('Full {amount}', {'amount': money(limit)})
+                    : tr('Rest {amount}', {'amount': money(limit)})),
                   onPressed: () => _setAmount(limit),
                 ),
                 if (isOnly) ...[
-                  ActionChip(label: Text('Half ${money(half)}'), onPressed: () => _setAmount(half)),
-                  ActionChip(label: const Text('Pay later'), onPressed: () => _setAmount(0)),
+                  ActionChip(label: Text(tr('Half {half}',
+                      {'half': money(half)})), onPressed: () => _setAmount(half)),
+                  ActionChip(label: Text(tr('Pay later')), onPressed: () => _setAmount(0)),
                 ],
               ],
             ),
@@ -458,7 +469,7 @@ class _PaymentEntry extends StatelessWidget {
             const SizedBox(height: AppSpace.m),
             UpiPaymentCode(
               amount: payment.amount > 0 ? payment.amount : limit,
-              note: 'Bill of ${AppFormatters.formatDate(visitDate)}',
+              note: tr('Bill of {visitDate}', {'visitDate': AppFormatters.formatDate(visitDate)}),
             ),
           ],
         ],

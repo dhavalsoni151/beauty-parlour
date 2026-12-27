@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/visit_models.dart';
 import '../../utils/bill_math.dart';
 import '../../utils/formatters.dart';
@@ -43,9 +44,9 @@ class RewardDao {
     if (visit.rewardUsed > kept + BillState.tolerance) {
       final balance = await _balance(db, visit.customerId, except: visit.id);
       if (visit.rewardUsed > balance + BillState.tolerance) {
-        throw BillException('This customer has a reward of '
-            '${AppFormatters.formatCurrency(balance < 0 ? 0 : balance)}, so '
-            '${AppFormatters.formatCurrency(visit.rewardUsed)} cannot be used.');
+        throw BillException(tr('This customer has a reward of '
+            '{amount}, so '
+            '{rewardUsed} cannot be used.', {'amount': AppFormatters.formatCurrency(balance < 0 ? 0 : balance), 'rewardUsed': AppFormatters.formatCurrency(visit.rewardUsed)}));
       }
     }
     final percent = saved != null

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database.dart';
+import '../l10n/l10n.dart';
 import '../models/app_feature.dart';
 import '../models/brand.dart';
 import '../models/message_template.dart';
@@ -40,28 +41,28 @@ class SetupFile {
 
   /// The settings a file may hold: what each is called, and whether a value is
   /// allowed.
-  static final Map<String, (String, bool Function(String))> _allowed = {
-    'parlour_name': ('parlour name', _upTo(80)),
-    'brand_tagline': ('tagline', (v) => v.length <= 60),
-    'brand_primary': ('colour', (v) => BrandColour.parse(v) != null),
-    'owner_name': ('owner name', _upTo(80)),
+  static Map<String, (String, bool Function(String))> get _allowed => {
+    'parlour_name': (tr('parlour name'), _upTo(80)),
+    'brand_tagline': (tr('tagline'), (v) => v.length <= 60),
+    'brand_primary': (tr('colour'), (v) => BrandColour.parse(v) != null),
+    'owner_name': (tr('owner name'), _upTo(80)),
     'phone': (
-      'phone number',
+      tr('phone number'),
       (v) => RegExp(r'^\d{7,15}$').hasMatch(v.replaceAll(RegExp(r'[\s()+-]'), '')),
     ),
-    'address': ('address', _upTo(300)),
-    'instagram': ('Instagram name', (v) => Brand.instagramName(v) != null),
-    'website': ('website', (v) => RegExp(r'^\S+\.\S{2,}$').hasMatch(v)),
-    'map_link': ('map link', _isLink),
-    'review_link': ('Google review link', _isLink),
-    'upi_id': ('UPI ID', isUpiId),
+    'address': (tr('address'), _upTo(300)),
+    'instagram': (tr('Instagram name'), (v) => Brand.instagramName(v) != null),
+    'website': (tr('website'), (v) => RegExp(r'^\S+\.\S{2,}$').hasMatch(v)),
+    'map_link': (tr('map link'), _isLink),
+    'review_link': (tr('Google review link'), _isLink),
+    'upi_id': (tr('UPI ID'), isUpiId),
     'default_payment_method': (
-      'payment method',
+      tr('payment method'),
       (v) => PaymentMethodX.all.any((m) => m.dbValue == v),
     ),
-    RewardDao.setting: ('loyalty reward', (v) => RewardDao.percentFrom(v) != null),
-    Brand.footerKey: ('message footer', _namesFrom(ContactDetail.values)),
-    'hidden_features': ('hidden features', _namesFrom(AppFeature.values)),
+    RewardDao.setting: (tr('loyalty reward'), (v) => RewardDao.percentFrom(v) != null),
+    Brand.footerKey: (tr('message footer'), _namesFrom(ContactDetail.values)),
+    'hidden_features': (tr('hidden features'), _namesFrom(AppFeature.values)),
     for (final t in MessageTemplate.values) t.settingKey: (t.title.toLowerCase(), _upTo(3000)),
   };
 
@@ -77,7 +78,7 @@ class SetupFile {
   static Future<String> create() async {
     final saved = await SettingsDao().getSettings();
     if ((saved['parlour_name'] ?? '').trim().isEmpty) {
-      throw const SetupFileException('Enter the parlour\'s name first, in Parlour Details.');
+      throw SetupFileException(tr('Enter the parlour\'s name first, in Parlour Details.'));
     }
     final logo = (await ImageDao().getAll())[ImageDao.logo];
     final categories = {
@@ -114,7 +115,7 @@ class SetupFile {
   /// Checks all of [bytes]. Throws a [SetupFileException] that says what is
   /// wrong; nothing is saved here.
   static Future<SetupFile> read(List<int> bytes) async {
-    const notOne = SetupFileException('This is not a setup file.');
+    final notOne = SetupFileException(tr('This is not a setup file.'));
     if (bytes.length > _maxBytes) throw notOne;
     final Object? data;
     try {
@@ -125,15 +126,15 @@ class SetupFile {
     if (data is! Map<String, dynamic>) throw notOne;
     if (data['kind'] != _kind) {
       throw data.containsKey('customers')
-          ? const SetupFileException(
-              'This is a backup, not a setup file. Go back and tap I Have a Backup.')
+          ? SetupFileException(
+              tr('This is a backup, not a setup file. Go back and tap I Have a Backup.'))
           : notOne;
     }
     final version = data['version'];
     if (version is! int || version < 1) throw notOne;
     if (version > _version) {
-      throw const SetupFileException(
-          'This file was made by a newer version of the app. Update the app, then try again.');
+      throw SetupFileException(
+          tr('This file was made by a newer version of the app. Update the app, then try again.'));
     }
     _onlyKeys(data, const {'kind', 'version', 'settings', 'logo', 'services'});
 
@@ -143,11 +144,11 @@ class SetupFile {
     for (final MapEntry(:key, :value) in settings.entries) {
       final (name, isValid) = _allowed[key]!;
       if (value is! String || !isValid(value)) {
-        throw SetupFileException('The $name in this file is not valid.');
+        throw SetupFileException(tr('The {name} in this file is not valid.', {'name': name}));
       }
     }
     if (!settings.containsKey('parlour_name')) {
-      throw const SetupFileException('This file has no parlour name.');
+      throw SetupFileException(tr('This file has no parlour name.'));
     }
 
     return SetupFile._(settings.cast(), await _readLogo(data['logo']), _readServices(data['services']));
@@ -156,8 +157,8 @@ class SetupFile {
   static void _onlyKeys(Map<String, dynamic> map, Set<String> allowed) {
     for (final key in map.keys) {
       if (!allowed.contains(key)) {
-        throw const SetupFileException(
-            'This file holds something a setup file must not have, so it was not used.');
+        throw SetupFileException(
+            tr('This file holds something a setup file must not have, so it was not used.'));
       }
     }
   }
@@ -167,35 +168,36 @@ class SetupFile {
     try {
       return await fitImage(base64Decode(value as String), maxSide: 512);
     } catch (_) {
-      throw const SetupFileException('The logo in this file is not an image the app can read.');
+      throw SetupFileException(tr('The logo in this file is not an image the app can read.'));
     }
   }
 
   static List<ServiceRow> _readServices(Object? value) {
     if (value == null) return const [];
     if (value is! List || value.length > _maxServices) {
-      throw const SetupFileException('The services in this file are not valid.');
+      throw SetupFileException(tr('The services in this file are not valid.'));
     }
     final seen = <(String, String, String)>{};
     final services = <ServiceRow>[];
     for (final (i, item) in value.indexed) {
       Never fail(String what) =>
-          throw SetupFileException('Service ${i + 1} in this file has $what.');
-      if (item is! Map<String, dynamic>) fail('no details');
+          throw SetupFileException(tr('Service {i} in this file has {what}.',
+              {'i': i + 1, 'what': what}));
+      if (item is! Map<String, dynamic>) fail(tr('no details'));
       _onlyKeys(
           item, const {'category', 'type', 'name', 'price', 'minutes', 'return_after_days'});
       String text(String key) => switch (item[key]) {
             final String t when t.trim().isNotEmpty && t.length <= 100 => t.trim(),
-            _ => fail('no valid $key'),
+            _ => fail(tr('no valid {key}', {'key': key})),
           };
       int? number(String key, int max) => switch (item[key]) {
             null => null,
             final int n when n > 0 && n <= max => n,
-            _ => fail('a time that is not valid'),
+            _ => fail(tr('a time that is not valid')),
           };
       final price = item['price'];
       if (price is! num || !price.isFinite || price < 0 || price > 10000000) {
-        fail('no valid price');
+        fail(tr('no valid price'));
       }
       final row = ServiceRow(
         text('category'),
@@ -206,7 +208,7 @@ class SetupFile {
         number('return_after_days', 3650),
       );
       if (!seen.add(serviceKey(row.category, row.type, row.name))) {
-        fail('the same name as one before it');
+        fail(tr('the same name as one before it'));
       }
       services.add(row);
     }

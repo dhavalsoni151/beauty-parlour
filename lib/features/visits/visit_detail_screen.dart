@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/dashboard_provider.dart';
 import '../../core/providers/visit_provider.dart';
@@ -51,18 +52,18 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     if (!isReady) {
       return Scaffold(appBar: AppBar(), body: whenLoaded(() => const SizedBox()));
     }
-    if (_visit == null) return const Scaffold(body: Center(child: Text('Bill not found')));
+    if (_visit == null) return Scaffold(body: Center(child: Text(tr('Bill not found'))));
     final v = _visit!;
 
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: Text('Bill #${v.id}'),
+        title: Text(tr('Bill #{v}', {'v': v.id})),
         actions: [
           if (!v.isCancelled) IconButton(
             onPressed: () => showShareBill(context, v.id!),
             icon: const Icon(Icons.share_rounded, size: 20),
-            tooltip: 'Share bill',
+            tooltip: tr('Share bill'),
           ),
           if (!v.isCancelled) IconButton(
             onPressed: () async {
@@ -74,7 +75,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
               if (updated == true) _loadVisit();
             },
             icon: const Icon(Icons.edit_rounded, size: 20),
-            tooltip: 'Edit bill',
+            tooltip: tr('Edit bill'),
           ),
         ],
       ),
@@ -107,21 +108,21 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             TextButton.icon(
               onPressed: () => _changeBill(showWriteOffDialog(context, v)),
               icon: const Icon(Icons.money_off_rounded, size: 20),
-              label: const Text('Write Off'),
+              label: Text(tr('Write Off')),
               style: TextButton.styleFrom(foregroundColor: context.colors.textSecondary),
             ),
           if (_isWrittenOff && !v.isCancelled)
             TextButton.icon(
               onPressed: () => _confirmReverseWriteOff(v),
               icon: const Icon(Icons.undo_rounded, size: 20),
-              label: const Text('Reverse Write-Off'),
+              label: Text(tr('Reverse Write-Off')),
               style: TextButton.styleFrom(foregroundColor: context.colors.textSecondary),
             ),
           if (!v.isCancelled)
             TextButton.icon(
               onPressed: () => _changeBill(showCancelVisitDialog(context, v)),
               icon: const Icon(Icons.cancel_rounded, size: 20),
-              label: const Text('Cancel This Bill'),
+              label: Text(tr('Cancel This Bill')),
               style: TextButton.styleFrom(foregroundColor: context.colors.error),
             ),
         ],
@@ -130,18 +131,18 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
           ? null
           : _canReceive(v)
               ? BottomActionBar(
-                  label: 'Still to pay',
+                  label: tr('Still to pay'),
                   value: AppFormatters.formatCurrency(v.pendingAmount),
                   button: ElevatedButton(
                     onPressed: () => _changeBill(showReceivePaymentDialog(context, v)),
-                    child: const Text('Receive Payment'),
+                    child: Text(tr('Receive Payment')),
                   ),
                 )
               : BottomActionBar(
                   button: ElevatedButton.icon(
                     onPressed: () => showShareBill(context, v.id!),
                     icon: const Icon(Icons.share_rounded, size: 20),
-                    label: const Text('Share Bill'),
+                    label: Text(tr('Share Bill')),
                   ),
                 ),
     );
@@ -156,7 +157,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
         children: [
           AppRow(
             leading: InitialsAvatar(v.customerName ?? ''),
-            title: v.customerName ?? 'Unknown',
+            title: v.customerName ?? tr('Unknown'),
             subtitle: AppFormatters.formatDateTime(DateTime.parse(v.visitDate)),
             onTap: () => context.push('/customer/${v.customerId}/profile'),
           ),
@@ -165,7 +166,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Total', style: context.text.body),
+                Text(tr('Total'), style: context.text.body),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(AppFormatters.formatCurrency(v.finalTotal), style: context.text.amount),
@@ -179,43 +180,43 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
             Padding(
               padding: const EdgeInsets.all(AppSpace.l),
               child: Figures([
-                ('Paid', AppFormatters.formatCurrency(v.totalPaid)),
-                ('Still to pay', AppFormatters.formatCurrency(v.pendingAmount)),
+                (tr('Paid'), AppFormatters.formatCurrency(v.totalPaid)),
+                (tr('Still to pay'), AppFormatters.formatCurrency(v.pendingAmount)),
               ], colors: {1: context.colors.error}),
             ),
         ],
       );
 
   Widget _buildCancelledCard(Visit v) => _record(
-        context, title: 'Why It Was Cancelled',
+        context, title: tr('Why It Was Cancelled'),
         children: [
           if (v.cancelledDate != null)
-            ValueRow('Date', AppFormatters.formatDateTime(DateTime.parse(v.cancelledDate!))),
+            ValueRow(tr('Date'), AppFormatters.formatDateTime(DateTime.parse(v.cancelledDate!))),
           const SizedBox(height: 8),
-          ValueRow('Reason', v.cancelReason ?? ''),
+          ValueRow(tr('Reason'), v.cancelReason ?? ''),
           const SizedBox(height: 8),
-          Text('This bill is not counted in any total.',
+          Text(tr('This bill is not counted in any total.'),
               style: context.text.label),
         ],
       );
 
   Widget _buildWriteOffs() => _record(
-        context, title: 'Write-Off',
+        context, title: tr('Write-Off'),
         children: [
           for (final w in _writeOffs) ...[
             ValueRow(
-              w.reversedDate == null ? 'Amount' : 'Amount (reversed)',
+              w.reversedDate == null ? tr('Amount') : tr('Amount (reversed)'),
               AppFormatters.formatCurrencyExact(w.amount),
               color: context.colors.textSecondary,
             ),
             const SizedBox(height: 8),
-            ValueRow('Date', AppFormatters.formatDateTime(DateTime.parse(w.writeOffDate))),
+            ValueRow(tr('Date'), AppFormatters.formatDateTime(DateTime.parse(w.writeOffDate))),
             if (w.reversedDate != null) ...[
               const SizedBox(height: 8),
-              ValueRow('Reversed', AppFormatters.formatDateTime(DateTime.parse(w.reversedDate!))),
+              ValueRow(tr('Reversed'), AppFormatters.formatDateTime(DateTime.parse(w.reversedDate!))),
             ],
             const SizedBox(height: 8),
-            ValueRow('Reason', w.reason),
+            ValueRow(tr('Reason'), w.reason),
             if (w != _writeOffs.last) const Divider(height: 20),
           ],
         ],
@@ -238,10 +239,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
   Widget _buildServicesCard(Visit v) => _record(
         context,
         title: v.products.isEmpty
-            ? 'Services'
+            ? tr('Services')
             : v.services.isEmpty
-                ? 'Products'
-                : 'Services and Products',
+                ? tr('Products')
+                : tr('Services and Products'),
         children: [
           for (final s in v.services)
             _line(
@@ -249,38 +250,42 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
               [
                 s.categoryNameSnapshot,
                 s.serviceTypeNameSnapshot ?? '',
-                if (s.isPackageItem) 'in the package',
+                if (s.isPackageItem) tr('in the package'),
                 if (s.quantity > 1) '×${s.quantity}',
-                if (s.staffName != null) 'by ${s.staffName}',
+                if (s.staffName != null) tr('by {staffName}', {'staffName': s.staffName}),
               ].where((t) => t.isNotEmpty).join(', '),
               s.total,
             ),
           for (final p in v.products)
-            _line(p.name, 'Product${p.quantity > 1 ? ', ×${p.quantity}' : ''}', p.total),
+            _line(p.name, p.quantity > 1 ? '${tr('Product')}, ×${p.quantity}' : tr('Product'), p.total),
           if (v.discountAmount > 0 || v.rewardUsed > 0) ...[
             const Divider(height: AppSpace.l),
-            ValueRow('Subtotal', AppFormatters.formatCurrency(v.subtotal)),
+            ValueRow(tr('Subtotal'), AppFormatters.formatCurrency(v.subtotal)),
             if (v.discountAmount > 0) ValueRow(
-              '${v.couponCode == null ? 'Discount' : 'Coupon ${v.couponCode}'} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : "fixed"})',
+              '${v.couponCode == null ? tr('Discount') : tr('Coupon {couponCode}',
+                  {'couponCode': v.couponCode})} (${v.discountType == DiscountType.percent ? "${v.discountValue.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%" : tr('fixed')})',
               '- ${AppFormatters.formatCurrency(v.discountAmount)}',
               color: context.colors.success,
             ),
             if (v.rewardUsed > 0)
-              ValueRow('Loyalty reward', '- ${AppFormatters.formatCurrency(v.rewardUsed)}',
+              ValueRow(tr('Loyalty reward'), '- ${AppFormatters.formatCurrency(v.rewardUsed)}',
                   color: context.colors.success),
           ],
           const Divider(height: AppSpace.l),
-          ValueRow('Total', AppFormatters.formatCurrency(v.finalTotal), isTotal: true),
+          ValueRow(tr('Total'), AppFormatters.formatCurrency(v.finalTotal), isTotal: true),
           if (v.isInvoice)
             Text(
-              'Invoice ${v.invoiceNumber}, with ${AppFormatters.formatCurrencyExact(v.gstTotal)} GST',
+              tr('Invoice {invoiceNumber}, with {gstTotal} GST',
+                  {'invoiceNumber': v.invoiceNumber, 'gstTotal': AppFormatters.formatCurrencyExact(v.gstTotal)}),
               style: context.text.label,
             ),
           if (v.rewardEarned > 0 && !v.isCancelled && !_isWrittenOff)
             Text(
               v.paymentStatus == PaymentStatus.paid
-                  ? 'Earned a reward of ${AppFormatters.formatCurrency(v.rewardEarned)}'
-                  : 'Earns a reward of ${AppFormatters.formatCurrency(v.rewardEarned)} once paid',
+                  ? tr('Earned a reward of {rewardEarned}',
+                      {'rewardEarned': AppFormatters.formatCurrency(v.rewardEarned)})
+                  : tr('Earns a reward of {rewardEarned} once paid',
+                      {'rewardEarned': AppFormatters.formatCurrency(v.rewardEarned)}),
               style: context.text.label,
             ),
         ],
@@ -290,15 +295,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
   Widget _buildPackageCard(Visit v) {
     final additionalTotal = v.subtotal - (v.packagePrice ?? 0);
     return _record(
-      context, title: v.packageNameSnapshot ?? 'Package',
+      context, title: v.packageNameSnapshot ?? tr('Package'),
       children: [
-        ValueRow('Services on their own',
+        ValueRow(tr('Services on their own'),
             AppFormatters.formatCurrency(v.packageNormalTotal ?? 0)),
-        ValueRow('Package discount', '- ${AppFormatters.formatCurrency(v.packageDiscount ?? 0)}',
+        ValueRow(tr('Package discount'), '- ${AppFormatters.formatCurrency(v.packageDiscount ?? 0)}',
             color: context.colors.success),
-        ValueRow('Package price', AppFormatters.formatCurrency(v.packagePrice ?? 0)),
+        ValueRow(tr('Package price'), AppFormatters.formatCurrency(v.packagePrice ?? 0)),
         if (additionalTotal > 0)
-          ValueRow(v.products.isEmpty ? 'Other services' : 'Everything else', AppFormatters.formatCurrency(additionalTotal)),
+          ValueRow(v.products.isEmpty ? tr('Other services') : tr('Everything else'), AppFormatters.formatCurrency(additionalTotal)),
       ],
     );
   }
@@ -312,7 +317,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
       );
 
   Widget _buildPayments(Visit v) => _record(
-        context, title: 'Payments',
+        context, title: tr('Payments'),
         children: [
           for (final p in v.payments)
             Row(
@@ -326,7 +331,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                       Text(AppFormatters.formatDateTime(DateTime.parse(p.paymentDate)),
                           style: context.text.label),
                       if (p.isCancelled)
-                        Text('Cancelled: ${p.cancelReason ?? ''}',
+                        Text(tr('Cancelled: {cancelReason}',
+                            {'cancelReason': p.cancelReason ?? ''}),
                             style: context.text.label.copyWith(color: context.colors.error)),
                     ],
                   ),
@@ -334,15 +340,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
                 if (!context.hasLargeText) _paymentAmount(p),
                 if (!p.isCancelled && !v.isCancelled)
                   PopupMenuButton<Future<bool> Function(BuildContext, Payment)>(
-                    tooltip: 'Change payment',
+                    tooltip: tr('Change payment'),
                     icon: Icon(Icons.more_vert_rounded,
                         size: 20, color: context.colors.textSecondary),
                     onSelected: (show) => _changeBill(show(context, p)),
                     itemBuilder: (_) => [
                       if (!p.isPrepaid)
-                        const PopupMenuItem(
-                            value: showCorrectPaymentDialog, child: Text('Correct payment')),
-                      const PopupMenuItem(value: showCancelPaymentDialog, child: Text('Cancel payment')),
+                        PopupMenuItem(
+                            value: showCorrectPaymentDialog, child: Text(tr('Correct payment'))),
+                      PopupMenuItem(value: showCancelPaymentDialog, child: Text(tr('Cancel payment'))),
                     ],
                   )
                 else
@@ -362,13 +368,14 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reverse Write-Off?'),
+        title: Text(tr('Reverse Write-Off?')),
         content: Text(balance > 0
-            ? 'This bill will have ${AppFormatters.formatCurrency(balance)} still to pay again.'
-            : 'This bill is fully paid, so nothing will be left to pay.'),
+            ? tr('This bill will have {balance} still to pay again.',
+                {'balance': AppFormatters.formatCurrency(balance)})
+            : tr('This bill is fully paid, so nothing will be left to pay.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reverse')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Reverse'))),
         ],
       ),
     );
@@ -380,11 +387,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> with LoadsData {
     try {
       await context.read<VisitProvider>().reverseWriteOff(v.id!);
       await dashboard.loadDashboard();
-      message = 'Write-off reversed';
+      message = tr('Write-off reversed');
     } on BillException catch (e) {
       message = e.message;
     } catch (_) {
-      message = 'The write-off could not be reversed. Please try again.';
+      message = tr('The write-off could not be reversed. Please try again.');
     }
     messenger.say(message);
     if (mounted) await _loadVisit();

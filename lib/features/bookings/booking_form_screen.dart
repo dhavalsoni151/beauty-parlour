@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/booking.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/providers/customer_provider.dart';
@@ -23,10 +24,10 @@ class BookingFormScreen extends StatefulWidget {
 }
 
 class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
-  static const _names = ['Wedding', 'Engagement', 'Reception', 'Anniversary'];
+  static List<String> get _names => [tr('Wedding'), tr('Engagement'), tr('Reception'), tr('Anniversary')];
 
   final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController(text: 'Wedding');
+  final _name = TextEditingController(text: tr('Wedding'));
   final _notes = TextEditingController();
   Booking? _old;
   Customer? _customer;
@@ -64,7 +65,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
   Future<void> _chooseCustomer() async {
     final chosen = await showChooseCustomerDialog(
         context, context.read<CustomerProvider>().allCustomers,
-        title: 'Choose Customer');
+        title: tr('Choose Customer'));
     if (chosen != null && mounted) setState(() => _customer = chosen);
   }
 
@@ -76,7 +77,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
   Future<void> _save() async {
     if (_isSaving || !_formKey.currentState!.validate()) return;
     final customer = _customer;
-    if (customer == null) return showMessage(context, 'Please choose a customer.');
+    if (customer == null) return showMessage(context, tr('Please choose a customer.'));
     setState(() => _isSaving = true);
     var id = 0;
     final notes = _notes.text.trim();
@@ -100,13 +101,13 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-            title: Text(widget.bookingId == null ? 'New Bridal Booking' : 'Edit Bridal Booking')),
+            title: Text(widget.bookingId == null ? tr('New Bridal Booking') : tr('Edit Bridal Booking'))),
         bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
                 button: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
-                  child: Text(_isSaving ? 'Saving...' : 'Save Booking'),
+                  child: Text(_isSaving ? tr('Saving...') : tr('Save Booking')),
                 ),
               ),
         body: whenLoaded(() => Form(
@@ -117,7 +118,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
                     leading: _customer == null
                         ? Icon(Icons.person_search_rounded, color: context.colors.textSecondary)
                         : InitialsAvatar(_customer!.name),
-                    title: _customer?.name ?? 'Choose Customer',
+                    title: _customer?.name ?? tr('Choose Customer'),
                     subtitle: _customer?.phone,
                     onTap: _old == null ? _chooseCustomer : null,
                   ),
@@ -125,7 +126,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
                     AppRow(
                       leading:
                           Icon(Icons.person_add_alt_rounded, color: context.colors.textSecondary),
-                      title: 'New Customer',
+                      title: tr('New Customer'),
                       onTap: _newCustomer,
                     ),
                 ]),
@@ -134,8 +135,8 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   maxLength: 40,
-                  decoration: const InputDecoration(labelText: 'Occasion *', counterText: ''),
-                  validator: (v) => v!.trim().isEmpty ? 'Enter the occasion' : null,
+                  decoration: InputDecoration(labelText: tr('Occasion *'), counterText: ''),
+                  validator: (v) => v!.trim().isEmpty ? tr('Enter the occasion') : null,
                 ),
                 const SizedBox(height: AppSpace.s),
                 Wrap(spacing: AppSpace.s, children: [
@@ -148,7 +149,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
                   controller: _notes,
                   minLines: 2,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+                  decoration: InputDecoration(labelText: tr('Notes (Optional)')),
                 ),
               ]),
             )),

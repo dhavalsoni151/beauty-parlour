@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/product.dart';
 import '../../core/theme/app_theme.dart';
@@ -42,7 +43,7 @@ class _ServiceProductsScreenState extends State<ServiceProductsScreen> with Load
     final used = {for (final u in _used) u.product.id};
     final others = [for (final p in _products) if (!used.contains(p.id)) p];
     if (others.isEmpty) {
-      return showMessage(context, 'Add a product first, under More and Products.');
+      return showMessage(context, tr('Add a product first, under More and Products.'));
     }
     final chosen = await showChooseProductSheet(context, others, forSale: false);
     if (chosen != null && mounted) await _askAmount(chosen, null);
@@ -66,22 +67,22 @@ class _ServiceProductsScreenState extends State<ServiceProductsScreen> with Load
               FilteringTextInputFormatter.allow(RegExp(r'^\d{0,5}\.?\d{0,2}')),
             ],
             decoration: InputDecoration(
-              labelText: 'Used Each Time *',
-              suffixText: product.packSize == null ? 'packs' : product.unit.label,
+              labelText: tr('Used Each Time *'),
+              suffixText: product.packSize == null ? tr('packs') : product.unit.label,
               helperText: product.packSize == null
-                  ? 'Such as 0.1 for a tenth of a pack. To enter ml or g, edit the product and '
-                      'say how much is in one.'
-                  : 'One has ${product.amountLabel(product.packSize!)}',
+                  ? tr('Such as 0.1 for a tenth of a pack. To enter ml or g, edit the product and '
+                      'say how much is in one.')
+                  : tr('One has {product}', {'product': product.amountLabel(product.packSize!)}),
               helperMaxLines: 4,
             ),
-            validator: (v) => (double.tryParse(v!) ?? 0) <= 0 ? 'Enter how much' : null,
+            validator: (v) => (double.tryParse(v!) ?? 0) <= 0 ? tr('Enter how much') : null,
             onChanged: (v) => text = v,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Back'))),
           DialogSaveButton(
-            label: 'Save',
+            label: tr('Save'),
             result: true,
             onSave: () async {
               if (!formKey.currentState!.validate()) return false;
@@ -96,17 +97,18 @@ class _ServiceProductsScreenState extends State<ServiceProductsScreen> with Load
   }
 
   Future<void> _remove(Product product) => saveAndReload(
-      () => _dao.setUse(widget.serviceId, product.id!, 0), '${product.name} removed', _load);
+      () => _dao.setUse(widget.serviceId, product.id!, 0), tr('{product} removed',
+          {'product': product.name}), _load);
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Products Used')),
+        appBar: AppBar(title: Text(tr('Products Used'))),
         floatingActionButton: !isReady
             ? null
             : FloatingActionButton.extended(
                 onPressed: _add,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Add Product'),
+                label: Text(tr('Add Product')),
               ),
         body: whenLoaded(() {
           // Whole rupees, so that the three figures add up.
@@ -122,16 +124,16 @@ class _ServiceProductsScreenState extends State<ServiceProductsScreen> with Load
                 Text(_service.name, style: context.text.heading),
                 const SizedBox(height: AppSpace.m),
                 Figures([
-                  ('Price', money(price)),
-                  ('Product cost', money(cost)),
-                  ('Left', '${price < cost ? '- ' : ''}${money((price - cost).abs())}'),
+                  (tr('Price'), money(price)),
+                  (tr('Product cost'), money(cost)),
+                  (tr('Left'), '${price < cost ? '- ' : ''}${money((price - cost).abs())}'),
                 ]),
               ]),
               const SizedBox(height: AppSpace.xl),
               if (_used.isEmpty)
-                const EmptyState(
-                  title: 'No Products Set',
-                  subtitle: 'Add what this service uses each time, to see what it really earns.',
+                EmptyState(
+                  title: tr('No Products Set'),
+                  subtitle: tr('Add what this service uses each time, to see what it really earns.'),
                   icon: Icons.inventory_2_rounded,
                 )
               else
@@ -145,7 +147,7 @@ class _ServiceProductsScreenState extends State<ServiceProductsScreen> with Load
                             '${money(u.product.costOf(u.amount))}',
                         trailing: IconButton(
                           icon: const Icon(Icons.close_rounded, size: 20),
-                          tooltip: 'Remove ${u.product.name}',
+                          tooltip: tr('Remove {product}', {'product': u.product.name}),
                           onPressed: () => _remove(u.product),
                         ),
                       ),
@@ -153,8 +155,8 @@ class _ServiceProductsScreenState extends State<ServiceProductsScreen> with Load
                 ]),
               const SizedBox(height: AppSpace.m),
               Text(
-                'Each new bill keeps the cost of that day. The stock does not change: take a pack '
-                'out when it is used up.',
+                tr('Each new bill keeps the cost of that day. The stock does not change: take a pack '
+                'out when it is used up.'),
                 style: context.text.label,
               ),
             ],

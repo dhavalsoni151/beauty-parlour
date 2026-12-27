@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/providers/app_lock_provider.dart';
@@ -59,7 +60,7 @@ class _PinLockScreenState extends State<PinLockScreen> with WidgetsBindingObserv
   Future<void> _askFingerprint() async {
     _wasAsked = true;
     final appLock = context.read<AppLockProvider>();
-    if (await Fingerprint.instance.check(reason: 'Open the app', cancel: 'Use PIN')) {
+    if (await Fingerprint.instance.check(reason: tr('Open the app'), cancel: tr('Use PIN'))) {
       appLock.unlock();
     }
   }
@@ -79,7 +80,7 @@ class _PinLockScreenState extends State<PinLockScreen> with WidgetsBindingObserv
     try {
       error = await settings.checkPin(v);
     } catch (_) {
-      error = 'The PIN could not be checked. Please try again.';
+      error = tr('The PIN could not be checked. Please try again.');
     }
     if (error == null) appLock.unlock();
     if (!mounted) return;
@@ -104,7 +105,7 @@ class _PinLockScreenState extends State<PinLockScreen> with WidgetsBindingObserv
                       : Icon(Icons.lock_rounded, size: 56, color: context.brandColor),
                 ),
                 const SizedBox(height: 16),
-                Text('Enter PIN',
+                Text(tr('Enter PIN'),
                     style: context.text.title),
                 const SizedBox(height: 8),
                 Consumer<SettingsProvider>(
@@ -117,7 +118,7 @@ class _PinLockScreenState extends State<PinLockScreen> with WidgetsBindingObserv
                   TextButton.icon(
                     onPressed: _askFingerprint,
                     icon: const Icon(Icons.fingerprint_rounded, size: 20),
-                    label: const Text('Use Fingerprint'),
+                    label: Text(tr('Use Fingerprint')),
                   ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),

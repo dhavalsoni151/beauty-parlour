@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -23,7 +24,7 @@ class SalesTargetCard extends StatelessWidget {
       return OutlinedButton.icon(
         onPressed: edit,
         icon: const Icon(Icons.flag_rounded, size: 18),
-        label: const Text('Set a Monthly Sales Target'),
+        label: Text(tr('Set a Monthly Sales Target')),
       );
     }
     final reached = sales >= target;
@@ -35,7 +36,7 @@ class SalesTargetCard extends StatelessWidget {
               Icon(Icons.flag_rounded, color: color),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Sales Target',
+                child: Text(tr('Sales Target'),
                     style: context.text.heading),
               ),
               // Rounded down, so 100% is shown only once it is reached.
@@ -43,7 +44,7 @@ class SalesTargetCard extends StatelessWidget {
                   style: context.text.heading.copyWith(color: color)),
               IconButton(
                 icon: const Icon(Icons.edit_rounded, size: 20),
-                tooltip: 'Change sales target',
+                tooltip: tr('Change sales target'),
                 onPressed: edit,
               ),
             ],
@@ -59,10 +60,11 @@ class SalesTargetCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${AppFormatters.formatCurrency(sales)} of ${AppFormatters.formatCurrency(target)}',
+            tr('{sales} of {target}',
+                {'sales': AppFormatters.formatCurrency(sales), 'target': AppFormatters.formatCurrency(target)}),
             style: context.text.row,
           ),
-          Text(reached ? 'Target reached. Well done!' : _toGo(target - sales),
+          Text(reached ? tr('Target reached. Well done!') : _toGo(target - sales),
               style: context.text.label),
         ],
     );
@@ -73,9 +75,9 @@ class SalesTargetCard extends StatelessWidget {
     final days = DateTime(today.year, today.month + 1, 0).day - today.day + 1;
     final amount = AppFormatters.formatCurrency(left);
     return days == 1
-        ? '$amount to go today, the last day of the month'
-        : '$amount to go: ${AppFormatters.formatCurrency((left / days).ceilToDouble())} a day '
-            'for $days days, with today';
+        ? tr('{amount} to go today, the last day of the month', {'amount': amount})
+        : tr('{amount} to go: {left} a day '
+            'for {days} days, with today', {'amount': amount, 'left': AppFormatters.formatCurrency((left / days).ceilToDouble()), 'days': days});
   }
 }
 
@@ -99,7 +101,7 @@ class _SalesTargetDialogState extends State<_SalesTargetDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Monthly Sales Target'),
+        title: Text(tr('Monthly Sales Target')),
         content: TextField(
           controller: _amount,
           keyboardType: TextInputType.number,
@@ -107,17 +109,17 @@ class _SalesTargetDialogState extends State<_SalesTargetDialog> {
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(9),
           ],
-          decoration: const InputDecoration(
-            labelText: 'Net sales for a month',
+          decoration: InputDecoration(
+            labelText: tr('Net sales for a month'),
             prefixText: '₹ ',
-            helperText: 'Used for every month until you change it. Leave it empty for no target.',
+            helperText: tr('Used for every month until you change it. Leave it empty for no target.'),
             helperMaxLines: 3,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
           DialogSaveButton(
-            label: 'Save',
+            label: tr('Save'),
             onSave: () async {
               await _settings.updateSetting('monthly_sales_target', _amount.text);
               return true;

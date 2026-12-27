@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/message_template.dart';
 import '../../core/providers/settings_provider.dart';
 import 'load_and_save.dart';
@@ -49,9 +50,9 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
               if (_hasOffer) ...[
                 TextField(
                   controller: _offer,
-                  decoration: const InputDecoration(
-                    labelText: 'Offer (Optional)',
-                    hintText: '20% off any facial',
+                  decoration: InputDecoration(
+                    labelText: tr('Offer (Optional)'),
+                    hintText: tr('20% off any facial'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -62,9 +63,9 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(3),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Offer Valid For (Optional)',
-                    helperText: 'Counted from the birthday',
+                  decoration: InputDecoration(
+                    labelText: tr('Offer Valid For (Optional)'),
+                    helperText: tr('Counted from the birthday'),
                     suffixText: 'days',
                   ),
                 ),
@@ -75,8 +76,9 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
                 minLines: 6,
                 maxLines: null,
                 decoration: InputDecoration(
-                  labelText: 'Message',
-                  helperText: 'Filled in for you: ${template.variables.map((v) => '{$v}').join(' ')}',
+                  labelText: tr('Message'),
+                  helperText: tr('Filled in for you: {variables}',
+                      {'variables': template.variables.map((v) => '{$v}').join(' ')}),
                   helperMaxLines: 4,
                   alignLabelWithHint: true,
                 ),
@@ -85,7 +87,7 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
                 alignment: Alignment.centerLeft,
                 child: TextButton(
                   onPressed: () => _text.text = template.standardText,
-                  child: const Text('Use Standard Message'),
+                  child: Text(tr('Use Standard Message')),
                 ),
               ),
             ],
@@ -93,9 +95,9 @@ class _MessageTemplateDialogState extends State<_MessageTemplateDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
         DialogSaveButton(
-          label: 'Save',
+          label: tr('Save'),
           onSave: () async {
             await _settings.setMessageTemplate(template, _text.text);
             if (_hasOffer) {

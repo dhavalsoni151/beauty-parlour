@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/models/customer_models.dart';
@@ -60,16 +61,16 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
         .toList();
     return Scaffold(
       appBar: AppBar(
-        title: Text(_category?.name ?? 'Services'),
+        title: Text(_category?.name ?? tr('Services')),
         actions: [
-          TextButton(onPressed: _showTypeDialog, child: const Text('Add Type')),
+          TextButton(onPressed: _showTypeDialog, child: Text(tr('Add Type'))),
         ],
       ),
       body: whenLoaded(() => services.isEmpty && _types.isEmpty
-          ? const EmptyState(
-              title: 'No Services Yet',
-              subtitle: 'Add a service. To group services, such as under "Rica Wax", '
-                  'add a type first.',
+          ? EmptyState(
+              title: tr('No Services Yet'),
+              subtitle: tr('Add a service. To group services, such as under "Rica Wax", '
+                  'add a type first.'),
               icon: Icons.spa_rounded,
             )
           : ListView(
@@ -87,7 +88,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
           : FloatingActionButton.extended(
               onPressed: _addService,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Service'),
+              label: Text(tr('Add Service')),
             ),
     );
   }
@@ -98,7 +99,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
           : AppCard(padding: EdgeInsets.zero, children: [
               AppRow(
                 leading: Icon(Icons.add_rounded, color: context.colors.textSecondary),
-                title: 'Add a Service Here',
+                title: tr('Add a Service Here'),
                 onTap: () => _addService(type),
               ),
             ])
@@ -113,11 +114,11 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
             Expanded(child: Text(type.name, style: context.text.heading)),
             if (!type.isActive) const InactiveLabel(),
             PopupMenuButton<void>(
-              tooltip: 'Change ${type.name}',
+              tooltip: tr('Change {type}', {'type': type.name}),
               itemBuilder: (_) => [
                 PopupMenuItem(
-                    onTap: () => _addService(type), child: const Text('Add Service')),
-                PopupMenuItem(onTap: () => _showTypeDialog(type), child: const Text('Edit Type')),
+                    onTap: () => _addService(type), child: Text(tr('Add Service'))),
+                PopupMenuItem(onTap: () => _showTypeDialog(type), child: Text(tr('Edit Type'))),
                 PopupMenuItem(
                     onTap: () => _changeType((provider) => switchActive(context,
                         name: type.name,
@@ -127,13 +128,13 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
                           await provider.toggleServiceTypeActive(type.copyWith(isActive: false));
                           if (mounted) await _load();
                         })),
-                    child: Text(type.isActive ? 'Deactivate Type' : 'Activate Type')),
+                    child: Text(type.isActive ? tr('Deactivate Type') : tr('Activate Type'))),
                 PopupMenuItem(
                     onTap: () => _changeType((provider) => confirmDelete(context,
-                        what: 'service type',
+                        failure: tr('The service type could not be deleted. Please try again.'),
                         name: type.name,
                         delete: () => provider.deleteServiceType(type))),
-                    child: const Text('Delete Type')),
+                    child: Text(tr('Delete Type'))),
               ],
             ),
           ],
@@ -156,7 +157,7 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(existing != null ? 'Edit Service Type' : 'New Service Type'),
+        title: Text(existing != null ? tr('Edit Service Type') : tr('New Service Type')),
         content: Form(
           key: formKey,
           child: Column(
@@ -164,23 +165,23 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
             children: [
               TextFormField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Type Name *'),
+                decoration: InputDecoration(labelText: tr('Type Name *')),
                 validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'Required' : null,
+                    v == null || v.trim().isEmpty ? tr('Required') : null,
                 autofocus: true,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: descCtrl,
                 decoration:
-                    const InputDecoration(labelText: 'Description (Optional)'),
+                    InputDecoration(labelText: tr('Description (Optional)')),
                 maxLines: 2,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: orderCtrl,
                 decoration:
-                    const InputDecoration(labelText: 'Display Order (Optional)'),
+                    InputDecoration(labelText: tr('Display Order (Optional)')),
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -189,9 +190,9 @@ class _ServiceTypesScreenState extends State<ServiceTypesScreen> with LoadsData 
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           DialogSaveButton(
-            label: existing != null ? 'Save' : 'Add',
+            label: existing != null ? tr('Save') : tr('Add'),
             onSave: () async {
               if (!formKey.currentState!.validate()) return false;
               final type = ServiceType(

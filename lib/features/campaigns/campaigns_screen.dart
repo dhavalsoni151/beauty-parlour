@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
@@ -38,7 +39,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
 
   Future<void> _load() => loadData(() async {
         final since = DateTime.now().subtract(_sameFestival);
-        final sent = await ReminderDao().lastSent(ReminderType.campaign, reason: _campaign.title);
+        final sent = await ReminderDao().lastSent(ReminderType.campaign, reason: _campaign.recordedAs);
         _sent = {
           for (final MapEntry(:key, :value) in sent.entries)
             if (value.isAfter(since)) key: value,
@@ -62,7 +63,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
         'parlour_name': settings.parlourName,
       }),
       type: ReminderType.campaign,
-      reason: _campaign.title,
+      reason: _campaign.recordedAs,
     );
     if (done && mounted) await _load();
   }
@@ -77,11 +78,11 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Festival Messages'),
+        title: Text(tr('Festival Messages')),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_note_rounded),
-            tooltip: 'Edit this message',
+            tooltip: tr('Edit this message'),
             onPressed: () => showMessageTemplateDialog(context, _campaign),
           ),
         ],
@@ -95,7 +96,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
                 DropdownButtonFormField<MessageTemplate>(
                   isExpanded: true,
                   initialValue: _campaign,
-                  decoration: const InputDecoration(labelText: 'Message'),
+                  decoration: InputDecoration(labelText: tr('Message')),
                   items: [
                     for (final t in MessageTemplate.campaigns)
                       DropdownMenuItem(value: t, child: Text(t.title)),
@@ -107,9 +108,9 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
                 ),
                 const SizedBox(height: 12),
                 TextField(
-                  decoration: const InputDecoration(
-                      hintText: 'Search by name or phone',
-                      prefixIcon: Icon(Icons.search_rounded)),
+                  decoration: InputDecoration(
+                      hintText: tr('Search by name or phone'),
+                      prefixIcon: const Icon(Icons.search_rounded)),
                   onChanged: (v) => setState(() => _query = v),
                 ),
               ],
@@ -117,9 +118,9 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
           ),
           Expanded(
             child: whenLoaded(() => shown.isEmpty
-                ? const EmptyState(
-                    title: 'No Customers Found',
-                    subtitle: 'Your active customers are listed here. Add one, or change the search.',
+                ? EmptyState(
+                    title: tr('No Customers Found'),
+                    subtitle: tr('Your active customers are listed here. Add one, or change the search.'),
                     icon: Icons.people_outline_rounded,
                   )
                 : ListView.builder(
@@ -133,13 +134,13 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
                         child: ListTile(
                           title: Text(c.name),
                           subtitle: Text(sent != null
-                              ? 'Sent on ${AppFormatters.formatDate(sent)}'
+                              ? tr('Sent on {sent}', {'sent': AppFormatters.formatDate(sent)})
                               : (c.phone ?? '').isEmpty
-                                  ? 'No phone number'
+                                  ? tr('No phone number')
                                   : c.phone!),
                           trailing: TextButton(
                             onPressed: () => _send(c),
-                            child: Text(sent == null ? 'Send' : 'Send Again'),
+                            child: Text(sent == null ? tr('Send') : tr('Send Again')),
                           ),
                         ),
                       );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/utils/bill_math.dart';
 import '../../core/utils/formatters.dart';
@@ -14,7 +15,7 @@ Future<void> showLoyaltyDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Reward Size'),
+      title: Text(tr('Reward Size')),
       scrollable: true,
       content: Form(
         key: formKey,
@@ -23,20 +24,20 @@ Future<void> showLoyaltyDialog(BuildContext context) {
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [percentInputFormatter],
-          decoration: const InputDecoration(
-            labelText: 'Share of Each Bill',
+          decoration: InputDecoration(
+            labelText: tr('Share of Each Bill'),
             suffixText: '%',
-            helperText: 'For new bills. Rewards already earned stay as they are.',
+            helperText: tr('For new bills. Rewards already earned stay as they are.'),
             helperMaxLines: 3,
           ),
-          validator: (v) => (double.tryParse(v!) ?? 0) <= 0 ? 'Enter a number above 0' : null,
+          validator: (v) => (double.tryParse(v!) ?? 0) <= 0 ? tr('Enter a number above 0') : null,
           onChanged: (v) => text = v,
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Back'))),
         DialogSaveButton(
-          label: 'Save',
+          label: tr('Save'),
           onSave: () async {
             if (!formKey.currentState!.validate()) return false;
             await settings.setLoyaltyPercent(double.parse(text));

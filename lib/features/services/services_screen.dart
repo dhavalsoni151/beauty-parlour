@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/category_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -58,16 +59,17 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: Text(_selectionMode ? '${_selectedIds.length} selected' : 'All Services'),
+        title: Text(_selectionMode ? tr('{selectedIds} selected',
+            {'selectedIds': _selectedIds.length}) : tr('All Services')),
         actions: [
           if (_selectionMode)
             IconButton(
-              tooltip: 'Share selected on WhatsApp',
+              tooltip: tr('Share selected on WhatsApp'),
               icon: const Icon(Icons.share_rounded),
               onPressed: _selectedIds.isEmpty ? null : _shareSelected,
             ),
           IconButton(
-            tooltip: _selectionMode ? 'Cancel selection' : 'Select services to share',
+            tooltip: _selectionMode ? tr('Cancel selection') : tr('Select services to share'),
             icon: Icon(_selectionMode ? Icons.close_rounded : Icons.checklist_rounded),
             onPressed: _toggleSelectionMode,
           ),
@@ -78,7 +80,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: AppSearchBar(
-              hint: 'Search services',
+              hint: tr('Search services'),
               onChanged: (q) => context.read<ServiceProvider>().search(q),
             ),
           ),
@@ -93,7 +95,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                     child: Row(
                       children: [
-                        _buildChip('All', null, svcProvider),
+                        _buildChip(tr('All'), null, svcProvider),
                         ...cats.map((c) => _buildChip(c.name, c.id!, svcProvider)),
                       ],
                     ),
@@ -111,9 +113,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 if (provider.loadFailed) return LoadError(onRetry: provider.retry);
                 final services = provider.services;
                 if (services.isEmpty) {
-                  return const EmptyState(
-                    title: 'No Services',
-                    subtitle: 'Add a service, or change the search or category above',
+                  return EmptyState(
+                    title: tr('No Services'),
+                    subtitle: tr('Add a service, or change the search or category above'),
                     icon: Icons.spa_rounded,
                   );
                 }
@@ -141,7 +143,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           : FloatingActionButton.extended(
               onPressed: () => showServiceDialog(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Service'),
+              label: Text(tr('Add Service')),
             ),
     );
   }
@@ -155,7 +157,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (parlourName.isNotEmpty) {
       buffer.writeln('*$parlourName*');
     }
-    buffer.writeln('*Services*');
+    buffer.writeln(tr('*Services*'));
     buffer.writeln();
     for (final s in selected) {
       final typeLabel = (s.serviceTypeName != null && s.serviceTypeName!.isNotEmpty)
@@ -168,9 +170,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
     final sent = await WhatsAppShare.previewAndSend(
       context,
-      title: 'Share Selected Services',
+      title: tr('Share Selected Services'),
       message: buffer.toString().trim(),
-      subject: 'Services',
+      subject: tr('Services'),
     );
     if (sent && mounted) _toggleSelectionMode();
   }

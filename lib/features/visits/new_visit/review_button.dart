@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/message_template.dart';
 import '../../../core/models/reminder_models.dart';
@@ -41,7 +42,7 @@ class _ReviewButtonState extends State<ReviewButton> {
     final done = await shareAndRecord(
       context,
       customer: widget.customer,
-      title: 'Ask for a Review',
+      title: tr('Ask for a Review'),
       message: MessageTemplate.fill(settings.messageTemplate(MessageTemplate.review), {
         'customer_name': widget.customer.name,
         'review_link': settings.reviewLink,
@@ -62,7 +63,7 @@ class _ReviewButtonState extends State<ReviewButton> {
             child: OutlinedButton.icon(
               onPressed: _ask,
               icon: const Icon(Icons.star_rounded),
-              label: const Text('Ask for a Review'),
+              label: Text(tr('Ask for a Review')),
             ),
           ),
         )

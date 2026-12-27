@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/database/daos/settings_dao.dart';
 import '../../core/database/migration_mapping.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/appointment_models.dart';
 import '../../core/providers/appointment_provider.dart';
@@ -75,7 +76,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Your Data Was Updated'),
+        title: Text(tr('Your Data Was Updated')),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
               style: ctx.text.body.copyWith(color: ctx.colors.textPrimary)),
@@ -135,7 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         FirstStepsCard(onOpen: _open),
         _TodayCard(stats: home.todayStats),
         const SizedBox(height: AppSpace.xl),
-        const SectionHeader(title: 'Needs attention'),
+        SectionHeader(title: tr('Needs attention')),
         const SizedBox(height: AppSpace.s),
         ValueListenableBuilder(
           valueListenable: UnfinishedBill.current,
@@ -148,7 +149,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     children: [
                       AppRow(
                         leading: Icon(Icons.edit_note_rounded, color: context.colors.warning),
-                        title: 'Unfinished bill',
+                        title: tr('Unfinished bill'),
                         subtitle: unfinished.summary,
                         onTap: () => _open('/new-visit?continue=true'),
                       ),
@@ -162,10 +163,11 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             _AttentionRow(
               icon: Icons.schedule_rounded,
               color: context.colors.error,
-              title: 'Pending payments',
+              title: tr('Pending payments'),
               count: home.pendingBills,
-              detail: home.pendingBills == 1 ? '1 bill' : '${home.pendingBills} bills',
-              none: 'Every bill is paid',
+              detail: home.pendingBills == 1 ? tr('1 bill') : tr('{pendingBills} bills',
+                  {'pendingBills': home.pendingBills}),
+              none: tr('Every bill is paid'),
               value: AppFormatters.formatCurrency(home.pendingTotal),
               onTap: () => _open('/pending-payments'),
             ),
@@ -173,15 +175,17 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               _AttentionRow(
                 icon: Icons.chat_rounded,
                 color: context.colors.textSecondary,
-                title: 'Customers to contact',
+                title: tr('Customers to contact'),
                 count: home.toContact,
                 detail: [
-                  if (home.dueCount > 0) '${home.dueCount} due',
+                  if (home.dueCount > 0) tr('{dueCount} due', {'dueCount': home.dueCount}),
                   if (home.birthdayCount > 0)
-                    home.birthdayCount == 1 ? '1 birthday' : '${home.birthdayCount} birthdays',
-                  if (home.monthlyCount > 0) '${home.monthlyCount} came a month ago',
+                    home.birthdayCount == 1 ? tr('1 birthday') : tr('{birthdayCount} birthdays',
+                        {'birthdayCount': home.birthdayCount}),
+                  if (home.monthlyCount > 0) tr('{monthlyCount} came a month ago',
+                      {'monthlyCount': home.monthlyCount}),
                 ].join(', '),
-                none: 'No one right now',
+                none: tr('No one right now'),
                 value: '${home.toContact}',
                 onTap: () => _open('/contact-customers'),
               ),
@@ -189,10 +193,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               _AttentionRow(
                 icon: Icons.inventory_2_rounded,
                 color: context.colors.warning,
-                title: 'Products running low',
+                title: tr('Products running low'),
                 count: home.lowProducts,
-                detail: 'Time to buy more',
-                none: 'Enough of everything',
+                detail: tr('Time to buy more'),
+                none: tr('Enough of everything'),
                 value: '${home.lowProducts}',
                 onTap: () => _open('/products'),
               ),
@@ -251,7 +255,7 @@ class _SearchBox extends StatelessWidget {
                   Icon(Icons.search_rounded, size: 24, color: context.colors.textSecondary),
                   const SizedBox(width: AppSpace.s),
                   Expanded(
-                    child: Text('Search customers, bills and services', style: context.text.body),
+                    child: Text(tr('Search customers, bills and services'), style: context.text.body),
                   ),
                 ],
               ),
@@ -277,7 +281,7 @@ class _TodayCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Collected today', style: context.text.body),
+              Text(tr('Collected today'), style: context.text.body),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(money('collected'), style: context.text.amount),
@@ -289,10 +293,10 @@ class _TodayCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpace.l),
           child: Figures(
             [
-              ('Visits', '${stats['visit_count'] ?? 0}'),
+              (tr('Visits'), '${stats['visit_count'] ?? 0}'),
               if (context.shows(AppFeature.expenses)) ...[
-                ('Expenses', money('total_expenses')),
-                ('Profit', money('profit')),
+                (tr('Expenses'), money('total_expenses')),
+                (tr('Profit'), money('profit')),
               ],
             ],
             colors: {if ((stats['profit'] as num? ?? 0) < 0) 2: context.colors.error},
@@ -353,15 +357,15 @@ class _Appointments extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: isToday ? "Today's appointments" : 'Next appointments',
-          action: 'See all',
+          title: isToday ? tr("Today's appointments") : tr('Next appointments'),
+          action: tr('See all'),
           onAction: () => context.go('/appointments'),
         ),
         const SizedBox(height: AppSpace.s),
         if (provider.loadFailed)
           AppCard(children: [RetryRow(onRetry: provider.retry)])
         else if (all.isEmpty)
-          AppCard(children: [Text('No appointments to come.', style: context.text.body)])
+          AppCard(children: [Text(tr('No appointments to come.'), style: context.text.body)])
         else
           AppCard(
             divided: true,
@@ -375,13 +379,14 @@ class _Appointments extends StatelessWidget {
 
   Widget _row(BuildContext context, Appointment a, bool isToday) {
     final more = a.services.length - 1;
-    final service = more > 0 ? '${a.serviceNameSnapshot} +$more more' : a.serviceNameSnapshot;
+    final service = more > 0 ? tr('{service} +{more} more',
+        {'service': a.serviceNameSnapshot, 'more': more}) : a.serviceNameSnapshot;
     return AppRow(
       leading: Text(
         isToday ? a.startTime : AppFormatters.formatDayMonth(DateTime.parse(a.appointmentDate)),
         style: context.text.row,
       ),
-      title: a.customerName ?? 'Customer #${a.customerId}',
+      title: a.customerName ?? tr('Customer #{customerId}', {'customerId': a.customerId}),
       subtitle: isToday ? service : '${a.startTime}, $service',
       onTap: () => onOpen('/appointment/${a.id}'),
     );

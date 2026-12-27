@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/prepaid.dart';
 import '../../core/models/visit_models.dart';
 import '../../core/providers/appointment_provider.dart';
@@ -43,7 +44,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
     builder: (ctx) => StatefulBuilder(builder: (ctx, setState) {
       final extra = (double.tryParse(amountText) ?? 0) - owed;
       return AlertDialog(
-        title: const Text('Receive Payment'),
+        title: Text(tr('Receive Payment')),
         scrollable: true,
         content: Form(
           key: formKey,
@@ -51,22 +52,24 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${visit.customerName ?? 'Unknown'} • '
-                'Still to pay: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
+                tr('{customer} • '
+                'Still to pay: {pendingAmount}',
+                    {'customer': visit.customerName ?? tr('Unknown'), 'pendingAmount': AppFormatters.formatCurrencyExact(visit.pendingAmount)}),
                 style: ctx.text.row.copyWith(color: ctx.colors.error),
               ),
               const SizedBox(height: 12),
               if (available >= 1)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('Use credit of ${AppFormatters.formatCurrency(available)}'),
+                  title: Text(tr('Use credit of {available}',
+                      {'available': AppFormatters.formatCurrency(available)})),
                   value: useCredit,
                   onChanged: (v) => setState(() => useCredit = v!),
                 ),
               if (useCredit)
                 Text(
-                  '${AppFormatters.formatCurrency(math.min(available, visit.pendingAmount))} '
-                  'of the credit pays this bill.',
+                  tr('{math} '
+                  'of the credit pays this bill.', {'math': AppFormatters.formatCurrency(math.min(available, visit.pendingAmount))}),
                   style: ctx.text.body,
                 )
               else ...[
@@ -80,8 +83,9 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
                 if (extra > 0)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Keep ${AppFormatters.formatCurrency(extra)} as credit'),
-                    subtitle: const Text('Leave it off if you gave change'),
+                    title: Text(tr('Keep {extra} as credit',
+                        {'extra': AppFormatters.formatCurrency(extra)})),
+                    subtitle: Text(tr('Leave it off if you gave change')),
                     value: keepExtra,
                     onChanged: (v) => setState(() => keepExtra = v!),
                   ),
@@ -90,12 +94,12 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
           ElevatedButton(
             onPressed: () {
               if (formKey.currentState!.validate()) _confirm(ctx);
             },
-            child: const Text('Confirm'),
+            child: Text(tr('Confirm')),
           ),
         ],
       );
@@ -103,17 +107,23 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
   );
   if (confirmed != true) return false;
 
-  await _save(messenger, 'The payment could not be saved. Please try again.', () async {
+  await _save(messenger, tr('The payment could not be saved. Please try again.'), () async {
     final entered = useCredit ? math.min(available, owed) : double.parse(amountText);
     final recorded = await provider.receivePayment(visit.id!, entered, method,
         prepaidId: useCredit ? credit!.id : null, keepExtra: keepExtra);
-    if (recorded == 0) return 'This bill is already fully paid. No payment was added.';
+    if (recorded == 0) return tr('This bill is already fully paid. No payment was added.');
     feelSaved();
     final paid = AppFormatters.formatCurrencyExact(recorded);
-    if (useCredit) return '$paid paid from credit';
+    if (useCredit) return tr('{paid} paid from credit', {'paid': paid});
     final extra = entered - owed;
-    return '$paid received from ${visit.customerName ?? 'the customer'}'
-        '${keepExtra && extra > 0 ? ', and ${AppFormatters.formatCurrency(extra)} kept as credit' : ''}';
+    final customer = visit.customerName ?? tr('the customer');
+    return keepExtra && extra > 0
+        ? tr('{paid} received from {customer}, and {extra} kept as credit', {
+            'paid': paid,
+            'customer': customer,
+            'extra': AppFormatters.formatCurrency(extra),
+          })
+        : tr('{paid} received from {customer}', {'paid': paid, 'customer': customer});
   });
   return true;
 }
@@ -170,7 +180,7 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
                 decoration: InputDecoration(labelText: noteLabel),
                 maxLength: 200,
                 validator: (v) => noteLabel.endsWith('*') && v!.trim().isEmpty
-                    ? 'Please enter a reason'
+                    ? tr('Please enter a reason')
                     : null,
                 onChanged: (v) => note = v,
               ),
@@ -179,7 +189,7 @@ Future<({double amount, PaymentMethod method, String note})?> askMoney(
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Back'))),
         ElevatedButton(
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
@@ -200,16 +210,18 @@ Future<bool> showWriteOffDialog(BuildContext context, Visit visit) async {
   final messenger = ScaffoldMessenger.of(context);
   final reason = await askReason(
     context,
-    title: 'Write Off',
-    message: 'Write off ${AppFormatters.formatCurrencyExact(visit.pendingAmount)} '
-        'still to be paid by ${visit.customerName ?? 'Unknown'}?',
-    confirm: 'Write Off',
+    title: tr('Write Off'),
+    message: tr('Write off {pendingAmount} '
+        'still to be paid by {customer}?',
+            {'pendingAmount': AppFormatters.formatCurrencyExact(visit.pendingAmount), 'customer': visit.customerName ?? tr('Unknown')}),
+    confirm: tr('Write Off'),
   );
   if (reason == null) return false;
 
-  await _save(messenger, 'The write-off could not be saved. Please try again.', () async {
+  await _save(messenger, tr('The write-off could not be saved. Please try again.'), () async {
     await provider.writeOffVisit(visit.id!, reason);
-    return '${AppFormatters.formatCurrencyExact(visit.pendingAmount)} written off';
+    return tr('{pendingAmount} written off',
+        {'pendingAmount': AppFormatters.formatCurrencyExact(visit.pendingAmount)});
   });
   return true;
 }
@@ -226,28 +238,32 @@ Future<bool> showCancelVisitDialog(BuildContext context, Visit visit) async {
   final received = visit.totalPaid - prepaid;
   final reason = await askReason(
     context,
-    title: 'Cancel This Bill?',
-    message: 'The bill stays in the history but is left out of all totals. '
-        'This cannot be undone.'
-        '${received > 0 ? '\n\n${AppFormatters.formatCurrencyExact(received)} '
-            'recorded as paid will no longer count as collected. Return it to '
-            'the customer if you received it.' : ''}'
-        '${prepaid > 0 ? '\n\n${AppFormatters.formatCurrencyExact(prepaid)} '
-            'paid earlier can be used again.' : ''}',
-    confirm: 'Cancel Bill',
+    title: tr('Cancel This Bill?'),
+    message: [
+      tr('The bill stays in the history but is left out of all totals. This cannot be undone.'),
+      if (received > 0)
+        tr(
+            '{received} recorded as paid will no longer count as collected. Return it to the '
+            'customer if you received it.',
+            {'received': AppFormatters.formatCurrencyExact(received)}),
+      if (prepaid > 0)
+        tr('{prepaid} paid earlier can be used again.',
+            {'prepaid': AppFormatters.formatCurrencyExact(prepaid)}),
+    ].join('\n\n'),
+    confirm: tr('Cancel Bill'),
   );
   if (reason == null) return false;
 
-  await _save(messenger, 'The bill could not be cancelled. Please try again.', () async {
+  await _save(messenger, tr('The bill could not be cancelled. Please try again.'), () async {
     final appointmentId = await provider.cancelVisit(visit.id!, reason);
-    if (appointmentId == null) return 'Bill cancelled';
+    if (appointmentId == null) return tr('Bill cancelled');
     // The bill is already cancelled, so a failure here must not hide that.
     try {
       await appointments.onReopened(appointmentId);
     } catch (e) {
       debugPrint('Refreshing appointments failed: $e');
     }
-    return 'Bill cancelled. Its appointment is booked again.';
+    return tr('Bill cancelled. Its appointment is booked again.');
   });
   return true;
 }
@@ -260,17 +276,20 @@ Future<bool> showCancelPaymentDialog(BuildContext context, Payment payment) asyn
   final amount = AppFormatters.formatCurrencyExact(payment.amount);
   final reason = await askReason(
     context,
-    title: 'Cancel This Payment?',
-    message: 'This bill will have $amount more to pay. '
-        '${payment.isPrepaid ? 'The $amount paid earlier can be used again. ' : ''}'
-        'The cancelled payment stays in the history.',
-    confirm: 'Cancel Payment',
+    title: tr('Cancel This Payment?'),
+    message: [
+      tr('This bill will have {amount} more to pay.', {'amount': amount}),
+      if (payment.isPrepaid)
+        tr('The {amount} paid earlier can be used again.', {'amount': amount}),
+      tr('The cancelled payment stays in the history.'),
+    ].join(' '),
+    confirm: tr('Cancel Payment'),
   );
   if (reason == null) return false;
 
-  await _save(messenger, 'The payment could not be cancelled. Please try again.', () async {
+  await _save(messenger, tr('The payment could not be cancelled. Please try again.'), () async {
     await provider.cancelPayment(payment.id!, reason);
-    return 'Payment cancelled';
+    return tr('Payment cancelled');
   });
   return true;
 }
@@ -288,7 +307,7 @@ Future<bool> showCorrectPaymentDialog(BuildContext context, Payment payment) asy
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Correct Payment'),
+      title: Text(tr('Correct Payment')),
       scrollable: true,
       content: Form(
         key: formKey,
@@ -307,22 +326,22 @@ Future<bool> showCorrectPaymentDialog(BuildContext context, Payment payment) asy
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Back'))),
         ElevatedButton(
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
           },
-          child: const Text('Save'),
+          child: Text(tr('Save')),
         ),
       ],
     ),
   );
   if (confirmed != true) return false;
 
-  await _save(messenger, 'The payment could not be corrected. Please try again.', () async {
+  await _save(messenger, tr('The payment could not be corrected. Please try again.'), () async {
     await provider.correctPayment(
         payment.id!, reason.trim(), double.parse(amountText), method);
-    return 'Payment corrected';
+    return tr('Payment corrected');
   });
   return true;
 }
@@ -349,7 +368,7 @@ Future<String?> askReason(BuildContext context,
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Back'))),
         ElevatedButton(
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
@@ -370,11 +389,11 @@ class _ReasonField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextFormField(
-        decoration: const InputDecoration(labelText: 'Reason *'),
+        decoration: InputDecoration(labelText: tr('Reason *')),
         maxLines: 2,
         autofocus: autofocus,
         validator: (v) =>
-            v == null || v.trim().isEmpty ? 'Please enter a reason' : null,
+            v == null || v.trim().isEmpty ? tr('Please enter a reason') : null,
         onChanged: onChanged,
       );
 }
@@ -418,13 +437,13 @@ class _PaymentFieldsState extends State<_PaymentFields> {
           TextFormField(
             initialValue: _amount,
             readOnly: widget.min != null && widget.min == widget.max,
-            decoration: const InputDecoration(labelText: 'Amount *', prefixText: '₹ '),
+            decoration: InputDecoration(labelText: tr('Amount *'), prefixText: '₹ '),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             validator: (v) => (widget.allowZero && double.tryParse(v!) == 0 ? null : validatePayment(v)) ??
                 switch (widget.max) {
               final max? when double.parse(v!) > max =>
-                'The most is ${AppFormatters.formatCurrency(max)}',
+                tr('The most is {max}', {'max': AppFormatters.formatCurrency(max)}),
               _ => null,
             },
             onChanged: (v) {
@@ -437,7 +456,7 @@ class _PaymentFieldsState extends State<_PaymentFields> {
           DropdownButtonFormField<PaymentMethod>(
             isExpanded: true,
             initialValue: _method,
-            decoration: const InputDecoration(labelText: 'Payment Method'),
+            decoration: InputDecoration(labelText: tr('Payment Method')),
             items: PaymentMethodX.all
                 .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
                 .toList(),

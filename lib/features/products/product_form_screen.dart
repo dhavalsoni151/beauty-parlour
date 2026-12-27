@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/product.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers/settings_provider.dart';
@@ -101,13 +102,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.id == null ? 'New Product' : 'Edit Product')),
+        appBar: AppBar(title: Text(widget.id == null ? tr('New Product') : tr('Edit Product'))),
         bottomNavigationBar: !isReady
             ? null
             : BottomActionBar(
                 button: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
-                  child: Text(_isSaving ? 'Saving...' : 'Save Product'),
+                  child: Text(_isSaving ? tr('Saving...') : tr('Save Product')),
                 ),
               ),
         body: whenLoaded(() => Form(
@@ -117,21 +118,21 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   maxLength: 60,
-                  decoration: const InputDecoration(
-                    labelText: 'Name *',
-                    helperText: 'With its size, such as Rose Shampoo 200 ml',
+                  decoration: InputDecoration(
+                    labelText: tr('Name *'),
+                    helperText: tr('With its size, such as Rose Shampoo 200 ml'),
                     counterText: '',
                   ),
-                  validator: (v) => v!.trim().isEmpty ? 'Enter the name' : null,
+                  validator: (v) => v!.trim().isEmpty ? tr('Enter the name') : null,
                 ),
                 const SizedBox(height: AppSpace.m),
                 WholeNumberField(
-                    controller: _cost, label: 'You Pay for One', isMoney: true),
+                    controller: _cost, label: tr('You Pay for One'), isMoney: true),
                 const SizedBox(height: AppSpace.m),
                 WholeNumberField(
                   controller: _price,
-                  label: 'Customer Pays for One',
-                  helper: 'Leave it empty if you only use it in the parlour',
+                  label: tr('Customer Pays for One'),
+                  helper: tr('Leave it empty if you only use it in the parlour'),
                   isMoney: true,
                 ),
                 if (context.watch<SettingsProvider>().gst case final gst when gst.isOn) ...[
@@ -141,28 +142,29 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [percentInputFormatter],
                     decoration: InputDecoration(
-                      labelText: 'GST in the Price',
+                      labelText: tr('GST in the Price'),
                       suffixText: '%',
-                      helperText: 'Leave it empty for your usual ${plainNumber(gst.productRate)}%',
+                      helperText: tr('Leave it empty for your usual {productRate}%',
+                          {'productRate': plainNumber(gst.productRate)}),
                     ),
                   ),
                 ],
                 if (_old == null) ...[
                   const SizedBox(height: AppSpace.m),
                   WholeNumberField(
-                      controller: _stock, label: 'How Many You Have Now', maxLength: 5),
+                      controller: _stock, label: tr('How Many You Have Now'), maxLength: 5),
                 ],
                 const SizedBox(height: AppSpace.m),
                 WholeNumberField(
                   controller: _low,
-                  label: 'Warn When This Many Are Left',
+                  label: tr('Warn When This Many Are Left'),
                   maxLength: 5,
                 ),
                 const SizedBox(height: AppSpace.m),
                 WholeNumberField(
                   controller: _size,
-                  label: 'How Much Is in One (Optional)',
-                  helper: 'Such as 500 ml. Needed to work out what a service uses.',
+                  label: tr('How Much Is in One (Optional)'),
+                  helper: tr('Such as 500 ml. Needed to work out what a service uses.'),
                   maxLength: 5,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -179,8 +181,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> with LoadsData {
                   const SizedBox(height: AppSpace.m),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('In Use'),
-                    subtitle: const Text('Turn off when you no longer sell or use it'),
+                    title: Text(tr('In Use')),
+                    subtitle: Text(tr('Turn off when you no longer sell or use it')),
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v),
                   ),

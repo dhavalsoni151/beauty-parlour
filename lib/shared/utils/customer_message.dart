@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/reminder_models.dart';
 import '../widgets/load_and_save.dart';
@@ -19,7 +20,7 @@ Future<bool> shareAndRecord(
   var shared = false;
   await trySave(context, () async {
     shared = await WhatsAppShare.previewAndSend(context, title: title, message: message);
-  }, failure: 'The message could not be shared. Please try again.');
+  }, failure: tr('The message could not be shared. Please try again.'));
   if (!shared || !context.mounted) return false;
   return trySave(
     context,
@@ -30,6 +31,6 @@ Future<bool> shareAndRecord(
       type: type,
       reason: reason,
     )),
-    failure: 'The message was shared, but this could not be recorded.',
+    failure: tr('The message was shared, but this could not be recorded.'),
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/models/customer_models.dart';
 import '../../../core/models/visit_models.dart';
 import '../../../core/theme/app_theme.dart';
@@ -32,14 +33,14 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
               child: Icon(Icons.check_circle_rounded, color: ctx.colors.success, size: 40),
             ),
             const SizedBox(height: 16),
-            Text('Bill Saved', style: ctx.text.title),
+            Text(tr('Bill Saved'), style: ctx.text.title),
             const SizedBox(height: 12),
-            ValueRow('Customer', customer.name),
-            ValueRow('Total', AppFormatters.formatCurrency(visit.finalTotal)),
-            ValueRow('Paid', AppFormatters.formatCurrency(visit.totalPaid)),
+            ValueRow(tr('Customer'), customer.name),
+            ValueRow(tr('Total'), AppFormatters.formatCurrency(visit.finalTotal)),
+            ValueRow(tr('Paid'), AppFormatters.formatCurrency(visit.totalPaid)),
             if (visit.pendingAmount > 0)
               ValueRow(
-                'Still to pay',
+                tr('Still to pay'),
                 AppFormatters.formatCurrency(visit.pendingAmount),
                 color: ctx.colors.error,
               ),
@@ -54,7 +55,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
                   Navigator.pop(ctx);
                   context.pushReplacement('/new-visit');
                 },
-                child: const Text('New Visit'),
+                child: Text(tr('New Visit')),
               ),
             ),
             const SizedBox(height: 8),
@@ -63,7 +64,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
               child: OutlinedButton.icon(
                 onPressed: () => showShareBill(ctx, visitId),
                 icon: const Icon(Icons.share_rounded),
-                label: const Text('Share Bill'),
+                label: Text(tr('Share Bill')),
               ),
             ),
             const SizedBox(height: 8),
@@ -74,14 +75,14 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
                   Navigator.pop(ctx);
                   context.pushReplacement('/visit/$visitId');
                 },
-                child: const Text('View Bill'),
+                child: Text(tr('View Bill')),
               ),
               OutlinedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
                   context.pushReplacement('/customer/${customer.id}/profile');
                 },
-                child: const Text('Customer'),
+                child: Text(tr('Customer')),
               ),
             ]),
             TextButton(
@@ -89,7 +90,7 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
                 Navigator.pop(ctx);
                 context.go('/customers');
               },
-              child: const Text('Done'),
+              child: Text(tr('Done')),
             ),
           ],
         ),

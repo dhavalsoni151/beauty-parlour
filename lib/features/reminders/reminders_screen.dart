@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/database/daos/reminder_dao.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/models/app_feature.dart';
 import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
@@ -44,17 +45,17 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final selected = provider.selectedCount;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reminders'),
+        title: Text(tr('Reminders')),
         actions: [
           PopupMenuButton<void>(
-              tooltip: 'More',
+              tooltip: tr('More'),
             itemBuilder: (_) => [
               PopupMenuItem(
                   onTap: () => context.push('/lost-customers'),
-                  child: const Text('Lost Regular Customers')),
+                  child: Text(tr('Lost Regular Customers'))),
               PopupMenuItem(
-                  onTap: () => context.push('/campaigns'), child: const Text('Festival Messages')),
-              PopupMenuItem(onTap: _openSettingsSheet, child: const Text('Reminder Settings')),
+                  onTap: () => context.push('/campaigns'), child: Text(tr('Festival Messages'))),
+              PopupMenuItem(onTap: _openSettingsSheet, child: Text(tr('Reminder Settings'))),
             ],
           ),
         ],
@@ -70,10 +71,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
             LoadError(onRetry: provider.retry)
           else if (provider.hasSearched && provider.candidates.isEmpty)
             EmptyState(
-              title: 'No One to Remind',
+              title: tr('No One to Remind'),
               subtitle: provider.showNeverVisited
-                  ? 'Every customer has visited at least once.'
-                  : 'No customers match right now. Change the filter to see more.',
+                  ? tr('Every customer has visited at least once.')
+                  : tr('No customers match right now. Change the filter to see more.'),
               icon: Icons.check_circle_rounded,
             )
           else if (provider.hasSearched) ...[
@@ -95,11 +96,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
       bottomNavigationBar: selected == 0
           ? null
           : BottomActionBar(
-              label: 'Selected',
-              value: '$selected ${selected == 1 ? 'customer' : 'customers'}',
+              label: tr('Selected'),
+              value: selected == 1 ? tr('1 customer') : tr('{count} customers', {'count': selected}),
               button: ElevatedButton(
                 onPressed: () => _remindSelected(provider),
-                child: const Text('Send Reminders'),
+                child: Text(tr('Send Reminders')),
               ),
             ),
     );
@@ -119,19 +120,21 @@ class _RemindersScreenState extends State<RemindersScreen> {
         AppRow(
           leading: Icon(Icons.tune_rounded, color: context.colors.textSecondary),
           title: provider.showNeverVisited
-              ? 'Customers with no visit'
-              : 'Not visited for ${provider.daysSinceVisit} days or more',
+              ? tr('Customers with no visit')
+              : tr('Not visited for {daysSinceVisit} days or more',
+                  {'daysSinceVisit': provider.daysSinceVisit}),
           subtitle: provider.showNeverVisited
               ? null
               : [
                   if (provider.minAmount > 0)
-                    'Last bill ${AppFormatters.formatCurrency(provider.minAmount)} or more',
+                    tr('Last bill {minAmount} or more',
+                        {'minAmount': AppFormatters.formatCurrency(provider.minAmount)}),
                   ?category?.name,
                   if (provider.packageUsed case final bool used)
-                    used ? 'Used a package' : 'No package',
-                  'or due for a service',
+                    used ? tr('Used a package') : tr('No package'),
+                  tr('or due for a service'),
                 ].join(', '),
-          trailing: Text('Change', style: context.text.row.copyWith(color: context.brandColor)),
+          trailing: Text(tr('Change'), style: context.text.row.copyWith(color: context.brandColor)),
         ),
       ],
     );
@@ -143,14 +146,15 @@ class _RemindersScreenState extends State<RemindersScreen> {
       children: [
         Expanded(
           child: Text(
-            '${provider.candidates.length} '
-            '${provider.candidates.length == 1 ? 'customer' : 'customers'}',
+            provider.candidates.length == 1
+                ? tr('1 customer')
+                : tr('{count} customers', {'count': provider.candidates.length}),
             style: context.text.heading,
           ),
         ),
         TextButton(
           onPressed: toggle,
-          child: Text(provider.allSelected ? 'Clear Selection' : 'Select All'),
+          child: Text(provider.allSelected ? tr('Clear Selection') : tr('Select All')),
         ),
       ],
     );
@@ -158,14 +162,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   Future<void> _openFilterSheet() => showAppSheet<void>(
         context,
-        title: 'Who to List',
+        title: tr('Who to List'),
         builder: (_) => const _FilterSheet(),
       );
 
   // ── Messages ──────────────────────────────────────────────────────────────
 
-  static const _notRecorded = 'This contact could not be recorded, so the customer '
-      'may be suggested again.';
+  static String get _notRecorded => tr('This contact could not be recorded, so the customer '
+      'may be suggested again.');
 
   Future<void> _remindSelected(ReminderProvider provider) async {
     await _remind(provider.selectedCandidates);
@@ -188,13 +192,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
       var skipped = false;
       final message = await showMessageSheet(
         context,
-        title: 'Message for ${c.customer.name}',
+        title: tr('Message for {customer}', {'customer': c.customer.name}),
         subtitle: [
-          if (customers.length > 1) 'Customer ${i + 1} of ${customers.length}',
+          if (customers.length > 1) tr('Customer {i} of {customers}',
+              {'i': i + 1, 'customers': customers.length}),
           if ((c.customer.phone ?? '').isNotEmpty) c.customer.phone!,
         ].join(', ').orNull,
         message: provider.renderMessage(c, settings: settings),
-        cancelLabel: 'Skip',
+        cancelLabel: tr('Skip'),
         onCancel: () => skipped = true,
       );
       if (!mounted) return;
@@ -207,8 +212,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
         if (!mounted) return;
         await trySave(
             context,
-            () => SharePlus.instance.share(ShareParams(text: message, subject: 'Reminder')),
-            failure: 'The message could not be shared. Please try again.');
+            () => SharePlus.instance.share(ShareParams(text: message, subject: tr('Reminder'))),
+            failure: tr('The message could not be shared. Please try again.'));
       }
       if (!mounted) return;
     }
@@ -222,7 +227,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final templateCtrl = TextEditingController(text: provider.messageTemplate);
     showAppSheet<void>(
       context,
-      title: 'Reminder Settings',
+      title: tr('Reminder Settings'),
       builder: (ctx) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -230,10 +235,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 controller: suppressCtrl,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Hide customers reminded in the last',
-                  helperText: 'Enter 0 to always show everyone',
-                  suffixText: 'Days',
+                decoration: InputDecoration(
+                  labelText: tr('Hide customers reminded in the last'),
+                  helperText: tr('Enter 0 to always show everyone'),
+                  suffixText: tr('Days'),
                 ),
               ),
               const SizedBox(height: 16),
@@ -241,16 +246,16 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 controller: templateCtrl,
                 minLines: 6,
                 maxLines: 12,
-                decoration: const InputDecoration(
-                  labelText: 'Message template',
+                decoration: InputDecoration(
+                  labelText: tr('Message template'),
                   helperText:
-                      'Variables: {customer_name} {days_since_visit} {last_visit_date} {visit_amount} {services} {parlour_name}',
+                      tr('Variables: {customer_name} {days_since_visit} {last_visit_date} {visit_amount} {services} {parlour_name}'),
                   alignLabelWithHint: true,
                 ),
               ),
               TextButton(
                 onPressed: () => showMessageTemplateDialog(ctx, MessageTemplate.serviceDue),
-                child: const Text('Edit Message for a Due Service'),
+                child: Text(tr('Edit Message for a Due Service')),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -267,7 +272,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     if (ctx.mounted) Navigator.pop(ctx);
                     provider.search();
                   },
-                  child: const Text('Save'),
+                  child: Text(tr('Save')),
               ),
             ],
           ),
@@ -324,27 +329,27 @@ class _FilterSheetState extends State<_FilterSheet> {
       children: [
         SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Have Visited')),
-            ButtonSegment(value: true, label: Text('No Visit Yet')),
+          segments: [
+            ButtonSegment(value: false, label: Text(tr('Have Visited'))),
+            ButtonSegment(value: true, label: Text(tr('No Visit Yet'))),
           ],
           selected: {_neverVisited},
           onSelectionChanged: (v) => setState(() => _neverVisited = v.first),
         ),
         if (!_neverVisited) ...[
           gap,
-          _number(_days, 'Days since the last visit', const [15, 25, 30, 45, 60, 90],
-              (v) => '$v days'),
+          _number(_days, tr('Days since the last visit'), const [15, 25, 30, 45, 60, 90],
+              (v) => tr('{v} days', {'v': v})),
           gap,
-          _number(_amount, 'Last bill, at least (₹)', const [0, 300, 500, 1000],
-              (v) => v == 0 ? 'Any' : AppFormatters.formatCurrency(v.toDouble())),
+          _number(_amount, tr('Last bill, at least (₹)'), const [0, 300, 500, 1000],
+              (v) => v == 0 ? tr('Any') : AppFormatters.formatCurrency(v.toDouble())),
           gap,
           DropdownButtonFormField<int?>(
             initialValue: _categoryId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Category'),
+            decoration: InputDecoration(labelText: tr('Category')),
             items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('All')),
+              DropdownMenuItem<int?>(value: null, child: Text(tr('All'))),
               for (final c in categories)
                 DropdownMenuItem<int?>(
                     value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
@@ -356,11 +361,11 @@ class _FilterSheetState extends State<_FilterSheet> {
             DropdownButtonFormField<bool?>(
               initialValue: _packageUsed,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Package'),
-              items: const [
-                DropdownMenuItem<bool?>(value: null, child: Text('All')),
-                DropdownMenuItem<bool?>(value: true, child: Text('Used a package')),
-                DropdownMenuItem<bool?>(value: false, child: Text('No package')),
+              decoration: InputDecoration(labelText: tr('Package')),
+              items: [
+                DropdownMenuItem<bool?>(value: null, child: Text(tr('All'))),
+                DropdownMenuItem<bool?>(value: true, child: Text(tr('Used a package'))),
+                DropdownMenuItem<bool?>(value: false, child: Text(tr('No package'))),
               ],
               onChanged: (v) => _packageUsed = v,
             ),
@@ -369,24 +374,24 @@ class _FilterSheetState extends State<_FilterSheet> {
           DropdownButtonFormField<ReminderSort>(
             initialValue: _sort,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Order'),
-            items: const [
-              DropdownMenuItem(value: ReminderSort.daysDesc, child: Text('Longest away first')),
-              DropdownMenuItem(value: ReminderSort.dateAsc, child: Text('Oldest visit first')),
-              DropdownMenuItem(value: ReminderSort.amountDesc, child: Text('Highest bill first')),
-              DropdownMenuItem(value: ReminderSort.nameAsc, child: Text('Name (A–Z)')),
+            decoration: InputDecoration(labelText: tr('Order')),
+            items: [
+              DropdownMenuItem(value: ReminderSort.daysDesc, child: Text(tr('Longest away first'))),
+              DropdownMenuItem(value: ReminderSort.dateAsc, child: Text(tr('Oldest visit first'))),
+              DropdownMenuItem(value: ReminderSort.amountDesc, child: Text(tr('Highest bill first'))),
+              DropdownMenuItem(value: ReminderSort.nameAsc, child: Text(tr('Name (A–Z)'))),
             ],
             onChanged: (v) => _sort = v ?? _sort,
           ),
           gap,
           Text(
-            'Services with their own return time are listed when they are due, '
-            'whatever the days and amount.',
+            tr('Services with their own return time are listed when they are due, '
+            'whatever the days and amount.'),
             style: context.text.label,
           ),
         ],
         const SizedBox(height: AppSpace.l),
-        ElevatedButton(onPressed: _show, child: const Text('Show Customers')),
+        ElevatedButton(onPressed: _show, child: Text(tr('Show Customers'))),
       ],
     );
   }
@@ -453,7 +458,7 @@ class _CustomerCardState extends State<_CustomerCard> {
           children: [
             Checkbox(
               value: widget.selected,
-              semanticLabel: 'Select ${c.customer.name}',
+              semanticLabel: tr('Select {customer}', {'customer': c.customer.name}),
               onChanged: (_) => widget.onToggle(),
             ),
             Expanded(
@@ -464,12 +469,14 @@ class _CustomerCardState extends State<_CustomerCard> {
                   children: [
                     Text(c.customer.name, style: context.text.heading),
                     for (final s in c.dueServices)
-                      Text('Due for ${s.name}, last had ${AppFormatters.formatDate(s.lastDate)}',
+                      Text(tr('Due for {s}, last had {lastDate}',
+                          {'s': s.name, 'lastDate': AppFormatters.formatDate(s.lastDate)}),
                           style: context.text.row.copyWith(color: context.brandColor)),
                     Text(
                       c.hasVisit
-                          ? '${c.daysSinceVisit} days since ${AppFormatters.formatDate(c.lastVisitDate!)}'
-                          : 'Never visited',
+                          ? tr('{daysSinceVisit} days since {lastVisitDate}',
+                              {'daysSinceVisit': c.daysSinceVisit, 'lastVisitDate': AppFormatters.formatDate(c.lastVisitDate!)})
+                          : tr('Never visited'),
                       style: context.text.body,
                     ),
                     if (c.services.isNotEmpty && !_expanded)
@@ -499,21 +506,21 @@ class _CustomerCardState extends State<_CustomerCard> {
               TextButton.icon(
                 onPressed: widget.onWhatsApp,
                 icon: const Icon(Icons.chat_rounded, size: 18),
-                label: const Text('WhatsApp'),
+                label: Text(tr('WhatsApp')),
               ),
               if (context.shows(AppFeature.appointments))
                 TextButton(
                   onPressed: () => context.push('/appointment/new?customerId=${c.customer.id}'),
-                  child: const Text('Book'),
+                  child: Text(tr('Book')),
                 ),
               TextButton(
                 onPressed: () => context.push('/customer/${c.customer.id}/profile'),
-                child: const Text('Profile'),
+                child: Text(tr('Profile')),
               ),
               if (c.hasVisit)
                 TextButton(
                   onPressed: () => setState(() => _expanded = !_expanded),
-                  child: Text(_expanded ? 'Less' : 'Last Visit'),
+                  child: Text(_expanded ? tr('Less') : tr('Last Visit')),
                 ),
             ],
           ),
@@ -531,14 +538,14 @@ class _CustomerCardState extends State<_CustomerCard> {
           ValueRow('${s.pathLabel}${s.quantity > 1 ? ' ×${s.quantity}' : ''}', money(s.total)),
         const Divider(height: AppSpace.l),
         if (c.hasPackage) ...[
-          ValueRow('Package', c.packageName ?? 'Package'),
-          ValueRow('Services on their own', money(c.packageNormalTotal)),
-          ValueRow('Package price', money(c.packagePrice)),
+          ValueRow(tr('Package'), c.packageName ?? tr('Package')),
+          ValueRow(tr('Services on their own'), money(c.packageNormalTotal)),
+          ValueRow(tr('Package price'), money(c.packagePrice)),
         ],
-        ValueRow('Total', money(c.lastVisitAmount), isTotal: true),
-        ValueRow('Paid', money(c.visitTotalPaid)),
+        ValueRow(tr('Total'), money(c.lastVisitAmount), isTotal: true),
+        ValueRow(tr('Paid'), money(c.visitTotalPaid)),
         if ((c.visitPendingAmount ?? 0) > 0)
-          ValueRow('Still to pay', money(c.visitPendingAmount), color: context.colors.error),
+          ValueRow(tr('Still to pay'), money(c.visitPendingAmount), color: context.colors.error),
       ],
     );
   }
