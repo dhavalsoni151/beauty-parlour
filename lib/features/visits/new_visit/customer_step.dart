@@ -89,7 +89,7 @@ class _CustomerStepState extends State<CustomerStep> {
               ? Center(
                   child: Text(
                     query.isEmpty ? 'No customers yet' : 'No customers found',
-                    style: AppText.body,
+                    style: context.text.body,
                   ),
                 )
               : ListView.builder(
@@ -111,7 +111,7 @@ class _CustomerStepState extends State<CustomerStep> {
                       ),
                       final heading => Padding(
                         padding: const EdgeInsets.only(top: AppSpace.s),
-                        child: Text('$heading', style: AppText.heading),
+                        child: Text('$heading', style: context.text.heading),
                       ),
                     },
                   ),

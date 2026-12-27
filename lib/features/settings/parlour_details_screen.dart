@@ -65,7 +65,7 @@ class _ParlourDetailsScreenState extends State<ParlourDetailsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpace.l),
             children: [
-              const Text('Used on bills, price lists and messages.', style: AppText.body),
+              Text('Used on bills, price lists and messages.', style: context.text.body),
               const SizedBox(height: AppSpace.m),
               AppCard(children: [
               _buildField(_parlourNameCtrl, 'Parlour Name', Icons.store_rounded),

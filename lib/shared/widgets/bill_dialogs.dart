@@ -37,7 +37,7 @@ Future<bool> showReceivePaymentDialog(BuildContext context, Visit visit) async {
             Text(
               '${visit.customerName ?? 'Unknown'} • '
               'Still to pay: ${AppFormatters.formatCurrencyExact(visit.pendingAmount)}',
-              style: AppText.row.copyWith(color: AppColors.error),
+              style: context.text.row.copyWith(color: context.colors.error),
             ),
             const SizedBox(height: 12),
             _PaymentFields(
@@ -216,7 +216,7 @@ Future<String?> _askReason(BuildContext context,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, style: AppText.body),
+            Text(message, style: context.text.body),
             const SizedBox(height: 12),
             _ReasonField(autofocus: true, onChanged: (v) => reason = v),
           ],
@@ -228,7 +228,7 @@ Future<String?> _askReason(BuildContext context,
           onPressed: () {
             if (formKey.currentState!.validate()) _confirm(ctx);
           },
-          style: ElevatedButton.styleFrom(backgroundColor: AppColors.textSecondary),
+          style: ElevatedButton.styleFrom(backgroundColor: context.colors.textSecondary),
           child: Text(confirm),
         ),
       ],

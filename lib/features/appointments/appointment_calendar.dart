@@ -108,9 +108,9 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Tap a free time to book it.',
-          style: AppText.label,
+          style: context.text.label,
         ),
         const SizedBox(height: 8),
         Row(
@@ -128,7 +128,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                         top: (h - firstHour) * hourHeight,
                         child: Text(
                           Appointment.timeOf(h * 60),
-                          style: AppText.label,
+                          style: context.text.label,
                         ),
                       ),
                   ],
@@ -151,9 +151,9 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                                 height: _headerHeight,
                                 child: Text(
                                   DateFormat('EEE d').format(day),
-                                  style: AppText.labelStrong.copyWith(color: DateUtils.isSameDay(day, DateTime.now())
+                                  style: context.text.labelStrong.copyWith(color: DateUtils.isSameDay(day, DateTime.now())
                                         ? context.brandColor
-                                        : AppColors.textPrimary),
+                                        : context.colors.textPrimary),
                                 ),
                               ),
                             _day(day, width, height, firstHour, lastHour),
@@ -193,11 +193,11 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
                   for (var h = firstHour; h < lastHour; h++)
                     Container(
                       height: hourHeight,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: context.colors.surface,
                         border: Border(
-                          top: BorderSide(color: AppColors.divider),
-                          left: BorderSide(color: AppColors.divider),
+                          top: BorderSide(color: context.colors.divider),
+                          left: BorderSide(color: context.colors.divider),
                         ),
                       ),
                     ),
@@ -222,9 +222,9 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
   Widget _block(Appointment a) {
     final color = switch (a.status) {
       AppointmentStatus.pending => context.brandColor,
-      AppointmentStatus.completed => AppColors.success,
-      AppointmentStatus.notAttended => AppColors.error,
-      AppointmentStatus.cancelled => AppColors.textSecondary,
+      AppointmentStatus.completed => context.colors.success,
+      AppointmentStatus.notAttended => context.colors.error,
+      AppointmentStatus.cancelled => context.colors.textSecondary,
     };
     final name = a.customerName ?? 'Customer';
     // Seen without relying on the colour.
@@ -236,7 +236,7 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
     return Padding(
       padding: const EdgeInsets.all(1),
       child: Material(
-        color: Color.alphaBlend(color.withValues(alpha: 0.15), Colors.white),
+        color: Color.alphaBlend(color.withValues(alpha: 0.15), context.colors.surface),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.small),
           side: BorderSide(color: color),
@@ -252,8 +252,8 @@ class _AppointmentCalendarState extends State<AppointmentCalendar> {
               child: Text(
                 '$mark$name\n${a.startTime} ${a.serviceNameSnapshot}',
                 overflow: TextOverflow.fade,
-                style: AppText.labelStrong.copyWith(
-                  color: AppColors.textPrimary,
+                style: context.text.labelStrong.copyWith(
+                  color: context.colors.textPrimary,
                   decoration: a.status == AppointmentStatus.cancelled
                       ? TextDecoration.lineThrough
                       : null,

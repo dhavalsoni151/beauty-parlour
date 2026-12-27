@@ -531,7 +531,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (services.isEmpty)
-              const Text('Add a service first, under Services.', style: AppText.body)
+              Text('Add a service first, under Services.', style: context.text.body)
             else
               ServicePicker(
                 categories: categories,
@@ -629,14 +629,14 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.serviceName, style: AppText.row),
+                Text(item.serviceName, style: context.text.row),
                 Text(
                   [
                     AppFormatters.formatCurrency(item.price),
                     if (item.isPackageItem) 'in the package',
                     if (item.isPackageItem && item.quantity > 1) '×${item.quantity}',
                   ].join(', '),
-                  style: AppText.label,
+                  style: context.text.label,
                 ),
               ],
             ),
@@ -651,7 +651,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               tooltip: item.quantity == 1 ? 'Remove ${item.serviceName}' : 'One less',
               onPressed: () => _changeSelectedServiceQuantity(index, -1),
             ),
-            Text('${item.quantity}', style: AppText.row),
+            Text('${item.quantity}', style: context.text.row),
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 20),
               tooltip: 'One more',
@@ -670,7 +670,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         .where((e) => e.packageId == pkg.id)
         .fold(0.0, (sum, e) => sum + e.total);
     return AppRow(
-      leading: const Icon(Icons.card_giftcard_rounded, color: AppColors.textSecondary),
+      leading: Icon(Icons.card_giftcard_rounded, color: context.colors.textSecondary),
       title: pkg.name,
       subtitle: normal > charged
           ? '${AppFormatters.formatCurrency(charged)} instead of '
@@ -692,7 +692,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(widget.appointmentId == null ? 'New Appointment' : 'Edit Appointment'),
       ),
@@ -731,13 +731,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
               AppCard(divided: true, children: [
                 AppRow(
                   title: 'Appointment Date',
-                  trailing: Text(AppFormatters.formatDate(_appointmentDate), style: AppText.row),
+                  trailing: Text(AppFormatters.formatDate(_appointmentDate), style: context.text.row),
                   onTap: _pickDate,
                 ),
                 AppRow(
                   title: 'Start Time',
                   subtitle: _endTime == null ? null : 'Ends at $_endTime ($_totalMinutes minutes)',
-                  trailing: Text(_timeOnly(_startTime), style: AppText.row),
+                  trailing: Text(_timeOnly(_startTime), style: context.text.row),
                   onTap: _pickTime,
                 ),
               ]),
@@ -824,7 +824,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     return AppCard(divided: true, children: [
       AppRow(
         leading: customer == null
-            ? const Icon(Icons.person_search_rounded, color: AppColors.textSecondary)
+            ? Icon(Icons.person_search_rounded, color: context.colors.textSecondary)
             : InitialsAvatar(customer.name),
         title: customer?.name ?? 'Choose Customer',
         subtitle: (customer?.phone ?? '').isEmpty ? null : customer!.phone,
@@ -838,7 +838,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         ),
       if (customer == null)
         AppRow(
-          leading: const Icon(Icons.person_add_alt_rounded, color: AppColors.textSecondary),
+          leading: Icon(Icons.person_add_alt_rounded, color: context.colors.textSecondary),
           title: 'New Customer',
           onTap: _createNewCustomer,
         ),

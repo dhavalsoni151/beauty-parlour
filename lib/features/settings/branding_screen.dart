@@ -96,7 +96,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
           children: [
             BrandPreview(brand: _brand),
             const SizedBox(height: 24),
-            const Text('Name and logo', style: AppText.heading),
+            Text('Name and logo', style: context.text.heading),
             const SizedBox(height: 12),
             TextFormField(
               controller: _name,
@@ -123,7 +123,7 @@ class _BrandingScreenState extends State<BrandingScreen> {
               onChanged: (logo) => setState(() => _brand = _brand.copyWith(logo: () => logo)),
             ),
             const SizedBox(height: 24),
-            const Text('Colour', style: AppText.heading),
+            Text('Colour', style: context.text.heading),
             const SizedBox(height: 12),
             ColourPicker(
               value: Color(_brand.primary),
@@ -174,11 +174,11 @@ class BrandPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-        data: AppTheme.light(Color(brand.primary)),
+        data: AppTheme.of(Color(brand.primary), Theme.of(context).brightness),
         child: ExcludeFocus(
           child: IgnorePointer(
             child: AppCard(children: [
-              const Text('Preview', style: AppText.labelStrong),
+              Text('Preview', style: context.text.labelStrong),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -188,8 +188,8 @@ class BrandPreview extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(brand.name, style: AppText.title),
-                        if (brand.tagline.isNotEmpty) Text(brand.tagline, style: AppText.label),
+                        Text(brand.name, style: context.text.title),
+                        if (brand.tagline.isNotEmpty) Text(brand.tagline, style: context.text.label),
                       ],
                     ),
                   ),

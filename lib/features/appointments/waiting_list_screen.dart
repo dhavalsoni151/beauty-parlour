@@ -133,7 +133,7 @@ class _WaitingListScreenState extends State<WaitingListScreen> with LoadsData {
   Widget build(BuildContext context) {
     final today = isoDate(DateTime.now());
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: const Text('Waiting List')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _edit,
@@ -285,14 +285,14 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: Text(widget.entry == null ? 'Add to Waiting List' : 'Edit Waiting')),
       body: whenLoaded(() => ListView(
             padding: const EdgeInsets.all(16),
             children: [
               AppCard(divided: true, children: [
                 AppRow(
-                  leading: const Icon(Icons.person_outline_rounded, color: AppColors.textSecondary),
+                  leading: Icon(Icons.person_outline_rounded, color: context.colors.textSecondary),
                   title: 'Customer',
                   subtitle: _customerName ?? 'Choose a customer',
                   onTap: () async {
@@ -306,7 +306,7 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
                   },
                 ),
                 AppRow(
-                  leading: const Icon(Icons.date_range_rounded, color: AppColors.textSecondary),
+                  leading: Icon(Icons.date_range_rounded, color: context.colors.textSecondary),
                   title: 'Preferred Dates',
                   subtitle: _range == null
                       ? 'Choose the first and last date'
@@ -318,7 +318,7 @@ class _WaitingFormState extends State<_WaitingForm> with LoadsData {
               const SizedBox(height: 16),
               if (_services.isEmpty) const Text('Add a service first, under Services.'),
               for (final MapEntry(key: category, value: services) in _services.entries) ...[
-                Text(category, style: AppText.heading),
+                Text(category, style: context.text.heading),
                 const SizedBox(height: AppSpace.s),
                 Wrap(
                   spacing: AppSpace.s,

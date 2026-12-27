@@ -72,19 +72,19 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.event_repeat_rounded, color: AppColors.warning),
-              SizedBox(width: 8),
+              Icon(Icons.event_repeat_rounded, color: context.colors.warning),
+              const SizedBox(width: 8),
               Text('Expenses Due',
-                  style: AppText.heading),
+                  style: context.text.heading),
             ],
           ),
           const SizedBox(height: 4),
@@ -99,11 +99,11 @@ class _DueExpensesCardState extends State<DueExpensesCard> with LoadsData {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(item.description,
-                            style: AppText.row),
+                            style: context.text.row),
                         Text(
                             '${AppFormatters.formatCurrencyExact(item.amount)}, due '
                             '${AppFormatters.formatDate(item.nextDate)}',
-                            style: AppText.label),
+                            style: context.text.label),
                       ],
                     ),
                   ),

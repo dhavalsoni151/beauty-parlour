@@ -66,14 +66,14 @@ class _SalesTrendChartState extends State<SalesTrendChart> {
 
     return AppCard(
       children: [
-        Text('Sales by ${_byMonth ? 'Month' : 'Day'}', style: AppText.heading),
+        Text('Sales by ${_byMonth ? 'Month' : 'Day'}', style: context.text.heading),
         const SizedBox(height: AppSpace.xs),
         Text(
           '${shown == best ? 'Best $word: ' : ''}${_name(shown)}, '
           '${AppFormatters.formatCurrency(bars[shown]!)}',
-          style: AppText.row,
+          style: context.text.row,
         ),
-        const Text('Tap a bar to see its amount.', style: AppText.label),
+        Text('Tap a bar to see its amount.', style: context.text.label),
         const SizedBox(height: AppSpace.l),
         Semantics(
           label: 'Sales for each $word. Best: ${_name(best)}, '
@@ -92,7 +92,7 @@ class _SalesTrendChartState extends State<SalesTrendChart> {
                     drawVerticalLine: false,
                     horizontalInterval: most <= 0 ? 1 : most / 2,
                     getDrawingHorizontalLine: (_) =>
-                        const FlLine(color: AppColors.divider, strokeWidth: 1),
+                        FlLine(color: context.colors.divider, strokeWidth: 1),
                   ),
                   titlesData: FlTitlesData(
                     topTitles: const AxisTitles(),
@@ -108,7 +108,7 @@ class _SalesTrendChartState extends State<SalesTrendChart> {
                           return SideTitleWidget(
                             axisSide: meta.axisSide,
                             fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
-                            child: Text(_name(dates[i]), style: AppText.label),
+                            child: Text(_name(dates[i]), style: context.text.label),
                           );
                         },
                       ),
@@ -132,7 +132,7 @@ class _SalesTrendChartState extends State<SalesTrendChart> {
                           width: (box.maxWidth / dates.length - 2).clamp(2.0, 24.0),
                           color: date == shown
                               ? context.brandColor
-                              : AppColors.textSecondary.withValues(alpha: 0.4),
+                              : context.colors.textSecondary.withValues(alpha: 0.4),
                           borderRadius:
                               const BorderRadius.vertical(top: Radius.circular(AppRadius.small)),
                         ),

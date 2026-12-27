@@ -99,7 +99,7 @@ class _ImportScreenState extends State<ImportScreen> {
   Widget build(BuildContext context) {
     final preview = _preview;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Import From a File'),
         bottom: _isBusy
@@ -147,10 +147,10 @@ class _ImportScreenState extends State<ImportScreen> {
                   }),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Get the template and fill it in on a computer or phone. Then choose the file here. '
           'You see what will be added before anything is saved.',
-          style: AppText.body,
+          style: context.text.body,
         ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
@@ -172,7 +172,7 @@ class _ImportScreenState extends State<ImportScreen> {
             'To Correct: ${preview.errors.length}',
             'Nothing can be added until these rows are corrected in the file. '
                 'Then choose the file again.',
-            AppColors.error,
+            context.colors.error,
             preview.errors.length,
             (i) => _skipped(preview.errors[i]),
           ),
@@ -180,14 +180,14 @@ class _ImportScreenState extends State<ImportScreen> {
           ..._section(
             'Left Out: ${preview.duplicates.length}',
             'These are already in the app, or twice in the file.',
-            AppColors.warning,
+            context.colors.warning,
             preview.duplicates.length,
             (i) => _skipped(preview.duplicates[i]),
           ),
         ..._section(
           'New: ${preview.newCount}',
           preview.newCount == 0 ? 'There is nothing new in this file.' : null,
-          AppColors.success,
+          context.colors.success,
           preview.newCount,
           (i) => switch (preview.kind) {
             ImportKind.customers => () {
@@ -231,9 +231,9 @@ class _ImportScreenState extends State<ImportScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: AppText.heading.copyWith(color: color)),
+                    style: context.text.heading.copyWith(color: color)),
                 if (text != null)
-                  Text(text, style: AppText.body),
+                  Text(text, style: context.text.body),
               ],
             ),
           ),

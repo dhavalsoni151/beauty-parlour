@@ -33,7 +33,7 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Pending Payments'),
         actions: [
@@ -69,10 +69,10 @@ class _PendingPaymentsScreenState extends State<PendingPaymentsScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: AppSpace.m),
               itemBuilder: (context, i) => i == 0
                   ? AppCard(children: [
-                      const Text('Still to pay', style: AppText.body),
+                      Text('Still to pay', style: context.text.body),
                       MainAmount(AppFormatters.formatCurrency(totalPending)),
                       Text(visits.length == 1 ? '1 bill' : '${visits.length} bills',
-                          style: AppText.body),
+                          style: context.text.body),
                     ])
                   : _PendingCard(
                       visit: visits[i - 1],
@@ -107,19 +107,19 @@ class _PendingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(visit.customerName ?? 'Unknown', style: AppText.heading),
+                  Text(visit.customerName ?? 'Unknown', style: context.text.heading),
                   Text(
                     '${AppFormatters.formatDate(DateTime.parse(visit.visitDate))}, '
                     '${money(visit.totalPaid)} of ${money(visit.finalTotal)} paid',
-                    style: AppText.label,
+                    style: context.text.label,
                   ),
-                  if (context.hasLargeText) Text(money(visit.pendingAmount), style: AppText.title),
+                  if (context.hasLargeText) Text(money(visit.pendingAmount), style: context.text.title),
                 ],
               ),
             ),
             if (!context.hasLargeText) ...[
               const SizedBox(width: AppSpace.s),
-              Text(money(visit.pendingAmount), style: AppText.title),
+              Text(money(visit.pendingAmount), style: context.text.title),
             ],
             PopupMenuButton<VoidCallback>(
               tooltip: 'More for this bill',
@@ -137,7 +137,7 @@ class _PendingCard extends StatelessWidget {
           lastReminded == null
               ? 'Not reminded yet'
               : 'Last reminded ${AppFormatters.formatDate(lastReminded!)}',
-          style: AppText.label,
+          style: context.text.label,
         ),
         const SizedBox(height: AppSpace.m),
         Padding(

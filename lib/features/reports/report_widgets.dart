@@ -55,9 +55,9 @@ class ReportSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: AppText.body),
+            Text(label, style: context.text.body),
             MainAmount(value, color: color),
-            if (sentence != null) Text(sentence!, style: AppText.body),
+            if (sentence != null) Text(sentence!, style: context.text.body),
           ],
         ),
       ),
@@ -99,14 +99,14 @@ class BarList extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Text(item.name, style: AppText.row)),
+                      Expanded(child: Text(item.name, style: context.text.row)),
                       const SizedBox(width: AppSpace.s),
-                      Text(item.value, style: AppText.row),
+                      Text(item.value, style: context.text.row),
                       if (item.onTap != null)
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           size: 20,
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                         ),
                     ],
                   ),
@@ -125,7 +125,7 @@ class BarList extends StatelessWidget {
                   ),
                   if (item.detail != null) ...[
                     const SizedBox(height: AppSpace.xs),
-                    Text(item.detail!, style: AppText.label),
+                    Text(item.detail!, style: context.text.label),
                   ],
                 ],
               ),

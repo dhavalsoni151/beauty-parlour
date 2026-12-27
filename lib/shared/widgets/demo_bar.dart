@@ -23,7 +23,7 @@ class DemoFrame extends StatelessWidget {
     return Column(
       children: [
         Material(
-          color: AppColors.warningLight,
+          color: context.colors.warningTint,
           child: SafeArea(
             bottom: false,
             child: Padding(
@@ -32,11 +32,11 @@ class DemoFrame extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text('Demo with made-up records',
-                        style: AppText.labelStrong.copyWith(color: AppColors.warning)),
+                        style: context.text.labelStrong.copyWith(color: context.colors.warning)),
                   ),
                   TextButton(
                     onPressed: onLeave,
-                    style: TextButton.styleFrom(foregroundColor: AppColors.warning),
+                    style: TextButton.styleFrom(foregroundColor: context.colors.warning),
                     child: const Text('Leave Demo'),
                   ),
                 ],

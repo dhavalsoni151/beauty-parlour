@@ -87,7 +87,7 @@ class _MessageSheetState extends State<_MessageSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.subtitle != null) ...[
-            Text(widget.subtitle!, style: AppText.body),
+            Text(widget.subtitle!, style: context.text.body),
             const SizedBox(height: AppSpace.m),
           ],
           TextField(
@@ -97,8 +97,8 @@ class _MessageSheetState extends State<_MessageSheet> {
             decoration: const InputDecoration(labelText: 'Message', alignLabelWithHint: true),
           ),
           const SizedBox(height: AppSpace.s),
-          const Text('You can change the message. Nothing is sent until you press Send in WhatsApp.',
-              style: AppText.label),
+          Text('You can change the message. Nothing is sent until you press Send in WhatsApp.',
+              style: context.text.label),
           const SizedBox(height: AppSpace.l),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(context, _text.text.trim()),

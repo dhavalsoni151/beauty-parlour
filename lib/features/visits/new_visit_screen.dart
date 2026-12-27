@@ -178,7 +178,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         canPop: false,
         child: AlertDialog(
           title: const Text('Unfinished Bill'),
-          content: Text('This bill was not saved: $summary.', style: AppText.body),
+          content: Text('This bill was not saved: $summary.', style: context.text.body),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Discard It')),
             ElevatedButton(
@@ -370,7 +370,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             : '${_customer?.name ?? 'It'}: ${_bill.servicesLabel}, '
                   '${AppFormatters.formatCurrency(_bill.total)}. It has not been saved.',
         confirmLabel: 'Discard',
-        confirmColor: AppColors.error,
+        confirmColor: context.colors.error,
       );
       if (!discard || !mounted) return;
       if (!_isEditing) {
@@ -394,7 +394,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         if (!didPop) _back();
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(
           title: Text(const ['New Visit', 'Services', 'Payment'][_step]),
           leading: BackButton(onPressed: isReady ? _back : null),
@@ -403,7 +403,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
               padding: const EdgeInsets.only(right: AppSpace.l),
               child: Text(
                 _isEditing ? 'Bill #${widget.editVisitId}' : 'Step ${_step + 1} of 3',
-                style: AppText.body,
+                style: context.text.body,
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
               ),
             ),
@@ -487,7 +487,7 @@ class _Progress extends StatelessWidget implements PreferredSizeWidget {
                 duration: const Duration(milliseconds: 200),
                 height: 4,
                 decoration: BoxDecoration(
-                  color: i <= step ? context.brandColor : AppColors.divider,
+                  color: i <= step ? context.brandColor : context.colors.divider,
                   borderRadius: BorderRadius.circular(AppRadius.small),
                 ),
               ),

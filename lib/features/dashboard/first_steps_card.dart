@@ -44,7 +44,7 @@ class FirstStepsCard extends StatelessWidget {
               AppRow(
                 leading: Icon(
                   isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                  color: isDone ? AppColors.success : AppColors.textSecondary,
+                  color: isDone ? context.colors.success : context.colors.textSecondary,
                 ),
                 title: title,
                 subtitle: isDone ? 'Done' : null,

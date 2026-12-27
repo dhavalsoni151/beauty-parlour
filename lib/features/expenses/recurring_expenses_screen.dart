@@ -53,7 +53,7 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
       message: 'You will no longer be asked to add "${item.description}". '
           'Expenses already added are kept.',
       confirmLabel: 'Delete',
-      confirmColor: AppColors.error,
+      confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
     final deleted = await trySave(context, () => RecurringExpenseDao().delete(item.id!),
@@ -63,7 +63,7 @@ class _RecurringExpensesScreenState extends State<RecurringExpensesScreen> with 
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(title: const Text('Recurring Expenses')),
         body: whenLoaded(() => _items.isEmpty
             ? const EmptyState(

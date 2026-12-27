@@ -377,9 +377,9 @@ Make the app faster and nicer to use.
   * [x] ✅ DONE 11.3.1: Show today's appointments
     * *Prompt:* "Build an Android widget that updates when appointments change. Hide customer names by default for privacy. Get approval before adding a package. Update 11.3.1 status."
 
-* **Task 11.4: Dark theme** *(Depends on: 12.2)* — ⬜ TODO
+* **Task 11.4: Dark theme** *(Depends on: 12.2)* — ✅ DONE
   **Task Prompt:** "Complete Task 11.4 (subtask 11.4.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
-  * [ ] ⬜ TODO 11.4.1: Finish and switch on the dark theme
+  * [x] ✅ DONE 11.4.1: Finish and switch on the dark theme
     * *Prompt:* "Extend the theme from Task 12.2 to dark mode, then add a light, dark or system setting. Check every screen with every ready-made theme. Update 11.4.1 status."
 
 * **Task 11.5: Another language** *(Depends on: 5.1)* — ⬜ TODO

@@ -72,9 +72,9 @@ class CustomersTab extends StatelessWidget {
           const SizedBox(height: 16),
           const SectionHeader(title: 'Top Referrers'),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Who referred the customers added in this period',
-            style: AppText.label,
+            style: context.text.label,
           ),
           const SizedBox(height: 8),
           BarList([

@@ -32,7 +32,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Services'),
         actions: [
@@ -66,7 +66,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             children: [
               AppCard(padding: EdgeInsets.zero, children: [
                 AppRow(
-                  leading: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                  leading: Icon(Icons.search_rounded, color: context.colors.textSecondary),
                   title: 'All Services',
                   subtitle: 'Search, edit or share them',
                   onTap: () => _open('/services'),
@@ -104,16 +104,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(c.name, style: AppText.row),
+                    Text(c.name, style: context.text.row),
                     Text(
                       [
                         '${c.serviceCount} ${c.serviceCount == 1 ? 'service' : 'services'}',
                         if (c.serviceTypeCount > 0)
                           '${c.serviceTypeCount} ${c.serviceTypeCount == 1 ? 'type' : 'types'}',
                       ].join(', '),
-                      style: AppText.label,
+                      style: context.text.label,
                     ),
-                    if (!c.isActive) inactiveLabel,
+                    if (!c.isActive) const InactiveLabel(),
                   ],
                 ),
               ),

@@ -65,7 +65,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(
           titleSpacing: 0,
           title: TextField(
@@ -128,7 +128,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ..._group('Bills', [
           for (final v in results.bills)
             ListTile(
-              leading: const Icon(Icons.receipt_long_rounded, color: AppColors.textSecondary),
+              leading: Icon(Icons.receipt_long_rounded, color: context.colors.textSecondary),
               title: Text('${v.customerName}, ${AppFormatters.formatCurrencyExact(v.finalTotal)}'),
               subtitle: _details([
                 'Bill #${v.id}',
@@ -141,7 +141,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ..._group('Services', [
           for (final s in results.services)
             ListTile(
-              leading: const Icon(Icons.spa_rounded, color: AppColors.success),
+              leading: Icon(Icons.spa_rounded, color: context.colors.success),
               title: Text(s.name),
               subtitle: _details([s.categoryName, s.serviceTypeName, if (!s.isActive) 'Inactive']),
               trailing: Text(AppFormatters.formatCurrencyExact(s.defaultPrice)),
@@ -165,8 +165,8 @@ class _SearchScreenState extends State<SearchScreen> {
           for (final tile in tiles.take(SearchDao.limit))
             Card(margin: const EdgeInsets.only(bottom: 8), child: tile),
           if (tiles.length > SearchDao.limit)
-            const Text('There are more. Type more to narrow them down.',
-                style: AppText.label),
+            Text('There are more. Type more to narrow them down.',
+                style: context.text.label),
         ],
       ];
 }

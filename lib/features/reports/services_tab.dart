@@ -85,7 +85,7 @@ class ServicesTab extends StatelessWidget {
           )
         else ...[
           const SectionHeader(title: 'Categories'),
-          const Text('Tap a category to see its services.', style: AppText.label),
+          Text('Tap a category to see its services.', style: context.text.label),
           const SizedBox(height: AppSpace.s),
           BarList([
             for (final c in topCategories)
@@ -155,7 +155,7 @@ class _ServiceTypeDrillScreenState extends State<_ServiceTypeDrillScreen> with L
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: Text(widget.categoryName)),
       body: whenLoaded(
         () => ListView(
@@ -257,7 +257,7 @@ class _ServiceListDrillScreenState extends State<_ServiceListDrillScreen> with L
         ? '${widget.categoryName} (No Type)'
         : '${widget.categoryName} · ${widget.serviceTypeName}';
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: Text(title)),
       body: whenLoaded(
         () => ListView(

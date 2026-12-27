@@ -46,9 +46,9 @@ class MainScaffold extends StatelessWidget {
       child: Scaffold(
         body: child,
         bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.divider)),
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            border: Border(top: BorderSide(color: context.colors.divider)),
           ),
           child: SafeArea(
             child: Row(
@@ -83,7 +83,6 @@ class MainScaffold extends StatelessWidget {
       // As tall as it needs, and it scrolls on a small phone.
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large)),
       ),
@@ -97,7 +96,7 @@ class MainScaffold extends StatelessWidget {
               child: Container(
                 width: 40, height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.divider,
+                  color: context.colors.divider,
                   borderRadius: BorderRadius.circular(AppRadius.small),
                 ),
               ),
@@ -105,7 +104,7 @@ class MainScaffold extends StatelessWidget {
             const SizedBox(height: 24),
             Row(
               children: [
-                const Expanded(child: Text('More', style: AppText.title)),
+                Expanded(child: Text('More', style: context.text.title)),
                 if (sheet.shows(AppFeature.expenses))
                   TextButton.icon(
                     onPressed: () {
@@ -167,11 +166,11 @@ class MainScaffold extends StatelessWidget {
         route == _Tab.reports.route ? context.go(route) : context.push(route);
       },
       children: [
-        Icon(icon, color: AppColors.textPrimary, size: 24),
+        Icon(icon, color: context.colors.textPrimary, size: 24),
         const SizedBox(height: 8),
         Text(
           label,
-          style: AppText.labelStrong.copyWith(color: AppColors.textPrimary),
+          style: context.text.labelStrong.copyWith(color: context.colors.textPrimary),
           textAlign: TextAlign.center,
         ),
       ],
@@ -198,7 +197,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected || isMain ? context.brandColor : AppColors.textSecondary;
+    final color = selected || isMain ? context.brandColor : context.colors.textSecondary;
     return Expanded(
       child: Semantics(
         button: true,
@@ -221,7 +220,7 @@ class _NavItem extends StatelessWidget {
                             : null,
                     borderRadius: BorderRadius.circular(AppRadius.medium),
                   ),
-                  child: Icon(icon, size: 24, color: isMain ? Colors.white : color),
+                  child: Icon(icon, size: 24, color: isMain ? context.onBrandColor : color),
                 ),
                 const SizedBox(height: AppSpace.xs),
                 // Five labels share the width, so large text is made to fit.
@@ -230,7 +229,7 @@ class _NavItem extends StatelessWidget {
                   child: Text(
                     label,
                     textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
-                    style: (selected || isMain ? AppText.labelStrong : AppText.label)
+                    style: (selected || isMain ? context.text.labelStrong : context.text.label)
                         .copyWith(color: color),
                   ),
                 ),

@@ -145,7 +145,7 @@ class _ServicePickerState extends State<ServicePicker> {
             padding: const EdgeInsets.symmetric(vertical: AppSpace.l),
             child: Text(
               'No service matches "${_query.text.trim()}".',
-              style: AppText.body,
+              style: context.text.body,
               textAlign: TextAlign.center,
             ),
           ),
@@ -176,7 +176,7 @@ class _ServicePickerState extends State<ServicePicker> {
         if (title != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s),
-            child: Text(title, style: AppText.heading),
+            child: Text(title, style: context.text.heading),
           ),
         AppCard(divided: true, children: rows),
       ],
@@ -242,7 +242,7 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
       ?widget.note,
     ].join(', ');
     return Material(
-      color: isSelected ? context.brandTint : AppColors.surface,
+      color: isSelected ? context.brandTint : context.colors.surface,
       child: Semantics(
         checked: isSelected,
         child: InkWell(
@@ -255,15 +255,15 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
                 children: [
                   Icon(
                     isSelected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                    color: isSelected ? context.brandColor : AppColors.textSecondary,
+                    color: isSelected ? context.brandColor : context.colors.textSecondary,
                   ),
                   const SizedBox(width: AppSpace.m),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.service.name, style: AppText.row),
-                        if (details.isNotEmpty) Text(details, style: AppText.label),
+                        Text(widget.service.name, style: context.text.row),
+                        if (details.isNotEmpty) Text(details, style: context.text.label),
                       ],
                     ),
                   ),
@@ -276,7 +276,7 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         textAlign: TextAlign.right,
-                        style: AppText.row,
+                        style: context.text.row,
                         decoration: const InputDecoration(
                           prefixText: '₹',
                           contentPadding: EdgeInsets.symmetric(
@@ -291,7 +291,7 @@ class _ServiceSelectRowState extends State<ServiceSelectRow> {
                   else
                     Text(
                       AppFormatters.formatCurrency(amount ?? widget.service.defaultPrice),
-                      style: AppText.row,
+                      style: context.text.row,
                     ),
                 ],
               ),

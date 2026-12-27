@@ -95,7 +95,7 @@ class _ColourPickerState extends State<ColourPicker> {
         ),
         if (_isOwn) ...[
           const SizedBox(height: 16),
-          const Text('Colour', style: AppText.label),
+          Text('Colour', style: context.text.label),
           Slider(
             value: _own.hue,
             max: 360,
@@ -104,7 +104,7 @@ class _ColourPickerState extends State<ColourPicker> {
             onChanged: (hue) => _slide(HSLColor.fromAHSL(1, hue,
                 _own.saturation < 0.2 ? 0.7 : _own.saturation, _own.lightness.clamp(0.15, 0.6))),
           ),
-          const Text('Darker or lighter', style: AppText.label),
+          Text('Darker or lighter', style: context.text.label),
           Slider(
             value: _own.lightness.clamp(0.1, 0.9),
             min: 0.1,

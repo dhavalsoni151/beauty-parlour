@@ -220,8 +220,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
               ),
             ]),
             const SizedBox(height: 16),
-            const Text('Beauty Details (Optional)',
-                style: AppText.row),
+            Text('Beauty Details (Optional)',
+                style: context.text.row),
             const SizedBox(height: 8),
             AppCard(children: [
               _buildField(

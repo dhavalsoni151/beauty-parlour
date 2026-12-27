@@ -108,12 +108,12 @@ class _BarCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: AppText.heading,
+              style: context.text.heading,
             ),
             const SizedBox(height: 4),
             Text(
               bars.isEmpty ? empty : note,
-              style: AppText.label,
+              style: context.text.label,
             ),
             const SizedBox(height: 8),
             for (final (name, count, detail) in bars) _bar(context, name, count, detail, most),
@@ -132,7 +132,7 @@ class _BarCard extends StatelessWidget {
             width: 82,
             child: Text(
               name,
-              style: AppText.label.copyWith(fontWeight: busiest ? FontWeight.w700 : FontWeight.normal, color: AppColors.textPrimary),
+              style: context.text.label.copyWith(fontWeight: busiest ? FontWeight.w700 : FontWeight.normal, color: context.colors.textPrimary),
             ),
           ),
           Expanded(
@@ -143,7 +143,7 @@ class _BarCard extends StatelessWidget {
                 child: Container(
                   height: 14,
                   decoration: BoxDecoration(
-                    color: busiest ? context.brandColor : AppColors.textSecondary.withValues(alpha: 0.4),
+                    color: busiest ? context.brandColor : context.colors.textSecondary.withValues(alpha: 0.4),
                     borderRadius: const BorderRadius.horizontal(right: Radius.circular(AppRadius.small)),
                   ),
                 ),
@@ -156,12 +156,12 @@ class _BarCard extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 text: '$count',
-                style: AppText.labelStrong.copyWith(color: AppColors.textPrimary),
+                style: context.text.labelStrong.copyWith(color: context.colors.textPrimary),
                 children: [
                   if (detail != null)
                     TextSpan(
                       text: '  $detail',
-                      style: AppText.label,
+                      style: context.text.label,
                     ),
                 ],
               ),

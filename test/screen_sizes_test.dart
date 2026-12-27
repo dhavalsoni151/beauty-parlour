@@ -8,6 +8,7 @@ import 'package:beauty_parlour/core/models/recurring_expense.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
 import 'package:beauty_parlour/core/models/waiting_entry.dart';
 import 'package:beauty_parlour/core/providers/settings_provider.dart';
+import 'package:beauty_parlour/core/theme/brand_colours.dart';
 import 'package:beauty_parlour/core/utils/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -129,13 +130,17 @@ Future<void> _addData() async {
       createdDate: billDate));
 }
 
-/// Opens every screen and scrolls through it, and returns what is wrong.
-Future<List<String>> _problems(WidgetTester tester, Size size, double textScale) async {
+/// Opens every screen and scrolls through it, and returns what is wrong. With
+/// [contrastIn], it also measures how readable the text is with every
+/// ready-made colour.
+Future<List<String>> _problems(WidgetTester tester, Size size, double textScale,
+    {ThemeMode? contrastIn}) async {
   await tester.runAsync(_loadFont);
   await tester.runAsync(_addData);
   final settings = SettingsProvider();
   await tester.runAsync(() => settings.updateSetting('parlour_name', 'Glow Beauty Studio'));
   await tester.runAsync(settings.loadSettings);
+  if (contrastIn != null) await tester.runAsync(() => settings.setThemeMode(contrastIn));
   final semantics = tester.ensureSemantics();
 
   final problems = <String>{};
@@ -173,12 +178,24 @@ Future<List<String>> _problems(WidgetTester tester, Size size, double textScale)
     }
   }
 
+  Future<void> checkContrast() async {
+    for (final colour in BrandColour.values) {
+      await tester.runAsync(() => settings.updateSetting(
+          'brand_primary', BrandColour.codeOf(Color(colour.value))));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final result = await textContrastGuideline.evaluate(tester);
+      if (!result.passed) problems.add('$screen in ${colour.label}: ${result.reason}');
+    }
+  }
+
   for (screen in _screens) {
     router.go('/');
     await tester.pump(const Duration(milliseconds: 400));
     if (screen != '/') router.push(screen).ignore();
     await settleApp(tester);
     await check();
+    if (contrastIn != null) await checkContrast();
     final lists = find.byWidgetPredicate(
         (w) => w is Scrollable && axisDirectionToAxis(w.axisDirection) == Axis.vertical);
     for (var i = 0; i < 12 && lists.evaluate().isNotEmpty; i++) {
@@ -204,6 +221,13 @@ void main() {
   ]) {
     testWidgets('every screen works on $name', (tester) async {
       final problems = await _problems(tester, size, scale);
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
+  }
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('every screen is easy to read in ${mode.name} with every colour', (tester) async {
+      final problems = await _problems(tester, const Size(400, 850), 1, contrastIn: mode);
       expect(problems, isEmpty, reason: problems.join('\n'));
     });
   }

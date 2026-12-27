@@ -43,7 +43,7 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
       title: 'Delete Coupon?',
       message: '${coupon.code} will be removed.',
       confirmLabel: 'Delete',
-      confirmColor: AppColors.error,
+      confirmColor: context.colors.error,
     );
     if (!confirmed || !mounted) return;
     if (await trySave(context, () => CouponDao().delete(coupon.id!)) && mounted) await _load();
@@ -63,7 +63,7 @@ class _CouponsScreenState extends State<CouponsScreen> with LoadsData {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(title: const Text('Coupons')),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _edit,
@@ -185,7 +185,7 @@ class _CouponFormState extends State<_CouponForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(title: Text(_old == null ? 'New Coupon' : 'Edit Coupon')),
         body: Form(
           key: _formKey,

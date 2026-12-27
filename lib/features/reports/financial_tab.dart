@@ -60,7 +60,7 @@ class FinancialTab extends StatelessWidget {
         ReportSummary(
           label: !showExpenses ? 'Collected' : (profit < 0 ? 'Loss' : 'Profit'),
           value: money(showExpenses ? profit.abs() : collected),
-          color: showExpenses && profit < 0 ? AppColors.error : null,
+          color: showExpenses && profit < 0 ? context.colors.error : null,
           sentence: showExpenses ? '${money(collected)} collected, ${money(expenses)} spent' : null,
           figures: [
             ('Bills', '$bills'),
@@ -101,7 +101,7 @@ class FinancialTab extends StatelessWidget {
           ValueRow('Net sales', money(netSales)),
           const Divider(height: AppSpace.l),
           ValueRow('Collected', money(collected)),
-          ValueRow('Still to pay', money(pending), color: pending > 0 ? AppColors.error : null),
+          ValueRow('Still to pay', money(pending), color: pending > 0 ? context.colors.error : null),
           ValueRow('Written off', money(writtenOff)),
           if (showExpenses) ...[
             const Divider(height: AppSpace.l),
@@ -112,7 +112,7 @@ class FinancialTab extends StatelessWidget {
           Text(
             'Collected money counts on the day it was paid, so it can include older bills.'
             '${showExpenses ? ' Profit is collected money less expenses.' : ''}',
-            style: AppText.label,
+            style: context.text.label,
           ),
         ]),
       ],
@@ -136,12 +136,12 @@ class _Comparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppCard(
         children: [
-          const Text(
+          Text(
             'Compared With Previous Period',
-            style: AppText.heading,
+            style: context.text.heading,
           ),
           const SizedBox(height: 4),
-          Text(previousDates, style: AppText.label),
+          Text(previousDates, style: context.text.label),
           const SizedBox(height: 8),
           for (final (label, key, moreIsGood) in [
             ('Net sales', 'net_sales', true),
@@ -149,7 +149,7 @@ class _Comparison extends StatelessWidget {
             if (showExpenses) ('Expenses', 'total_expenses', false),
           ])
             _row(
-              label,
+              context, label,
               (current[key] as num? ?? 0).toDouble(),
               (previous[key] as num? ?? 0).toDouble(),
               moreIsGood,
@@ -157,26 +157,26 @@ class _Comparison extends StatelessWidget {
         ],
   );
 
-  Widget _row(String label, double now, double before, bool moreIsGood) {
+  Widget _row(BuildContext context, String label, double now, double before, bool moreIsGood) {
     final color = now == before
-        ? AppColors.textSecondary
+        ? context.colors.textSecondary
         : (now > before) == moreIsGood
-        ? AppColors.success
-        : AppColors.error;
+        ? context.colors.success
+        : context.colors.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: BesideOrBelow(
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: AppText.body.copyWith(color: AppColors.textPrimary)),
+            Text(label, style: context.text.body.copyWith(color: context.colors.textPrimary)),
             Text(
               '${AppFormatters.formatCurrency(now)}, was ${AppFormatters.formatCurrency(before)}',
-              style: AppText.label,
+              style: context.text.label,
             ),
           ],
         ),
-        Text(changeLabel(now, before), style: AppText.row.copyWith(color: color)),
+        Text(changeLabel(now, before), style: context.text.row.copyWith(color: color)),
       ),
     );
   }

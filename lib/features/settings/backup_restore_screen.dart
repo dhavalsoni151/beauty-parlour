@@ -66,7 +66,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: const Text('Backup & Restore')),
       // Kept outside the list so the result is visible however far it scrolls.
       bottomNavigationBar: _buildStatus(),
@@ -83,13 +83,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                   last == null
                       ? 'No backup made yet'
                       : 'Last backup: ${AppFormatters.formatDateTime(last)}',
-                  style: AppText.row,
+                  style: context.text.row,
                 ),
                 const SizedBox(height: AppSpace.xs),
-                const Text(
+                Text(
                   'A backup is one file with all your data. Keep it away from this phone, such as '
                   'in Google Drive, so nothing is lost if the phone is.',
-                  style: AppText.body,
+                  style: context.text.body,
                 ),
                 const SizedBox(height: AppSpace.m),
                 ElevatedButton.icon(
@@ -114,9 +114,9 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'A copy of your current data is kept on this phone first, so you can undo it.',
-                    style: AppText.body,
+                    style: context.text.body,
                   ),
                   const SizedBox(height: AppSpace.m),
                   OutlinedButton.icon(
@@ -281,7 +281,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           'and ${summary.visits} visits.\n\nIt will REPLACE everything in the '
           'app now. Are you sure?',
       confirmLabel: isUndo ? 'Undo Restore' : 'Replace All',
-      confirmColor: AppColors.error,
+      confirmColor: context.colors.error,
     );
   }
 
@@ -324,7 +324,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         title: const Text('What Was Restored'),
         content: SingleChildScrollView(
           child: Text(report.buildSummary(),
-              style: AppText.label.copyWith(color: AppColors.textPrimary)),
+              style: context.text.label.copyWith(color: context.colors.textPrimary)),
         ),
         actions: [
           TextButton(

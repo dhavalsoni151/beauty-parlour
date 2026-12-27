@@ -62,7 +62,7 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: AppBar(
           title: const Text('Lost Regular Customers'),
           actions: [
@@ -84,10 +84,10 @@ class _LostCustomersScreenState extends State<LostCustomersScreen> with LoadsDat
                       ),
                     ]
                   : [
-                      const Text(
+                      Text(
                         'They came regularly, but have been away for more than twice their usual '
                         'time. Those with an appointment booked are left out.',
-                        style: AppText.body,
+                        style: context.text.body,
                       ),
                       const SizedBox(height: 12),
                       for (final c in _customers) _tile(c),

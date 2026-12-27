@@ -157,7 +157,7 @@ class _SetupScreenState extends State<SetupScreen> {
         if (!popped && previous != null) _goTo(previous);
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         appBar: previous == null
             ? null
             : AppBar(
@@ -192,9 +192,9 @@ class _SetupScreenState extends State<SetupScreen> {
 
   List<Widget> _heading(String title, String text) => [
         Text(title,
-            style: AppText.title),
+            style: context.text.title),
         const SizedBox(height: 8),
-        Text(text, style: AppText.body),
+        Text(text, style: context.text.body),
         const SizedBox(height: 24),
       ];
 
@@ -300,7 +300,7 @@ class _SetupScreenState extends State<SetupScreen> {
         onChanged: (logo) => setState(() => _look = look.copyWith(logo: () => logo)),
       ),
       const SizedBox(height: AppSpace.xl),
-      const Text('Colour', style: AppText.heading),
+      Text('Colour', style: context.text.heading),
       const SizedBox(height: AppSpace.m),
       ColourPicker(
         value: Color(look.primary),
@@ -350,12 +350,12 @@ class _SetupScreenState extends State<SetupScreen> {
       ),
       const SizedBox(height: 24),
       if (hasPin)
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle_rounded, color: AppColors.success),
-            SizedBox(width: 8),
-            Text('PIN is set'),
+            Icon(Icons.check_circle_rounded, color: context.colors.success),
+            const SizedBox(width: 8),
+            const Text('PIN is set'),
           ],
         )
       else
@@ -413,7 +413,7 @@ class _Choice extends StatelessWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.all(16),
           leading: Icon(icon, size: 32, color: context.brandColor),
-          title: Text(title, style: AppText.row),
+          title: Text(title, style: context.text.row),
           subtitle: Text(text),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: onTap,
@@ -438,9 +438,9 @@ class _Note extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: AppText.heading),
+                    style: context.text.heading),
                 const SizedBox(height: 4),
-                Text(text, style: AppText.body),
+                Text(text, style: context.text.body),
               ],
             ),
           ),

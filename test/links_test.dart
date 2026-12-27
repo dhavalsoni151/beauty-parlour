@@ -12,7 +12,7 @@ void main() {
         RegExp('^${m[1]!.replaceAll(RegExp(r':\w+'), r'\d+')}\$'),
     ];
     final link = RegExp(r"'(/[a-z][^']*)'");
-    final opened = RegExp(r'push|\.go\(|_openAndRefresh\(|AppColors\.');
+    final opened = RegExp(r'push|\.go\(|_openAndRefresh\(|context\.colors\.');
     final value = RegExp(r'\$\{[^}]*\}|\$\w+');
     final broken = <String>[];
     var checked = 0;

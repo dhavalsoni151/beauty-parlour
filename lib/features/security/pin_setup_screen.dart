@@ -61,7 +61,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: const Text('Set App PIN')),
       body: SafeArea(
         child: PinLayout(
@@ -70,17 +70,17 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
               const SizedBox(height: 16),
               Text(
                 _isConfirming ? 'Confirm your PIN' : 'Create a $kPinLength-digit PIN',
-                style: AppText.heading,
+                style: context.text.heading,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'You will be asked for this PIN every time you open the app.',
                 textAlign: TextAlign.center,
-                style: AppText.label,
+                style: context.text.label,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(_error!, style: AppText.label.copyWith(color: AppColors.error)),
+                Text(_error!, style: context.text.label.copyWith(color: context.colors.error)),
               ],
           ],
           pad: PinPad(value: _value, onChanged: _onChanged),

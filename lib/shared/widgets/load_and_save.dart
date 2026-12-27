@@ -29,8 +29,8 @@ class RetryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          const Expanded(
-              child: Text('Could not load.', style: AppText.body)),
+          Expanded(
+              child: Text('Could not load.', style: context.text.body)),
           TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       );
@@ -62,9 +62,9 @@ class LoadingRows extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _bar(i.isEven ? 0.5 : 0.65),
+                        _bar(context, i.isEven ? 0.5 : 0.65),
                         const SizedBox(height: AppSpace.s),
-                        _bar(i.isEven ? 0.35 : 0.25),
+                        _bar(context, i.isEven ? 0.35 : 0.25),
                       ],
                     ),
                   ),
@@ -74,12 +74,12 @@ class LoadingRows extends StatelessWidget {
         ),
       );
 
-  Widget _bar(double width) => FractionallySizedBox(
+  Widget _bar(BuildContext context, double width) => FractionallySizedBox(
         widthFactor: width,
         child: Container(
           height: 12,
           decoration: BoxDecoration(
-            color: AppColors.fill,
+            color: context.colors.fill,
             borderRadius: BorderRadius.circular(AppRadius.small),
           ),
         ),
@@ -158,7 +158,6 @@ extension ShortMessages on ScaffoldMessengerState {
           ? null
           : SnackBarAction(
               label: 'Undo',
-              textColor: Colors.white,
               onPressed: () async {
                 try {
                   await undo();
