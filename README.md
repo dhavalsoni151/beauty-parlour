@@ -1,10 +1,10 @@
 ### Priyanka Beauty Parlour
 **Last Updated:** 2026-12-27
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
-**Overall Status:** 🔄 IN PROGRESS (core features built; fixes and release work remain)
+**Overall Status:** ⏸️ ON HOLD since 2026-12-27, at the owner's request. Start no new features until the owner says so. Everything built so far is on `dev`
 **Active Phase:** Phase 14 — Professional UI & UX (first release waits for phone testing)
-**Last Completed:** Task 11.5 (Hindi and Gujarati), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** The rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 2.2.2, 5.2.1 and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Last Completed:** Task 2.2 (Signing & repository cleanup), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
+**Next Action:** None while on hold. After that, the rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 5.2.1 (fingerprint, camera and home screen widget are left to try on a phone) and 5.2.2. All finished work is on `dev` and waits to be merged onward
 
 ---
 
@@ -26,7 +26,6 @@
   * Notifications: `flutter_local_notifications`, `timezone`
   * Other: `intl`, `path`, `crypto`, `local_auth` (fingerprint), `cupertino_icons`
   * Tests only: `sqflite_common_ffi`
-  * Installed but unused: `uuid` (removed in Task 2.2)
 * **Architecture Mode:** Offline and local only (confirmed decision). There is no server, login or cloud sync.
 
 #### 3. Commands & Verification
@@ -325,7 +324,7 @@ A task is only ✅ DONE when:
 | Phase | Name | Status | Progress |
 | ------ | ------ | ------ | ------ |
 | Phase 1 | Data Safety & Billing Fixes | ✅ DONE | 4/4 tasks |
-| Phase 2 | Project Setup & Release Pipeline | 🔄 IN PROGRESS | 0/2 tasks |
+| Phase 2 | Project Setup & Release Pipeline | ⏸️ ON HOLD | 1/2 tasks |
 | Phase 3 | Security & Data Integrity | ✅ DONE | 3/3 tasks |
 | Phase 4 | Everyday Workflow Gaps | ✅ DONE | 4/4 tasks |
 | Phase 5 | Testing, Polish & Release | 🔄 IN PROGRESS | 1/2 tasks |
@@ -425,11 +424,11 @@ Put the branch policy, automatic checks and release signing in place.
   * [x] ✅ DONE 2.1.3: Build release APKs from prod
     * *Prompt:* "Change the APK workflow to run from prod and stop it if analysis or tests fail. Update 2.1.3 status."
 
-* **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ⏸️ ON HOLD
+* **Task 2.2: Signing & repository cleanup** *(Depends on: 2.1)* — ✅ DONE
   **Task Prompt:** "Complete Task 2.2 (subtasks 2.2.1–2.2.2) following Section 9 (Git Policy) and Section 10 (Rules & DoD). Run the Section 3 commands and update README.md."
   * [x] ✅ DONE 2.2.1: Set up a permanent release key
     * *Prompt:* "Configure signing from secrets, never committing the key. Use the same app signing key for direct installs and Google Play (Play App Signing lets you provide your own), or existing phones would need reinstalling twice. Write the steps for moving existing phones: back up, uninstall, install, restore. Requires Task 1.1 to be done. Update 2.2.1 status."
-  * [ ] ⏸️ ON HOLD 2.2.2: Remove leftover files and packages
+  * [x] ✅ DONE 2.2.2: Remove leftover files and packages
     * *Prompt:* "List the project zip, Notes.txt, the unused uuid package and Firebase leftovers for approval, then remove them and refresh pubspec.lock. Keep excel; Task 10.1 uses it. Update 2.2.2 status."
 
 ---
