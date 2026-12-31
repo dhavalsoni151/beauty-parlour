@@ -1,6 +1,7 @@
 /// Barrel export for the database access layer (AppDatabase + DAOs).
 /// Import this from providers/services instead of individual DAO files.
 library;
+
 export 'app_database.dart';
 export 'migration_mapping.dart';
 export 'daos/db_exceptions.dart';
@@ -8,6 +9,7 @@ export 'daos/settings_dao.dart';
 export 'daos/image_dao.dart';
 export 'daos/customer_dao.dart';
 export 'daos/customer_group_dao.dart';
+export 'daos/custom_price_dao.dart';
 export 'daos/category_dao.dart';
 export 'daos/service_type_dao.dart';
 export 'daos/service_dao.dart';

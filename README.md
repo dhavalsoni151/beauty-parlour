@@ -347,7 +347,7 @@ A task is only ✅ DONE when:
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
-| Phase 16 | Custom Pricing (Customers & Groups) | 🔄 IN PROGRESS | 1/4 tasks |
+| Phase 16 | Custom Pricing (Customers & Groups) | 🔄 IN PROGRESS | 2/4 tasks |
 
 Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
@@ -540,8 +540,8 @@ Make the code easier to maintain, then release.
 Let the parlour save special service prices for a specific customer or group in 3 taps, while keeping them completely hidden from the customer during billing.
 
 * [x] ✅ DONE 16.1: Add `customer_service_prices` and `group_service_prices` tables (schema v31 → v32), migration, and backup/restore support
-* [ ] 🔄 IN PROGRESS 16.2: Add one shared price-lookup helper (customer → group → normal price; whole rupees only; packages excluded)
-* [ ] ⬜ TODO 16.3: Add a simple **Prices** option inside each Customer profile and each Customer Group (pick service, type price, Save)
+* [x] ✅ DONE 16.2: Add one shared price-lookup helper (customer → group → normal price; whole rupees only; packages excluded)
+* [ ] 🔄 IN PROGRESS 16.3: Add a simple **Prices** option inside each Customer profile and each Customer Group (pick service, type price, Save)
 * [ ] ⬜ TODO 16.4: Apply saved prices silently in New Visit and Appointments—no "Custom", "VIP" or crossed-out normal price shown on screen, PDF or WhatsApp bills
 
 ---
