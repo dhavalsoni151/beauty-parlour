@@ -1767,7 +1767,6 @@
   "Your visit on {date}": "{date} ની તમારી વિઝિટ",
   "Stay beautiful, and see you again soon!": "આમ જ સુંદર રહો, જલદી ફરી મળીશું!",
   "Loved your visit? Please leave us a review: {link}": "તમારી વિઝિટ ગમી? કૃપા કરીને અમને રિવ્યૂ આપો: {link}",
-  "Now Send the Message": "હવે મેસેજ મોકલો",
-  "The PDF opened in WhatsApp. This message goes after it.": "PDF WhatsApp માં ખૂલ્યું. આ મેસેજ તેના પછી જશે.",
-  "Send Message": "મેસેજ મોકલો"
+  "The bill is sent as a PDF. Tick what goes with it.": "બિલ PDF તરીકે મોકલાય છે. સાથે શું મોકલવું તેના પર ટિક કરો.",
+  "Opens by itself when you come back after sending the PDF": "PDF મોકલીને પાછા આવતાં આ આપમેળે ખૂલશે"
 }

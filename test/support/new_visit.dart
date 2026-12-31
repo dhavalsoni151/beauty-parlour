@@ -24,6 +24,20 @@ Future<void> settleApp(WidgetTester tester) async {
   }
 }
 
+/// As when another app was opened and closed again.
+Future<void> leaveAndComeBack(WidgetTester tester) async {
+  const leaving = [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ];
+  for (final state in [...leaving, ...leaving.reversed.skip(1), AppLifecycleState.resumed]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+    await tester.pump();
+  }
+  await settleApp(tester);
+}
+
 /// Shows [screen] with every provider it may need.
 Future<void> openScreen(WidgetTester tester, Widget screen) async {
   tester.view.physicalSize = const Size(1200, 2600);
