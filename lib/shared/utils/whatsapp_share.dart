@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -48,7 +47,7 @@ class WhatsAppShare {
 
 /// Shows [message], with the parlour's message footer added, for the user to
 /// change. Returns the text to share, or null if they closed the sheet.
-/// [footer] replaces the details that usually end a message. [onCancel] runs when they tap [cancelLabel], before the sheet closes.
+/// [onCancel] runs when they tap [cancelLabel], before the sheet closes.
 Future<String?> showMessageSheet(
   BuildContext context, {
   required String title,
@@ -57,10 +56,8 @@ Future<String?> showMessageSheet(
   String? sendLabel,
   String? cancelLabel,
   VoidCallback? onCancel,
-  Set<ContactDetail>? footer,
 }) {
-  final text =
-      context.read<SettingsProvider>().brand.copyWith(footer: footer).withFooter(message);
+  final text = context.read<SettingsProvider>().brand.withFooter(message);
   return showAppSheet<String>(
     context,
     title: title,

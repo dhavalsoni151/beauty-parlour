@@ -59,12 +59,6 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> setBillLinks(Iterable<String> names) =>
       updateSetting('bill_links', names.join(','));
 
-  /// Whether a message goes with the PDF of a bill.
-  bool get sendsBillMessage => _settings['bill_message'] != 'off';
-
-  Future<void> setSendsBillMessage(bool on) =>
-      updateSetting('bill_message', on ? 'on' : 'off');
-
   /// The home screen widget reads this setting from the database.
   static const _languageKey = 'language';
 

@@ -94,7 +94,7 @@ void main() {
     final visit = (await VisitDao().get(id))!;
     expect((visit.products.single.name, visit.products.single.cost), ('Shampoo', 80));
     expect(BillDraft.edit(visit).total, 120);
-    expect(billMessage(visit, 'Glow'), contains('• Shampoo — ₹120'));
+    expect(billMessage(visit, 'Glow'), contains('🛍️ Shampoo — ₹120'));
     expect(await VisitDao().getServiceNames(customer), {
       id: ['Shampoo']
     });
