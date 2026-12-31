@@ -73,7 +73,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Create a bill in three steps: customer, services, payment. Discounts, coupons, part payments, several payment methods on one bill and write-offs are supported.
 * Silently uses a customer's saved custom price, then her group's saved price, then the normal service price—with no tags, labels or crossed-out prices on the billing screen, PDF or WhatsApp bill.
 * A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
-* Share a bill at any time as a message or a PDF.
+* Share a bill at any time as a PDF, with a message and the parlour's links if wanted.
 * An optional loyalty reward: every paid bill earns the customer a share, 2% at first, to take off a later one.
 * Optional GST invoices, with their own numbers and the tax inside the price. Off until a registered parlour turns them on; the rules wait for an accountant's check in [docs/GST.md](docs/GST.md).
 * New visits can't be in the future. Totals never go below zero. Old bills keep their original names and prices.
@@ -348,7 +348,7 @@ A task is only ✅ DONE when:
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
 | Phase 16 | Custom Pricing (Customers & Groups) | ✅ DONE | 5/5 tasks |
-| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | ✅ DONE | 3/3 tasks |
+| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
 
 Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 and 17 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
