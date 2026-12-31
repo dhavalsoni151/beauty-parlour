@@ -88,26 +88,54 @@ void main() {
       });
     });
 
-    testWidgets('as a PDF or a message', (tester) async {
-      final id = (await tester.runAsync(() => addBill(paid: 400)))!;
-      await openScreen(tester, VisitDetailScreen(visitId: id));
-      await tester.tap(find.byTooltip('Share bill'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Send as a PDF'));
-      for (var i = 0; i < 20 && shared.isEmpty; i++) {
+    Future<void> waitForShares(WidgetTester tester, int count) async {
+      for (var i = 0; i < 20 && shared.length < count; i++) {
         await settleApp(tester);
       }
-      final path = (shared.single['paths'] as List).single as String;
-      expect(path, endsWith('Bill-$id.pdf'));
-      expect(File(path).readAsBytesSync().length, greaterThan(1000));
+      await settleApp(tester);
+    }
+
+    testWidgets('always as a PDF, with the message only while it is ticked', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform,
+          (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+        return null;
+      });
+      final id = (await tester.runAsync(() => addBill(paid: 400)))!;
+      await openScreen(tester, VisitDetailScreen(visitId: id));
+      void expectPdf() {
+        final path = (shared.last['paths'] as List).single as String;
+        expect(path, endsWith('Bill-$id.pdf'));
+        expect(File(path).readAsBytesSync().length, greaterThan(1000));
+      }
 
       await tester.tap(find.byTooltip('Share bill'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Send as a Message'));
+      await settleApp(tester);
+      await tester.tap(find.text('Continue'));
+      await settleApp(tester);
+      expect(shared, isEmpty, reason: 'the message is checked first');
+      await tester.tap(find.text('Share on WhatsApp'));
+      await waitForShares(tester, 1);
+      expectPdf();
+      expect(shared.last['text'], contains('Still to pay: ₹600'));
+      expect(copied, shared.last['text']);
+
+      copied = null;
+      await tester.tap(find.byTooltip('Share bill'));
+      await settleApp(tester);
+      await tester.tap(find.text('Message'));
       await settleApp(tester);
       await tester.tap(find.text('Share on WhatsApp'));
+      await waitForShares(tester, 2);
+      expectPdf();
+      expect(shared.last['text'], isNull);
+      expect(copied, isNull);
+
+      // It stays off for the next bill.
+      await tester.tap(find.byTooltip('Share bill'));
       await settleApp(tester);
-      expect(shared.last['text'], contains('Still to pay: ₹600'));
+      expect(find.text('Continue'), findsNothing);
     });
 
     testWidgets('with the ticked links, and a review request only once', (tester) async {
@@ -130,10 +158,11 @@ void main() {
       }
 
       Future<String> send() async {
-        await tester.tap(find.text('Send as a Message'));
+        final count = shared.length;
+        await tester.tap(find.text('Continue'));
         await settleApp(tester);
         await tester.tap(find.text('Share on WhatsApp'));
-        await settleApp(tester);
+        await waitForShares(tester, count + 1);
         return shared.last['text'] as String;
       }
 
@@ -143,7 +172,12 @@ void main() {
       await tester.tap(find.text('Instagram'));
       await tester.tap(find.text('Google Profile'));
       await tester.tap(find.text('Ask for a Review'));
-      await tester.pump();
+      await settleApp(tester);
+      // Remembered even when nothing is sent.
+      await tester.tapAt(const Offset(5, 5));
+      await settleApp(tester);
+      await open();
+      expect([for (final t in _links) isTicked(t)], [false, true, true]);
       final text = await send();
       expect(text, isNot(contains('glow.studio')));
       expect(text, contains('Find us on Google: https://maps.example/glow'));
@@ -158,8 +192,8 @@ void main() {
       expect(second, contains('https://www.instagram.com/glow.studio'));
       expect(second, isNot(contains('review.example')));
       // It is still asked of the next customer.
-      expect(await tester.runAsync(() => SettingsDao().getSetting('bill_links')),
-          'instagram,googleProfile,review');
+      expect((await tester.runAsync(() => SettingsDao().getSetting('bill_links')))!.split(','),
+          unorderedEquals(['instagram', 'googleProfile', 'review']));
     });
 
     testWidgets('a request that was not sent can be made again', (tester) async {
@@ -174,10 +208,11 @@ void main() {
       await tester.tap(find.byTooltip('Share bill'));
       await settleApp(tester);
       await tester.tap(find.text('Ask for a Review'));
-      await tester.tap(find.text('Send as a Message'));
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
       await settleApp(tester);
       await tester.tap(find.text('Share on WhatsApp'));
-      await settleApp(tester);
+      await waitForShares(tester, 1);
       expect(shared, hasLength(1));
       expect(await tester.runAsync(() => ReminderDao().lastSent(ReminderType.review)), isEmpty);
     });

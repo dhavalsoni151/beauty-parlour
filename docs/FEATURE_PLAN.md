@@ -87,6 +87,7 @@ Size is relative effort: S = small, M = medium, L = large.
 | 17.1 | Groups in customer search, and contacts when editing | High | S | 15.3 |
 | 17.2 | Links with a bill | High | M | 15.1 |
 | 17.3 | Save a bill's price for the customer | High | S | 16.5 |
+| 17.4 | Always share the PDF of a bill | High | S | 17.2 |
 
 ---
 
@@ -687,6 +688,8 @@ What the parlour asked for on 2026-12-31. Phase 16 (custom pricing) is in the RE
   * [x] ✅ DONE 17.2.1: Offer Instagram, the Google profile and a review request when sharing a bill, as a message and as a PDF. Remember the choice. Ask each customer for a review only once
 * **Task 17.3: Save a bill's price for the customer** *(Depends on: 16.5)* — ✅ DONE
   * [x] ✅ DONE 17.3.1: Offer to save prices typed on a new bill as the customer's special prices
+* **Task 17.4: Always share the PDF of a bill** *(Depends on: 17.2)* — ✅ DONE
+  * [x] ✅ DONE 17.4.1: Always share the PDF, with the message when it is ticked. Remember every tick at once
 
 ---
 

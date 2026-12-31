@@ -1521,8 +1521,6 @@
   "Total: {total} (with {gst} GST)": "કુલ: {total} ({gst} GST સાથે)",
   "You earned a reward of {amount} for a later visit.": "તમને આગલી વિઝિટ માટે {amount} નું ઇનામ મળ્યું છે.",
   "See you again soon!": "જલદી ફરી મળીશું!",
-  "Send as a Message": "મેસેજ તરીકે મોકલો",
-  "Send as a PDF": "PDF તરીકે મોકલો",
   "{brand} bill": "{brand} નું બિલ",
   "The bill could not be shared. Please try again.": "બિલ શેર થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
   "The message was shared, but this could not be recorded.": "મેસેજ શેર થયો, પણ તેની નોંધ થઈ શકી નથી.",
@@ -1762,12 +1760,13 @@
   "Use normal": "સામાન્ય વાપરો",
   "Google Profile": "Google પ્રોફાઇલ",
   "Google Profile Link (Optional)": "Google પ્રોફાઇલ લિંક (જરૂરી નથી)",
-  "Send with the Bill": "બિલ સાથે મોકલો",
   "This customer was already asked.": "આ ગ્રાહકને પહેલેથી પૂછ્યું છે.",
   "Follow us on Instagram: {link}": "અમને Instagram પર ફૉલો કરો: {link}",
   "Find us on Google: {link}": "અમને Google પર જુઓ: {link}",
   "Please leave us a review: {link}": "કૃપા કરીને અમને રિવ્યૂ આપો: {link}",
   "To send your Instagram, Google profile or a review request with a bill, add the links in Settings.": "બિલ સાથે Instagram, Google પ્રોફાઇલ કે રિવ્યૂની વિનંતી મોકલવા માટે સેટિંગ્સમાં લિંક ઉમેરો.",
   "Save for the next bills of {customer}": "{customer} ના આગલા બિલ માટે સેવ કરો",
-  "The bill was saved, but not the prices for later.": "બિલ સેવ થયું, પણ આગળ માટે કિંમતો સેવ થઈ નથી."
+  "The bill was saved, but not the prices for later.": "બિલ સેવ થયું, પણ આગળ માટે કિંમતો સેવ થઈ નથી.",
+  "The bill is sent as a PDF. Tick what goes with it.": "બિલ PDF તરીકે મોકલાય છે. સાથે શું મોકલવું તેના પર ટિક કરો.",
+  "The PDF goes with this message. The message is also copied, so you can paste it if WhatsApp leaves it out.": "આ મેસેજ સાથે PDF જશે. મેસેજ કૉપી પણ થાય છે, જેથી WhatsApp તેને ન ઉમેરે તો તમે પેસ્ટ કરી શકો."
 }

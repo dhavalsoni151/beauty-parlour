@@ -17,8 +17,7 @@ class WhatsAppShare {
 
   /// Shows [message], with the parlour's message footer added, and shares it if
   /// the user goes on. [phone] is the customer it is for, if it is for one.
-  /// [footer] replaces the details that usually end a message. Returns false if
-  /// they cancelled here or in the share sheet.
+  /// Returns false if they cancelled here or in the share sheet.
   static Future<bool> previewAndSend(
     BuildContext context, {
     required String title,
@@ -26,12 +25,11 @@ class WhatsAppShare {
     String? phone,
     String? subject,
     String? cancelLabel,
-    Set<ContactDetail>? footer,
   }) async {
     final settings = context.read<SettingsProvider>();
     subject ??= settings.brand.name;
-    final text = await showMessageSheet(context,
-        title: title, message: message, cancelLabel: cancelLabel, footer: footer);
+    final text =
+        await showMessageSheet(context, title: title, message: message, cancelLabel: cancelLabel);
     if (text == null || text.isEmpty) return false;
     return send(text, settings: settings, phone: phone, subject: subject);
   }
@@ -50,7 +48,7 @@ class WhatsAppShare {
 
 /// Shows [message], with the parlour's message footer added, for the user to
 /// change. Returns the text to share, or null if they closed the sheet.
-/// [onCancel] runs when they tap [cancelLabel], before the sheet closes.
+/// [footer] replaces the details that usually end a message. [onCancel] runs when they tap [cancelLabel], before the sheet closes.
 Future<String?> showMessageSheet(
   BuildContext context, {
   required String title,

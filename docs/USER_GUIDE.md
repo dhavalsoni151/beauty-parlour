@@ -47,7 +47,7 @@ To have your usual payment method already chosen, set **Default Payment Method**
 
 You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as still to pay.
 
-To share a bill later, open it and tap the share icon. Choose a message or a PDF. If the customer's mobile number is saved, their WhatsApp chat opens with it ready; just press send. Otherwise, choose who gets it.
+To share a bill later, open it and tap the share icon. The bill goes as a PDF, with a message if **Message** is ticked. If the customer's mobile number is saved, their WhatsApp chat opens with the bill ready; just press send. Otherwise, choose who gets it.
 
 If you talk to customers in WhatsApp Business, open **Settings**, tap **WhatsApp to Use** and choose **WhatsApp Business**.
 
@@ -272,8 +272,10 @@ You can also type a price on a new bill. On the payment step, tick **Save for th
 ## Send your links with a bill
 
 1. In **Settings**, fill in your Instagram and Google profile link under **Parlour Details**, and your **Google Review Link**.
-2. When you share a bill, tick what to send with it: **Instagram**, **Google Profile** or **Ask for a Review**. The app remembers your choice.
-3. Tap **Send as a Message** or **Send as a PDF**. In the PDF, the customer can tap the links.
+2. When you share a bill, it always goes as a PDF. Tick what goes with it: **Message**, **Instagram**, **Google Profile** or **Ask for a Review**. The app remembers every tick for the next bill.
+3. With **Message** ticked, tap **Continue**, check the message and tap **Share on WhatsApp**. Without it, tap **Share on WhatsApp** straight away. In the PDF, the customer can tap the links.
+
+The message is also copied. If WhatsApp shows only the PDF, press and hold in the chat and tap **Paste**.
 
 Each customer is asked for a review only once.
 
