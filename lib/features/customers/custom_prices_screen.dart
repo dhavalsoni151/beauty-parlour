@@ -86,7 +86,11 @@ class _CustomPricesScreenState extends State<CustomPricesScreen>
         } else {
           await CustomPriceDao().deleteGroupPrice(widget.groupId!, service.id!);
         }
-        await loadData(_load);
+        if (mounted) {
+          setState(() {
+            _prices = {..._prices}..remove(service.id);
+          });
+        }
       });
     } else if (saved == true && mounted) {
       final text = controller.text.trim();
@@ -116,7 +120,11 @@ class _CustomPricesScreenState extends State<CustomPricesScreen>
             customPrice: price,
           );
         }
-        await loadData(_load);
+        if (mounted) {
+          setState(() {
+            _prices = {..._prices, service.id!: price};
+          });
+        }
       });
     }
     controller.dispose();
