@@ -90,6 +90,7 @@ Size is relative effort: S = small, M = medium, L = large.
 | 17.4 | Always share the PDF of a bill | High | S | 17.2 |
 | 17.5 | Send the message after the PDF | High | S | 17.4 |
 | 17.6 | PDF at once, and a warmer message | High | S | 17.5 |
+| 17.7 | Choose first, then PDF and message | High | S | 17.6 |
 
 ---
 
@@ -696,6 +697,8 @@ What the parlour asked for on 2026-12-31. Phase 16 (custom pricing) is in the RE
   * [x] ✅ DONE 17.5.1: WhatsApp drops text that comes with a PDF. Open the PDF in the chat first, and the message when the user comes back, without copying
 * **Task 17.6: PDF at once, and a warmer message** *(Depends on: 17.5)* — ✅ DONE
   * [x] ✅ DONE 17.6.1: Open the PDF as soon as Share Bill is tapped. Let the message, with the link ticks, wait in the app. Give it emojis
+* **Task 17.7: Choose first, then PDF and message** *(Depends on: 17.6)* — ✅ DONE
+  * [x] ✅ DONE 17.7.1: Bring back the ticks for the message and links before sharing. Then open the PDF, and the message by itself when the user comes back. The emojis of 17.6 stay
 
 ---
 

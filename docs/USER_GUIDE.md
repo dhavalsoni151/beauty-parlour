@@ -47,7 +47,7 @@ To have your usual payment method already chosen, set **Default Payment Method**
 
 You can then share the bill, open it, or start the next one. If the customer paid less than the total, the rest is shown as still to pay.
 
-To share a bill later, open it and tap the share icon. The PDF of the bill opens first, and a message is ready when you come back. If the customer's mobile number is saved, their WhatsApp chat opens with the bill ready; just press send. Otherwise, choose who gets it.
+To share a bill later, open it and tap the share icon. Tick what goes with it. The PDF opens first, and the message by itself when you come back. If the customer's mobile number is saved, their WhatsApp chat opens with the bill ready; just press send. Otherwise, choose who gets it.
 
 If you talk to customers in WhatsApp Business, open **Settings**, tap **WhatsApp to Use** and choose **WhatsApp Business**.
 
@@ -272,10 +272,11 @@ You can also type a price on a new bill. On the payment step, tick **Save for th
 ## Send your links with a bill
 
 1. In **Settings**, fill in your Instagram and Google profile link under **Parlour Details**, and your **Google Review Link**.
-2. Tap **Share Bill**. The PDF opens in WhatsApp at once. Press send there.
-3. Come back to the app. **Now Send the Message** is waiting. Tick **Instagram**, **Google Profile** or **Ask for a Review**, change the text if you like, and tap **Send Message**. Then press send in WhatsApp.
+2. Tap **Share Bill** and tick what goes with the PDF: **Message**, **Instagram**, **Google Profile** or **Ask for a Review**. The app remembers every tick for the next bill.
+3. Tap **Share on WhatsApp**. The PDF opens in WhatsApp. Press send.
+4. Come back to the app. The message opens in WhatsApp by itself. Press send.
 
-The app remembers every tick, and the next PDF has the same links to tap. WhatsApp doesn't accept a PDF and a message in one go, so they are sent one after the other. Tap **Not Now** to send only the PDF.
+WhatsApp doesn't accept a PDF and a message in one go, so they are sent one after the other. In the PDF, the customer can tap the links. Without **Message**, only the PDF is sent.
 
 Each customer is asked for a review only once.
 

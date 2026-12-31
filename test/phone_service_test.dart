@@ -82,17 +82,16 @@ void main() {
       await settleApp(tester);
     }
 
-    /// Shares the PDF; the message then waits.
     Future<void> shareBill(WidgetTester tester) async {
       await tester.tap(find.byTooltip('Share bill'));
-      for (var i = 0; i < 20 && find.text('Send Message').evaluate().isEmpty; i++) {
-        await settleApp(tester);
-      }
+      await settleApp(tester);
+      await tester.tap(find.text('Share on WhatsApp'));
     }
 
-    testWidgets('a bill opens their chat, with the PDF and then the message', (tester) async {
+    testWidgets('a bill opens their chat, with the PDF and the message', (tester) async {
       final id = await openBill(tester, '98765 43210');
       await shareBill(tester);
+      await waitFor(tester, chats, 1);
       expect(chats.single['phone'], '919876543210');
       expect(chats.single['business'], isFalse);
       expect(chats.single['text'], isNull);
@@ -100,13 +99,13 @@ void main() {
       expect((chats.single['pdf'] as Uint8List).length, greaterThan(1000));
 
       // WhatsApp can't take both at once, so the message follows.
-      await tester.tap(find.text('Send Message'));
-      await waitFor(tester, chats, 2);
+      await leaveAndComeBack(tester);
       expect(chats, hasLength(2));
       expect(chats.last['phone'], '919876543210');
       expect(chats.last['pdf'], isNull);
       expect(chats.last['text'], contains('Still to pay: ₹600'));
-      expect(find.text('Send Message'), findsNothing);
+      await leaveAndComeBack(tester);
+      expect(chats, hasLength(2), reason: 'it is offered once');
       expect(shared, isEmpty);
     });
 
@@ -127,9 +126,8 @@ void main() {
       await tester.runAsync(settings.loadSettings);
       await settleApp(tester);
       await shareBill(tester);
-      await tester.tap(find.text('Send Message'));
-      await waitFor(tester, chats, 2);
-      expect(chats.map((c) => c['business']), [true, true]);
+      await waitFor(tester, chats, 1);
+      expect(chats.single['business'], isTrue);
     });
 
     testWidgets('a reminder for a bill opens their chat', (tester) async {
@@ -154,11 +152,9 @@ void main() {
         answer = reply;
         await openBill(tester, phone);
         await shareBill(tester);
+        await waitFor(tester, shared, 1);
         expect(shared.single['paths'], hasLength(1));
-        await tester.tap(find.text('Send Message'));
-        await waitFor(tester, shared, 2);
-        expect(shared.last['paths'], isNull);
-        expect(shared.last['text'], contains('Still to pay: ₹600'));
+        expect(shared.single['text'], contains('Still to pay: ₹600'));
       });
     }
   });

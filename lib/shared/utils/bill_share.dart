@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -56,88 +58,62 @@ enum BillLink {
   };
 }
 
-/// Opens WhatsApp with the PDF of a saved bill. A message to send after it is
-/// then waiting in this app: WhatsApp doesn't take both at once.
+/// Lets the user send a saved bill as a PDF, with the links they tick and, if
+/// they want, a message. In WhatsApp the message opens by itself when they come
+/// back to this app.
 Future<void> showShareBill(BuildContext context, int visitId) async {
-  if (_isOpening) return; // a second tap
   final settings = context.read<SettingsProvider>();
   final visits = context.read<VisitProvider>();
   final messenger = ScaffoldMessenger.of(context);
   final brand = settings.brand;
   try {
     // Read again, so the payments are the latest.
-    final Visit? visit;
-    final _Shared shared;
-    final Set<BillLink> offered;
-    final bool wasAsked;
-    final _BillText text;
-    var isAskedNow = false;
-    _isOpening = true;
-    try {
-      visit = await visits.getVisit(visitId);
-      if (visit == null) throw StateError('Visit not found');
-      offered = {for (final l in BillLink.values) if (l.url(settings).isNotEmpty) l};
-      wasAsked = offered.contains(BillLink.review) &&
-          (await ReminderDao().lastSent(ReminderType.review)).containsKey(visit.customerId);
-      if (wasAsked) offered.remove(BillLink.review);
-      // The links remembered from the last bill. Before a first choice the
-      // message footer decides.
-      final links = {
-        for (final l in offered)
-          if (settings.billLinks?.contains(l.name) ?? brand.footer.contains(l.detail)) l,
-      };
-      // The ticks decide about these, not the message footer.
-      final ownFooter = brand.copyWith(
-          footer: brand.footer.difference({for (final l in offered) l.detail}));
-      text = _BillText(
-        ownFooter.withFooter(billMessage(visit, brand.name)),
-        {for (final l in offered) l: l.message(l.url(settings))},
-        links,
-      );
-      shared = await _sharePdf(settings, ownFooter, visit, links, text.whole);
-      if (shared == _Shared.nothing) return;
-      isAskedNow = links.contains(BillLink.review);
-      if (isAskedNow) await _recordReview(visit.customerId);
-    } finally {
-      _isOpening = false;
-    }
-    if (shared == _Shared.withMessage || !context.mounted) return;
-
-    // Opens behind WhatsApp, so it is waiting when the user comes back.
-    final chosen = await showAppSheet<({String text, bool asksReview})>(
+    final Visit? visit = await visits.getVisit(visitId);
+    if (visit == null) throw StateError('Visit not found');
+    final offered = {for (final l in BillLink.values) if (l.url(settings).isNotEmpty) l};
+    final wasAsked = offered.contains(BillLink.review) &&
+        (await ReminderDao().lastSent(ReminderType.review)).containsKey(visit.customerId);
+    if (!context.mounted) return;
+    final chosen = await showAppSheet<({bool message, Set<BillLink> links})>(
       context,
-      title: tr('Now Send the Message'),
-      builder: (_) => _BillMessage(settings: settings, text: text, wasAsked: wasAsked),
+      title: tr('Share Bill'),
+      builder: (_) => _ShareBill(settings: settings, offered: offered, wasAsked: wasAsked),
     );
-    if (chosen == null || chosen.text.isEmpty) return;
-    final isSent = await WhatsAppShare.send(chosen.text,
-        settings: settings, phone: shared == _Shared.inChat ? visit.customerPhone : null);
-    if (isSent && chosen.asksReview && !isAskedNow) await _recordReview(visit.customerId);
+    if (chosen == null || !context.mounted) return;
+    final links = [for (final l in BillLink.values) if (chosen.links.contains(l)) l];
+    // The ticks decide about these, not the message footer.
+    final footer = brand.footer.difference({for (final l in offered) l.detail});
+
+    final text = !chosen.message
+        ? null
+        : brand.copyWith(footer: footer).withFooter([
+            billMessage(visit, brand.name),
+            for (final l in links) l.message(l.url(settings)),
+          ].join('\n\n'));
+    final back = _ComingBack();
+    try {
+      final shared = await _sharePdf(settings, visit, links, footer, text);
+      if (shared == _Shared.nothing) return;
+      if (links.contains(BillLink.review)) {
+        await ReminderDao().insertReminder(Reminder(
+          customerId: visit.customerId,
+          reminderDate: DateTime.now().toIso8601String(),
+          status: ReminderStatus.opened,
+          type: ReminderType.review,
+          reason: 'Google review request',
+        ));
+      }
+      if (text == null || shared == _Shared.withMessage) return;
+      await back.done;
+      await WhatsAppShare.send(text,
+          settings: settings, phone: shared == _Shared.inChat ? visit.customerPhone : null);
+    } finally {
+      back.dispose();
+    }
   } catch (e) {
     debugPrint('Sharing a bill failed: $e');
     messenger.say(tr('The bill could not be shared. Please try again.'));
   }
-}
-
-/// Whether a PDF is being made and opened.
-bool _isOpening = false;
-
-Future<void> _recordReview(int customerId) => ReminderDao().insertReminder(Reminder(
-  customerId: customerId,
-  reminderDate: DateTime.now().toIso8601String(),
-  status: ReminderStatus.opened,
-  type: ReminderType.review,
-  reason: 'Google review request',
-));
-
-/// The message about a bill, and the line of each link that can be added to it.
-class _BillText {
-  final String message;
-  final Map<BillLink, String> lines;
-  final Set<BillLink> chosen;
-  const _BillText(this.message, this.lines, this.chosen);
-
-  String get whole => [message, for (final l in chosen) lines[l]!].join('\n\n');
 }
 
 enum _Shared {
@@ -155,8 +131,9 @@ enum _Shared {
 
 /// Shares the PDF. WhatsApp drops a message that comes with a PDF, so [text] only
 /// goes along when the phone's share sheet is used, for the other apps there.
-Future<_Shared> _sharePdf(SettingsProvider settings, Brand brand, Visit visit,
-    Set<BillLink> links, String text) async {
+Future<_Shared> _sharePdf(SettingsProvider settings, Visit visit, List<BillLink> links,
+    Set<ContactDetail> footer, String? text) async {
+  final brand = settings.brand.copyWith(footer: footer);
   final name = 'Bill-${visit.id}.pdf';
   final pdf = await inEnglish(() async => buildReceiptPdf(await BrandPdf.load(brand), visit,
       serviceCode: settings.gst.serviceCode,
@@ -178,97 +155,106 @@ Future<_Shared> _sharePdf(SettingsProvider settings, Brand brand, Visit visit,
   return result.raw.contains('com.whatsapp') ? _Shared.inOtherChat : _Shared.withMessage;
 }
 
-/// The message to send after the PDF. Every tick is remembered at once, and adds
-/// or removes its line, so what was typed stays. Closes with the message.
-class _BillMessage extends StatefulWidget {
-  final SettingsProvider settings;
-  final _BillText text;
+/// Tells when the user is back in this app after another one was opened. Make it
+/// before opening the other app.
+class _ComingBack {
+  final _done = Completer<void>();
+  bool _left = false;
+  late final _listener = AppLifecycleListener(onStateChange: (state) {
+    if (state != AppLifecycleState.resumed) {
+      _left = true;
+    } else if (_left && !_done.isCompleted) {
+      _done.complete();
+    }
+  });
 
-  /// Whether this customer was asked for a review before this bill.
-  final bool wasAsked;
-
-  const _BillMessage({required this.settings, required this.text, required this.wasAsked});
-
-  @override
-  State<_BillMessage> createState() => _BillMessageState();
-}
-
-class _BillMessageState extends State<_BillMessage> {
-  late final _text = TextEditingController(text: widget.text.whole);
-  late final _chosen = {...widget.text.chosen};
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
+  _ComingBack() {
+    _listener; // starts listening
   }
 
+  Future<void> get done => _done.future;
+  void dispose() => _listener.dispose();
+}
+
+/// Closes with what to send. Every tick is remembered at once.
+class _ShareBill extends StatefulWidget {
+  final SettingsProvider settings;
+  final Set<BillLink> offered;
+
+  /// Whether this customer was already asked for a review.
+  final bool wasAsked;
+
+  const _ShareBill({required this.settings, required this.offered, required this.wasAsked});
+
+  @override
+  State<_ShareBill> createState() => _ShareBillState();
+}
+
+class _ShareBillState extends State<_ShareBill> {
+  SettingsProvider get _settings => widget.settings;
+  late bool _message = _settings.sendsBillMessage;
+
+  /// All remembered links, also those not offered now. Before a first choice
+  /// the message footer decides.
+  late final _chosen = {
+    for (final l in BillLink.values)
+      if (_settings.billLinks?.contains(l.name) ?? _settings.brand.footer.contains(l.detail)) l,
+  };
+
+  bool _isAsked(BillLink link) => link == BillLink.review && widget.wasAsked;
+
   void _toggle(BillLink link, bool on) {
-    final line = widget.text.lines[link]!;
-    setState(() {
-      on ? _chosen.add(link) : _chosen.remove(link);
-      _text.text = on
-          ? '${_text.text.trimRight()}\n\n$line'
-          : _text.text.replaceAll('\n\n$line', '').replaceAll(line, '');
-    });
-    // One that isn't offered now stays chosen for the next bill.
-    final settings = widget.settings;
-    trySave(context, () => settings.setBillLinks([
-      for (final l in BillLink.values)
-        if (widget.text.lines.containsKey(l)
-            ? _chosen.contains(l)
-            : settings.billLinks?.contains(l.name) ?? false)
-          l.name,
-    ]));
+    setState(() => on ? _chosen.add(link) : _chosen.remove(link));
+    trySave(context, () => _settings.setBillLinks([for (final l in _chosen) l.name]));
+  }
+
+  void _toggleMessage(bool on) {
+    setState(() => _message = on);
+    trySave(context, () => _settings.setSendsBillMessage(on));
   }
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(tr('The PDF opened in WhatsApp. This message goes after it.'), style: context.text.body),
+      Text(tr('The bill is sent as a PDF. Tick what goes with it.'), style: context.text.body),
+      const SizedBox(height: AppSpace.s),
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        secondary: const Icon(Icons.chat_rounded),
+        title: Text(tr('Message')),
+        subtitle: Text(tr('Opens by itself when you come back after sending the PDF')),
+        value: _message,
+        onChanged: (on) => _toggleMessage(on!),
+      ),
       for (final link in BillLink.values)
-        if (widget.text.lines.containsKey(link))
+        if (widget.offered.contains(link))
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             secondary: Icon(link.icon),
             title: Text(link.title),
-            value: _chosen.contains(link),
-            onChanged: (on) => _toggle(link, on!),
-          )
-        else if (link == BillLink.review && widget.wasAsked)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(link.icon),
-            title: Text(link.title),
-            subtitle: Text(tr('This customer was already asked.')),
-            value: false,
-            onChanged: null,
+            subtitle: _isAsked(link) ? Text(tr('This customer was already asked.')) : null,
+            value: !_isAsked(link) && _chosen.contains(link),
+            onChanged: _isAsked(link) ? null : (on) => _toggle(link, on!),
           ),
-      if (widget.text.lines.isEmpty && !widget.wasAsked) ...[
-        const SizedBox(height: AppSpace.s),
+      if (widget.offered.isEmpty)
         Text(
           tr('To send your Instagram, Google profile or a review request with a bill, '
               'add the links in Settings.'),
           style: context.text.label,
         ),
-      ],
-      const SizedBox(height: AppSpace.m),
-      TextField(
-        controller: _text,
-        minLines: 5,
-        maxLines: 10,
-        decoration: InputDecoration(labelText: tr('Message'), alignLabelWithHint: true),
-      ),
       const SizedBox(height: AppSpace.l),
       ElevatedButton.icon(
-        onPressed: () => Navigator.pop(context,
-            (text: _text.text.trim(), asksReview: _chosen.contains(BillLink.review))),
-        icon: const Icon(Icons.chat_rounded, size: 20),
-        label: Text(tr('Send Message')),
+        onPressed: () => Navigator.pop(context, (
+          message: _message,
+          links: {
+            for (final l in _chosen)
+              if (widget.offered.contains(l) && !_isAsked(l)) l,
+          },
+        )),
+        icon: const Icon(Icons.share_rounded, size: 20),
+        label: Text(tr('Share on WhatsApp')),
       ),
-      const SizedBox(height: AppSpace.xs),
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Not Now'))),
     ],
   );
 }
