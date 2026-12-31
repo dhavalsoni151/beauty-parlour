@@ -2,7 +2,7 @@
 **Last Updated:** 2026-12-31
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
 **Overall Status:** 🔄 IN PROGRESS. Phase 16 was completed on 2026-12-31. Phone testing remains pending.
-**Active Phase:** None. Phase 16 (Custom Pricing) is finished; Phase 15 and device QA still wait for phone testing.
+**Active Phase:** Phase 17 (Client Feedback, Part 2). Phase 16 (Custom Pricing) is finished; device QA still waits for phone testing.
 **Last Completed:** Phase 16: customer and group custom prices are saved, resolved in the customer/group → lowest group → normal order, and copied silently into new bills and appointments.
 **Next Action:** Try the implemented features on a real phone, above all a PDF bill in a customer's WhatsApp chat and the custom-pricing billing flow. After that, continue the remaining owner decisions and QA items.
 
@@ -348,8 +348,9 @@ A task is only ✅ DONE when:
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
 | Phase 16 | Custom Pricing (Customers & Groups) | ✅ DONE | 5/5 tasks |
+| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/3 tasks |
 
-Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
+Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 and 17 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
 ##### Task Plan at a Glance
 Size is relative effort: S = small, M = medium, L = large.

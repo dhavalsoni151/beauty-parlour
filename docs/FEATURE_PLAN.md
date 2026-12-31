@@ -84,6 +84,9 @@ Size is relative effort: S = small, M = medium, L = large.
 | 15.2 | Earlier home page, with the last 5 visits | High | M | 14.3 |
 | 15.3 | Customer groups | High | M | — |
 | 15.4 | Choose WhatsApp or WhatsApp Business | High | S | 15.1 |
+| 17.1 | Groups in customer search, and contacts when editing | High | S | 15.3 |
+| 17.2 | Links with a bill | High | M | 15.1 |
+| 17.3 | Save a bill's price for the customer | High | S | 16.5 |
 
 ---
 
@@ -671,6 +674,19 @@ What the parlour asked for after trying the app, on 2026-12-28.
   **Task Prompt:** "Complete Task 15.4 (subtask 15.4.1) in docs/FEATURE_PLAN.md, following README Sections 9 and 10. Run the README Section 3 commands and update docs/FEATURE_PLAN.md."
   * [x] ✅ DONE 15.4.1: Add the setting
     * *Prompt:* "Let the parlour choose in Settings which WhatsApp opens for bills, messages and the profile. Use the other one when the chosen one isn't installed. Update 15.4.1 status."
+
+---
+
+## Phase 17: Client Feedback, Part 2 — 🔄 IN PROGRESS
+What the parlour asked for on 2026-12-31. Phase 16 (custom pricing) is in the README.
+
+* **Task 17.1: Groups in customer search, and contacts when editing** *(Depends on: 15.3)* — ✅ DONE
+  * [x] ✅ DONE 17.1.1: Show a customer's phone number and groups wherever customers are searched or chosen
+  * [x] ✅ DONE 17.1.2: Take a saved customer's phone number from the phone's contacts, without changing the name
+* **Task 17.2: Links with a bill** *(Depends on: 15.1)* — ⬜ TODO
+  * [ ] ⬜ TODO 17.2.1: Offer Instagram, the Google profile and a review request when sharing a bill, as a message and as a PDF. Remember the choice. Ask each customer for a review only once
+* **Task 17.3: Save a bill's price for the customer** *(Depends on: 16.5)* — ⬜ TODO
+  * [ ] ⬜ TODO 17.3.1: Offer to save prices typed on a new bill as the customer's special prices
 
 ---
 

@@ -87,11 +87,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     return text.isEmpty ? null : text;
   }
 
+  /// Takes the phone number from the phone's contacts. The name is only taken for
+  /// a new customer: the parlour may have changed a saved one.
   Future<void> _pickContact() async {
     await trySave(context, () async {
       final contact = await PhoneService().pickContact();
       if (contact == null || !mounted) return;
-      if (contact.name.isNotEmpty) _nameCtrl.text = contact.name;
+      if (!isEditing && contact.name.isNotEmpty) _nameCtrl.text = contact.name;
       _phoneCtrl.text = contact.phone;
     }, failure: tr('The contact could not be read. Please type the details.'));
   }
@@ -206,6 +208,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
                 label: tr('Phone Number (Optional)'),
                 icon: Icons.phone_rounded,
                 keyboardType: TextInputType.phone,
+                suffixIcon: !isEditing
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.contacts_rounded, size: 20),
+                        tooltip: tr('Choose from Contacts'),
+                        onPressed: _pickContact,
+                      ),
               ),
               const SizedBox(height: 12),
               _buildBirthDateField(),
@@ -316,6 +325,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
     TextInputType? keyboardType,
     int maxLines = 1,
     String? Function(String?)? validator,
+    Widget? suffixIcon,
   }) {
     return TextFormField(
       controller: controller,
@@ -325,6 +335,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen>
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, size: 20),
+        suffixIcon: suffixIcon,
       ),
     );
   }

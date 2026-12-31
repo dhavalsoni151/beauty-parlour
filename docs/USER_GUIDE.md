@@ -145,7 +145,7 @@ A red mark on a past day means the cash was different, or a payment or expense w
 
 ## Add or contact a customer
 
-When adding a customer under **Customers**, tap **Choose from Contacts** to fill in their name and number. To reach a customer, open their profile and tap **Call** or **WhatsApp**.
+When adding a customer under **Customers**, tap **Choose from Contacts** to fill in their name and number. When editing a customer, the contacts button beside the phone number changes only the number. To reach a customer, open their profile and tap **Call** or **WhatsApp**.
 
 ## Put customers in groups
 
@@ -153,7 +153,7 @@ When adding a customer under **Customers**, tap **Choose from Contacts** to fill
 2. Tick the customers who belong in it. Each tick is saved at once.
 3. Back under **Customers**, tap the group's name to see only them, or **Everyone** to see all.
 
-You can also choose the groups while adding or editing a customer.
+You can also choose the groups while adding or editing a customer. The groups show in small text under the name wherever you search for a customer, so you can tell apart customers with the same name.
 
 ## Book on the calendar
 

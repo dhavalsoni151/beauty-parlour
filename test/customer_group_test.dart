@@ -5,6 +5,10 @@ import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/features/customers/customer_groups_screen.dart';
 import 'package:beauty_parlour/features/customers/customers_list_screen.dart';
 import 'package:beauty_parlour/shared/widgets/main_scaffold.dart';
+import 'package:beauty_parlour/features/appointments/appointment_form_screen.dart';
+import 'package:beauty_parlour/features/campaigns/campaigns_screen.dart';
+import 'package:beauty_parlour/features/search/search_screen.dart';
+import 'package:beauty_parlour/features/visits/new_visit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -293,5 +297,53 @@ void main() {
     await tester.tap(find.text('Delete'));
     await settleApp(tester);
     expect(find.text('No Groups Yet'), findsOneWidget);
+  });
+
+  group('groups tell customers with the same name apart', () {
+    Future<void> addTwo(WidgetTester tester) => tester.runAsync(() async {
+      final vip = await _dao.save('VIP');
+      final bridal = await _dao.save('Bridal');
+      await CustomerDao().insert(
+        const Customer(name: 'Asha', phone: '9825012345', createdDate: billDate),
+        groups: {vip, bridal},
+      );
+      await _add('Asha', groups: {vip});
+      await _add('Asha');
+    });
+
+    for (final (name, screen) in [
+      ('customer list', const CustomersListScreen()),
+      ('new bill', const NewVisitScreen()),
+      ('search', const SearchScreen()),
+      ('festival messages', const CampaignsScreen()),
+      ('group members', const GroupMembersScreen(groupId: 1)),
+    ]) {
+      testWidgets('in: $name', (tester) async {
+        await addTwo(tester);
+        await openScreen(tester, screen);
+        if (screen is SearchScreen) {
+          await tester.enterText(find.byType(TextField), 'asha');
+          await settleApp(tester);
+        }
+        expect(find.text('Asha'), findsNWidgets(3));
+        expect(find.textContaining('9825012345 • Bridal, VIP'), findsOneWidget);
+        expect(find.textContaining('VIP'), findsAtLeast(2));
+        if (screen is NewVisitScreen) {
+          await tester.tap(find.textContaining('9825012345 • Bridal, VIP'));
+          await settleApp(tester);
+          expect(find.text('Bridal, VIP'), findsOneWidget);
+        }
+      });
+    }
+
+    testWidgets('in: choosing for an appointment', (tester) async {
+      await addTwo(tester);
+      await openScreen(tester, const AppointmentFormScreen());
+      await tester.tap(find.text('Choose Customer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('9825012345 • Bridal, VIP'));
+      await settleApp(tester);
+      expect(find.text('9825012345 • Bridal, VIP'), findsOneWidget);
+    });
   });
 }

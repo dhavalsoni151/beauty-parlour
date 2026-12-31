@@ -119,7 +119,9 @@ class _BookingFormScreenState extends State<BookingFormScreen> with LoadsData {
                         ? Icon(Icons.person_search_rounded, color: context.colors.textSecondary)
                         : InitialsAvatar(_customer!.name),
                     title: _customer?.name ?? tr('Choose Customer'),
-                    subtitle: _customer?.phone,
+                    subtitle: _customer == null
+                        ? null
+                        : context.watch<CustomerProvider>().detailsOf(_customer!),
                     onTap: _old == null ? _chooseCustomer : null,
                   ),
                   if (_customer == null)

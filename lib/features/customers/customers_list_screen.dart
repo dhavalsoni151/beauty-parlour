@@ -229,7 +229,7 @@ class _CustomerCard extends StatelessWidget {
           leading: InitialsAvatar(customer.name),
           title: customer.name,
           subtitle: [
-            if ((customer.phone ?? '').isNotEmpty) customer.phone!,
+            ?context.watch<CustomerProvider>().detailsOf(customer),
             summary == null
                 ? tr('No visits yet')
                 : tr('Last visit {lastVisit}',

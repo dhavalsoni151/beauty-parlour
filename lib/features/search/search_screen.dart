@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/database/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/providers/customer_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -26,6 +28,15 @@ class _SearchScreenState extends State<SearchScreen> {
   Timer? _timer;
   SearchResults? _results;
   bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // For the groups of the customers found. The results don't wait for them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<CustomerProvider>().loadCustomers();
+    });
+  }
 
   @override
   void dispose() {
@@ -98,6 +109,7 @@ class _SearchScreenState extends State<SearchScreen> {
       );
 
   Widget _body() {
+    final customers = context.watch<CustomerProvider>();
     if (_failed) return LoadError(onRetry: _search);
     final results = _results;
     if (results == null) {
@@ -122,7 +134,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ListTile(
               leading: Icon(Icons.person_rounded, color: context.brandColor),
               title: Text(c.name),
-              subtitle: _details([c.phone, if (!c.isActive) tr('Inactive')]),
+              subtitle: _details([customers.detailsOf(c), if (!c.isActive) tr('Inactive')]),
               onTap: () => _open('/customer/${c.id}/profile'),
             ),
         ]),
@@ -132,6 +144,7 @@ class _SearchScreenState extends State<SearchScreen> {
               leading: Icon(Icons.receipt_long_rounded, color: context.colors.textSecondary),
               title: Text('${v.customerName}, ${AppFormatters.formatCurrencyExact(v.finalTotal)}'),
               subtitle: _details([
+                customers.groupNamesOf(v.customerId),
                 tr('Bill #{v}', {'v': v.id}),
                 AppFormatters.formatDate(DateTime.parse(v.visitDate)),
               ]),

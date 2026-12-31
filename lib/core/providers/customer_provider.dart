@@ -29,6 +29,19 @@ class CustomerProvider extends ChangeNotifier with LoadState {
   int? get groupId => _groupId;
   Set<int> groupsOf(int customerId) => _memberships[customerId] ?? const {};
 
+  /// The names of their groups, such as `Bridal, VIP`; empty without any.
+  String groupNamesOf(int? customerId) => [
+        for (final g in _groups)
+          if (groupsOf(customerId ?? 0).contains(g.id)) g.name,
+      ].join(', ');
+
+  /// Tells customers with the same name apart: the phone number and the groups,
+  /// such as `98250 12345 • VIP`. Null when there is neither.
+  String? detailsOf(Customer customer) {
+    final details = [customer.phone ?? '', groupNamesOf(customer.id)].where((d) => d.isNotEmpty);
+    return details.isEmpty ? null : details.join(' • ');
+  }
+
   /// Every active customer, for choosing one on another screen.
   List<Customer> get allCustomers => _customers.where((c) => c.isActive).toList();
 
