@@ -348,7 +348,7 @@ A task is only ✅ DONE when:
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
 | Phase 16 | Custom Pricing (Customers & Groups) | ✅ DONE | 5/5 tasks |
-| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 1/3 tasks |
+| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/3 tasks |
 
 Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 and 17 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 

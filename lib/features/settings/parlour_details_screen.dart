@@ -89,7 +89,7 @@ class _ParlourDetailsScreenState extends State<ParlourDetailsScreen> {
                 validator: (v) => v.isEmpty || RegExp(r'^\S+\.\S{2,}$').hasMatch(v)
                     ? null : tr('Enter an address such as www.yourparlour.in')),
               const SizedBox(height: 12),
-              _buildField(_mapLinkCtrl, tr('Map Link (Optional)'), Icons.map_rounded,
+              _buildField(_mapLinkCtrl, tr('Google Profile Link (Optional)'), Icons.map_rounded,
                 keyboardType: TextInputType.url,
                 hint: tr('Share your place in Google Maps and copy the link'),
                 validator: (v) => v.isEmpty || RegExp(r'^https?://\S+$').hasMatch(v)

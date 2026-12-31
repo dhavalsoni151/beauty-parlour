@@ -1258,7 +1258,6 @@
   "Enter the name only, such as @yourparlour": "માત્ર નામ લખો, જેમ કે @yourparlour",
   "Website (Optional)": "વેબસાઇટ (જરૂરી નથી)",
   "Enter an address such as www.yourparlour.in": "સરનામું લખો, જેમ કે www.yourparlour.in",
-  "Map Link (Optional)": "મૅપ લિંક (જરૂરી નથી)",
   "Share your place in Google Maps and copy the link": "Google Maps માં તમારી જગ્યા શેર કરો અને લિંક કૉપિ કરો",
   "Paste the full link, starting with https://": "આખી લિંક પેસ્ટ કરો, https:// થી શરૂ થતી",
   "The settings could not be saved. Please try again.": "સેટિંગ સેવ થઈ શક્યાં નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
@@ -1646,7 +1645,6 @@
   "Phone": "ફોન",
   "Instagram": "Instagram",
   "Website": "વેબસાઇટ",
-  "Map Link": "મૅપ લિંક",
   "Booking advance": "બુકિંગનો એડવાન્સ",
   "Given back": "પાછા આપ્યા",
   "Moved": "બીજે ખસેડ્યા",
@@ -1761,5 +1759,13 @@
   "Customer Prices": "ગ્રાહકની કિંમતો",
   "Group Prices": "ગ્રુપની કિંમતો",
   "Add a service before setting a price.": "કિંમત નાખતાં પહેલાં એક સર્વિસ ઉમેરો.",
-  "Use normal": "સામાન્ય વાપરો"
+  "Use normal": "સામાન્ય વાપરો",
+  "Google Profile": "Google પ્રોફાઇલ",
+  "Google Profile Link (Optional)": "Google પ્રોફાઇલ લિંક (જરૂરી નથી)",
+  "Send with the Bill": "બિલ સાથે મોકલો",
+  "This customer was already asked.": "આ ગ્રાહકને પહેલેથી પૂછ્યું છે.",
+  "Follow us on Instagram: {link}": "અમને Instagram પર ફૉલો કરો: {link}",
+  "Find us on Google: {link}": "અમને Google પર જુઓ: {link}",
+  "Please leave us a review: {link}": "કૃપા કરીને અમને રિવ્યૂ આપો: {link}",
+  "To send your Instagram, Google profile or a review request with a bill, add the links in Settings.": "બિલ સાથે Instagram, Google પ્રોફાઇલ કે રિવ્યૂની વિનંતી મોકલવા માટે સેટિંગ્સમાં લિંક ઉમેરો."
 }

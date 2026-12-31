@@ -395,6 +395,8 @@ The **Birthdays** card on the home screen lists active customers whose birthday 
 
 Once a Google review link is saved in Settings, **Ask for a Review** appears after a visit is saved. Each customer is asked only once: it isn't offered again after the message has been shared. The app can't tell whether they left a review.
 
+Sharing a bill offers to add the parlour's Instagram, its Google profile and a review request, each only when it is filled in. At first the message footer decides which are ticked; after that the last choice is remembered. For a bill, these ticks replace the same details of the message footer. A review request counts as made once the bill was shared, and is not offered again for that customer.
+
 ### Sending
 
 Nothing is sent automatically. A message for a customer with a full phone number opens their chat with the text typed in. **WhatsApp to Use** in Settings chooses between WhatsApp, which is used at first, and WhatsApp Business. When the chosen one isn't installed, the other is used. A PDF bill opens there too; if WhatsApp doesn't know the number, it asks who the file is for. Without a full number or WhatsApp, and for anything not meant for one customer, such as a price list, the phone's share sheet opens. A message counts as sent once the chat opens, because the app can't tell whether it was delivered.
@@ -412,7 +414,7 @@ Nothing is sent automatically. A message for a customer with a full phone number
 - Settings hold the parlour name, owner, phone, address, the default payment method (cash until changed) and a payment QR image.
 - With a **UPI ID** set, choosing UPI while billing or receiving a payment shows a QR code with the payee, amount and bill reference filled in. The amount is what was entered, or the rest of the bill. Without a UPI ID, the uploaded image is shown.
 - The app can't tell whether a UPI payment arrived, and says so beside the code. Staff check their UPI app and record the payment.
-- Instagram, a website and a map link are optional. **Message Footer** chooses which contact details end every shared message; it is empty at first. It can still be edited in each preview. A detail that the message already contains isn't repeated.
+- Instagram, a website and a Google profile (a Google Maps link) are optional. **Message Footer** chooses which contact details end every shared message; it is empty at first. It can still be edited in each preview. A detail that the message already contains isn't repeated.
 - PDF bills and price lists always show the address and phone, and also Instagram and the website when chosen for the footer.
 - **Settings → Branding** sets the parlour's name, tagline, logo and colour, with a preview. **Reset** goes back to the app's own look but keeps the name. The logo appears when the app opens, on the home and PIN screens, on appointment reminders, on the home screen widget and in PDFs.
 - **Add Logo** opens **Fit Your Logo**, to zoom in on a picture and move it. It warns about a picture that is small, blurry, very light or very wide, but doesn't refuse it. **See Examples** explains what makes a good logo.

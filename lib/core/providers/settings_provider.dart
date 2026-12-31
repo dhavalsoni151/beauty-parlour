@@ -52,6 +52,13 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> setUsesWhatsAppBusiness(bool use) =>
       updateSetting('whatsapp_app', use ? 'business' : 'standard');
 
+  /// The links last sent with a bill, by name, or null before a first choice.
+  /// See `BillLink`.
+  Set<String>? get billLinks => _settings['bill_links']?.split(',').toSet();
+
+  Future<void> setBillLinks(Iterable<String> names) =>
+      updateSetting('bill_links', names.join(','));
+
   /// The home screen widget reads this setting from the database.
   static const _languageKey = 'language';
 

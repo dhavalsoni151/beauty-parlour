@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/models/brand.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/phone_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -16,7 +17,8 @@ class WhatsAppShare {
 
   /// Shows [message], with the parlour's message footer added, and shares it if
   /// the user goes on. [phone] is the customer it is for, if it is for one.
-  /// Returns false if they cancelled here or in the share sheet.
+  /// [footer] replaces the details that usually end a message. Returns false if
+  /// they cancelled here or in the share sheet.
   static Future<bool> previewAndSend(
     BuildContext context, {
     required String title,
@@ -24,11 +26,12 @@ class WhatsAppShare {
     String? phone,
     String? subject,
     String? cancelLabel,
+    Set<ContactDetail>? footer,
   }) async {
     final settings = context.read<SettingsProvider>();
     subject ??= settings.brand.name;
-    final text =
-        await showMessageSheet(context, title: title, message: message, cancelLabel: cancelLabel);
+    final text = await showMessageSheet(context,
+        title: title, message: message, cancelLabel: cancelLabel, footer: footer);
     if (text == null || text.isEmpty) return false;
     return send(text, settings: settings, phone: phone, subject: subject);
   }
@@ -56,8 +59,10 @@ Future<String?> showMessageSheet(
   String? sendLabel,
   String? cancelLabel,
   VoidCallback? onCancel,
+  Set<ContactDetail>? footer,
 }) {
-  final text = context.read<SettingsProvider>().brand.withFooter(message);
+  final text =
+      context.read<SettingsProvider>().brand.copyWith(footer: footer).withFooter(message);
   return showAppSheet<String>(
     context,
     title: title,

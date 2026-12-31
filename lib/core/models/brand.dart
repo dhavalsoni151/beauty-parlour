@@ -8,7 +8,7 @@ enum ContactDetail {
   address('Address', '📍'),
   instagram('Instagram', '📷'),
   website('Website', '🌐'),
-  mapLink('Map Link', '🗺️');
+  mapLink('Google Profile', '🗺️');
 
   const ContactDetail(this._label, this.symbol);
   final String _label;
@@ -107,6 +107,7 @@ class Brand {
     String? tagline,
     Uint8List? Function()? logo,
     int? primary,
+    Set<ContactDetail>? footer,
   }) => Brand._(
     name: name ?? this.name,
     tagline: tagline ?? this.tagline,
@@ -121,7 +122,7 @@ class Brand {
     instagram: instagram,
     website: website,
     mapLink: mapLink,
-    footer: footer,
+    footer: footer ?? this.footer,
   );
 
   /// What was filled in for [detail]; empty when nothing was.
@@ -155,6 +156,11 @@ class Brand {
     ).firstMatch(text.trim());
     return match == null ? null : '@${match[1]}';
   }
+
+  /// The page of the [instagram] name; empty without one.
+  String get instagramLink => instagram.isEmpty
+      ? ''
+      : 'https://www.instagram.com/${instagram.replaceFirst('@', '')}';
 
   static int _color(String? hex, int fallback) {
     final valid = RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(hex ?? '');

@@ -207,7 +207,7 @@ The customer's page shows them side by side. If a customer changes their mind, t
 
 ## Add your contact details to messages
 
-1. In **Settings**, tap **Parlour Details**. Fill in your phone, address, Instagram, website or map link, then tap **Save Details**.
+1. In **Settings**, tap **Parlour Details**. Fill in your phone, address, Instagram, website or Google profile link, then tap **Save Details**.
 2. Back in **Settings**, tap **Message Footer** and choose which of them end every message you share.
 
 ## Share your price list
@@ -259,6 +259,14 @@ On the home screen, the **Birthdays** card shows birthdays today and in the next
 
 1. In **Settings**, tap **Google Review Link** and paste the link from your Google Business Profile.
 2. After saving a visit, tap **Ask for a Review**. The app offers this once for each customer.
+
+## Send your links with a bill
+
+1. In **Settings**, fill in your Instagram and Google profile link under **Parlour Details**, and your **Google Review Link**.
+2. When you share a bill, tick what to send with it: **Instagram**, **Google Profile** or **Ask for a Review**. The app remembers your choice.
+3. Tap **Send as a Message** or **Send as a PDF**. In the PDF, the customer can tap the links.
+
+Each customer is asked for a review only once.
 
 ## Compare months and export a report
 
