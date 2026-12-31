@@ -35,6 +35,7 @@ Future<bool?> showDuplicatePhoneDialog(BuildContext context, Customer existing,
 Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> customers,
     {required String title}) {
   var query = '';
+  final provider = context.read<CustomerProvider>();
   return showDialog<Customer>(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -63,12 +64,15 @@ Future<Customer?> showChooseCustomerDialog(BuildContext context, List<Customer> 
                       ? Center(child: Text(tr('No customers found')))
                       : ListView.builder(
                           itemCount: found.length,
-                          itemBuilder: (_, i) => ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(found[i].name),
-                            subtitle: (found[i].phone ?? '').isEmpty ? null : Text(found[i].phone!),
-                            onTap: () => Navigator.pop(ctx, found[i]),
-                          ),
+                          itemBuilder: (_, i) {
+                            final details = provider.detailsOf(found[i]);
+                            return ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(found[i].name),
+                              subtitle: details == null ? null : Text(details),
+                              onTap: () => Navigator.pop(ctx, found[i]),
+                            );
+                          },
                         ),
                 ),
               ],

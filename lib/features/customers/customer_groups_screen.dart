@@ -300,11 +300,10 @@ class _GroupMembersScreenState extends State<GroupMembersScreen>
                       itemCount: shown.length,
                       itemBuilder: (context, i) {
                         final c = shown[i];
+                        final details = provider.detailsOf(c);
                         return CheckboxListTile(
                           title: Text(c.name),
-                          subtitle: (c.phone ?? '').isEmpty
-                              ? null
-                              : Text(c.phone!),
+                          subtitle: details == null ? null : Text(details),
                           value: provider
                               .groupsOf(c.id!)
                               .contains(widget.groupId),

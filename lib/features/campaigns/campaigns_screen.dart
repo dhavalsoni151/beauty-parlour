@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/customer_models.dart';
 import '../../core/models/message_template.dart';
 import '../../core/models/reminder_models.dart';
+import '../../core/providers/customer_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -35,6 +36,10 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
   void initState() {
     super.initState();
     _load();
+    // For their groups.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<CustomerProvider>().loadCustomers();
+    });
   }
 
   Future<void> _load() => loadData(() async {
@@ -135,9 +140,10 @@ class _CampaignsScreenState extends State<CampaignsScreen> with LoadsData {
                           title: Text(c.name),
                           subtitle: Text(sent != null
                               ? tr('Sent on {sent}', {'sent': AppFormatters.formatDate(sent)})
-                              : (c.phone ?? '').isEmpty
-                                  ? tr('No phone number')
-                                  : c.phone!),
+                              : [
+                                  if ((c.phone ?? '').isEmpty) tr('No phone number'),
+                                  ?context.watch<CustomerProvider>().detailsOf(c),
+                                ].join(' • ')),
                           trailing: TextButton(
                             onPressed: () => _send(c),
                             child: Text(sent == null ? tr('Send') : tr('Send Again')),

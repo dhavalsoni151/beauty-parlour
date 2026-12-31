@@ -215,5 +215,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('The contact could not be read. Please type the details.'), findsOneWidget);
     });
+
+    testWidgets('a contact gives a saved customer only a number', (tester) async {
+      answer = (_) => {'name': 'Bina Home', 'phone': '+91 98765 43210'};
+      await tester.runAsync(() =>
+          CustomerDao().insert(const Customer(name: 'Bina Shah', createdDate: billDate)));
+      await openScreen(tester, const CustomerFormScreen(customerId: 1));
+      await tester.tap(find.byTooltip('Choose from Contacts'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, 'Bina Shah'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '+91 98765 43210'), findsOneWidget);
+    });
   });
 }

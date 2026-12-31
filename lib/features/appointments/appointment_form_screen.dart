@@ -1194,7 +1194,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 )
               : InitialsAvatar(customer.name),
           title: customer?.name ?? tr('Choose Customer'),
-          subtitle: (customer?.phone ?? '').isEmpty ? null : customer!.phone,
+          subtitle: customer == null
+              ? null
+              : context.watch<CustomerProvider>().detailsOf(customer),
           onTap: _booking == null ? _chooseCustomer : null,
         ),
         if (_missed[customer?.id] case final int missed)

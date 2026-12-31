@@ -7,6 +7,7 @@ import '../../../core/models/customer_models.dart';
 import '../../../core/models/package_models.dart';
 import '../../../core/models/product.dart';
 import '../../../core/providers/category_provider.dart';
+import '../../../core/providers/customer_provider.dart';
 import '../../../core/providers/package_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
@@ -192,7 +193,9 @@ class ServicesStep extends StatelessWidget {
   Widget get _changeCustomer =>
       TextButton(onPressed: onChangeCustomer, child: Text(tr('Change')));
 
-  Widget _customerCard(BuildContext context) => AppCard(
+  Widget _customerCard(BuildContext context) {
+    final groups = context.watch<CustomerProvider>().groupNamesOf(customer.id);
+    return AppCard(
     children: [
       Row(
         children: [
@@ -212,6 +215,7 @@ class ServicesStep extends StatelessWidget {
                   )
                 else if ((customer.phone ?? '').isNotEmpty)
                   Text(customer.phone!, style: context.text.label),
+                if (groups.isNotEmpty) Text(groups, style: context.text.label),
                 if (context.hasLargeText) _changeCustomer,
               ],
             ),
@@ -245,6 +249,7 @@ class ServicesStep extends StatelessWidget {
       ],
     ],
   );
+  }
 
   List<Widget> _shortcuts(BuildContext context) {
     final buttons = [

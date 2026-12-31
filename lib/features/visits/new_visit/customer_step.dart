@@ -36,7 +36,8 @@ class _CustomerStepState extends State<CustomerStep> {
   @override
   Widget build(BuildContext context) {
     final query = _queryCtrl.text.trim().toLowerCase();
-    final customers = context.watch<CustomerProvider>().allCustomers
+    final provider = context.watch<CustomerProvider>();
+    final customers = provider.allCustomers
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final byId = {for (final c in customers) c.id: c};
     final recent = [for (final id in widget.recentIds) ?byId[id]];
@@ -105,7 +106,7 @@ class _CustomerStepState extends State<CustomerStep> {
                           AppRow(
                             leading: InitialsAvatar(c.name),
                             title: c.name,
-                            subtitle: (c.phone ?? '').isEmpty ? null : c.phone,
+                            subtitle: provider.detailsOf(c),
                             onTap: () => widget.onSelected(c),
                           ),
                         ],
