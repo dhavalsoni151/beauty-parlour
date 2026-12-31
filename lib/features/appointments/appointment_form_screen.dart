@@ -86,6 +86,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   Customer? _selectedCustomer;
   final List<_AppointmentServiceEntry> _selectedServices = [];
 
+  /// The customer's special prices, by service.
+  Map<int, int> _customPrices = const {};
+
   /// The package currently applied to this appointment (its services are
   /// mirrored into [_selectedServices] with `packageId` set). Only one
   /// package can be active per appointment; additional individual services
@@ -277,7 +280,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       if (_booking != null)
         _agreed.text = _selectedServicesTotal.toStringAsFixed(0);
     }
-    await _applyCustomPricesToServices();
+    if (mounted) await _loadCustomPrices();
   }
 
   /// Called after the services of an event changed.
@@ -643,18 +646,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
   double get _selectedServicesTotal =>
       _selectedServices.fold(0, (sum, item) => sum + item.total);
 
-  Future<void> _toggleService(Service service) async {
+  void _toggleService(Service service) {
     final index = _selectedServices.indexWhere(
       (s) => s.serviceId == service.id,
     );
     if (index != -1) return _removeSelectedService(index);
-    final price = _selectedCustomer == null
-        ? service.defaultPrice.roundToDouble()
-        : await CustomPriceDao().resolvePrice(
-            customerId: _selectedCustomer!.id!,
-            serviceId: service.id!,
-            normalPrice: service.defaultPrice,
-          );
+    final price = _priceOf(service);
     setState(() {
       _selectedServices.add(
         _AppointmentServiceEntry(
@@ -665,28 +662,38 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
           serviceTypeName: service.serviceTypeName,
           serviceName: service.name,
           price: price,
-          usualPrice: price,
         ),
       );
       _suggestPrice();
     });
   }
 
-  Future<void> _applyCustomPricesToServices() async {
-    if (_selectedCustomer == null || _existingAppointment != null) return;
-    final dao = CustomPriceDao();
-    for (final item in _selectedServices) {
-      if (item.isPackageItem || item.serviceId == null) continue;
-      final service = await _serviceDao.get(item.serviceId!);
-      final price = await dao.resolvePrice(
-        customerId: _selectedCustomer!.id!,
-        serviceId: item.serviceId!,
-        normalPrice: service?.defaultPrice ?? item.usualPrice,
-      );
-      item.price = price;
-      item.usualPriceForCustom = price;
-    }
-    if (mounted) setState(_suggestPrice);
+  /// What [service] costs the chosen customer, in whole rupees.
+  double _priceOf(Service service) =>
+      _customPrices[service.id]?.toDouble() ??
+      service.defaultPrice.roundToDouble();
+
+  /// Goes over to the special prices of the chosen customer. An appointment
+  /// that was already booked keeps its prices.
+  Future<void> _loadCustomPrices() async {
+    final customer = _selectedCustomer;
+    final services = context.read<ServiceProvider>().allServices;
+    final prices = customer == null
+        ? const <int, int>{}
+        : await CustomPriceDao().getPricesFor(customer.id!);
+    if (!mounted || _selectedCustomer?.id != customer?.id) return;
+    setState(() {
+      _customPrices = prices;
+      if (_existingAppointment != null) return;
+      for (final item in _selectedServices) {
+        final service = services
+            .where((s) => s.id == item.serviceId)
+            .firstOrNull;
+        if (service == null || item.isPackageItem) continue;
+        item.price = item.usualPrice = _priceOf(service);
+      }
+      _suggestPrice();
+    });
   }
 
   Future<void> _chooseServices() {
@@ -707,7 +714,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                 .firstOrNull;
             return ServiceSelectRow(
               key: ValueKey(service.id),
-              service: service,
+              service: service.copyWith(defaultPrice: _priceOf(service)),
               amount: entry?.price,
               fixedAmount: true,
               note: entry?.isPackageItem ?? false ? tr('In the package') : null,
@@ -1224,7 +1231,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     );
     if (chosen != null && mounted) {
       setState(() => _selectedCustomer = chosen);
-      await _applyCustomPricesToServices();
+      await trySave(context, _loadCustomPrices, failure: tr('Could not load.'));
     }
   }
 
@@ -1237,7 +1244,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         }
         _selectedCustomer = created;
       });
-      await _applyCustomPricesToServices();
+      await trySave(context, _loadCustomPrices, failure: tr('Could not load.'));
     }
   }
 
@@ -1272,9 +1279,6 @@ class _AppointmentServiceEntry {
 
   /// The service's own price, by which an event's agreed price is shared.
   double usualPrice;
-  set usualPriceForCustom(double value) {
-    usualPrice = value;
-  }
 
   /// Set when this entry was auto-added as part of a package; [normalPrice]
   /// preserves the service's own default price alongside the (possibly

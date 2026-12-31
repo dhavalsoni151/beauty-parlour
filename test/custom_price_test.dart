@@ -1,10 +1,25 @@
 import 'package:beauty_parlour/core/database/database.dart';
+import 'package:beauty_parlour/core/models/appointment_models.dart';
+import 'package:beauty_parlour/core/models/booking.dart';
 import 'package:beauty_parlour/core/models/customer_models.dart';
 import 'package:beauty_parlour/core/models/package_models.dart';
+import 'package:beauty_parlour/features/appointments/appointment_form_screen.dart';
+import 'package:beauty_parlour/features/customers/custom_prices_screen.dart';
 import 'package:beauty_parlour/features/visits/bill_draft.dart';
+import 'package:beauty_parlour/features/visits/new_visit_screen.dart';
+import 'package:beauty_parlour/shared/widgets/service_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/bills.dart';
+import 'support/new_visit.dart';
 import 'support/test_database.dart';
+
+/// What a bill charges [customer] for a service that normally costs [normal].
+Future<double> priceFor(int customer, int service, double normal) async =>
+    (BillDraft()..useCustomPrices(await CustomPriceDao().getPricesFor(customer))).priceOf(
+      Service(id: service, categoryId: 1, name: '', defaultPrice: normal, createdDate: billDate),
+    );
 
 void main() {
   useTestDatabase();
@@ -32,11 +47,7 @@ void main() {
     final prices = CustomPriceDao();
 
     expect(
-      await prices.resolvePrice(
-        customerId: customer,
-        serviceId: service,
-        normalPrice: 500,
-      ),
+      await priceFor(customer, service, 500),
       500,
     );
 
@@ -51,11 +62,7 @@ void main() {
       customPrice: 425,
     );
     expect(
-      await prices.resolvePrice(
-        customerId: customer,
-        serviceId: service,
-        normalPrice: 500,
-      ),
+      await priceFor(customer, service, 500),
       425,
     );
 
@@ -65,26 +72,18 @@ void main() {
       customPrice: 400,
     );
     expect(
-      await prices.resolvePrice(
-        customerId: customer,
-        serviceId: service,
-        normalPrice: 500,
-      ),
+      await priceFor(customer, service, 500),
       400,
     );
 
     await prices.deleteCustomerPrice(customer, service);
-    expect(await prices.getCustomerPrice(customer, service), isNull);
-    expect(await prices.getLowestGroupPrice(customer, service), 425);
+    expect(await prices.getCustomerPrices(customer), isEmpty);
+    expect(await prices.getPricesFor(customer), {service: 425});
 
     await prices.deleteGroupPrice(vip, service);
     await prices.deleteGroupPrice(bridal, service);
     expect(
-      await prices.resolvePrice(
-        customerId: customer,
-        serviceId: service,
-        normalPrice: 499.4,
-      ),
+      await priceFor(customer, service, 499.4),
       499,
     );
   });
@@ -112,11 +111,7 @@ void main() {
       customPrice: 0,
     );
     expect(
-      await prices.resolvePrice(
-        customerId: customer,
-        serviceId: service,
-        normalPrice: 500,
-      ),
+      await priceFor(customer, service, 500),
       0,
     );
     await expectLater(
@@ -153,8 +148,9 @@ void main() {
         customPrice: 400,
       );
 
-      final draft = BillDraft();
-      await draft.toggle(serviceModel!, customerId: customer);
+      final custom = await CustomPriceDao().getPricesFor(customer);
+      final draft = BillDraft()..useCustomPrices(custom);
+      draft.toggle(serviceModel!);
       expect(draft.lines.single.price, 400);
       draft.remove(draft.lines.single);
 
@@ -178,8 +174,126 @@ void main() {
         ],
       );
       draft.applyPackage(package);
-      await draft.applyCustomPrices(customer);
+      draft.useCustomPrices(custom);
       expect(draft.lines.single.price, 300);
     },
   );
+
+  group('prices', () {
+    /// Books Cut, which normally costs 200, for Asha at [price]. With [event]
+    /// it is part of a bridal booking, whose price was agreed.
+    Future<int> book(double price, {required bool event}) async {
+      await addParlourData();
+      final booking = event
+          ? await BookingDao().save(
+              const Booking(customerId: 1, name: 'Wedding', createdDate: billDate),
+            )
+          : null;
+      return AppointmentDao().insert(
+        Appointment(
+          customerId: 1,
+          serviceId: 1,
+          categoryId: 1,
+          serviceNameSnapshot: 'Cut',
+          appointmentDate: '2026-01-15',
+          startTime: '10:00',
+          bookingId: booking,
+          eventName: event ? 'Trial' : null,
+          createdDate: billDate,
+        ),
+        services: [
+          AppointmentService(
+            appointmentId: 0,
+            serviceId: 1,
+            categoryId: 1,
+            categoryNameSnapshot: 'Hair',
+            serviceNameSnapshot: 'Cut',
+            price: price,
+            total: price,
+          ),
+        ],
+      );
+    }
+
+    Set<double> billed(WidgetTester tester) => {
+      for (final row in tester.widgetList<ServiceSelectRow>(find.byType(ServiceSelectRow)))
+        if (row.service.name == 'Cut') ?row.amount,
+    };
+
+    for (final (event, booked, special, expected) in [
+      (true, 150.0, null, 150.0),
+      (true, 150.0, 120, 150.0), // agreed, so the special price doesn't apply
+      (false, 150.0, null, 150.0), // the price has gone up since
+      (false, 200.0, 120, 120.0), // the special price was saved since
+    ]) {
+      testWidgets('booked at $booked, event: $event, special: $special', (tester) async {
+        late int id;
+        await tester.runAsync(() async {
+          id = await book(booked, event: event);
+          if (special != null) {
+            await CustomPriceDao()
+                .saveCustomerPrice(customerId: 1, serviceId: 1, customPrice: special);
+          }
+        });
+        await openScreen(tester, NewVisitScreen(fromAppointmentId: id));
+        expect(billed(tester), {expected});
+      });
+    }
+
+    testWidgets('closing the price window keeps the price, Remove removes it', (tester) async {
+      Future<Map<int, int>?> saved() =>
+          tester.runAsync(() => CustomPriceDao().getCustomerPrices(1));
+      await tester.runAsync(() async {
+        await addParlourData();
+        await CustomPriceDao().saveCustomerPrice(customerId: 1, serviceId: 1, customPrice: 120);
+      });
+      await openScreen(tester, const CustomPricesScreen.customer(1));
+      await tester.tap(find.text('Cut'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '99.5');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a whole rupee amount of 0 or more.'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await settleApp(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(await saved(), {1: 120});
+
+      await tester.tap(find.text('Cut'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove'));
+      await settleApp(tester);
+      expect(await saved(), isEmpty);
+    });
+
+    test('a typed price stays, the others follow the customer', () async {
+      await addParlourData();
+      final cut = (await ServiceDao().get(1))!;
+      final colour = (await ServiceDao().get(2))!;
+      final bill = BillDraft()
+        ..useCustomPrices({1: 120, 2: 700})
+        ..toggle(cut)
+        ..toggle(colour);
+      bill.lines.first.price = 170;
+      bill.useCustomPrices({1: 120, 2: 700});
+      expect([for (final l in bill.lines) l.price], [170, 700]);
+      bill.useCustomPrices(const {});
+      expect([for (final l in bill.lines) l.price], [170, 800]);
+    });
+
+    testWidgets('a service chosen for an appointment is ticked at once', (tester) async {
+      await tester.runAsync(() async {
+        await addParlourData();
+        await CustomPriceDao().saveCustomerPrice(customerId: 1, serviceId: 1, customPrice: 120);
+      });
+      await openScreen(tester, const AppointmentFormScreen(preselectedCustomerId: 1));
+      await tester.tap(find.text('Add Service'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cut').last);
+      await tester.pump();
+      expect(billed(tester), {120});
+    });
+  });
 }
