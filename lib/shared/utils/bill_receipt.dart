@@ -27,40 +27,47 @@ List<(String, String)> receiptAmounts(Visit visit) {
   ];
 }
 
-/// The message sent with a bill. It can be sent long after the visit, so it
-/// gives the date.
+/// The message sent after the PDF of a bill. It can be sent long after the visit,
+/// so it gives the date. WhatsApp shows what is between stars in bold.
 String billMessage(Visit visit, String parlourName) {
   final customer = (visit.customerName ?? '').trim();
   String money(double amount) => AppFormatters.formatCurrencyExact(amount);
   return [
+    '✨ *$parlourName* ✨',
+    '',
     customer.isEmpty
-        ? tr('Thank you for visiting {parlour}!', {'parlour': parlourName})
-        : tr('Hi {customer}, thank you for visiting {parlour}!',
-            {'customer': customer, 'parlour': parlourName}),
-    tr('Your visit on {date}:',
-        {'date': AppFormatters.formatDate(DateTime.parse(visit.visitDate))}),
+        ? '${tr('Hi! Thank you for visiting us. It was lovely to have you!')} 💖'
+        : '${tr('Hi {customer}! Thank you for visiting us. It was lovely to have you!',
+            {'customer': customer})} 💖',
+    '',
+    '🧾 *${tr('Your visit on {date}',
+        {'date': AppFormatters.formatDate(DateTime.parse(visit.visitDate))})}*',
     for (final s in visit.services)
-      '• ${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''} — ${money(s.total)}',
+      '💅 ${s.serviceNameSnapshot}${s.quantity > 1 ? ' ×${s.quantity}' : ''} — ${money(s.total)}',
     for (final p in visit.products)
-      '• ${p.name}${p.quantity > 1 ? ' ×${p.quantity}' : ''} — ${money(p.total)}',
+      '🛍️ ${p.name}${p.quantity > 1 ? ' ×${p.quantity}' : ''} — ${money(p.total)}',
+    '',
     if (visit.discountAmount > 0)
       visit.couponCode == null
-          ? '${tr('Discount')}: ${money(visit.discountAmount)}'
-          : tr('Discount ({code}): {amount}',
-              {'code': visit.couponCode, 'amount': money(visit.discountAmount)}),
-    if (visit.rewardUsed > 0) '${tr('Loyalty reward')}: ${money(visit.rewardUsed)}',
+          ? '🎉 ${tr('Discount')}: ${money(visit.discountAmount)}'
+          : '🎉 ${tr('Discount ({code}): {amount}',
+              {'code': visit.couponCode, 'amount': money(visit.discountAmount)})}',
+    if (visit.rewardUsed > 0) '🎁 ${tr('Loyalty reward')}: ${money(visit.rewardUsed)}',
     visit.gstTotal > 0
-        ? tr('Total: {total} (with {gst} GST)',
-            {'total': money(visit.finalTotal), 'gst': money(visit.gstTotal)})
-        : '${tr('Total')}: ${money(visit.finalTotal)}',
+        ? '💰 *${tr('Total: {total} (with {gst} GST)',
+            {'total': money(visit.finalTotal), 'gst': money(visit.gstTotal)})}*'
+        : '💰 *${tr('Total')}: ${money(visit.finalTotal)}*',
     if (visit.pendingAmount > 0) ...[
-      if (visit.totalPaid > 0) '${tr('Paid')}: ${money(visit.totalPaid)}',
-      '${tr('Still to pay')}: ${money(visit.pendingAmount)}',
+      if (visit.totalPaid > 0) '✅ ${tr('Paid')}: ${money(visit.totalPaid)}',
+      '⏳ ${tr('Still to pay')}: ${money(visit.pendingAmount)}',
     ],
-    if (visit.rewardEarned > 0 && visit.paymentStatus == PaymentStatus.paid)
-      tr('You earned a reward of {amount} for a later visit.',
-          {'amount': money(visit.rewardEarned)}),
-    tr('See you again soon!'),
+    if (visit.rewardEarned > 0 && visit.paymentStatus == PaymentStatus.paid) ...[
+      '',
+      '🎁 ${tr('You earned a reward of {amount} for a later visit.',
+          {'amount': money(visit.rewardEarned)})}',
+    ],
+    '',
+    '${tr('Stay beautiful, and see you again soon!')} 🌸',
   ].join('\n');
 }
 
