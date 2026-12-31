@@ -677,7 +677,7 @@ What the parlour asked for after trying the app, on 2026-12-28.
 
 ---
 
-## Phase 17: Client Feedback, Part 2 — 🔄 IN PROGRESS
+## Phase 17: Client Feedback, Part 2 — ✅ DONE
 What the parlour asked for on 2026-12-31. Phase 16 (custom pricing) is in the README.
 
 * **Task 17.1: Groups in customer search, and contacts when editing** *(Depends on: 15.3)* — ✅ DONE
@@ -685,8 +685,8 @@ What the parlour asked for on 2026-12-31. Phase 16 (custom pricing) is in the RE
   * [x] ✅ DONE 17.1.2: Take a saved customer's phone number from the phone's contacts, without changing the name
 * **Task 17.2: Links with a bill** *(Depends on: 15.1)* — ✅ DONE
   * [x] ✅ DONE 17.2.1: Offer Instagram, the Google profile and a review request when sharing a bill, as a message and as a PDF. Remember the choice. Ask each customer for a review only once
-* **Task 17.3: Save a bill's price for the customer** *(Depends on: 16.5)* — ⬜ TODO
-  * [ ] ⬜ TODO 17.3.1: Offer to save prices typed on a new bill as the customer's special prices
+* **Task 17.3: Save a bill's price for the customer** *(Depends on: 16.5)* — ✅ DONE
+  * [x] ✅ DONE 17.3.1: Offer to save prices typed on a new bill as the customer's special prices
 
 ---
 

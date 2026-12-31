@@ -1,9 +1,9 @@
 ### Priyanka Beauty Parlour
 **Last Updated:** 2026-12-31
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
-**Overall Status:** 🔄 IN PROGRESS. Phase 16 was completed on 2026-12-31. Phone testing remains pending.
-**Active Phase:** Phase 17 (Client Feedback, Part 2). Phase 16 (Custom Pricing) is finished; device QA still waits for phone testing.
-**Last Completed:** Phase 16: customer and group custom prices are saved, resolved in the customer/group → lowest group → normal order, and copied silently into new bills and appointments.
+**Overall Status:** 🔄 IN PROGRESS. Phases 16 and 17 were completed on 2026-12-31 and are on `dev`.
+**Active Phase:** None. Phases 16 (Custom Pricing) and 17 (Client Feedback, Part 2) are finished.
+**Last Completed:** Phase 17: groups in every customer search, a saved customer's number from the phone's contacts, Instagram, Google profile and review links with a bill, and a tick that saves a typed price for the customer. Before that, Phase 16: special prices for customers and groups, with its fixes (16.5).
 **Next Action:** Try the implemented features on a real phone, above all a PDF bill in a customer's WhatsApp chat and the custom-pricing billing flow. After that, continue the remaining owner decisions and QA items.
 
 ---
@@ -140,7 +140,7 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * `customer_service_prices`: id, customer_id, service_id, custom_price (whole rupees, >= 0), created_date, updated_date — unique per (customer_id, service_id)
 * `group_service_prices`: id, group_id, service_id, custom_price (whole rupees, >= 0), created_date, updated_date — unique per (group_id, service_id)
 * **Lookup order:** customer price → group price (lowest if in multiple groups) → normal `services.default_price`.
-* **Billing rule:** the resolved price is copied into `visit_services.price` when the bill is saved, so changing a custom price later never alters past bills. Packages keep their own bundle price, and so do the events of a bridal booking, whose price was agreed.
+* **Billing rule:** the resolved price is copied into `visit_services.price` when the bill is saved, so changing a custom price later never alters past bills. A price typed on a new bill can be saved as the customer's own by a tick on the payment step. Packages keep their own bundle price, and so do the events of a bridal booking, whose price was agreed.
 
 ##### Service catalogue (`categories`, `service_types`, `services`)
 * Shared: id, name (required), description, is_active (default 1), display_order (default 0), created_date, updated_date
@@ -348,7 +348,7 @@ A task is only ✅ DONE when:
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
 | Phase 16 | Custom Pricing (Customers & Groups) | ✅ DONE | 5/5 tasks |
-| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 2/3 tasks |
+| Phase 17 | [Client Feedback, Part 2](docs/FEATURE_PLAN.md) | ✅ DONE | 3/3 tasks |
 
 Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 and 17 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 

@@ -295,5 +295,39 @@ void main() {
       await tester.pump();
       expect(billed(tester), {120});
     });
+
+    for (final keep in [true, false]) {
+      testWidgets('a typed price is kept for the customer: $keep', (tester) async {
+        await openNewVisit(tester);
+        await tester.tap(find.text('Asha'));
+        await settleApp(tester);
+        await chooseService(tester, 'Cut');
+        await continueToPayment(tester);
+        expect(find.text('Save for the next bills of Asha'), findsNothing);
+        await tester.pageBack();
+        await settleApp(tester);
+        await tester.enterText(find.widgetWithText(TextField, '200').first, '170');
+        await continueToPayment(tester);
+        expect(find.text('Cut ₹170'), findsOneWidget);
+        if (keep) await tester.tap(find.text('Save for the next bills of Asha'));
+        await tester.pump();
+        await tester.tap(find.text('Save Bill'));
+        await settleApp(tester);
+        expect(find.text('Bill Saved'), findsOneWidget);
+        expect(await tester.runAsync(() => CustomPriceDao().getPricesFor(1)),
+            keep ? {1: 170} : isEmpty);
+      });
+    }
+
+    test('agreed prices and saved bills are not offered to be kept', () async {
+      await addParlourData();
+      final cut = (await ServiceDao().get(1))!;
+      final bill = BillDraft()..toggle(cut);
+      bill.lines.single.price = 170;
+      expect(bill.typedPrices, hasLength(1));
+      expect(BillDraft.fromJson((bill..keepPrices = true).toJson()).keepPrices, isTrue);
+      bill.arePricesAgreed = true;
+      expect(bill.typedPrices, isEmpty);
+    });
   });
 }

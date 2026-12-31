@@ -260,6 +260,15 @@ On the home screen, the **Birthdays** card shows birthdays today and in the next
 1. In **Settings**, tap **Google Review Link** and paste the link from your Google Business Profile.
 2. After saving a visit, tap **Ask for a Review**. The app offers this once for each customer.
 
+## Give a customer or group their own prices
+
+1. Open the customer's profile, or a group under **Customers → Groups**, and choose **Prices**.
+2. Tap a service, type the price and tap **Save**. **Remove** goes back to the normal price.
+
+New bills and appointments then use that price, and nothing on the bill shows that it is special. The customer's own price comes first, then the lowest price of their groups, then the normal price.
+
+You can also type a price on a new bill. On the payment step, tick **Save for the next bills of** the customer to keep it. Without the tick it counts for this bill only.
+
 ## Send your links with a bill
 
 1. In **Settings**, fill in your Instagram and Google profile link under **Parlour Details**, and your **Google Review Link**.

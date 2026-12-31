@@ -1767,5 +1767,7 @@
   "Follow us on Instagram: {link}": "हमें Instagram पर फ़ॉलो करें: {link}",
   "Find us on Google: {link}": "हमें Google पर देखें: {link}",
   "Please leave us a review: {link}": "कृपया हमें रिव्यू दें: {link}",
-  "To send your Instagram, Google profile or a review request with a bill, add the links in Settings.": "बिल के साथ Instagram, Google प्रोफ़ाइल या रिव्यू का अनुरोध भेजने के लिए सेटिंग्स में लिंक जोड़ें।"
+  "To send your Instagram, Google profile or a review request with a bill, add the links in Settings.": "बिल के साथ Instagram, Google प्रोफ़ाइल या रिव्यू का अनुरोध भेजने के लिए सेटिंग्स में लिंक जोड़ें।",
+  "Save for the next bills of {customer}": "{customer} के अगले बिलों के लिए सेव करें",
+  "The bill was saved, but not the prices for later.": "बिल सेव हो गया, लेकिन आगे के लिए कीमतें सेव नहीं हुईं।"
 }

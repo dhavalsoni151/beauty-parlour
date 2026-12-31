@@ -345,6 +345,7 @@ class BillDraft {
       _refused = {...?(json['prepaid_off'] as List?)?.cast<int>()},
       _vouchers = {...?(json['vouchers'] as List?)?.cast<int>()},
       useReward = json['use_reward'] == true,
+      keepPrices = json['keep_prices'] == true,
       extra = (json['extra'] as num? ?? 0).toDouble() {
     if (json['package'] case {
       'id': final int id,
@@ -389,6 +390,7 @@ class BillDraft {
         if (p.isPackage && !p.isUsed) p.source.id!,
     ],
     'use_reward': useReward,
+    'keep_prices': keepPrices,
     'extra': extra,
   };
 
@@ -447,10 +449,30 @@ class BillDraft {
         if (!line.isPackageItem && line._price == priceOf(line.service)) line,
     ];
     customPrices = prices;
+    keepPrices = false; // it was ticked for the customer before
     for (final line in automatic) {
       line.price = priceOf(line.service);
     }
   }
+
+  /// Whether the prices were agreed for this bill only, as for the events of a
+  /// bridal booking. They are then not offered to be kept.
+  bool arePricesAgreed = false;
+
+  /// Whether to keep [typedPrices] for the customer's next bills.
+  bool keepPrices = false;
+
+  /// The services whose price was typed on this new bill.
+  List<BillLine> get typedPrices => [
+    if (!isEditing && !arePricesAgreed)
+      for (final line in lines)
+        if (!line.isPackageItem &&
+            !line.isSession &&
+            line.service.id != null &&
+            line.price > 0 &&
+            line.price != priceOf(line.service))
+          line,
+  ];
 
   /// Adds [service], or removes it (see [remove]).
   void toggle(Service service) {
