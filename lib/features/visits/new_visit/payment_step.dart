@@ -62,6 +62,28 @@ class PaymentStep extends StatelessWidget {
     padding: const EdgeInsets.all(AppSpace.l),
     children: [
       _billCard(context),
+      if (bill.typedPrices case final typed when typed.isNotEmpty) ...[
+        const SizedBox(height: AppSpace.m),
+        AppCard(
+          padding: EdgeInsets.zero,
+          children: [
+            CheckboxListTile(
+              title: Text(tr('Save for the next bills of {customer}', {'customer': customer.name})),
+              subtitle: Text([
+                for (final line in typed)
+                  '${line.service.name} ${AppFormatters.formatCurrency(line.price)}',
+              ].join(', ')),
+              value: bill.keepPrices,
+              onChanged: isSaved
+                  ? null
+                  : (keep) {
+                      bill.keepPrices = keep!;
+                      onChanged();
+                    },
+            ),
+          ],
+        ),
+      ],
       const SizedBox(height: AppSpace.xl),
       if (bill.isEditing)
         Notice(

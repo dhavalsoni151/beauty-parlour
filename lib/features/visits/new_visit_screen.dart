@@ -141,6 +141,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             ? _bill.useCustomPrices(prices)
             : _bill.customPrices = prices;
       }
+      _bill.arePricesAgreed = appointment.bookingId != null;
       _step = _customer != null ? 1 : 0;
     } else if (widget.preselectedCustomerId != null) {
       _customer = await customers.getCustomer(widget.preselectedCustomerId!);
@@ -195,6 +196,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         found.appointmentId!,
       );
       if (booked?.status == AppointmentStatus.pending) _appointment = booked;
+      _bill.arePricesAgreed = booked?.bookingId != null;
     }
     await _offerPrepaid();
     if (missing.isNotEmpty && mounted) {
@@ -398,6 +400,11 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       final services = [
         for (final line in _bill.lines) line.toVisitService(createdDate),
       ];
+      final prices = {
+        if (_bill.keepPrices)
+          for (final line in _bill.typedPrices)
+            line.service.id!: line.price.round(),
+      };
       int visitId;
       if (_isEditing) {
         visitId = visit.id!;
@@ -416,6 +423,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       _isSaved = true;
       feelSaved();
       UnfinishedBill.current.value = null; // the DAO cleared it
+      await _keepPrices(prices);
       if (!mounted) return;
       await _refreshOtherScreens();
       if (!mounted) return;
@@ -439,6 +447,25 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             ? e.message
             : tr('The bill could not be saved. Please try again.'),
       );
+    }
+  }
+
+  /// Saves [prices], by service, as the customer's own. The bill is already
+  /// saved, so a failure is only told.
+  Future<void> _keepPrices(Map<int, int> prices) async {
+    try {
+      for (final MapEntry(key: service, value: price) in prices.entries) {
+        await CustomPriceDao().saveCustomerPrice(
+          customerId: _customer!.id!,
+          serviceId: service,
+          customPrice: price,
+        );
+      }
+    } catch (e) {
+      debugPrint('Keeping the prices failed: $e');
+      if (mounted) {
+        _showMessage(tr('The bill was saved, but not the prices for later.'));
+      }
     }
   }
 
