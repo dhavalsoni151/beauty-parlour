@@ -170,7 +170,7 @@ For GitHub builds, add these repository secrets: `ANDROID_KEYSTORE_BASE64` (from
 
 ### Move existing phones to the new key
 
-Phones with a debug-signed app can't be updated in place, and **uninstalling deletes all data**. On each phone:
+Phones with a debug-signed app can't be updated in place, and **uninstalling deletes all data**. Apps from before 2026-12-31 also have another application ID (`com.beautyparlour.beauty_parlour`), so the new one is installed beside them. On each phone:
 
 1. Export a backup and save it somewhere other than the phone.
 2. Open the file on another device and check that it isn't empty.
@@ -179,6 +179,8 @@ Phones with a debug-signed app can't be updated in place, and **uninstalling del
 5. Set the PIN again (backups don't include it) and upload the payment QR code.
 
 ### Google Play
+
+The application ID is `com.elitecodetechnologies.parlour`. It can't be changed after the first upload.
 
 Google Play needs an app bundle (`flutter build appbundle --release`) and uses Play App Signing. When setting it up, choose to provide your own app signing key and upload this one. If Google creates a different key, phones that installed the APK can't update from Google Play.
 

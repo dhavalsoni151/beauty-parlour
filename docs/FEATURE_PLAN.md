@@ -460,6 +460,7 @@ Turn the app into a product that any beauty parlour can use under its own name, 
   * [x] ✅ DONE 12.7.1: Rename the app and replace its icon
     * *Prompt:* "Set the agreed product name and icon in the Android project and the default splash logo. Keep the application ID com.beautyparlour.beauty_parlour, so phones already moved to the permanent signing key (Task 2.2) update normally and keep their data. Update 12.7.1 status."
   > Note: "Elite Parlour" and the flower icon are the working choice until the owner decides (Q17). The name is `app_name` in `strings.xml`.
+  > Changed on 2026-12-31: the application ID is now `com.elitecodetechnologies.parlour`, for Google Play. No phone had been moved to the permanent key yet. Phones with the old ID get this as a second app, so move their data with a backup; see [Move existing phones to the new key](DEVELOPMENT.md#move-existing-phones-to-the-new-key).
   * [ ] ⬜ TODO 12.7.2: Check the update on an existing install
     * *Prompt:* "Confirm that Priyanka Beauty Parlour's data and in-app branding are unchanged after updating, and tell them the icon and name on their phone will change. Update 12.7.2 status."
 

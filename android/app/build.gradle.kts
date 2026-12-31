@@ -25,7 +25,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.beautyparlour.beauty_parlour"
+        // The app's permanent ID on phones and Google Play. The namespace above
+        // is only the name of the Kotlin package, so it can differ.
+        applicationId = "com.elitecodetechnologies.parlour"
         minSdk = 21
         targetSdk = 36
         versionCode = flutter.versionCode
