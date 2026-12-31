@@ -27,7 +27,7 @@ class PhoneService {
       false;
 
   /// Opens the WhatsApp chat with [phone], as typed for the customer, with
-  /// [text], [pdf] or both ready to send. Returns false when that isn't possible, so
+  /// [text] or [pdf] ready to send. Returns false when that isn't possible, so
   /// that it can be shared another way. For [business] see [openWhatsApp].
   Future<bool> sendOnWhatsApp(String? phone,
       {required bool business, String? text, Uint8List? pdf, String? pdfName}) async {

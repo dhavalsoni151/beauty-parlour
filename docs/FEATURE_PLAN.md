@@ -88,6 +88,7 @@ Size is relative effort: S = small, M = medium, L = large.
 | 17.2 | Links with a bill | High | M | 15.1 |
 | 17.3 | Save a bill's price for the customer | High | S | 16.5 |
 | 17.4 | Always share the PDF of a bill | High | S | 17.2 |
+| 17.5 | Send the message after the PDF | High | S | 17.4 |
 
 ---
 
@@ -690,6 +691,8 @@ What the parlour asked for on 2026-12-31. Phase 16 (custom pricing) is in the RE
   * [x] ✅ DONE 17.3.1: Offer to save prices typed on a new bill as the customer's special prices
 * **Task 17.4: Always share the PDF of a bill** *(Depends on: 17.2)* — ✅ DONE
   * [x] ✅ DONE 17.4.1: Always share the PDF, with the message when it is ticked. Remember every tick at once
+* **Task 17.5: Send the message after the PDF** *(Depends on: 17.4)* — ✅ DONE
+  * [x] ✅ DONE 17.5.1: WhatsApp drops text that comes with a PDF. Open the PDF in the chat first, and the message when the user comes back, without copying
 
 ---
 

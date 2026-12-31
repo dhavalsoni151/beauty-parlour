@@ -1768,5 +1768,5 @@
   "Save for the next bills of {customer}": "{customer} ના આગલા બિલ માટે સેવ કરો",
   "The bill was saved, but not the prices for later.": "બિલ સેવ થયું, પણ આગળ માટે કિંમતો સેવ થઈ નથી.",
   "The bill is sent as a PDF. Tick what goes with it.": "બિલ PDF તરીકે મોકલાય છે. સાથે શું મોકલવું તેના પર ટિક કરો.",
-  "The PDF goes with this message. The message is also copied, so you can paste it if WhatsApp leaves it out.": "આ મેસેજ સાથે PDF જશે. મેસેજ કૉપી પણ થાય છે, જેથી WhatsApp તેને ન ઉમેરે તો તમે પેસ્ટ કરી શકો."
+  "The PDF opens first. Send it, then come back to this app: the message opens next, ready to send.": "પહેલા PDF ખૂલશે. તે મોકલીને આ ઍપમાં પાછા આવો: પછી મેસેજ ખૂલશે, મોકલવા માટે તૈયાર."
 }

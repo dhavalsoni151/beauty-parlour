@@ -70,8 +70,8 @@ class MainActivity : FlutterFragmentActivity() {
     private fun openWhatsApp(phone: String, business: Boolean): Boolean =
         inWhatsApp(business) { Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$phone")) }
 
-    /// Opens the chat with the text typed in, or the PDF attached with the text
-    /// as its caption, which WhatsApp doesn't promise to show. Links can't
+    /// Opens the chat with the text typed in, or the PDF attached. WhatsApp drops
+    /// a text that comes with a PDF, so it is never both. Links can't
     /// carry a file, so a PDF goes through sharing, with the chat named in
     /// "jid". WhatsApp asks who it is for if it doesn't know the number.
     private fun sendOnWhatsApp(
@@ -89,7 +89,6 @@ class MainActivity : FlutterFragmentActivity() {
         return inWhatsApp(business) {
             Intent(Intent.ACTION_SEND).setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, uri)
-                .apply { if (text != null) putExtra(Intent.EXTRA_TEXT, text) }
                 .putExtra("jid", "$phone@s.whatsapp.net")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }

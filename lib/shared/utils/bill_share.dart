@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -58,7 +59,7 @@ enum BillLink {
 }
 
 /// Lets the user send a saved bill as a PDF, with the links they tick and, if
-/// they want, a message.
+/// they want, a message. In WhatsApp the message follows when they come back.
 Future<void> showShareBill(BuildContext context, int visitId) async {
   final settings = context.read<SettingsProvider>();
   final visits = context.read<VisitProvider>();
@@ -87,8 +88,8 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
       text = await showMessageSheet(
         context,
         title: tr('Share Bill'),
-        subtitle: tr('The PDF goes with this message. The message is also copied, '
-            'so you can paste it if WhatsApp leaves it out.'),
+        subtitle: tr('The PDF opens first. Send it, then come back to this app: '
+            'the message opens next, ready to send.'),
         message: [
           billMessage(visit, brand.name),
           if (links.isNotEmpty) '',
@@ -97,17 +98,27 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
         footer: footer,
       );
       if (text == null) return;
-      if (text.isNotEmpty) await Clipboard.setData(ClipboardData(text: text));
+      if (text.isEmpty) text = null;
     }
-    if (!await _share(settings, visit, links, footer, text)) return;
-    if (links.contains(BillLink.review)) {
-      await ReminderDao().insertReminder(Reminder(
-        customerId: visit.customerId,
-        reminderDate: DateTime.now().toIso8601String(),
-        status: ReminderStatus.opened,
-        type: ReminderType.review,
-        reason: 'Google review request',
-      ));
+    final back = _ComingBack();
+    try {
+      final shared = await _sharePdf(settings, visit, links, footer, text);
+      if (shared == _Shared.nothing) return;
+      if (links.contains(BillLink.review)) {
+        await ReminderDao().insertReminder(Reminder(
+          customerId: visit.customerId,
+          reminderDate: DateTime.now().toIso8601String(),
+          status: ReminderStatus.opened,
+          type: ReminderType.review,
+          reason: 'Google review request',
+        ));
+      }
+      if (text == null || shared == _Shared.withMessage) return;
+      await back.done;
+      await WhatsAppShare.send(text,
+          settings: settings, phone: shared == _Shared.inChat ? visit.customerPhone : null);
+    } finally {
+      back.dispose();
     }
   } catch (e) {
     debugPrint('Sharing a bill failed: $e');
@@ -115,19 +126,31 @@ Future<void> showShareBill(BuildContext context, int visitId) async {
   }
 }
 
-/// Shares the PDF, with [text] if there is any. Returns false if the user backed
-/// out.
-Future<bool> _share(SettingsProvider settings, Visit visit, List<BillLink> links,
+enum _Shared {
+  nothing,
+
+  /// The PDF is in the customer's chat, without the message.
+  inChat,
+
+  /// The PDF is in a WhatsApp chat the user chose, without the message.
+  inOtherChat,
+
+  /// In an app that takes a PDF and a message together, such as email.
+  withMessage,
+}
+
+/// Shares the PDF. WhatsApp drops a message that comes with a PDF, so [text] only
+/// goes along when the phone's share sheet is used, for the other apps there.
+Future<_Shared> _sharePdf(SettingsProvider settings, Visit visit, List<BillLink> links,
     Set<ContactDetail> footer, String? text) async {
-  if (text != null && text.isEmpty) text = null;
   final brand = settings.brand.copyWith(footer: footer);
   final name = 'Bill-${visit.id}.pdf';
   final pdf = await inEnglish(() async => buildReceiptPdf(await BrandPdf.load(brand), visit,
       serviceCode: settings.gst.serviceCode,
       links: [for (final l in links) (label: l.pdfLabel(brand), url: l.url(settings))]));
   if (await PhoneService().sendOnWhatsApp(visit.customerPhone,
-      business: settings.usesWhatsAppBusiness, text: text, pdf: pdf, pdfName: name)) {
-    return true;
+      business: settings.usesWhatsAppBusiness, pdf: pdf, pdfName: name)) {
+    return _Shared.inChat;
   }
   final result = await SharePlus.instance.share(
     ShareParams(
@@ -137,7 +160,30 @@ Future<bool> _share(SettingsProvider settings, Visit visit, List<BillLink> links
       subject: tr('{brand} bill', {'brand': brand.name}),
     ),
   );
-  return result.status != ShareResultStatus.dismissed;
+  if (result.status == ShareResultStatus.dismissed) return _Shared.nothing;
+  // The chosen app, such as com.whatsapp.w4b.
+  return result.raw.contains('com.whatsapp') ? _Shared.inOtherChat : _Shared.withMessage;
+}
+
+/// Tells when the user is back in this app after another one was opened. Make it
+/// before opening the other app.
+class _ComingBack {
+  final _done = Completer<void>();
+  bool _left = false;
+  late final _listener = AppLifecycleListener(onStateChange: (state) {
+    if (state != AppLifecycleState.resumed) {
+      _left = true;
+    } else if (_left && !_done.isCompleted) {
+      _done.complete();
+    }
+  });
+
+  _ComingBack() {
+    _listener; // starts listening
+  }
+
+  Future<void> get done => _done.future;
+  void dispose() => _listener.dispose();
 }
 
 /// Closes with the links to send. Every tick is remembered at once.

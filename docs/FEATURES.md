@@ -395,7 +395,7 @@ The **Birthdays** card on the home screen lists active customers whose birthday 
 
 Once a Google review link is saved in Settings, **Ask for a Review** appears after a visit is saved. Each customer is asked only once: it isn't offered again after the message has been shared. The app can't tell whether they left a review.
 
-A bill is always shared as a PDF. A message goes with it while **Message** is ticked, which it is at first. WhatsApp doesn't promise to show text sent with a file, so the message is also copied. Sharing also offers to add the parlour's Instagram, its Google profile and a review request, each only when it is filled in. At first the message footer decides which are ticked; after that every tick is remembered at once, even if nothing is sent. For a bill, these ticks replace the same details of the message footer. A review request counts as made once the bill was shared, and is not offered again for that customer.
+A bill is always shared as a PDF. A message goes with it while **Message** is ticked, which it is at first. WhatsApp drops text that comes with a PDF, so the PDF opens in the chat first and the message when the user comes back to the app. Other apps in the share sheet, such as email, get both together. Sharing also offers to add the parlour's Instagram, its Google profile and a review request, each only when it is filled in. At first the message footer decides which are ticked; after that every tick is remembered at once, even if nothing is sent. For a bill, these ticks replace the same details of the message footer. A review request counts as made once the bill was shared, and is not offered again for that customer.
 
 ### Sending
 
