@@ -28,7 +28,11 @@ class CustomerProfileScreen extends StatefulWidget {
 
   /// Called when the customer may have changed, for a list beside this.
   final VoidCallback? onChanged;
-  const CustomerProfileScreen({super.key, required this.customerId, this.onChanged});
+  const CustomerProfileScreen({
+    super.key,
+    required this.customerId,
+    this.onChanged,
+  });
 
   @override
   State<CustomerProfileScreen> createState() => _CustomerProfileScreenState();
@@ -68,19 +72,28 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final visits = context.read<VisitProvider>();
     _customer = await customers.getCustomer(widget.customerId);
     final referredBy = _customer?.referredBy;
-    _referrer = referredBy == null ? null : await customers.getCustomer(referredBy);
+    _referrer = referredBy == null
+        ? null
+        : await customers.getCustomer(referredBy);
     _referred = await customers.countReferred(widget.customerId);
-    final groupIds = (await CustomerGroupDao().getMemberships())[widget.customerId] ?? const {};
+    final groupIds =
+        (await CustomerGroupDao().getMemberships())[widget.customerId] ??
+        const {};
     _groups = [
-      for (final g in await CustomerGroupDao().getAll()) if (groupIds.contains(g.id)) g.name,
+      for (final g in await CustomerGroupDao().getAll())
+        if (groupIds.contains(g.id)) g.name,
     ];
-    _missed = (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
+    _missed =
+        (await AppointmentDao().getMissedCounts())[widget.customerId] ?? 0;
     _credit = await PrepaidDao().getCredit(widget.customerId);
     _reward = await RewardDao().getBalance(widget.customerId);
     _advances = await PrepaidDao().getOpenAdvances(widget.customerId);
-    _packages = await PrepaidDao().getOpenPackages(customerId: widget.customerId);
+    _packages = await PrepaidDao().getOpenPackages(
+      customerId: widget.customerId,
+    );
     _bookings = [
-      for (final b in await BookingDao().getAll(customerId: widget.customerId)) if (b.isOpen) b,
+      for (final b in await BookingDao().getAll(customerId: widget.customerId))
+        if (b.isOpen) b,
     ];
     _stats = await customers.getCustomerStats(widget.customerId);
     _visits = await visits.getVisitsForCustomer(widget.customerId);
@@ -100,11 +113,13 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     if (!isReady || customer == null) {
       return Scaffold(
         appBar: AppBar(title: Text(tr('Customer'))),
-        body: whenLoaded(() => EmptyState(
-              title: tr('Customer Not Found'),
-              subtitle: tr('They may have been removed.'),
-              icon: Icons.person_off_rounded,
-            )),
+        body: whenLoaded(
+          () => EmptyState(
+            title: tr('Customer Not Found'),
+            subtitle: tr('They may have been removed.'),
+            icon: Icons.person_off_rounded,
+          ),
+        ),
       );
     }
 
@@ -112,7 +127,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final lastVisit = _stats?['last_visit'] as String?;
     final pending = (_stats?['total_pending'] as num? ?? 0).toDouble();
     final takesBookings =
-        context.shows(AppFeature.appointments) && context.shows(AppFeature.bridal);
+        context.shows(AppFeature.appointments) &&
+        context.shows(AppFeature.bridal);
     final sellsPrepaid = context.shows(AppFeature.prepaid);
     const gap = SizedBox(height: AppSpace.xl);
     return Scaffold(
@@ -125,26 +141,38 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             tooltip: tr('Edit customer'),
           ),
           PopupMenuButton<void>(
-              tooltip: tr('More for this customer'),
-              itemBuilder: (_) => [
+            tooltip: tr('More for this customer'),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                onTap: () => _open('/customer/$id/credit'),
+                child: Text(tr('Credit')),
+              ),
+              PopupMenuItem(
+                onTap: () => _open('/customer/$id/prices'),
+                child: Text(tr('Prices')),
+              ),
+              if (takesBookings)
                 PopupMenuItem(
-                    onTap: () => _open('/customer/$id/credit'), child: Text(tr('Credit'))),
-                if (takesBookings)
-                  PopupMenuItem(
-                      onTap: () => _open('/bridal-booking/new?customerId=$id'),
-                      child: Text(tr('New Bridal Booking'))),
-                if (sellsPrepaid) ...[
-                  PopupMenuItem(
-                      onTap: () => _open('/customer/$id/sell-package'),
-                      child: Text(tr('Sell Prepaid Package'))),
-                  PopupMenuItem(
-                      onTap: () => _open('/voucher/new?customerId=$id'),
-                      child: Text(tr('Sell Gift Voucher'))),
-                ],
-                if (customer.isActive)
-                PopupMenuItem(onTap: () => _setActive(false), child: Text(tr('Deactivate Customer'))),
+                  onTap: () => _open('/bridal-booking/new?customerId=$id'),
+                  child: Text(tr('New Bridal Booking')),
+                ),
+              if (sellsPrepaid) ...[
+                PopupMenuItem(
+                  onTap: () => _open('/customer/$id/sell-package'),
+                  child: Text(tr('Sell Prepaid Package')),
+                ),
+                PopupMenuItem(
+                  onTap: () => _open('/voucher/new?customerId=$id'),
+                  child: Text(tr('Sell Gift Voucher')),
+                ),
               ],
-            ),
+              if (customer.isActive)
+                PopupMenuItem(
+                  onTap: () => _setActive(false),
+                  child: Text(tr('Deactivate Customer')),
+                ),
+            ],
+          ),
         ],
       ),
       body: ListView(
@@ -164,8 +192,11 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                     Text(
                       lastVisit == null
                           ? tr('No visits yet')
-                          : tr('Last visit {dateTime}',
-                              {'dateTime': AppFormatters.formatDate(DateTime.parse(lastVisit))}),
+                          : tr('Last visit {dateTime}', {
+                              'dateTime': AppFormatters.formatDate(
+                                DateTime.parse(lastVisit),
+                              ),
+                            }),
                       style: context.text.label,
                     ),
                   ],
@@ -177,7 +208,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           if (!customer.isActive) ...[
             Notice(
               tr('This customer is inactive and hidden from lists.'),
-              action: TextButton(onPressed: () => _setActive(true), child: Text(tr('Reactivate'))),
+              action: TextButton(
+                onPressed: () => _setActive(true),
+                child: Text(tr('Reactivate')),
+              ),
             ),
             const SizedBox(height: AppSpace.l),
           ],
@@ -187,11 +221,17 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
               _QuickAction(Icons.call_rounded, tr('Call'), _call),
               _QuickAction(Icons.chat_rounded, tr('WhatsApp'), _openWhatsApp),
               if (context.shows(AppFeature.appointments))
-                _QuickAction(Icons.event_rounded, tr('Book'),
-                    () => _open('/appointment/new?customerId=$id')),
+                _QuickAction(
+                  Icons.event_rounded,
+                  tr('Book'),
+                  () => _open('/appointment/new?customerId=$id'),
+                ),
               if (lastVisit != null)
-                _QuickAction(Icons.replay_rounded, tr('Repeat'),
-                    () => _open('/new-visit?customerId=$id&repeat=true')),
+                _QuickAction(
+                  Icons.replay_rounded,
+                  tr('Repeat'),
+                  () => _open('/new-visit?customerId=$id&repeat=true'),
+                ),
             ],
           ),
           const SizedBox(height: AppSpace.l),
@@ -200,9 +240,11 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
             gap,
             SectionHeader(title: tr('Details')),
             const SizedBox(height: AppSpace.s),
-            AppCard(children: [
-              for (final (label, value) in _details) ValueRow(label, value),
-            ]),
+            AppCard(
+              children: [
+                for (final (label, value) in _details) ValueRow(label, value),
+              ],
+            ),
           ],
           gap,
           SectionHeader(title: tr('Visits')),
@@ -210,20 +252,29 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
           _buildVisits(),
           // Loaded again with the rest, as a visit may have new ones.
           if (context.shows(AppFeature.photos))
-            CustomerPhotos(key: ObjectKey(_visits), customerId: id, name: customer.name),
+            CustomerPhotos(
+              key: ObjectKey(_visits),
+              customerId: id,
+              name: customer.name,
+            ),
           if (_reminders.isNotEmpty) ...[
             gap,
             SectionHeader(title: tr('Reminder History')),
             const SizedBox(height: AppSpace.s),
-            AppCard(divided: true, children: [
-              for (final r in _reminders)
-                AppRow(
-                  title: r.status.label,
-                  subtitle: r.reason == null ? tr('Reminder') : tr(r.reason!),
-                  trailing: Text(AppFormatters.formatDate(DateTime.parse(r.reminderDate)),
-                      style: context.text.label),
-                ),
-            ]),
+            AppCard(
+              divided: true,
+              children: [
+                for (final r in _reminders)
+                  AppRow(
+                    title: r.status.label,
+                    subtitle: r.reason == null ? tr('Reminder') : tr(r.reason!),
+                    trailing: Text(
+                      AppFormatters.formatDate(DateTime.parse(r.reminderDate)),
+                      style: context.text.label,
+                    ),
+                  ),
+              ],
+            ),
           ],
         ],
       ),
@@ -237,64 +288,102 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     );
   }
 
-  Widget _buildSummary(Customer customer, double pending) => AppCard(divided: true, children: [
-        if (pending > 0)
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.l),
-            child: BesideOrBelow(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(tr('Still to pay'), style: context.text.body),
-                  Text(AppFormatters.formatCurrency(pending),
-                      style: context.text.title.copyWith(color: context.colors.error)),
-                ],
-              ),
-              OutlinedButton(onPressed: _receive, child: Text(tr('Receive'))),
-            ),
-          ),
-        if (_credit case final credit? when credit.balance >= 1)
-          AppRow(
-            title: tr('Credit'),
-            subtitle: tr('Paid earlier, for the next bill'),
-            trailing: Text(AppFormatters.formatCurrency(credit.balance), style: context.text.row),
-            onTap: () => _open('/customer/${widget.customerId}/credit'),
-          ),
-        if (_reward >= 1 && context.watch<SettingsProvider>().loyaltyPercent != null)
-          AppRow(
-            title: tr('Loyalty reward'),
-            subtitle: tr('To take off a later bill'),
-            trailing: Text(AppFormatters.formatCurrency(_reward), style: context.text.row),
-          ),
-        for (final advance in _advances)
-          AppRow(
-            title: tr('Advance'),
-            subtitle: tr('Paid for an appointment'),
-            trailing: Text(AppFormatters.formatCurrency(advance.balance), style: context.text.row),
-            onTap: () => _open('/appointment/${advance.appointmentId}'),
-          ),
-        for (final booking in _bookings)
-          BookingRow(booking, onTap: () => _open('/bridal-booking/${booking.id}')),
-        for (final package in _packages)
-          PrepaidPackageRow(package, onTap: () => _open('/prepaid-package/${package.id}')),
+  Widget _buildSummary(Customer customer, double pending) => AppCard(
+    divided: true,
+    children: [
+      if (pending > 0)
         Padding(
           padding: const EdgeInsets.all(AppSpace.l),
-          child: Figures([
-            (tr('Visits'), '${_stats?['total_visits'] ?? 0}'),
-            (tr('Billed'), AppFormatters.formatCurrency((_stats?['total_billed'] as num? ?? 0).toDouble())),
-            (tr('Paid'), AppFormatters.formatCurrency((_stats?['total_paid'] as num? ?? 0).toDouble())),
-          ]),
+          child: BesideOrBelow(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr('Still to pay'), style: context.text.body),
+                Text(
+                  AppFormatters.formatCurrency(pending),
+                  style: context.text.title.copyWith(
+                    color: context.colors.error,
+                  ),
+                ),
+              ],
+            ),
+            OutlinedButton(onPressed: _receive, child: Text(tr('Receive'))),
+          ),
         ),
-        if (customer.allergies != null)
-          Notice(tr('Allergies: {allergies}',
-              {'allergies': customer.allergies}), tone: NoticeTone.problem, rounded: false),
-        if (_missed > 0)
-          Notice(
-              _missed == 1
-                  ? tr('Missed 1 appointment')
-                  : tr('Missed {missed} appointments', {'missed': _missed}),
-              tone: NoticeTone.warning, rounded: false),
-      ]);
+      if (_credit case final credit? when credit.balance >= 1)
+        AppRow(
+          title: tr('Credit'),
+          subtitle: tr('Paid earlier, for the next bill'),
+          trailing: Text(
+            AppFormatters.formatCurrency(credit.balance),
+            style: context.text.row,
+          ),
+          onTap: () => _open('/customer/${widget.customerId}/credit'),
+        ),
+      if (_reward >= 1 &&
+          context.watch<SettingsProvider>().loyaltyPercent != null)
+        AppRow(
+          title: tr('Loyalty reward'),
+          subtitle: tr('To take off a later bill'),
+          trailing: Text(
+            AppFormatters.formatCurrency(_reward),
+            style: context.text.row,
+          ),
+        ),
+      for (final advance in _advances)
+        AppRow(
+          title: tr('Advance'),
+          subtitle: tr('Paid for an appointment'),
+          trailing: Text(
+            AppFormatters.formatCurrency(advance.balance),
+            style: context.text.row,
+          ),
+          onTap: () => _open('/appointment/${advance.appointmentId}'),
+        ),
+      for (final booking in _bookings)
+        BookingRow(
+          booking,
+          onTap: () => _open('/bridal-booking/${booking.id}'),
+        ),
+      for (final package in _packages)
+        PrepaidPackageRow(
+          package,
+          onTap: () => _open('/prepaid-package/${package.id}'),
+        ),
+      Padding(
+        padding: const EdgeInsets.all(AppSpace.l),
+        child: Figures([
+          (tr('Visits'), '${_stats?['total_visits'] ?? 0}'),
+          (
+            tr('Billed'),
+            AppFormatters.formatCurrency(
+              (_stats?['total_billed'] as num? ?? 0).toDouble(),
+            ),
+          ),
+          (
+            tr('Paid'),
+            AppFormatters.formatCurrency(
+              (_stats?['total_paid'] as num? ?? 0).toDouble(),
+            ),
+          ),
+        ]),
+      ),
+      if (customer.allergies != null)
+        Notice(
+          tr('Allergies: {allergies}', {'allergies': customer.allergies}),
+          tone: NoticeTone.problem,
+          rounded: false,
+        ),
+      if (_missed > 0)
+        Notice(
+          _missed == 1
+              ? tr('Missed 1 appointment')
+              : tr('Missed {missed} appointments', {'missed': _missed}),
+          tone: NoticeTone.warning,
+          rounded: false,
+        ),
+    ],
+  );
 
   Widget _buildVisits() {
     if (_visits.isEmpty) {
@@ -304,27 +393,39 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         icon: Icons.spa_rounded,
       );
     }
-    final shown = _showAllVisits ? _visits : _visits.take(_firstVisits).toList();
-    return AppCard(divided: true, children: [
-      for (final v in shown) _visitRow(v, () => _open('/visit/${v.id}')),
-      if (shown.length < _visits.length)
-        TextButton(
-          onPressed: () => setState(() => _showAllVisits = true),
-          child: Text(tr('Show All {visits} Visits', {'visits': _visits.length})),
-        ),
-    ]);
+    final shown = _showAllVisits
+        ? _visits
+        : _visits.take(_firstVisits).toList();
+    return AppCard(
+      divided: true,
+      children: [
+        for (final v in shown) _visitRow(v, () => _open('/visit/${v.id}')),
+        if (shown.length < _visits.length)
+          TextButton(
+            onPressed: () => setState(() => _showAllVisits = true),
+            child: Text(
+              tr('Show All {visits} Visits', {'visits': _visits.length}),
+            ),
+          ),
+      ],
+    );
   }
 
   static const _firstVisits = 10;
 
-  Widget _visitRow(Visit v, VoidCallback onTap, {bool showPending = false}) => AppRow(
+  Widget _visitRow(Visit v, VoidCallback onTap, {bool showPending = false}) =>
+      AppRow(
         title: AppFormatters.formatDate(DateTime.parse(v.visitDate)),
         subtitle: (_serviceNames[v.id] ?? const []).join(', '),
         trailing: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(AppFormatters.formatCurrency(showPending ? v.pendingAmount : v.finalTotal),
-                style: context.text.row),
+            Text(
+              AppFormatters.formatCurrency(
+                showPending ? v.pendingAmount : v.finalTotal,
+              ),
+              style: context.text.row,
+            ),
             PaymentStatusBadge(status: v.paymentStatus),
           ],
         ),
@@ -342,29 +443,42 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
         : await showAppSheet<Visit>(
             context,
             title: tr('Which bill is being paid?'),
-            builder: (sheet) => AppCard(divided: true, children: [
-              for (final v in unpaid)
-                _visitRow(v, () => Navigator.pop(sheet, v), showPending: true),
-            ]),
+            builder: (sheet) => AppCard(
+              divided: true,
+              children: [
+                for (final v in unpaid)
+                  _visitRow(
+                    v,
+                    () => Navigator.pop(sheet, v),
+                    showPending: true,
+                  ),
+              ],
+            ),
           );
     if (bill == null || !mounted) return;
-    if (await showReceivePaymentDialog(context, bill) && mounted) await _loadData();
+    if (await showReceivePaymentDialog(context, bill) && mounted)
+      await _loadData();
   }
 
-  Future<void> _call() => _contact((phone) async =>
-      await PhoneService().dial(phone) ? null : tr('This device cannot make calls.'));
+  Future<void> _call() => _contact(
+    (phone) async => await PhoneService().dial(phone)
+        ? null
+        : tr('This device cannot make calls.'),
+  );
 
   Future<void> _openWhatsApp() => _contact((phone) async {
-        final business = context.read<SettingsProvider>().usesWhatsAppBusiness;
-        final number = PhoneService.whatsAppNumber(phone);
-        if (number == null) {
-          return tr('{phone} is not a full phone number. Edit the customer to correct it.',
-              {'phone': phone});
-        }
-        return await PhoneService().openWhatsApp(number, business: business)
-            ? null
-            : tr('WhatsApp is not installed on this phone.');
-      });
+    final business = context.read<SettingsProvider>().usesWhatsAppBusiness;
+    final number = PhoneService.whatsAppNumber(phone);
+    if (number == null) {
+      return tr(
+        '{phone} is not a full phone number. Edit the customer to correct it.',
+        {'phone': phone},
+      );
+    }
+    return await PhoneService().openWhatsApp(number, business: business)
+        ? null
+        : tr('WhatsApp is not installed on this phone.');
+  });
 
   /// Runs [open] with the customer's phone number, and shows the message it
   /// returns when it didn't work.
@@ -373,8 +487,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     final phone = _customer!.phone ?? '';
     String? problem;
     if (phone.isEmpty) {
-      problem = tr('{customer} has no phone number. Edit the customer to add one.',
-          {'customer': _customer!.name});
+      problem = tr(
+        '{customer} has no phone number. Edit the customer to add one.',
+        {'customer': _customer!.name},
+      );
     } else {
       try {
         problem = await open(phone);
@@ -387,17 +503,25 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
   }
 
   List<(String, String)> get _details => [
-        if (_groups.isNotEmpty) (tr('Groups'), _groups.join(', ')),
-        if (_customer!.skinType != null) (tr('Skin type'), tr(_customer!.skinType!)),
-        if (_customer!.hairFormula != null) (tr('Hair colour formula'), _customer!.hairFormula!),
-        if (_customer!.preferences != null) (tr('Preferences'), _customer!.preferences!),
-        if ((_customer!.notes ?? '').isNotEmpty) (tr('Notes'), _customer!.notes!),
-        if (_customer!.birthDate != null)
-          (tr('Birthday'), AppFormatters.formatBirthDate(_customer!.birthDate)),
-        if (_referrer != null) (tr('Referred by'), _referrer!.name),
-        if (_referred > 0) (tr('Referred'), _referred == 1 ? tr('1 customer') : tr('{referred} customers',
-            {'referred': _referred})),
-      ];
+    if (_groups.isNotEmpty) (tr('Groups'), _groups.join(', ')),
+    if (_customer!.skinType != null)
+      (tr('Skin type'), tr(_customer!.skinType!)),
+    if (_customer!.hairFormula != null)
+      (tr('Hair colour formula'), _customer!.hairFormula!),
+    if (_customer!.preferences != null)
+      (tr('Preferences'), _customer!.preferences!),
+    if ((_customer!.notes ?? '').isNotEmpty) (tr('Notes'), _customer!.notes!),
+    if (_customer!.birthDate != null)
+      (tr('Birthday'), AppFormatters.formatBirthDate(_customer!.birthDate)),
+    if (_referrer != null) (tr('Referred by'), _referrer!.name),
+    if (_referred > 0)
+      (
+        tr('Referred'),
+        _referred == 1
+            ? tr('1 customer')
+            : tr('{referred} customers', {'referred': _referred}),
+      ),
+  ];
 
   /// Nothing is lost by hiding a customer, so this is undone instead of asked.
   Future<void> _setActive(bool active) async {
@@ -409,13 +533,20 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       if (mounted) await _loadData();
     }
 
-    final saved = await trySave(context, () => change(active),
-        failure: tr('The customer could not be changed. Please try again.'));
+    final saved = await trySave(
+      context,
+      () => change(active),
+      failure: tr('The customer could not be changed. Please try again.'),
+    );
     if (!saved) return;
     active
         ? messenger.say(tr('{name} is active again', {'name': name}))
-        : messenger.say(tr('{name} is hidden from lists. Their history is kept.', {'name': name}),
-            undo: () => change(true));
+        : messenger.say(
+            tr('{name} is hidden from lists. Their history is kept.', {
+              'name': name,
+            }),
+            undo: () => change(true),
+          );
   }
 }
 
@@ -427,31 +558,36 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
-            child: Column(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                    border: Border.all(color: context.colors.divider),
-                  ),
-                  child: Icon(icon, size: 22, color: context.colors.textPrimary),
-                ),
-                const SizedBox(height: AppSpace.xs),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label, style: context.text.label.copyWith(color: context.colors.textPrimary)),
-                ),
-              ],
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.medium),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+        child: Column(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+                border: Border.all(color: context.colors.divider),
+              ),
+              child: Icon(icon, size: 22, color: context.colors.textPrimary),
             ),
-          ),
+            const SizedBox(height: AppSpace.xs),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: context.text.label.copyWith(
+                  color: context.colors.textPrimary,
+                ),
+              ),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

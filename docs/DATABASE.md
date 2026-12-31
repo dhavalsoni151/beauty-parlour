@@ -1,6 +1,6 @@
 # Database
 
-SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **30**. The schema and migrations are in `lib/core/database/app_database.dart`.
+SQLite through `sqflite`. The file is `beauty_parlour.db` and the schema version is **32**. The schema and migrations are in `lib/core/database/app_database.dart`.
 
 ## Relationships
 
@@ -50,6 +50,7 @@ Older data can contain broken links. The upgrade to version 9 and every restore 
 | `settings` | Key/value pairs (see below) |
 | `customers` | Name, phone, birth date, notes, active flag, beauty details, and `referred_by`, which points to another customer |
 | `customer_groups`, `customer_group_members` | The parlour's own groups, and which customers are in each |
+| `customer_service_prices`, `group_service_prices` | Whole-rupee custom service prices for a customer or group |
 | `categories`, `service_types`, `services` | Service catalogue |
 | `packages`, `package_services` | Package definitions |
 | `appointments`, `appointment_services` | Bookings and their services |
@@ -117,6 +118,8 @@ Things to know:
 | 28 | Loyalty reward (`reward_percent`, `reward_earned`, `reward_used` on `visits`) |
 | 29 | GST (`gst_number`, `invoice_number`, `invoice_year` and `invoice_sequence` on `visits`; `gst_rate` on `products`, `visit_services` and `visit_products`) |
 | 30 | Photos (`photos`, `customers.photo_consent_date`) |
+| 31 | Customer groups and group membership (`customer_groups`, `customer_group_members`) |
+| 32 | Customer and group custom service prices (`customer_service_prices`, `group_service_prices`) |
 
 ### Changing the schema
 

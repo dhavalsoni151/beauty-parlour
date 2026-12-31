@@ -163,15 +163,14 @@ class BillProduct {
 
   double get total => price * quantity;
 
-  VisitProduct toVisitProduct() =>
-      VisitProduct(
-        productId: id,
-        name: name,
-        price: price,
-        cost: cost,
-        quantity: quantity,
-        gstRate: _gstRate,
-      );
+  VisitProduct toVisitProduct() => VisitProduct(
+    productId: id,
+    name: name,
+    price: price,
+    cost: cost,
+    quantity: quantity,
+    gstRate: _gstRate,
+  );
 }
 
 /// Money received for a new bill in one way.
@@ -238,11 +237,17 @@ class BillDraft {
   /// Received above the total, to keep as the customer's credit.
   double extra = 0;
 
-  BillDraft() : editing = null, lines = [], products = [], payments = [BillPayment(PaymentMethod.cash)];
+  BillDraft()
+    : editing = null,
+      lines = [],
+      products = [],
+      payments = [BillPayment(PaymentMethod.cash)];
 
   BillDraft.edit(Visit visit)
     : editing = visit,
-      lines = [for (final s in visit.services) BillLine._saved(s, price: s.price)],
+      lines = [
+        for (final s in visit.services) BillLine._saved(s, price: s.price),
+      ],
       products = [for (final p in visit.products) BillProduct._saved(p)],
       discountType = visit.discountType,
       discountValue = visit.discountValue,
@@ -250,24 +255,33 @@ class BillDraft {
       useReward = visit.rewardUsed > 0,
       rewardPercent = visit.rewardPercent,
       payments = [] {
-    for (final p in visit.payments.where((p) => !p.isCancelled && p.prepaidServiceId != null)) {
+    for (final p in visit.payments.where(
+      (p) => !p.isCancelled && p.prepaidServiceId != null,
+    )) {
       lines
-          .where((l) => l.service.id == p.prepaidServiceId && !l.isSession)
-          .firstOrNull
-          ?.sessionPrice = p.amount;
+              .where((l) => l.service.id == p.prepaidServiceId && !l.isSession)
+              .firstOrNull
+              ?.sessionPrice =
+          p.amount;
     }
-    discountValue = limitDiscountValue(discountType, discountValue, discountable);
+    discountValue = limitDiscountValue(
+      discountType,
+      discountValue,
+      discountable,
+    );
     if (visit.couponId != null) {
       // As it was when the bill was saved. Only its discount matters here.
-      applyCoupon(Coupon(
-        id: visit.couponId,
-        code: visit.couponCode ?? '',
-        type: visit.discountType,
-        value: visit.couponValue ?? visit.discountValue,
-        startDate: '',
-        expiryDate: '',
-        createdDate: '',
-      ));
+      applyCoupon(
+        Coupon(
+          id: visit.couponId,
+          code: visit.couponCode ?? '',
+          type: visit.discountType,
+          value: visit.couponValue ?? visit.discountValue,
+          startDate: '',
+          expiryDate: '',
+          createdDate: '',
+        ),
+      );
     }
     if (visit.hasPackage) {
       package = _savedPackage(
@@ -280,13 +294,18 @@ class BillDraft {
   }
 
   /// A new bill for the [services] booked in [appointment].
-  BillDraft.fromAppointment(Appointment appointment, List<VisitService> services)
-    : editing = null,
+  BillDraft.fromAppointment(
+    Appointment appointment,
+    List<VisitService> services,
+  ) : editing = null,
       products = [],
       payments = [BillPayment(PaymentMethod.cash)],
       lines = [
         for (final s in services)
-          BillLine._saved(s, price: s.isPackageItem ? s.price : s.price.roundToDouble()),
+          BillLine._saved(
+            s,
+            price: s.isPackageItem ? s.price : s.price.roundToDouble(),
+          ),
       ] {
     if (appointment.hasPackage) {
       package = _savedPackage(
@@ -302,7 +321,8 @@ class BillDraft {
   BillDraft.fromJson(Map<String, dynamic> json)
     : editing = null,
       lines = [
-        for (final line in json['lines'] as List) BillLine.fromJson(line as Map<String, dynamic>),
+        for (final line in json['lines'] as List)
+          BillLine.fromJson(line as Map<String, dynamic>),
       ],
       products = [
         for (final p in json['products'] as List? ?? const [])
@@ -326,8 +346,17 @@ class BillDraft {
       _vouchers = {...?(json['vouchers'] as List?)?.cast<int>()},
       useReward = json['use_reward'] == true,
       extra = (json['extra'] as num? ?? 0).toDouble() {
-    if (json['package'] case {'id': final int id, 'name': final String name, 'price': final num price}) {
-      package = _savedPackage(id, name, price.toDouble(), DateTime.now().toIso8601String());
+    if (json['package'] case {
+      'id': final int id,
+      'name': final String name,
+      'price': final num price,
+    }) {
+      package = _savedPackage(
+        id,
+        name,
+        price.toDouble(),
+        DateTime.now().toIso8601String(),
+      );
     }
   }
 
@@ -336,18 +365,28 @@ class BillDraft {
     'products': [for (final p in products) p.toVisitProduct().toMap()],
     'package': package == null
         ? null
-        : {'id': package!.id, 'name': package!.name, 'price': package!.packagePrice},
+        : {
+            'id': package!.id,
+            'name': package!.name,
+            'price': package!.packagePrice,
+          },
     'discount_type': discountType.dbValue,
     'discount_value': discountValue,
     'coupon': coupon?.toMap(),
     'payments': [
-      for (final p in payments) {'method': p.method.dbValue, 'amount': p.amount},
+      for (final p in payments)
+        {'method': p.method.dbValue, 'amount': p.amount},
     ],
-    'prepaid': [..._wanted, for (final p in prepaid) if (p.isUsed) p.source.id!],
+    'prepaid': [
+      ..._wanted,
+      for (final p in prepaid)
+        if (p.isUsed) p.source.id!,
+    ],
     'vouchers': [...voucherIds],
     'prepaid_off': [
       ..._refused,
-      for (final p in prepaid) if (p.isPackage && !p.isUsed) p.source.id!,
+      for (final p in prepaid)
+        if (p.isPackage && !p.isUsed) p.source.id!,
     ],
     'use_reward': useReward,
     'extra': extra,
@@ -355,7 +394,12 @@ class BillDraft {
 
   /// The package as it was when the bill or appointment was saved, never as it
   /// is now, so later changes to it don't alter an old bill.
-  Package _savedPackage(int? id, String? name, double? price, String createdDate) => Package(
+  Package _savedPackage(
+    int? id,
+    String? name,
+    double? price,
+    String createdDate,
+  ) => Package(
     id: id,
     name: name ?? tr('Package'),
     packagePrice: price ?? 0,
@@ -383,15 +427,38 @@ class BillDraft {
 
   // ─── Services ─────────────────────────────────────────────────
 
-  BillLine? lineFor(Service service) => lines.where((l) => l.service.id == service.id).firstOrNull;
+  BillLine? lineFor(Service service) =>
+      lines.where((l) => l.service.id == service.id).firstOrNull;
 
   /// Adds [service], or removes it (see [remove]).
-  void toggle(Service service) {
+  Future<void> toggle(Service service, {int? customerId}) async {
     final line = lineFor(service);
     if (line == null) {
-      lines.add(BillLine(service: service, price: service.defaultPrice.roundToDouble()));
+      final price = customerId == null
+          ? service.defaultPrice.roundToDouble()
+          : await CustomPriceDao().resolvePrice(
+              customerId: customerId,
+              serviceId: service.id!,
+              normalPrice: service.defaultPrice,
+            );
+      lines.add(BillLine(service: service, price: price));
     } else {
       remove(line);
+    }
+  }
+
+  /// Applies custom prices to individual services. Package services keep their
+  /// bundle price, and all resolved prices become the saved visit snapshots.
+  Future<void> applyCustomPrices(int customerId) async {
+    final dao = CustomPriceDao();
+    for (final line in lines) {
+      if (line.isPackageItem || line.isSession || line.service.id == null)
+        continue;
+      line.price = await dao.resolvePrice(
+        customerId: customerId,
+        serviceId: line.service.id!,
+        normalPrice: line.service.defaultPrice,
+      );
     }
   }
 
@@ -408,8 +475,11 @@ class BillDraft {
     final sold = products.fold(0, (sum, p) => sum + p.quantity);
     return [
       if (lines.isNotEmpty || sold == 0)
-        lines.length == 1 ? tr('1 service') : tr('{lines} services', {'lines': lines.length}),
-      if (sold > 0) sold == 1 ? tr('1 product') : tr('{sold} products', {'sold': sold}),
+        lines.length == 1
+            ? tr('1 service')
+            : tr('{lines} services', {'lines': lines.length}),
+      if (sold > 0)
+        sold == 1 ? tr('1 product') : tr('{sold} products', {'sold': sold}),
     ].join(', ');
   }
 
@@ -436,11 +506,13 @@ class BillDraft {
       if (service == null) {
         missing.add(old.serviceNameSnapshot);
       } else if (lineFor(service) == null) {
-        lines.add(BillLine(
-          service: service,
-          price: service.defaultPrice.roundToDouble(),
-          quantity: old.quantity,
-        ));
+        lines.add(
+          BillLine(
+            service: service,
+            price: service.defaultPrice.roundToDouble(),
+            quantity: old.quantity,
+          ),
+        );
       }
     }
     return missing;
@@ -478,11 +550,17 @@ class BillDraft {
   }
 
   /// What the services of [package] normally cost, and what this bill charges.
-  ({double normal, double charged, double discount}) packageAmounts(Package package) {
+  ({double normal, double charged, double discount}) packageAmounts(
+    Package package,
+  ) {
     final charged = lines
         .where((l) => l.packageId == package.id)
         .fold(0.0, (sum, l) => sum + l.total);
-    return (normal: package.normalTotal, charged: charged, discount: package.normalTotal - charged);
+    return (
+      normal: package.normalTotal,
+      charged: charged,
+      discount: package.normalTotal - charged,
+    );
   }
 
   // ─── Amounts ──────────────────────────────────────────────────
@@ -491,7 +569,8 @@ class BillDraft {
   double get productsTotal => products.fold(0, (sum, p) => sum + p.total);
   double get subtotal => servicesTotal + productsTotal;
 
-  double get _sessions => lines.fold(0, (sum, l) => sum + (l.isSession ? l.total : 0));
+  double get _sessions =>
+      lines.fold(0, (sum, l) => sum + (l.isSession ? l.total : 0));
 
   /// The part of [subtotal] a discount applies to. Package sessions were given
   /// their price when the package was sold.
@@ -507,7 +586,11 @@ class BillDraft {
       alreadyPaid: isEditing ? paid - _sessions + wanted : 0,
     );
     final reward = wanted.clamp(0.0, rest.total);
-    return (discount: rest.discount, reward: reward, total: rest.total - reward + _sessions);
+    return (
+      discount: rest.discount,
+      reward: reward,
+      total: rest.total - reward + _sessions,
+    );
   }
 
   double get discountAmount => _totals.discount;
@@ -561,18 +644,26 @@ class BillDraft {
   /// [useAdvance], an advance for this appointment is used from the start. A
   /// session is always used when its service is on the bill, unless [useSessions]
   /// is false because the prices were agreed.
-  void offer(List<Prepaid> usable, {bool useAdvance = false, bool useSessions = true}) {
+  void offer(
+    List<Prepaid> usable, {
+    bool useAdvance = false,
+    bool useSessions = true,
+  }) {
     prepaid = [
       // Vouchers go first, because other money doesn't expire.
       for (final p in [
         ...usable.where((p) => p.kind == PrepaidKind.voucher),
         ...usable.where((p) => p.kind != PrepaidKind.voucher),
       ])
-        BillPrepaid(p,
-            isUsed: p.kind == PrepaidKind.package
-                ? useSessions && !_refused.contains(p.id)
-                : _wanted.contains(p.id) || (useAdvance &&
-                        (p.kind == PrepaidKind.advance || p.kind == PrepaidKind.booking))),
+        BillPrepaid(
+          p,
+          isUsed: p.kind == PrepaidKind.package
+              ? useSessions && !_refused.contains(p.id)
+              : _wanted.contains(p.id) ||
+                    (useAdvance &&
+                        (p.kind == PrepaidKind.advance ||
+                            p.kind == PrepaidKind.booking)),
+        ),
     ];
     _wanted = {};
     _refused = {};
@@ -583,7 +674,8 @@ class BillDraft {
   /// The vouchers on this bill. An unfinished bill needs them offered again.
   Set<int> get voucherIds => {
     ..._vouchers,
-    for (final p in prepaid) if (p.isVoucher) p.source.id!,
+    for (final p in prepaid)
+      if (p.isVoucher) p.source.id!,
   };
 
   /// Adds a voucher that was found by its code. It is used before other money,
@@ -617,11 +709,13 @@ class BillDraft {
       p.amount = 0;
       if (!p.isUsed || problemWith(p) != null) continue;
       final line = lines
-          .where((l) =>
-              l.service.id == p.source.serviceId &&
-              !l.isSession &&
-              !l.isPackageItem &&
-              l.quantity == 1)
+          .where(
+            (l) =>
+                l.service.id == p.source.serviceId &&
+                !l.isSession &&
+                !l.isPackageItem &&
+                l.quantity == 1,
+          )
           .firstOrNull;
       if (line == null) continue;
       p.amount = line.sessionPrice = p.source.sessionValue;
@@ -635,7 +729,9 @@ class BillDraft {
     _useSessions();
     var left = discountable - discountAmount - rewardUsed;
     for (final p in prepaid.where((p) => !p.isPackage)) {
-      p.amount = p.isUsed && problemWith(p) == null ? p.source.balance.clamp(0.0, left) : 0;
+      p.amount = p.isUsed && problemWith(p) == null
+          ? p.source.balance.clamp(0.0, left)
+          : 0;
       left -= p.amount;
     }
     for (final p in payments) {
@@ -660,11 +756,16 @@ class BillDraft {
       : null;
 
   bool get canSplit =>
-      !isEditing && _received > 0 && pending > 0 && payments.length < PaymentMethodX.all.length;
+      !isEditing &&
+      _received > 0 &&
+      pending > 0 &&
+      payments.length < PaymentMethodX.all.length;
 
   /// Adds a payment for the rest of the bill, in a method not used yet.
   void split() => payments.add(
-    BillPayment(PaymentMethodX.all.firstWhere((m) => !payments.any((p) => p.method == m))),
+    BillPayment(
+      PaymentMethodX.all.firstWhere((m) => !payments.any((p) => p.method == m)),
+    ),
   );
 
   // ─── Saving ───────────────────────────────────────────────────
@@ -678,13 +779,15 @@ class BillDraft {
       final amount = p.amount.clamp(0.0, left);
       left -= amount;
       if (amount > 0) {
-        saved.add(Payment(
-          visitId: 0,
-          paymentDate: paymentDate,
-          amount: amount,
-          paymentMethod: PaymentMethod.prepaid,
-          prepaidId: p.source.id,
-        ));
+        saved.add(
+          Payment(
+            visitId: 0,
+            paymentDate: paymentDate,
+            amount: amount,
+            paymentMethod: PaymentMethod.prepaid,
+            prepaidId: p.source.id,
+          ),
+        );
       }
     }
     for (final p in payments) {
@@ -692,7 +795,12 @@ class BillDraft {
       left -= amount;
       if (amount > 0) {
         saved.add(
-          Payment(visitId: 0, paymentDate: paymentDate, amount: amount, paymentMethod: p.method),
+          Payment(
+            visitId: 0,
+            paymentDate: paymentDate,
+            amount: amount,
+            paymentMethod: p.method,
+          ),
         );
       }
     }
@@ -715,7 +823,11 @@ class BillDraft {
       visitDate: visitDate,
       subtotal: subtotal,
       discountType: discountType,
-      discountValue: limitDiscountValue(discountType, discountValue, discountable),
+      discountValue: limitDiscountValue(
+        discountType,
+        discountValue,
+        discountable,
+      ),
       discountAmount: discountAmount,
       finalTotal: total,
       totalPaid: paid.clamp(0.0, total),

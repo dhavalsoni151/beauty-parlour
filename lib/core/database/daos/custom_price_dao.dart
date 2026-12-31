@@ -1,6 +1,36 @@
 import '../app_database.dart';
 
 class CustomPriceDao {
+  Future<Map<int, int>> getCustomerPrices(int customerId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query(
+      'customer_service_prices',
+      columns: ['service_id', 'custom_price'],
+      where: 'customer_id = ?',
+      whereArgs: [customerId],
+    );
+    return {
+      for (final row in rows)
+        (row['service_id'] as num).toInt(): (row['custom_price'] as num)
+            .toInt(),
+    };
+  }
+
+  Future<Map<int, int>> getGroupPrices(int groupId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query(
+      'group_service_prices',
+      columns: ['service_id', 'custom_price'],
+      where: 'group_id = ?',
+      whereArgs: [groupId],
+    );
+    return {
+      for (final row in rows)
+        (row['service_id'] as num).toInt(): (row['custom_price'] as num)
+            .toInt(),
+    };
+  }
+
   Future<int?> getCustomerPrice(int customerId, int serviceId) async {
     final db = await AppDatabase.instance.database;
     final rows = await db.query(

@@ -1,5 +1,7 @@
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/customer_models.dart';
+import 'package:beauty_parlour/core/models/package_models.dart';
+import 'package:beauty_parlour/features/visits/bill_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/test_database.dart';
@@ -126,4 +128,58 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test(
+    'billing uses custom prices but packages keep their bundle price',
+    () async {
+      final customer = await CustomerDao().insert(
+        Customer(name: 'Asha', createdDate: '2026-01-01T10:00:00.000'),
+      );
+      final category = await CategoryDao().insert(
+        Category(name: 'Hair', createdDate: '2026-01-01T10:00:00.000'),
+      );
+      final service = await ServiceDao().insert(
+        Service(
+          categoryId: category,
+          name: 'Cut',
+          defaultPrice: 500,
+          createdDate: '2026-01-01T10:00:00.000',
+        ),
+      );
+      final serviceModel = await ServiceDao().get(service);
+      await CustomPriceDao().saveCustomerPrice(
+        customerId: customer,
+        serviceId: service,
+        customPrice: 400,
+      );
+
+      final draft = BillDraft();
+      await draft.toggle(serviceModel!, customerId: customer);
+      expect(draft.lines.single.price, 400);
+      draft.remove(draft.lines.single);
+
+      final package = Package(
+        id: 1,
+        name: 'Bridal',
+        packagePrice: 300,
+        startDate: '2026-01-01',
+        expiryDate: '2026-12-31',
+        createdDate: '2026-01-01T10:00:00.000',
+        services: [
+          PackageService(
+            packageId: 1,
+            serviceId: service,
+            categoryId: category,
+            categoryNameSnapshot: 'Hair',
+            serviceNameSnapshot: 'Cut',
+            normalPrice: 500,
+            packageServiceAmount: 300,
+          ),
+        ],
+      );
+      draft.applyPackage(package);
+      await draft.applyCustomPrices(customer);
+      expect(draft.lines.single.price, 300);
+    },
+  );
 }

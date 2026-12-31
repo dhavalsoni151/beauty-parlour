@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+
+import '../../core/database/database.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/models/customer_models.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/design.dart';
+import '../../shared/widgets/load_and_save.dart';
+
+class CustomPricesScreen extends StatefulWidget {
+  final int? customerId;
+  final int? groupId;
+
+  const CustomPricesScreen.customer(this.customerId, {super.key})
+    : groupId = null;
+  const CustomPricesScreen.group(this.groupId, {super.key}) : customerId = null;
+
+  @override
+  State<CustomPricesScreen> createState() => _CustomPricesScreenState();
+}
+
+class _CustomPricesScreenState extends State<CustomPricesScreen>
+    with LoadsData {
+  List<Service> _services = const [];
+  Map<int, int> _prices = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    loadData(_load);
+  }
+
+  Future<void> _load() async {
+    _services = await ServiceDao().getServices(activeOnly: true);
+    final dao = CustomPriceDao();
+    _prices = widget.customerId != null
+        ? await dao.getCustomerPrices(widget.customerId!)
+        : await dao.getGroupPrices(widget.groupId!);
+  }
+
+  Future<void> _edit(Service service) async {
+    final controller = TextEditingController(
+      text: _prices[service.id!]?.toString() ?? '',
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Price for {service}', {'service': service.name})),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: tr('Price'),
+            prefixText: '₹ ',
+            helperText: tr('Normal price: {price}', {
+              'price': AppFormatters.formatCurrency(service.defaultPrice),
+            }),
+          ),
+        ),
+        actions: [
+          if (_prices.containsKey(service.id))
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, null),
+              child: Text(tr('Remove')),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('Cancel')),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('Save')),
+          ),
+        ],
+      ),
+    );
+    if (saved == null && mounted) {
+      await trySave(context, () async {
+        if (widget.customerId != null) {
+          await CustomPriceDao().deleteCustomerPrice(
+            widget.customerId!,
+            service.id!,
+          );
+        } else {
+          await CustomPriceDao().deleteGroupPrice(widget.groupId!, service.id!);
+        }
+        await loadData(_load);
+      });
+    } else if (saved == true && mounted) {
+      final text = controller.text.trim();
+      final price = int.tryParse(text);
+      if (price == null || price < 0) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(tr('Enter a whole rupee amount of 0 or more.')),
+            ),
+          );
+        }
+        controller.dispose();
+        return;
+      }
+      await trySave(context, () async {
+        if (widget.customerId != null) {
+          await CustomPriceDao().saveCustomerPrice(
+            customerId: widget.customerId!,
+            serviceId: service.id!,
+            customPrice: price,
+          );
+        } else {
+          await CustomPriceDao().saveGroupPrice(
+            groupId: widget.groupId!,
+            serviceId: service.id!,
+            customPrice: price,
+          );
+        }
+        await loadData(_load);
+      });
+    }
+    controller.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = widget.customerId != null
+        ? tr('Customer Prices')
+        : tr('Group Prices');
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: whenLoaded(
+        () => _services.isEmpty
+            ? EmptyState(
+                title: tr('No Services Yet'),
+                subtitle: tr('Add a service before setting a price.'),
+                icon: Icons.spa_rounded,
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.l,
+                  AppSpace.l,
+                  AppSpace.l,
+                  AppSpace.xl,
+                ),
+                children: [
+                  AppCard(
+                    divided: true,
+                    children: [
+                      for (final service in _services)
+                        AppRow(
+                          title: service.name,
+                          subtitle: tr('Normal price: {price}', {
+                            'price': AppFormatters.formatCurrency(
+                              service.defaultPrice,
+                            ),
+                          }),
+                          trailing: Text(
+                            _prices.containsKey(service.id)
+                                ? AppFormatters.formatCurrency(
+                                    _prices[service.id!]!.toDouble(),
+                                  )
+                                : tr('Use normal'),
+                            style: context.text.row,
+                          ),
+                          onTap: () => _edit(service),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
