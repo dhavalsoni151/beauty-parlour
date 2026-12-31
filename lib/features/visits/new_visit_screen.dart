@@ -81,7 +81,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   bool get _isEditing => widget.editVisitId != null;
 
   /// Whether leaving now would lose something.
-  bool get _hasUnsaved => _isChanged && !_isSaved && (_isEditing || !_bill.isEmpty);
+  bool get _hasUnsaved =>
+      _isChanged && !_isSaved && (_isEditing || !_bill.isEmpty);
 
   @override
   void initState() {
@@ -120,22 +121,27 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       _bill = BillDraft.edit(visit);
       _step = _customer != null ? 1 : 0;
     } else if (widget.fromAppointmentId != null) {
-      final appointment = await appointments.getAppointment(widget.fromAppointmentId!);
+      final appointment = await appointments.getAppointment(
+        widget.fromAppointmentId!,
+      );
       if (appointment == null) throw StateError('Appointment not found');
       _appointment = appointment;
       _customer = await customers.getCustomer(appointment.customerId);
-      _visitDate = DateTime.tryParse(appointment.appointmentDate) ?? DateTime.now();
+      _visitDate =
+          DateTime.tryParse(appointment.appointmentDate) ?? DateTime.now();
       _bill = BillDraft.fromAppointment(
         appointment,
         await appointments.buildPrefillServices(appointment),
       );
+      if (_customer != null) await _bill.applyCustomPrices(_customer!.id!);
       _step = _customer != null ? 1 : 0;
     } else if (widget.preselectedCustomerId != null) {
       _customer = await customers.getCustomer(widget.preselectedCustomerId!);
       if (_customer != null) {
         _step = 1;
+        await _bill.applyCustomPrices(_customer!.id!);
         await _findLastVisit(_customer!);
-        if (mounted && widget.repeatLastVisit) _repeatLastVisit();
+        if (mounted && widget.repeatLastVisit) await _repeatLastVisit();
       }
     }
     if (!_isEditing) {
@@ -150,15 +156,20 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
   Future<bool> _continueUnfinished() async {
     final found = await UnfinishedBill.load();
     if (found == null || !mounted) return false;
-    final customer = await context.read<CustomerProvider>().getCustomer(found.customerId);
+    final customer = await context.read<CustomerProvider>().getCustomer(
+      found.customerId,
+    );
     if (!mounted) return false;
-    if (customer == null || !(widget.continueUnfinished || await _askToContinue(found.summary))) {
+    if (customer == null ||
+        !(widget.continueUnfinished || await _askToContinue(found.summary))) {
       await UnfinishedBill.clear();
       return false;
     }
     if (!mounted) return false;
     // The price stays as it was typed, but the service must still exist.
-    final existing = {for (final s in context.read<ServiceProvider>().allServices) s.id};
+    final existing = {
+      for (final s in context.read<ServiceProvider>().allServices) s.id,
+    };
     final missing = [
       for (final line in found.bill.lines)
         if (!existing.contains(line.service.id)) line,
@@ -170,14 +181,17 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     _step = found.step.clamp(1, _bill.isEmpty ? 1 : 2);
     _isChanged = true;
     if (found.appointmentId != null) {
-      final booked = await context.read<AppointmentProvider>().getAppointment(found.appointmentId!);
+      final booked = await context.read<AppointmentProvider>().getAppointment(
+        found.appointmentId!,
+      );
       if (booked?.status == AppointmentStatus.pending) _appointment = booked;
     }
     await _offerPrepaid();
     if (missing.isNotEmpty && mounted) {
       _showMessage(
-        tr('Left out because no longer offered: {missing}',
-            {'missing': missing.map((l) => l.service.name).join(', ')}),
+        tr('Left out because no longer offered: {missing}', {
+          'missing': missing.map((l) => l.service.name).join(', '),
+        }),
       );
     }
     return true;
@@ -191,10 +205,15 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         canPop: false,
         child: AlertDialog(
           title: Text(tr('Unfinished Bill')),
-          content: Text(tr('This bill was not saved: {summary}.',
-              {'summary': summary}), style: ctx.text.body),
+          content: Text(
+            tr('This bill was not saved: {summary}.', {'summary': summary}),
+            style: ctx.text.body,
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Discard It'))),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(tr('Discard It')),
+            ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(tr('Continue Bill')),
@@ -248,9 +267,12 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     try {
       last = await context.read<VisitProvider>().getLastVisit(customer.id!);
     } catch (e) {
-      debugPrint('Finding the last visit failed: $e'); // the shortcut is left out
+      debugPrint(
+        'Finding the last visit failed: $e',
+      ); // the shortcut is left out
     }
-    if (mounted && _customer?.id == customer.id) setState(() => _lastVisit = last);
+    if (mounted && _customer?.id == customer.id)
+      setState(() => _lastVisit = last);
   }
 
   /// Finds what the customer paid earlier, so the bill can use it.
@@ -264,48 +286,64 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       if (percent != null) reward = await RewardDao().getBalance(customer.id!);
       usable = [
         ...await PrepaidDao().getOpenPackages(customerId: customer.id),
-        ...await PrepaidDao().getUsable(customer.id!,
-            appointmentId: _appointment?.id, vouchers: _bill.voucherIds),
+        ...await PrepaidDao().getUsable(
+          customer.id!,
+          appointmentId: _appointment?.id,
+          vouchers: _bill.voucherIds,
+        ),
       ];
     } catch (e) {
-      debugPrint('Finding prepaid money failed: $e'); // the bill works without it
+      debugPrint(
+        'Finding prepaid money failed: $e',
+      ); // the bill works without it
     }
     if (!mounted || _customer?.id != customer.id) return;
     setState(() {
       _bill.visitDate = _visitDate;
       _bill.rewardPercent = percent;
       _bill.rewardBalance = reward < 0 ? 0 : reward;
-      _bill.offer(usable,
-          useAdvance: useAdvance, useSessions: _appointment?.bookingId == null);
+      _bill.offer(
+        usable,
+        useAdvance: useAdvance,
+        useSessions: _appointment?.bookingId == null,
+      );
     });
   }
 
-  void _repeatLastVisit() {
+  Future<void> _repeatLastVisit() async {
     final last = _lastVisit;
     if (last == null) return;
-    final categories = context.read<CategoryProvider>().activeCategories.map((c) => c.id).toSet();
+    final categories = context
+        .read<CategoryProvider>()
+        .activeCategories
+        .map((c) => c.id)
+        .toSet();
     final offered = context
         .read<ServiceProvider>()
         .allServices
         .where((s) => s.isActive && categories.contains(s.categoryId))
         .toList();
     final missing = _bill.repeat(last, offered);
+    if (_customer != null) await _bill.applyCustomPrices(_customer!.id!);
     // Opened from the profile to repeat it: nothing was entered here yet.
     isLoading ? setState(() {}) : _onChanged();
     if (missing.isNotEmpty) {
-      _showMessage(tr('Left out because no longer offered: {missing}',
-          {'missing': missing.join(', ')}));
+      _showMessage(
+        tr('Left out because no longer offered: {missing}', {
+          'missing': missing.join(', '),
+        }),
+      );
     }
   }
 
-  void _showMessage(String message) =>
-      showMessage(context, message);
+  void _showMessage(String message) => showMessage(context, message);
 
   Future<void> _save() async {
     // Repeated taps, or coming back after saving, must not add a second visit.
     if (_isSaving || _isSaved) return;
     final now = DateTime.now();
-    if (!_isEditing && DateUtils.dateOnly(_visitDate).isAfter(DateUtils.dateOnly(now))) {
+    if (!_isEditing &&
+        DateUtils.dateOnly(_visitDate).isAfter(DateUtils.dateOnly(now))) {
       _showMessage(tr('Visit date cannot be in the future'));
       return;
     }
@@ -335,7 +373,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
           if (!mounted) return;
           setState(() => _isSaving = false);
           _showMessage(
-            validation.message ?? tr('This package is no longer valid for the selected date.'),
+            validation.message ??
+                tr('This package is no longer valid for the selected date.'),
           );
           return;
         }
@@ -347,7 +386,9 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         createdDate: createdDate,
         validPackage: package,
       );
-      final services = [for (final line in _bill.lines) line.toVisitService(createdDate)];
+      final services = [
+        for (final line in _bill.lines) line.toVisitService(createdDate),
+      ];
       int visitId;
       if (_isEditing) {
         visitId = visit.id!;
@@ -373,14 +414,21 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       if (_isEditing) {
         context.pop(true);
       } else {
-        showVisitSavedDialog(context, visitId, visit..services = services, _customer!);
+        showVisitSavedDialog(
+          context,
+          visitId,
+          visit..services = services,
+          _customer!,
+        );
       }
     } catch (e) {
       if (e is! UserMessageException) debugPrint('Saving a visit failed: $e');
       if (!mounted) return;
       setState(() => _isSaving = false);
       _showMessage(
-        e is UserMessageException ? e.message : tr('The bill could not be saved. Please try again.'),
+        e is UserMessageException
+            ? e.message
+            : tr('The bill could not be saved. Please try again.'),
       );
     }
   }
@@ -389,7 +437,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
     final appointments = context.read<AppointmentProvider>();
     final dashboard = context.read<DashboardProvider>();
     try {
-      if (_appointment != null) await appointments.onCompletedWithVisit(_appointment!.id!);
+      if (_appointment != null)
+        await appointments.onCompletedWithVisit(_appointment!.id!);
       await dashboard.loadDashboard();
     } catch (e) {
       debugPrint('Refreshing after saving a visit failed: $e');
@@ -411,9 +460,15 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         title: _isEditing ? tr('Discard Changes?') : tr('Discard This Bill?'),
         message: _isEditing
             ? tr('The bill stays as it was before.')
-            : tr('{customer}: {servicesLabel}, '
-                  '{total}. It has not been saved.',
-                      {'customer': _customer?.name ?? tr('It'), 'servicesLabel': _bill.servicesLabel, 'total': AppFormatters.formatCurrency(_bill.total)}),
+            : tr(
+                '{customer}: {servicesLabel}, '
+                '{total}. It has not been saved.',
+                {
+                  'customer': _customer?.name ?? tr('It'),
+                  'servicesLabel': _bill.servicesLabel,
+                  'total': AppFormatters.formatCurrency(_bill.total),
+                },
+              ),
         confirmLabel: tr('Discard'),
         confirmColor: context.colors.error,
       );
@@ -434,7 +489,10 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       canPop:
           isLoading ||
           loadFailed ||
-          (_step <= _firstStep && !_hasUnsaved && !_isSaving && (!_isSaved || _isEditing)),
+          (_step <= _firstStep &&
+              !_hasUnsaved &&
+              !_isSaving &&
+              (!_isSaved || _isEditing)),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -447,10 +505,15 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.l),
               child: Text(
-                _isEditing ? tr('Bill #{editVisitId}', {'editVisitId': widget.editVisitId}) : tr('Step {step} of 3',
-                    {'step': _step + 1}),
+                _isEditing
+                    ? tr('Bill #{editVisitId}', {
+                        'editVisitId': widget.editVisitId,
+                      })
+                    : tr('Step {step} of 3', {'step': _step + 1}),
                 style: context.text.body,
-                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.3),
               ),
             ),
           ],
@@ -460,7 +523,12 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             ? null
             : switch (_step) {
                 1 => ServicesBar(bill: _bill, onProceed: () => _goTo(2)),
-                2 => PaymentBar(bill: _bill, isSaving: _isSaving, isSaved: _isSaved, onSave: _save),
+                2 => PaymentBar(
+                  bill: _bill,
+                  isSaving: _isSaving,
+                  isSaved: _isSaved,
+                  onSave: _save,
+                ),
                 _ => null,
               },
         body: whenLoaded(
@@ -469,7 +537,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
             children: [
               CustomerStep(
                 recentIds: _recentCustomerIds,
-                onSelected: (chosen) {
+                onSelected: (chosen) async {
+                  if (!_isEditing) await _bill.applyCustomPrices(chosen.id!);
                   setState(() {
                     _customer = chosen;
                     _bill.offer(const []);
@@ -479,7 +548,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   });
                   _keep();
                   if (!_isEditing) _offerPrepaid(useAdvance: true);
-                  if (!_isEditing && _appointment == null) _findLastVisit(chosen);
+                  if (!_isEditing && _appointment == null)
+                    _findLastVisit(chosen);
                 },
               ),
               if (customer != null) ...[
@@ -490,8 +560,9 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
                   visitDate: _visitDate,
                   products: _products,
                   onChanged: _onChanged,
-                  onRepeatLastVisit:
-                      _lastVisit?.services.isEmpty ?? true ? null : _repeatLastVisit,
+                  onRepeatLastVisit: _lastVisit?.services.isEmpty ?? true
+                      ? null
+                      : _repeatLastVisit,
                   onChangeCustomer: () => setState(() {
                     _step = _firstStep = 0;
                     _customer = null;
@@ -539,7 +610,9 @@ class _Progress extends StatelessWidget implements PreferredSizeWidget {
                 duration: const Duration(milliseconds: 200),
                 height: 4,
                 decoration: BoxDecoration(
-                  color: i <= step ? context.brandColor : context.colors.divider,
+                  color: i <= step
+                      ? context.brandColor
+                      : context.colors.divider,
                   borderRadius: BorderRadius.circular(AppRadius.small),
                 ),
               ),

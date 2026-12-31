@@ -39,7 +39,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 31;
+  static const int schemaVersion = 32;
   static const String _dbFileName = 'beauty_parlour.db';
 
   /// The demo's made-up records. A file of its own, so they never mix with the
@@ -94,8 +94,47 @@ class AppDatabase {
     // Fresh installs start with empty tables — no default catalogue or
     // settings are inserted. The user restores their own JSON backup
     // (Settings → Backup & Restore), which replaces everything anyway.
-    await _createTablesV31(db);
+    await _createTablesV32(db);
     await _createIndexesV7(db);
+  }
+
+  Future<void> _createTablesV32(DatabaseExecutor db) async {
+    await _createTablesV31(db);
+    await _addCustomPricing(db);
+  }
+
+  /// Saved special prices for an individual customer or a customer group.
+  Future<void> _addCustomPricing(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS customer_service_prices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+        custom_price INTEGER NOT NULL CHECK(custom_price >= 0),
+        created_date TEXT NOT NULL,
+        updated_date TEXT NOT NULL,
+        UNIQUE (customer_id, service_id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS group_service_prices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER NOT NULL REFERENCES customer_groups(id) ON DELETE CASCADE,
+        service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+        custom_price INTEGER NOT NULL CHECK(custom_price >= 0),
+        created_date TEXT NOT NULL,
+        updated_date TEXT NOT NULL,
+        UNIQUE (group_id, service_id)
+      )
+    ''');
+    await _createIndex(
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_customer_service_prices_service ON customer_service_prices(service_id)',
+    );
+    await _createIndex(
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_group_service_prices_service ON group_service_prices(service_id)',
+    );
   }
 
   /// Beauty details, and who recommended the parlour to the customer.
@@ -141,8 +180,10 @@ class AppDatabase {
         UNIQUE (group_id, customer_id)
       )
     ''');
-    await _createIndex(db,
-        'CREATE INDEX IF NOT EXISTS idx_group_members_customer ON customer_group_members(customer_id)');
+    await _createIndex(
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_group_members_customer ON customer_group_members(customer_id)',
+    );
   }
 
   Future<void> _createTablesV30(DatabaseExecutor db) async {
@@ -162,8 +203,14 @@ class AppDatabase {
         created_date TEXT NOT NULL
       )
     ''');
-    await _createIndex(db, 'CREATE INDEX IF NOT EXISTS idx_photos_visit ON photos(visit_id)');
-    await _createIndex(db, 'CREATE INDEX IF NOT EXISTS idx_photos_expense ON photos(expense_id)');
+    await _createIndex(
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_photos_visit ON photos(visit_id)',
+    );
+    await _createIndex(
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_photos_expense ON photos(expense_id)',
+    );
     await _addColumn(db, 'customers', 'photo_consent_date TEXT');
   }
 
@@ -185,8 +232,10 @@ class AppDatabase {
     for (final table in ['products', 'visit_services', 'visit_products']) {
       await _addColumn(db, table, 'gst_rate REAL');
     }
-    await _createIndex(db,
-        'CREATE UNIQUE INDEX IF NOT EXISTS idx_visits_invoice ON visits(invoice_year, invoice_sequence)');
+    await _createIndex(
+      db,
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_visits_invoice ON visits(invoice_year, invoice_sequence)',
+    );
   }
 
   Future<void> _createTablesV28(DatabaseExecutor db) async {
@@ -239,9 +288,17 @@ class AppDatabase {
         created_date TEXT NOT NULL
       )
     ''');
-    await _addColumn(db, 'visit_services', 'staff_id INTEGER REFERENCES staff(id)');
+    await _addColumn(
+      db,
+      'visit_services',
+      'staff_id INTEGER REFERENCES staff(id)',
+    );
     await _addColumn(db, 'visit_services', 'commission REAL');
-    await _addColumn(db, 'appointment_services', 'staff_id INTEGER REFERENCES staff(id)');
+    await _addColumn(
+      db,
+      'appointment_services',
+      'staff_id INTEGER REFERENCES staff(id)',
+    );
   }
 
   Future<void> _createTablesV25(DatabaseExecutor db) async {
@@ -263,11 +320,19 @@ class AppDatabase {
         total REAL NOT NULL
       )
     ''');
-    await _addColumn(db, 'stock_changes', 'visit_id INTEGER REFERENCES visits(id)');
+    await _addColumn(
+      db,
+      'stock_changes',
+      'visit_id INTEGER REFERENCES visits(id)',
+    );
     await _createIndex(
-        db, 'CREATE INDEX IF NOT EXISTS idx_visit_products_visit ON visit_products(visit_id)');
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_visit_products_visit ON visit_products(visit_id)',
+    );
     await _createIndex(
-        db, 'CREATE INDEX IF NOT EXISTS idx_stock_changes_visit ON stock_changes(visit_id)');
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_stock_changes_visit ON stock_changes(visit_id)',
+    );
   }
 
   Future<void> _createTablesV24(DatabaseExecutor db) async {
@@ -299,7 +364,9 @@ class AppDatabase {
       )
     ''');
     await _createIndex(
-        db, 'CREATE INDEX IF NOT EXISTS idx_stock_changes_product ON stock_changes(product_id)');
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_stock_changes_product ON stock_changes(product_id)',
+    );
   }
 
   Future<void> _createTablesV23(DatabaseExecutor db) async {
@@ -318,11 +385,21 @@ class AppDatabase {
         created_date TEXT NOT NULL
       )
     ''');
-    await _addColumn(db, 'appointments', 'booking_id INTEGER REFERENCES bookings(id)');
+    await _addColumn(
+      db,
+      'appointments',
+      'booking_id INTEGER REFERENCES bookings(id)',
+    );
     await _addColumn(db, 'appointments', 'event_name TEXT');
-    await _addColumn(db, 'prepaid', 'booking_id INTEGER REFERENCES bookings(id)');
+    await _addColumn(
+      db,
+      'prepaid',
+      'booking_id INTEGER REFERENCES bookings(id)',
+    );
     await _createIndex(
-        db, 'CREATE INDEX IF NOT EXISTS idx_appointments_booking ON appointments(booking_id)');
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_appointments_booking ON appointments(booking_id)',
+    );
   }
 
   Future<void> _createTablesV22(DatabaseExecutor db) async {
@@ -364,12 +441,23 @@ class AppDatabase {
         cancel_reason TEXT
       )
     ''');
-    await _addColumn(db, 'payments', 'prepaid_id INTEGER REFERENCES prepaid(id)');
-    await _createIndex(db, 'CREATE INDEX IF NOT EXISTS idx_prepaid_customer ON prepaid(customer_id)');
+    await _addColumn(
+      db,
+      'payments',
+      'prepaid_id INTEGER REFERENCES prepaid(id)',
+    );
     await _createIndex(
-        db, 'CREATE INDEX IF NOT EXISTS idx_prepaid_entries ON prepaid_entries(prepaid_id)');
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_prepaid_customer ON prepaid(customer_id)',
+    );
     await _createIndex(
-        db, 'CREATE INDEX IF NOT EXISTS idx_payments_prepaid ON payments(prepaid_id)');
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_prepaid_entries ON prepaid_entries(prepaid_id)',
+    );
+    await _createIndex(
+      db,
+      'CREATE INDEX IF NOT EXISTS idx_payments_prepaid ON payments(prepaid_id)',
+    );
   }
 
   Future<void> _createTablesV21(DatabaseExecutor db) async {
@@ -432,7 +520,11 @@ class AppDatabase {
         created_date TEXT NOT NULL
       )
     ''');
-    for (final column in ['coupon_id INTEGER', 'coupon_code TEXT', 'coupon_value REAL']) {
+    for (final column in [
+      'coupon_id INTEGER',
+      'coupon_code TEXT',
+      'coupon_value REAL',
+    ]) {
       await _addColumn(db, 'visits', column);
     }
   }
@@ -515,7 +607,8 @@ class AppDatabase {
 
   /// A reminder can be about something other than coming back, such as money
   /// owed. Older ones were all about coming back.
-  static const _reminderType = "reminder_type TEXT NOT NULL DEFAULT 'COME_BACK'";
+  static const _reminderType =
+      "reminder_type TEXT NOT NULL DEFAULT 'COME_BACK'";
 
   Future<void> _createTablesV12(DatabaseExecutor db) async {
     await _createTablesV10(db);
@@ -967,7 +1060,11 @@ class AppDatabase {
 
   /// Adds a column unless the table already has it. [column] is its name
   /// followed by its type.
-  Future<void> _addColumn(DatabaseExecutor db, String table, String column) async {
+  Future<void> _addColumn(
+    DatabaseExecutor db,
+    String table,
+    String column,
+  ) async {
     final existing = await db.rawQuery('PRAGMA table_info($table)');
     final name = column.split(' ').first;
     if (existing.any((c) => c['name'] == name)) return;
@@ -1020,8 +1117,10 @@ class AppDatabase {
     }
     if (oldVersion < Brand.sinceSchemaVersion) {
       for (final MapEntry(:key, :value) in Brand.firstParlourSettings.entries) {
-        await db.insert('settings', {'key': key, 'value': value},
-            conflictAlgorithm: ConflictAlgorithm.ignore);
+        await db.insert('settings', {
+          'key': key,
+          'value': value,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
     if (oldVersion < 12) {
@@ -1084,6 +1183,9 @@ class AppDatabase {
     if (oldVersion < 31) {
       await _addCustomerGroups(db);
     }
+    if (oldVersion < 32) {
+      await _addCustomPricing(db);
+    }
   }
 
   /// Prepares older data for foreign keys, which were not enforced before.
@@ -1103,11 +1205,13 @@ class AppDatabase {
     for (final (table, column) in _packageColumns) {
       if (table == 'visit_services') await _addColumn(db, table, column);
     }
-    final names = (await db.rawQuery('PRAGMA table_info(visit_services)'))
-        .map((c) => c['name'])
-        .join(', ');
-    await db.execute('INSERT INTO visit_services ($names) '
-        'SELECT $names FROM old_visit_services');
+    final names = (await db.rawQuery(
+      'PRAGMA table_info(visit_services)',
+    )).map((c) => c['name']).join(', ');
+    await db.execute(
+      'INSERT INTO visit_services ($names) '
+      'SELECT $names FROM old_visit_services',
+    );
     // This also drops the old table's indexes, so they are created again.
     await db.execute('DROP TABLE old_visit_services');
     await _createIndexesV7(db);
@@ -1332,11 +1436,10 @@ class AppDatabase {
 
     // 6. Persist a short report so the UI can show it once on next launch.
     lastAutoMigrationReport = report;
-    await db.insert(
-      'settings',
-      {'key': 'pending_migration_report', 'value': jsonEncode(report.toJson())},
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('settings', {
+      'key': 'pending_migration_report',
+      'value': jsonEncode(report.toJson()),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Re-points legacy top-level categories that are really service types (e.g.
@@ -1379,7 +1482,8 @@ class AppDatabase {
       if (!resolution.isServiceType) {
         if (resolution.flaggedUnmapped) {
           report.addFlag(
-              tr('Category "{name}" was kept as it is.', {'name': legacyName}));
+            tr('Category "{name}" was kept as it is.', {'name': legacyName}),
+          );
         }
         continue;
       }
@@ -1428,35 +1532,51 @@ class AppDatabase {
         whereArgs: [legacyId],
       );
       report.addFlag(
-          tr('"{name}" is now a service type in {category}.', {'name': legacyName, 'category': resolution.parentCategoryName}));
+        tr('"{name}" is now a service type in {category}.', {
+          'name': legacyName,
+          'category': resolution.parentCategoryName,
+        }),
+      );
     }
 
     // Fill in report counts / totals from the (now migrated) data.
     report.serviceTypes = Sqlite.firstInt(
-        await db.rawQuery('SELECT COUNT(*) c FROM service_types'));
-    report.services =
-        Sqlite.firstInt(await db.rawQuery('SELECT COUNT(*) c FROM services'));
-    report.customers =
-        Sqlite.firstInt(await db.rawQuery('SELECT COUNT(*) c FROM customers'));
-    report.visits =
-        Sqlite.firstInt(await db.rawQuery('SELECT COUNT(*) c FROM visits'));
+      await db.rawQuery('SELECT COUNT(*) c FROM service_types'),
+    );
+    report.services = Sqlite.firstInt(
+      await db.rawQuery('SELECT COUNT(*) c FROM services'),
+    );
+    report.customers = Sqlite.firstInt(
+      await db.rawQuery('SELECT COUNT(*) c FROM customers'),
+    );
+    report.visits = Sqlite.firstInt(
+      await db.rawQuery('SELECT COUNT(*) c FROM visits'),
+    );
     report.visitItems = Sqlite.firstInt(
-        await db.rawQuery('SELECT COUNT(*) c FROM visit_services'));
-    report.payments =
-        Sqlite.firstInt(await db.rawQuery('SELECT COUNT(*) c FROM payments'));
-    report.writeOffs =
-        Sqlite.firstInt(await db.rawQuery('SELECT COUNT(*) c FROM write_offs'));
+      await db.rawQuery('SELECT COUNT(*) c FROM visit_services'),
+    );
+    report.payments = Sqlite.firstInt(
+      await db.rawQuery('SELECT COUNT(*) c FROM payments'),
+    );
+    report.writeOffs = Sqlite.firstInt(
+      await db.rawQuery('SELECT COUNT(*) c FROM write_offs'),
+    );
     report.expenseCategories = Sqlite.firstInt(
-        await db.rawQuery('SELECT COUNT(*) c FROM expense_categories'));
-    report.expenses =
-        Sqlite.firstInt(await db.rawQuery('SELECT COUNT(*) c FROM expenses'));
+      await db.rawQuery('SELECT COUNT(*) c FROM expense_categories'),
+    );
+    report.expenses = Sqlite.firstInt(
+      await db.rawQuery('SELECT COUNT(*) c FROM expenses'),
+    );
 
     final visitsTotal = Sqlite.firstDouble(
-        await db.rawQuery('SELECT SUM(final_total) s FROM visits'));
+      await db.rawQuery('SELECT SUM(final_total) s FROM visits'),
+    );
     final paymentsTotal = Sqlite.firstDouble(
-        await db.rawQuery('SELECT SUM(amount) s FROM payments'));
+      await db.rawQuery('SELECT SUM(amount) s FROM payments'),
+    );
     final expensesTotal = Sqlite.firstDouble(
-        await db.rawQuery('SELECT SUM(amount) s FROM expenses'));
+      await db.rawQuery('SELECT SUM(amount) s FROM expenses'),
+    );
     report.sourceVisitsTotal = visitsTotal;
     report.migratedVisitsTotal = visitsTotal;
     report.sourcePaymentsTotal = paymentsTotal;

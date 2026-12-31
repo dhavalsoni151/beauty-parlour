@@ -57,6 +57,8 @@ class BackupService {
     'photos',
     'customer_groups',
     'customer_group_members',
+    'customer_service_prices',
+    'group_service_prices',
   ];
 
   /// Settings that belong to this phone's lock and privacy. They are never
@@ -92,27 +94,37 @@ class BackupService {
     }
     if (decoded['format'] == 'firestore-v1') {
       throw BackupException(
-          tr('This backup was made by an old online version of the app and '
-          'cannot be restored here.'));
+        tr(
+          'This backup was made by an old online version of the app and '
+          'cannot be restored here.',
+        ),
+      );
     }
 
     for (final key in const ['schemaVersion', 'version']) {
       final version = decoded[key];
       if (version is num && version > schemaVersion) {
         throw BackupException(
-            tr('This backup was made by a newer version of the app. '
-            'Update the app, then try again.'));
+          tr(
+            'This backup was made by a newer version of the app. '
+            'Update the app, then try again.',
+          ),
+        );
       }
     }
 
-    final missing =
-        _requiredTables.where((t) => !decoded.containsKey(t)).toList();
+    final missing = _requiredTables
+        .where((t) => !decoded.containsKey(t))
+        .toList();
     if (missing.length == _requiredTables.length) {
       throw BackupException(tr('This file is not a Beauty Parlour backup.'));
     }
     if (missing.isNotEmpty) {
       throw BackupException(
-          tr('This backup is incomplete. Missing: {missing}.', {'missing': missing.join(', ')}));
+        tr('This backup is incomplete. Missing: {missing}.', {
+          'missing': missing.join(', '),
+        }),
+      );
     }
 
     for (final table in _tables) {
@@ -120,14 +132,20 @@ class BackupService {
       if (rows == null && !_requiredTables.contains(table)) continue;
       if (rows is! List || rows.any((row) => row is! Map<String, dynamic>)) {
         throw BackupException(
-            tr('This backup is damaged. The "{table}" section cannot be read.', {'table': table}));
+          tr('This backup is damaged. The "{table}" section cannot be read.', {
+            'table': table,
+          }),
+        );
       }
     }
 
-    final hasRecords =
-        _tables.any((t) => t != 'settings' && _len(decoded[t]) > 0);
+    final hasRecords = _tables.any(
+      (t) => t != 'settings' && _len(decoded[t]) > 0,
+    );
     if (!hasRecords) {
-      throw BackupException(tr('This backup is empty. There is nothing to restore.'));
+      throw BackupException(
+        tr('This backup is empty. There is nothing to restore.'),
+      );
     }
 
     return BackupSummary(
@@ -164,14 +182,18 @@ class BackupService {
 
   List<Map<String, dynamic>> _withoutDeviceSettings(Object? rows) => _rows(rows)
       .map(_map)
-      .where((r) =>
-          !deviceOnlySettings.contains(r['key']) && r['key'] != SettingsDao.unfinishedBill)
+      .where(
+        (r) =>
+            !deviceOnlySettings.contains(r['key']) &&
+            r['key'] != SettingsDao.unfinishedBill,
+      )
       .toList();
 
   bool _isNewSchema(Map<String, dynamic> data) {
     final v = data['schemaVersion'];
     if (v is int && v >= 2) return true;
-    return data.containsKey('service_types') || data.containsKey('serviceTypes');
+    return data.containsKey('service_types') ||
+        data.containsKey('serviceTypes');
   }
 
   /// Restores from a backup. Returns a [MigrationReport] describing the result
@@ -193,7 +215,8 @@ class BackupService {
       'settings': [
         // First, so that anything in the backup replaces them.
         if (version is! num || version < Brand.sinceSchemaVersion)
-          for (final MapEntry(:key, :value) in Brand.firstParlourSettings.entries)
+          for (final MapEntry(:key, :value)
+              in Brand.firstParlourSettings.entries)
             {'key': key, 'value': value},
         ..._withoutDeviceSettings(data['settings']),
       ],
@@ -217,7 +240,9 @@ class BackupService {
   /// before they were enforced can contain broken links. Those are repaired
   /// before the transaction ends.
   Future<void> _replaceData(
-      Database db, Future<void> Function(Transaction txn) load) async {
+    Database db,
+    Future<void> Function(Transaction txn) load,
+  ) async {
     // SQLite ignores this setting inside a transaction.
     await db.execute('PRAGMA foreign_keys = OFF');
     try {
@@ -250,8 +275,11 @@ class BackupService {
       for (final table in _tables) {
         final rows = (data[table] as List<dynamic>? ?? const []);
         for (final row in rows) {
-          await txn.insert(table, Map<String, dynamic>.from(row as Map),
-              conflictAlgorithm: ConflictAlgorithm.replace);
+          await txn.insert(
+            table,
+            Map<String, dynamic>.from(row as Map),
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
         }
       }
     });
@@ -298,22 +326,34 @@ class BackupService {
 
       // settings / customers / expense categories & expenses / write-offs: 1:1.
       for (final r in _rows(data['settings'])) {
-        await txn.insert('settings', _map(r),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'settings',
+          _map(r),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
       }
       for (final r in _rows(data['customers'])) {
-        await txn.insert('customers', _map(r),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'customers',
+          _map(r),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.customers++;
       }
       for (final r in _rows(data['expense_categories'])) {
-        await txn.insert('expense_categories', _map(r),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'expense_categories',
+          _map(r),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.expenseCategories++;
       }
       for (final r in _rows(data['expenses'])) {
-        await txn.insert('expenses', _map(r),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'expenses',
+          _map(r),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.expenses++;
       }
 
@@ -330,13 +370,18 @@ class BackupService {
         final map = _map(c);
         map.remove('service_count');
         map.remove('service_type_count');
-        await txn.insert('categories', map,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'categories',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         categoryIdByName[name.toLowerCase()] = id;
         targetByLegacyCat[id] = _CategoryTarget(categoryId: id);
         report.categories++;
         if (res.flaggedUnmapped) {
-          report.addFlag(tr('Category "{name}" was kept as it is.', {'name': name}));
+          report.addFlag(
+            tr('Category "{name}" was kept as it is.', {'name': name}),
+          );
         }
       }
 
@@ -368,9 +413,16 @@ class BackupService {
           'created_date': now,
         });
         report.serviceTypes++;
-        targetByLegacyCat[legacyId] =
-            _CategoryTarget(categoryId: parentId, serviceTypeId: serviceTypeId);
-        report.addFlag(tr('"{name}" is now a service type in {category}.', {'name': res.serviceTypeName, 'category': res.parentCategoryName}));
+        targetByLegacyCat[legacyId] = _CategoryTarget(
+          categoryId: parentId,
+          serviceTypeId: serviceTypeId,
+        );
+        report.addFlag(
+          tr('"{name}" is now a service type in {category}.', {
+            'name': res.serviceTypeName,
+            'category': res.parentCategoryName,
+          }),
+        );
       }
 
       // Services: re-point onto the resolved category (+ service type).
@@ -378,7 +430,8 @@ class BackupService {
       for (final s in legacyServices) {
         final id = (s['id'] as num).toInt();
         final legacyCatId = (s['category_id'] as num).toInt();
-        final target = targetByLegacyCat[legacyCatId] ??
+        final target =
+            targetByLegacyCat[legacyCatId] ??
             _CategoryTarget(categoryId: legacyCatId);
         final map = _map(s);
         map.remove('category_name');
@@ -386,8 +439,11 @@ class BackupService {
         map['category_id'] = target.categoryId;
         map['service_type_id'] = target.serviceTypeId;
         map['display_order'] = map['display_order'] ?? 0;
-        await txn.insert('services', map,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'services',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         targetByServiceId[id] = target;
         report.services++;
       }
@@ -397,8 +453,11 @@ class BackupService {
         final map = _map(v);
         map.remove('customer_name');
         map.remove('customer_phone');
-        await txn.insert('visits', map,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'visits',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.visits++;
       }
 
@@ -409,13 +468,17 @@ class BackupService {
         final serviceId = (vs['service_id'] as num?)?.toInt();
         final target = serviceId != null ? targetByServiceId[serviceId] : null;
         map['category_id'] = map['category_id'] ?? target?.categoryId;
-        map['service_type_id'] = map['service_type_id'] ?? target?.serviceTypeId;
+        map['service_type_id'] =
+            map['service_type_id'] ?? target?.serviceTypeId;
         // Legacy rows have no service type snapshot — keep it null (unchanged bill).
         map['service_type_name_snapshot'] = map['service_type_name_snapshot'];
         map['category_name_snapshot'] = map['category_name_snapshot'] ?? '';
         map['created_at'] = map['created_at'];
-        await txn.insert('visit_services', map,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'visit_services',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.visitItems++;
       }
 
@@ -430,9 +493,13 @@ class BackupService {
         final serviceId = (a['service_id'] as num?)?.toInt();
         final target = serviceId != null ? targetByServiceId[serviceId] : null;
         map['category_id'] = map['category_id'] ?? target?.categoryId;
-        map['service_type_id'] = map['service_type_id'] ?? target?.serviceTypeId;
-        await txn.insert('appointments', map,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        map['service_type_id'] =
+            map['service_type_id'] ?? target?.serviceTypeId;
+        await txn.insert(
+          'appointments',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.appointments++;
       }
 
@@ -444,24 +511,34 @@ class BackupService {
         final serviceId = (aps['service_id'] as num?)?.toInt();
         final target = serviceId != null ? targetByServiceId[serviceId] : null;
         map['category_id'] = map['category_id'] ?? target?.categoryId;
-        map['service_type_id'] = map['service_type_id'] ?? target?.serviceTypeId;
+        map['service_type_id'] =
+            map['service_type_id'] ?? target?.serviceTypeId;
         map['category_name_snapshot'] = map['category_name_snapshot'] ?? '';
-        await txn.insert('appointment_services', map,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'appointment_services',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.appointmentServices++;
       }
 
       // Payments: 1:1 (never collapsed).
       for (final p in _rows(data['payments'])) {
-        await txn.insert('payments', _map(p),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'payments',
+          _map(p),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.payments++;
       }
 
       // Write-offs: 1:1.
       for (final w in _rows(data['write_offs'])) {
-        await txn.insert('write_offs', _map(w),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          'write_offs',
+          _map(w),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
         report.writeOffs++;
       }
     });
@@ -474,11 +551,14 @@ class BackupService {
 
     final db2 = await AppDatabase.instance.database;
     report.migratedVisitsTotal = Sqlite.firstDouble(
-        await db2.rawQuery('SELECT COALESCE(SUM(final_total),0) FROM visits'));
+      await db2.rawQuery('SELECT COALESCE(SUM(final_total),0) FROM visits'),
+    );
     report.migratedPaymentsTotal = Sqlite.firstDouble(
-        await db2.rawQuery('SELECT COALESCE(SUM(amount),0) FROM payments'));
+      await db2.rawQuery('SELECT COALESCE(SUM(amount),0) FROM payments'),
+    );
     report.migratedExpensesTotal = Sqlite.firstDouble(
-        await db2.rawQuery('SELECT COALESCE(SUM(amount),0) FROM expenses'));
+      await db2.rawQuery('SELECT COALESCE(SUM(amount),0) FROM expenses'),
+    );
 
     return report;
   }

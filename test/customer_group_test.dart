@@ -16,34 +16,51 @@ import 'support/whole_app.dart';
 
 final _dao = CustomerGroupDao();
 
-Future<int> _add(String name, {Set<int> groups = const {}, bool active = true}) =>
-    CustomerDao().insert(Customer(name: name, createdDate: billDate, isActive: active),
-        groups: groups);
+Future<int> _add(
+  String name, {
+  Set<int> groups = const {},
+  bool active = true,
+}) => CustomerDao().insert(
+  Customer(name: name, createdDate: billDate, isActive: active),
+  groups: groups,
+);
 
 void main() {
   useTestDatabase();
 
-  test('a group has its own name, and only active customers are counted', () async {
-    final vip = await _dao.save('VIP');
-    final bridal = await _dao.save('Bridal');
-    await _add('Asha', groups: {vip, bridal});
-    await _add('Bina', groups: {vip}, active: false);
-    expect([for (final g in await _dao.getAll()) (g.name, g.count)], [('Bridal', 1), ('VIP', 1)]);
-    await expectLater(_dao.save('vip'), throwsA(isA<DuplicateException>()));
-    await expectLater(_dao.save('VIP', id: bridal), throwsA(isA<DuplicateException>()));
-    expect(await _dao.save('Vip', id: vip), vip);
-  });
+  test(
+    'a group has its own name, and only active customers are counted',
+    () async {
+      final vip = await _dao.save('VIP');
+      final bridal = await _dao.save('Bridal');
+      await _add('Asha', groups: {vip, bridal});
+      await _add('Bina', groups: {vip}, active: false);
+      expect(
+        [for (final g in await _dao.getAll()) (g.name, g.count)],
+        [('Bridal', 1), ('VIP', 1)],
+      );
+      await expectLater(_dao.save('vip'), throwsA(isA<DuplicateException>()));
+      await expectLater(
+        _dao.save('VIP', id: bridal),
+        throwsA(isA<DuplicateException>()),
+      );
+      expect(await _dao.save('Vip', id: vip), vip);
+    },
+  );
 
-  test('deleting a group keeps its customers, and their other groups', () async {
-    final vip = await _dao.save('VIP');
-    final bridal = await _dao.save('Bridal');
-    final asha = await _add('Asha', groups: {vip, bridal});
-    await _dao.delete(vip);
-    expect((await CustomerDao().get(asha))?.name, 'Asha');
-    expect(await _dao.getMemberships(), {
-      asha: {bridal}
-    });
-  });
+  test(
+    'deleting a group keeps its customers, and their other groups',
+    () async {
+      final vip = await _dao.save('VIP');
+      final bridal = await _dao.save('Bridal');
+      final asha = await _add('Asha', groups: {vip, bridal});
+      await _dao.delete(vip);
+      expect((await CustomerDao().get(asha))?.name, 'Asha');
+      expect(await _dao.getMemberships(), {
+        asha: {bridal},
+      });
+    },
+  );
 
   test('other changes to a customer leave their groups alone', () async {
     final vip = await _dao.save('VIP');
@@ -63,38 +80,140 @@ void main() {
     await provider.loadCustomers();
     provider.setGroup(vip);
     expect(provider.customers.map((c) => c.name), ['Asha']);
-    expect(provider.allCustomers, hasLength(2), reason: 'choosing a customer is not limited');
+    expect(
+      provider.allCustomers,
+      hasLength(2),
+      reason: 'choosing a customer is not limited',
+    );
     await _dao.delete(vip);
     await provider.loadCustomers();
     expect(provider.customers, hasLength(2));
   });
 
-  test('groups are in a backup, and older backups and databases have none', () async {
-    final vip = await _dao.save('VIP');
-    final asha = await _add('Asha', groups: {vip});
-    final backup = await BackupService().exportAllData();
-    await _dao.delete(vip);
-    await BackupService().importData(backup);
-    expect(await _dao.getMemberships(), {
-      asha: {vip}
-    });
-
-    await BackupService().importData({...backup, 'schemaVersion': 30, 'version': 30}
-      ..remove('customer_groups')
-      ..remove('customer_group_members'));
-    expect(await _dao.getAll(), isEmpty);
-    expect(await CustomerDao().getAll(), hasLength(1));
-
+  test('custom pricing tables exist at v32 and round-trip in a backup', () async {
     final db = await AppDatabase.instance.database;
-    await db.execute('DROP TABLE customer_group_members');
-    await db.execute('DROP TABLE customer_groups');
-    await db.execute('PRAGMA user_version = 30');
-    await AppDatabase.instance.close();
-    await _dao.setMember(await _dao.save('VIP'), asha, true);
-    expect((await _dao.getAll()).single.count, 1);
+    expect(AppDatabase.schemaVersion, 32);
+    expect(
+      await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%_service_prices'",
+      ),
+      hasLength(2),
+    );
+
+    final customer = await _add('Asha');
+    final group = await _dao.save('VIP');
+    final category = await CategoryDao().insert(
+      Category(name: 'Hair', createdDate: billDate),
+    );
+    final service = await ServiceDao().insert(
+      Service(
+        categoryId: category,
+        name: 'Cut',
+        defaultPrice: 500,
+        createdDate: billDate,
+      ),
+    );
+    final now = DateTime.now().toIso8601String();
+
+    await db.insert('customer_service_prices', {
+      'customer_id': customer,
+      'service_id': service,
+      'custom_price': 400,
+      'created_date': now,
+      'updated_date': now,
+    });
+    await db.insert('group_service_prices', {
+      'group_id': group,
+      'service_id': service,
+      'custom_price': 450,
+      'created_date': now,
+      'updated_date': now,
+    });
+    await expectLater(
+      db.insert('customer_service_prices', {
+        'customer_id': customer,
+        'service_id': service,
+        'custom_price': -1,
+        'created_date': now,
+        'updated_date': now,
+      }),
+      throwsA(anything),
+    );
+
+    final backup = await BackupService().exportAllData();
+    expect(backup['customer_service_prices'], hasLength(1));
+    expect(backup['group_service_prices'], hasLength(1));
+    await db.delete('customer_service_prices');
+    await db.delete('group_service_prices');
+    await BackupService().importData(backup);
+    expect(
+      await db.query('customer_service_prices', columns: ['custom_price']),
+      [
+        {'custom_price': 400},
+      ],
+    );
+    expect(await db.query('group_service_prices', columns: ['custom_price']), [
+      {'custom_price': 450},
+    ]);
+
+    await BackupService().importData(
+      {...backup, 'schemaVersion': 31, 'version': 31}
+        ..remove('customer_service_prices')
+        ..remove('group_service_prices'),
+    );
+    expect(await db.query('customer_service_prices'), isEmpty);
+    expect(await db.query('group_service_prices'), isEmpty);
   });
 
-  testWidgets('a new customer is put in a new group, shown on their profile', (tester) async {
+  test('upgrading a v31 database creates the custom pricing tables', () async {
+    final db = await AppDatabase.instance.database;
+    await db.execute('DROP TABLE IF EXISTS customer_service_prices');
+    await db.execute('DROP TABLE IF EXISTS group_service_prices');
+    await db.execute('PRAGMA user_version = 31');
+    await AppDatabase.instance.close();
+
+    final upgraded = await AppDatabase.instance.database;
+    expect(
+      await upgraded.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%_service_prices'",
+      ),
+      hasLength(2),
+    );
+  });
+
+  test(
+    'groups are in a backup, and older backups and databases have none',
+    () async {
+      final vip = await _dao.save('VIP');
+      final asha = await _add('Asha', groups: {vip});
+      final backup = await BackupService().exportAllData();
+      await _dao.delete(vip);
+      await BackupService().importData(backup);
+      expect(await _dao.getMemberships(), {
+        asha: {vip},
+      });
+
+      await BackupService().importData(
+        {...backup, 'schemaVersion': 30, 'version': 30}
+          ..remove('customer_groups')
+          ..remove('customer_group_members'),
+      );
+      expect(await _dao.getAll(), isEmpty);
+      expect(await CustomerDao().getAll(), hasLength(1));
+
+      final db = await AppDatabase.instance.database;
+      await db.execute('DROP TABLE customer_group_members');
+      await db.execute('DROP TABLE customer_groups');
+      await db.execute('PRAGMA user_version = 30');
+      await AppDatabase.instance.close();
+      await _dao.setMember(await _dao.save('VIP'), asha, true);
+      expect((await _dao.getAll()).single.count, 1);
+    },
+  );
+
+  testWidgets('a new customer is put in a new group, shown on their profile', (
+    tester,
+  ) async {
     final settings = SettingsProvider();
     await tester.runAsync(() async {
       await SettingsDao().setSetting('parlour_name', 'Glow');
@@ -104,7 +223,10 @@ void main() {
     final router = GoRouter.of(tester.element(find.byType(MainScaffold)));
     router.push('/customer/new').ignore();
     await settleApp(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Customer Name *'), 'Asha');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Customer Name *'),
+      'Asha',
+    );
     await tester.tap(find.text('New Group'));
     await settleApp(tester);
     await tester.tap(find.text('Save'));
@@ -113,12 +235,21 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Name *'), 'VIP');
     await tester.tap(find.text('Save'));
     await settleApp(tester);
-    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'VIP')).selected, isTrue);
-    expect(find.text('Asha'), findsOneWidget, reason: 'what was typed is still there');
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'VIP'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      find.text('Asha'),
+      findsOneWidget,
+      reason: 'what was typed is still there',
+    );
     await tester.tap(find.text('Add Customer'));
     await settleApp(tester);
     expect(await tester.runAsync(_dao.getMemberships), {
-      1: {1}
+      1: {1},
     });
     router.push('/customer/1/profile').ignore();
     await settleApp(tester);
@@ -126,7 +257,9 @@ void main() {
     expect(find.text('VIP'), findsOneWidget);
   });
 
-  testWidgets('ticks are saved, and the list is limited to a group', (tester) async {
+  testWidgets('ticks are saved, and the list is limited to a group', (
+    tester,
+  ) async {
     await tester.runAsync(() async {
       await _dao.save('VIP');
       await _add('Asha');

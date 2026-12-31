@@ -69,7 +69,10 @@ class ServicesStep extends StatelessWidget {
     if (!checked || !context.mounted) return;
     final package = validated;
     if (package == null) {
-      showMessage(context, problem ?? tr('This package is not valid for the selected date.'));
+      showMessage(
+        context,
+        problem ?? tr('This package is not valid for the selected date.'),
+      );
       return;
     }
 
@@ -87,33 +90,44 @@ class ServicesStep extends StatelessWidget {
     return line == null ? package.source.sessionsLabel : null;
   }
 
-  Widget _row(BuildContext context, Service service, BillLine? line) => ServiceSelectRow(
-    key: ObjectKey(line?.service ?? service),
-    service: service,
-    amount: line?.price,
-    fixedAmount: line != null && (line.isPackageItem || line.isSession),
-    note: [
-      ?_packageNote(service, line),
-      if (line != null) ...[
-        if (line.isPackageItem) tr('In the package'),
-        if (line.quantity > 1)
-          '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
-      ],
-    ].join(', ').orNull,
-    onToggle: () {
-      if (bill.isEditing && (line?.isSession ?? false)) {
-        showMessage(context, tr('A package session paid for {service}. '
-            'Cancel that payment on the bill to remove it.', {'service': service.name}));
-        return;
-      }
-      line == null ? bill.toggle(service) : bill.remove(line);
-      onChanged();
-    },
-    onAmountChanged: (amount) {
-      line?.price = amount;
-      onChanged();
-    },
-  );
+  Widget _row(BuildContext context, Service service, BillLine? line) =>
+      ServiceSelectRow(
+        key: ObjectKey(line?.service ?? service),
+        service: service,
+        amount: line?.price,
+        fixedAmount: line != null && (line.isPackageItem || line.isSession),
+        note: [
+          ?_packageNote(service, line),
+          if (line != null) ...[
+            if (line.isPackageItem) tr('In the package'),
+            if (line.quantity > 1)
+              '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
+          ],
+        ].join(', ').orNull,
+        onToggle: () async {
+          if (bill.isEditing && (line?.isSession ?? false)) {
+            showMessage(
+              context,
+              tr(
+                'A package session paid for {service}. '
+                'Cancel that payment on the bill to remove it.',
+                {'service': service.name},
+              ),
+            );
+            return;
+          }
+          if (line == null) {
+            await bill.toggle(service, customerId: customer.id);
+          } else {
+            bill.remove(line);
+          }
+          onChanged();
+        },
+        onAmountChanged: (amount) {
+          line?.price = amount;
+          onChanged();
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +149,11 @@ class ServicesStep extends StatelessWidget {
         ],
         if (bill.products.isNotEmpty) ...[
           const SizedBox(height: AppSpace.m),
-          BillProductsCard(bill: bill, products: products, onChanged: onChanged),
+          BillProductsCard(
+            bill: bill,
+            products: products,
+            onChanged: onChanged,
+          ),
         ],
         const SizedBox(height: AppSpace.m),
         if (services.isEmpty && bill.lines.isEmpty)
@@ -150,10 +168,14 @@ class ServicesStep extends StatelessWidget {
           ServicePicker(
             categories: categories,
             services: services,
-            rowBuilder: (service) => _row(context, service, bill.lineFor(service)),
+            rowBuilder: (service) =>
+                _row(context, service, bill.lineFor(service)),
             chosen: [
               for (final line in bill.lines)
-                (serviceId: line.service.id, row: _row(context, line.service, line)),
+                (
+                  serviceId: line.service.id,
+                  row: _row(context, line.service, line),
+                ),
             ],
             chosenLabel: tr('On this bill'),
           ),
@@ -187,8 +209,9 @@ class ServicesStep extends StatelessWidget {
                 Text(customer.name, style: context.text.row),
                 if (lastVisitDate != null)
                   Text(
-                    tr('Last visit {lastVisitDate}',
-                        {'lastVisitDate': AppFormatters.formatDate(lastVisitDate!)}),
+                    tr('Last visit {lastVisitDate}', {
+                      'lastVisitDate': AppFormatters.formatDate(lastVisitDate!),
+                    }),
                     style: context.text.label,
                   )
                 else if ((customer.phone ?? '').isNotEmpty)
@@ -202,17 +225,27 @@ class ServicesStep extends StatelessWidget {
       ),
       if ((customer.allergies ?? '').isNotEmpty) ...[
         const SizedBox(height: AppSpace.s),
-        Notice(tr('Allergies: {allergies}',
-            {'allergies': customer.allergies}), tone: NoticeTone.problem),
+        Notice(
+          tr('Allergies: {allergies}', {'allergies': customer.allergies}),
+          tone: NoticeTone.problem,
+        ),
       ],
       if (bill.prepaid.any((p) => p.isPackage && !bill.isEditing)) ...[
         const SizedBox(height: AppSpace.s),
-        Notice([
-          for (final p in bill.prepaid)
-            if (p.isPackage)
-              tr('{serviceName} package: '
-                  '{bill}', {'serviceName': p.source.serviceName, 'bill': bill.problemWith(p) ?? p.source.sessionsLabel}),
-        ].join('\n')),
+        Notice(
+          [
+            for (final p in bill.prepaid)
+              if (p.isPackage)
+                tr(
+                  '{serviceName} package: '
+                  '{bill}',
+                  {
+                    'serviceName': p.source.serviceName,
+                    'bill': bill.problemWith(p) ?? p.source.sessionsLabel,
+                  },
+                ),
+          ].join('\n'),
+        ),
       ],
     ],
   );
@@ -231,7 +264,8 @@ class ServicesStep extends StatelessWidget {
           icon: const Icon(Icons.card_giftcard_rounded, size: 20),
           label: Text(tr('Package')),
         ),
-      if (context.shows(AppFeature.products) && products.any((p) => p.isActive && p.price > 0))
+      if (context.shows(AppFeature.products) &&
+          products.any((p) => p.isActive && p.price > 0))
         OutlinedButton.icon(
           onPressed: () async {
             final chosen = await showChooseProductSheet(context, products);
@@ -263,11 +297,16 @@ class ServicesStep extends StatelessWidget {
       divided: true,
       children: [
         AppRow(
-          leading: Icon(Icons.card_giftcard_rounded, color: context.colors.textSecondary),
+          leading: Icon(
+            Icons.card_giftcard_rounded,
+            color: context.colors.textSecondary,
+          ),
           title: package.name,
           subtitle: amounts.discount > 0
-              ? tr('{charged} instead of {normal}',
-                  {'charged': money(amounts.charged), 'normal': money(amounts.normal)})
+              ? tr('{charged} instead of {normal}', {
+                  'charged': money(amounts.charged),
+                  'normal': money(amounts.normal),
+                })
               : money(amounts.charged),
           trailing: IconButton(
             icon: const Icon(Icons.close_rounded, size: 20),
