@@ -1,10 +1,10 @@
 ### Priyanka Beauty Parlour
-**Last Updated:** 2026-12-28
+**Last Updated:** 2026-12-31
 **Current Version:** v1.0.0 (from `pubspec.yaml`; no release has been tagged yet)
-**Overall Status:** ⏸️ ON HOLD since 2026-12-27, at the owner's request. The client's feedback of 2026-12-28 (Phase 15) was added since. Start no other features until the owner says so. Everything built so far is on `dev`
-**Active Phase:** None. Phase 15 (Client Feedback) is finished and waits for a phone test
-**Last Completed:** Phase 15: a customer's WhatsApp chat opens directly, the earlier home page with the last 5 visits, customer groups, and a choice between WhatsApp and WhatsApp Business. Before that, Task 12.10 (each parlour's own logo) and Subtask 12.7.1 (neutral app name), merged into `dev`. The app was tried on an Android 17 emulator and, on 2026-12-27, on a moto g73 with Android 14, both with made-up data
-**Next Action:** Try Phase 15 on a phone, above all a PDF bill in a customer's WhatsApp chat. After that, the rest waits for the owner: a native reader's check of the Hindi and Gujarati texts, Q15 and Q17–Q19 in Section 12, the accountant's check of the GST rules (Subtask 7.7.1), a review of the common services (Task 13.3.1), 3–5 people to try the app (Task 14.9), and Subtasks 2.1.1, 5.2.1 (fingerprint, camera and home screen widget are left to try on a phone) and 5.2.2. All finished work is on `dev` and waits to be merged onward
+**Overall Status:** 🔄 IN PROGRESS. The hold was lifted for Phase 16 on 2026-12-31. Phase 15 remains phone-tested pending.
+**Active Phase:** Phase 16: Custom Pricing (Customers & Groups). Task 16.1 is complete; Task 16.2 is in progress.
+**Last Completed:** Task 16.1: custom-pricing tables, schema v32 migration and backup/restore support.
+**Next Action:** Add the shared customer/group/normal price lookup, then the Prices UI and silent billing and appointment pricing.
 
 ---
 
@@ -43,6 +43,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Add, edit and search customers, and see their visits, balances and reminder history.
 * Fill in a new customer from the phone's contacts, and call or WhatsApp a customer from their profile. Bills and messages open the customer's chat directly.
 * Put customers in groups of the parlour's own, such as VIP, and list one group at a time.
+* *(Planned — Phase 16)* Set saved custom service prices on a customer or a customer group in 3 taps, applied silently when billing.
 * Keep before and after photos of customers who agree, and compare them on the profile.
 * Keep photos of the bills of expenses.
 * Keep allergies, skin type, hair colour formula and preferences, and who referred each customer.
@@ -70,6 +71,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 5: Visits & Billing — built
 * Create a bill in three steps: customer, services, payment. Discounts, coupons, part payments, several payment methods on one bill and write-offs are supported.
+* *(Planned — Phase 16)* Silently uses a customer's saved custom price, then her group's saved price, then the normal service price—with no tags, labels or crossed-out prices on the billing screen, PDF or WhatsApp bill.
 * A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
 * Share a bill at any time as a message or a PDF.
 * An optional loyalty reward: every paid bill earns the customer a share, 2% at first, to take off a later one.
@@ -133,6 +135,12 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 ##### Customer (`customers`)
 * id, name (required), phone, birth_date, notes, is_active (default 1), created_date, allergies, skin_type, hair_formula, preferences, referred_by (another customer)
 * **Relationships:** Has many visits, appointments and reminders
+
+##### Custom Pricing (planned — schema v32)
+* `customer_service_prices`: id, customer_id, service_id, custom_price (whole rupees, >= 0), created_date, updated_date — unique per (customer_id, service_id)
+* `group_service_prices`: id, group_id, service_id, custom_price (whole rupees, >= 0), created_date, updated_date — unique per (group_id, service_id)
+* **Lookup order:** customer price → group price (lowest if in multiple groups) → normal `services.default_price`.
+* **Billing rule:** the resolved price is copied into `visit_services.price` when the bill is saved, so changing a custom price later never alters past bills. Packages keep their own bundle price.
 
 ##### Service catalogue (`categories`, `service_types`, `services`)
 * Shared: id, name (required), description, is_active (default 1), display_order (default 0), created_date, updated_date
@@ -311,7 +319,7 @@ A task is only ✅ DONE when:
 ---
 
 #### 11. Development Roadmap & Progress Tracker
-> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–15 add new features.
+> **Draft for planning.** The features in Section 4 were built before this tracker, so it lists only remaining work. Phases 1–5 lead to the first release; Phases 6–16 add new features.
 
 ##### Status Legend
 * ⬜ TODO — Not started yet
@@ -339,8 +347,9 @@ A task is only ✅ DONE when:
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
+| Phase 16 | Custom Pricing (Customers & Groups) | 🔄 IN PROGRESS | 1/4 tasks |
 
-Phases 1–5 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
+Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
 ##### Task Plan at a Glance
 Size is relative effort: S = small, M = medium, L = large.
@@ -362,6 +371,10 @@ Size is relative effort: S = small, M = medium, L = large.
 | 4.4 | Appointment notifications | Medium | S | — |
 | 5.1 | Refactor large screens | Medium | L | 1.2 |
 | 5.2 | QA & release | High | M | Phases 1–4 and Task 5.1 |
+| 16.1 | Custom pricing schema & backup | Medium | S | — |
+| 16.2 | Shared price-lookup helper | Medium | S | 16.1 |
+| 16.3 | Customer & group Prices UI | Medium | S | 16.2 |
+| 16.4 | Silent billing & appointment pricing | Medium | S | 16.2 |
 
 ---
 
@@ -523,6 +536,16 @@ Make the code easier to maintain, then release.
 
 ---
 
+##### Phase 16: Custom Pricing (Customers & Groups) — 🔄 IN PROGRESS *(Started 2026-12-31)*
+Let the parlour save special service prices for a specific customer or group in 3 taps, while keeping them completely hidden from the customer during billing.
+
+* [x] ✅ DONE 16.1: Add `customer_service_prices` and `group_service_prices` tables (schema v31 → v32), migration, and backup/restore support
+* [ ] 🔄 IN PROGRESS 16.2: Add one shared price-lookup helper (customer → group → normal price; whole rupees only; packages excluded)
+* [ ] ⬜ TODO 16.3: Add a simple **Prices** option inside each Customer profile and each Customer Group (pick service, type price, Save)
+* [ ] ⬜ TODO 16.4: Apply saved prices silently in New Visit and Appointments—no "Custom", "VIP" or crossed-out normal price shown on screen, PDF or WhatsApp bills
+
+---
+
 #### 12. Open Questions & Known Issues
 ##### Questions
 * [x] **Q1:** When a written-off bill is edited, what should happen? **Answer: block it until the write-off is reversed.** Reversing is added in Subtask 1.2.1.
@@ -548,6 +571,7 @@ Make the code easier to maintain, then release.
 * [x] **Q21:** When a package's service amounts don't add up to its package price, what should happen? **Provisional answer: the package can't be saved until they match, and one button shares the price between the services. The owner can change this.**
 * [x] **Q22:** What is the loyalty reward? **Answer: it is optional, and every visit earns 2% of the bill amount.**
 * [x] **Q23:** Which other languages should the app have? **Answer: Gujarati and Hindi.**
+* [x] **Q24:** How should custom pricing work for a customer or group? **Answer: keep it as simple as possible (3 taps inside a customer or group) and completely hidden during billing—no tags, labels or crossed-out prices on screen, PDF or WhatsApp.** Lookup order: customer price → group price → normal price.
 
 ##### Known issues
 Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
@@ -583,6 +607,7 @@ Details and evidence are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 | 2026-12-27 | Rules for money received before the service (Q11, Q12) | The owner left the choice to us; every sum is stored as entries, so nothing is counted twice |
 | 2026-12-27 | Products, staff, an optional GST invoice, an optional loyalty reward of 2% of every bill, and Gujarati and Hindi will be built (Q10, Q13, Q22, Q23) | Owner decisions |
 | 2026-12-27 | A camera package (Task 8.2) and a fingerprint package (Task 11.2) may be added | Owner approval |
+| 2026-12-31 | Custom pricing planned as Phase 16 (hidden during billing, 3-tap setup per customer or group) | Owner decision (Q24): customer must not see special pricing or crossed-out prices on the bill |
 
 ---
 
