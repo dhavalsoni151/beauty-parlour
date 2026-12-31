@@ -31,45 +31,26 @@ class CustomPriceDao {
     };
   }
 
-  Future<int?> getCustomerPrice(int customerId, int serviceId) async {
+  /// The special prices that apply to [customerId], by service: their own, or
+  /// else the lowest of their groups. Services at the normal price are left out.
+  Future<Map<int, int>> getPricesFor(int customerId) async {
     final db = await AppDatabase.instance.database;
-    final rows = await db.query(
-      'customer_service_prices',
-      columns: ['custom_price'],
-      where: 'customer_id = ? AND service_id = ?',
-      whereArgs: [customerId, serviceId],
-      limit: 1,
-    );
-    return rows.isEmpty ? null : (rows.single['custom_price'] as num).toInt();
-  }
-
-  Future<int?> getLowestGroupPrice(int customerId, int serviceId) async {
-    final db = await AppDatabase.instance.database;
-    final rows = await db.rawQuery(
+    final groups = await db.rawQuery(
       '''
-      SELECT MIN(gsp.custom_price) AS custom_price
+      SELECT gsp.service_id, MIN(gsp.custom_price) AS custom_price
       FROM group_service_prices gsp
       JOIN customer_group_members m ON m.group_id = gsp.group_id
-      WHERE m.customer_id = ? AND gsp.service_id = ?
+      WHERE m.customer_id = ?
+      GROUP BY gsp.service_id
       ''',
-      [customerId, serviceId],
+      [customerId],
     );
-    final price = rows.single['custom_price'];
-    return price == null ? null : (price as num).toInt();
-  }
-
-  Future<double> resolvePrice({
-    required int customerId,
-    required int serviceId,
-    required double normalPrice,
-  }) async {
-    final customerPrice = await getCustomerPrice(customerId, serviceId);
-    if (customerPrice != null) return customerPrice.toDouble();
-
-    final groupPrice = await getLowestGroupPrice(customerId, serviceId);
-    if (groupPrice != null) return groupPrice.toDouble();
-
-    return normalPrice.roundToDouble();
+    return {
+      for (final row in groups)
+        (row['service_id'] as num).toInt(): (row['custom_price'] as num)
+            .toInt(),
+      ...await getCustomerPrices(customerId),
+    };
   }
 
   Future<void> saveCustomerPrice({

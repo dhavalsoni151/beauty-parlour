@@ -118,7 +118,8 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       if (visit == null) throw StateError('Visit not found');
       _customer = await customers.getCustomer(visit.customerId);
       _visitDate = DateTime.tryParse(visit.visitDate) ?? DateTime.now();
-      _bill = BillDraft.edit(visit);
+      _bill = BillDraft.edit(visit)
+        ..customPrices = await CustomPriceDao().getPricesFor(visit.customerId);
       _step = _customer != null ? 1 : 0;
     } else if (widget.fromAppointmentId != null) {
       final appointment = await appointments.getAppointment(
@@ -133,13 +134,21 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         appointment,
         await appointments.buildPrefillServices(appointment),
       );
-      if (_customer != null) await _bill.applyCustomPrices(_customer!.id!);
+      if (_customer != null) {
+        final prices = await CustomPriceDao().getPricesFor(_customer!.id!);
+        // The price of an event was agreed, even where it is the normal one.
+        appointment.bookingId == null
+            ? _bill.useCustomPrices(prices)
+            : _bill.customPrices = prices;
+      }
       _step = _customer != null ? 1 : 0;
     } else if (widget.preselectedCustomerId != null) {
       _customer = await customers.getCustomer(widget.preselectedCustomerId!);
       if (_customer != null) {
         _step = 1;
-        await _bill.applyCustomPrices(_customer!.id!);
+        _bill.useCustomPrices(
+          await CustomPriceDao().getPricesFor(_customer!.id!),
+        );
         await _findLastVisit(_customer!);
         if (mounted && widget.repeatLastVisit) await _repeatLastVisit();
       }
@@ -165,6 +174,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
       await UnfinishedBill.clear();
       return false;
     }
+    final prices = await CustomPriceDao().getPricesFor(customer.id!);
     if (!mounted) return false;
     // The price stays as it was typed, but the service must still exist.
     final existing = {
@@ -175,7 +185,7 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         if (!existing.contains(line.service.id)) line,
     ];
     missing.forEach(found.bill.remove);
-    _bill = found.bill;
+    _bill = found.bill..customPrices = prices;
     _customer = customer;
     _visitDate = found.visitDate;
     _step = found.step.clamp(1, _bill.isEmpty ? 1 : 2);
@@ -324,7 +334,6 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
         .where((s) => s.isActive && categories.contains(s.categoryId))
         .toList();
     final missing = _bill.repeat(last, offered);
-    if (_customer != null) await _bill.applyCustomPrices(_customer!.id!);
     // Opened from the profile to repeat it: nothing was entered here yet.
     isLoading ? setState(() {}) : _onChanged();
     if (missing.isNotEmpty) {
@@ -538,8 +547,19 @@ class _NewVisitScreenState extends State<NewVisitScreen> with LoadsData {
               CustomerStep(
                 recentIds: _recentCustomerIds,
                 onSelected: (chosen) async {
-                  if (!_isEditing) await _bill.applyCustomPrices(chosen.id!);
+                  var prices = const <int, int>{};
+                  final loaded = await trySave(
+                    context,
+                    () async => prices = await CustomPriceDao().getPricesFor(
+                      chosen.id!,
+                    ),
+                    failure: tr('Could not load.'),
+                  );
+                  if (!loaded || !mounted) return;
                   setState(() {
+                    _isEditing
+                        ? _bill.customPrices = prices
+                        : _bill.useCustomPrices(prices);
                     _customer = chosen;
                     _bill.offer(const []);
                     if (!_isEditing) _bill.useReward = false;

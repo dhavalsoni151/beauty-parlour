@@ -43,7 +43,7 @@ All of these are already built. The prompts are for checking and improving them,
 * Add, edit and search customers, and see their visits, balances and reminder history.
 * Fill in a new customer from the phone's contacts, and call or WhatsApp a customer from their profile. Bills and messages open the customer's chat directly.
 * Put customers in groups of the parlour's own, such as VIP, and list one group at a time.
-* *(Planned — Phase 16)* Set saved custom service prices on a customer or a customer group in 3 taps, applied silently when billing.
+* Set saved custom service prices on a customer or a customer group in 3 taps, applied silently when billing.
 * Keep before and after photos of customers who agree, and compare them on the profile.
 * Keep photos of the bills of expenses.
 * Keep allergies, skin type, hair colour formula and preferences, and who referred each customer.
@@ -71,7 +71,7 @@ All of these are already built. The prompts are for checking and improving them,
 
 ##### Feature 5: Visits & Billing — built
 * Create a bill in three steps: customer, services, payment. Discounts, coupons, part payments, several payment methods on one bill and write-offs are supported.
-* *(Planned — Phase 16)* Silently uses a customer's saved custom price, then her group's saved price, then the normal service price—with no tags, labels or crossed-out prices on the billing screen, PDF or WhatsApp bill.
+* Silently uses a customer's saved custom price, then her group's saved price, then the normal service price—with no tags, labels or crossed-out prices on the billing screen, PDF or WhatsApp bill.
 * A bill or payment entered by mistake can be cancelled, or a payment corrected, with a reason. The record is kept but no longer counted.
 * Share a bill at any time as a message or a PDF.
 * An optional loyalty reward: every paid bill earns the customer a share, 2% at first, to take off a later one.
@@ -136,11 +136,11 @@ Unless noted, `id` is an auto-increment integer, dates are ISO 8601 text, money 
 * id, name (required), phone, birth_date, notes, is_active (default 1), created_date, allergies, skin_type, hair_formula, preferences, referred_by (another customer)
 * **Relationships:** Has many visits, appointments and reminders
 
-##### Custom Pricing (planned — schema v32)
+##### Custom Pricing (schema v32)
 * `customer_service_prices`: id, customer_id, service_id, custom_price (whole rupees, >= 0), created_date, updated_date — unique per (customer_id, service_id)
 * `group_service_prices`: id, group_id, service_id, custom_price (whole rupees, >= 0), created_date, updated_date — unique per (group_id, service_id)
 * **Lookup order:** customer price → group price (lowest if in multiple groups) → normal `services.default_price`.
-* **Billing rule:** the resolved price is copied into `visit_services.price` when the bill is saved, so changing a custom price later never alters past bills. Packages keep their own bundle price.
+* **Billing rule:** the resolved price is copied into `visit_services.price` when the bill is saved, so changing a custom price later never alters past bills. Packages keep their own bundle price, and so do the events of a bridal booking, whose price was agreed.
 
 ##### Service catalogue (`categories`, `service_types`, `services`)
 * Shared: id, name (required), description, is_active (default 1), display_order (default 0), created_date, updated_date
@@ -347,7 +347,7 @@ A task is only ✅ DONE when:
 | Phase 13 | [Parlour Onboarding](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 4/6 tasks |
 | Phase 14 | [Professional UI & UX](docs/FEATURE_PLAN.md) | 🔄 IN PROGRESS | 8/9 tasks |
 | Phase 15 | [Client Feedback](docs/FEATURE_PLAN.md) | ✅ DONE | 4/4 tasks |
-| Phase 16 | Custom Pricing (Customers & Groups) | ✅ DONE | 4/4 tasks |
+| Phase 16 | Custom Pricing (Customers & Groups) | ✅ DONE | 5/5 tasks |
 
 Phases 1–5 and Phase 16 are below. Tasks for Phases 6–15 are in [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
 
@@ -375,6 +375,7 @@ Size is relative effort: S = small, M = medium, L = large.
 | 16.2 | Shared price-lookup helper | Medium | S | 16.1 |
 | 16.3 | Customer & group Prices UI | Medium | S | 16.2 |
 | 16.4 | Silent billing & appointment pricing | Medium | S | 16.2 |
+| 16.5 | Custom pricing fixes | High | S | 16.4 |
 
 ---
 
@@ -543,6 +544,7 @@ Let the parlour save special service prices for a specific customer or group in 
 * [x] ✅ DONE 16.2: Add one shared price-lookup helper (customer → group → normal price; whole rupees only; packages excluded)
 * [x] ✅ DONE 16.3: Add a simple **Prices** option inside each Customer profile and each Customer Group (pick service, type price, Save)
 * [x] ✅ DONE 16.4: Apply saved prices silently in New Visit and Appointments—no "Custom", "VIP" or crossed-out normal price shown on screen, PDF or WhatsApp bills
+* [x] ✅ DONE 16.5: Fixes: the agreed price of a bridal event and a price typed on a bill are kept, closing the price window no longer removes the price, quick taps can't add a service twice, and a service chosen for an appointment is ticked at once
 
 ---
 

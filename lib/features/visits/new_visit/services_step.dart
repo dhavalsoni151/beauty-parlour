@@ -93,7 +93,7 @@ class ServicesStep extends StatelessWidget {
   Widget _row(BuildContext context, Service service, BillLine? line) =>
       ServiceSelectRow(
         key: ObjectKey(line?.service ?? service),
-        service: service,
+        service: service.copyWith(defaultPrice: bill.priceOf(service)),
         amount: line?.price,
         fixedAmount: line != null && (line.isPackageItem || line.isSession),
         note: [
@@ -104,7 +104,7 @@ class ServicesStep extends StatelessWidget {
               '×${line.quantity} = ${AppFormatters.formatCurrency(line.total)}',
           ],
         ].join(', ').orNull,
-        onToggle: () async {
+        onToggle: () {
           if (bill.isEditing && (line?.isSession ?? false)) {
             showMessage(
               context,
@@ -116,11 +116,7 @@ class ServicesStep extends StatelessWidget {
             );
             return;
           }
-          if (line == null) {
-            await bill.toggle(service, customerId: customer.id);
-          } else {
-            bill.remove(line);
-          }
+          line == null ? bill.toggle(service) : bill.remove(line);
           onChanged();
         },
         onAmountChanged: (amount) {

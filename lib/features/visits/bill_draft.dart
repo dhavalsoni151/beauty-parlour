@@ -430,36 +430,34 @@ class BillDraft {
   BillLine? lineFor(Service service) =>
       lines.where((l) => l.service.id == service.id).firstOrNull;
 
-  /// Adds [service], or removes it (see [remove]).
-  Future<void> toggle(Service service, {int? customerId}) async {
-    final line = lineFor(service);
-    if (line == null) {
-      final price = customerId == null
-          ? service.defaultPrice.roundToDouble()
-          : await CustomPriceDao().resolvePrice(
-              customerId: customerId,
-              serviceId: service.id!,
-              normalPrice: service.defaultPrice,
-            );
-      lines.add(BillLine(service: service, price: price));
-    } else {
-      remove(line);
+  /// The customer's special prices, by service. See [useCustomPrices].
+  Map<int, int> customPrices = const {};
+
+  /// What [service] costs this customer, in whole rupees.
+  double priceOf(Service service) =>
+      customPrices[service.id]?.toDouble() ??
+      service.defaultPrice.roundToDouble();
+
+  /// Goes over to the special [prices] of the customer. Services on the bill
+  /// follow, unless their price was typed or agreed. Package services keep
+  /// their bundle price.
+  void useCustomPrices(Map<int, int> prices) {
+    final automatic = [
+      for (final line in lines)
+        if (!line.isPackageItem && line._price == priceOf(line.service)) line,
+    ];
+    customPrices = prices;
+    for (final line in automatic) {
+      line.price = priceOf(line.service);
     }
   }
 
-  /// Applies custom prices to individual services. Package services keep their
-  /// bundle price, and all resolved prices become the saved visit snapshots.
-  Future<void> applyCustomPrices(int customerId) async {
-    final dao = CustomPriceDao();
-    for (final line in lines) {
-      if (line.isPackageItem || line.isSession || line.service.id == null)
-        continue;
-      line.price = await dao.resolvePrice(
-        customerId: customerId,
-        serviceId: line.service.id!,
-        normalPrice: line.service.defaultPrice,
-      );
-    }
+  /// Adds [service], or removes it (see [remove]).
+  void toggle(Service service) {
+    final line = lineFor(service);
+    line == null
+        ? lines.add(BillLine(service: service, price: priceOf(service)))
+        : remove(line);
   }
 
   /// Removes [line], or the whole package when it came with one.
@@ -509,7 +507,7 @@ class BillDraft {
         lines.add(
           BillLine(
             service: service,
-            price: service.defaultPrice.roundToDouble(),
+            price: priceOf(service),
             quantity: old.quantity,
           ),
         );
