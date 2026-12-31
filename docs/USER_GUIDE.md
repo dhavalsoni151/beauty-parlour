@@ -273,9 +273,9 @@ You can also type a price on a new bill. On the payment step, tick **Save for th
 
 1. In **Settings**, fill in your Instagram and Google profile link under **Parlour Details**, and your **Google Review Link**.
 2. When you share a bill, it always goes as a PDF. Tick what goes with it: **Message**, **Instagram**, **Google Profile** or **Ask for a Review**. The app remembers every tick for the next bill.
-3. With **Message** ticked, tap **Continue**, check the message and tap **Share on WhatsApp**. Without it, tap **Share on WhatsApp** straight away. In the PDF, the customer can tap the links.
+3. With **Message** ticked, tap **Continue**, check the message and tap **Share on WhatsApp**. The PDF opens in the chat first. Send it and come back to the app: the message then opens in the chat, ready to send. Without **Message**, tap **Share on WhatsApp** straight away. In the PDF, the customer can tap the links.
 
-The message is also copied. If WhatsApp shows only the PDF, press and hold in the chat and tap **Paste**.
+WhatsApp doesn't accept a PDF and a message in one go, so you press send twice. For a customer without a saved number, choose the chat each time.
 
 Each customer is asked for a review only once.
 

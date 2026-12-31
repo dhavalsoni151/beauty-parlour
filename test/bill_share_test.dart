@@ -96,12 +96,6 @@ void main() {
     }
 
     testWidgets('always as a PDF, with the message only while it is ticked', (tester) async {
-      String? copied;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform,
-          (call) async {
-        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
-        return null;
-      });
       final id = (await tester.runAsync(() => addBill(paid: 400)))!;
       await openScreen(tester, VisitDetailScreen(visitId: id));
       void expectPdf() {
@@ -119,23 +113,41 @@ void main() {
       await waitForShares(tester, 1);
       expectPdf();
       expect(shared.last['text'], contains('Still to pay: ₹600'));
-      expect(copied, shared.last['text']);
+      expect(shared, hasLength(1), reason: 'the message follows later');
+      await leaveAndComeBack(tester);
+      expect(shared, hasLength(2));
+      expect(shared.last['paths'], isNull);
+      expect(shared.last['text'], contains('Still to pay: ₹600'));
 
-      copied = null;
       await tester.tap(find.byTooltip('Share bill'));
       await settleApp(tester);
       await tester.tap(find.text('Message'));
       await settleApp(tester);
       await tester.tap(find.text('Share on WhatsApp'));
-      await waitForShares(tester, 2);
+      await waitForShares(tester, 3);
       expectPdf();
       expect(shared.last['text'], isNull);
-      expect(copied, isNull);
+      await leaveAndComeBack(tester);
+      expect(shared, hasLength(3));
 
       // It stays off for the next bill.
       await tester.tap(find.byTooltip('Share bill'));
       await settleApp(tester);
       expect(find.text('Continue'), findsNothing);
+    });
+
+    testWidgets('an app that takes both gets no second message', (tester) async {
+      result = 'com.google.android.gm/.Compose';
+      final id = (await tester.runAsync(addBill))!;
+      await openScreen(tester, VisitDetailScreen(visitId: id));
+      await tester.tap(find.byTooltip('Share bill'));
+      await settleApp(tester);
+      await tester.tap(find.text('Continue'));
+      await settleApp(tester);
+      await tester.tap(find.text('Share on WhatsApp'));
+      await waitForShares(tester, 1);
+      await leaveAndComeBack(tester);
+      expect(shared.single['text'], contains('thank you for visiting'));
     });
 
     testWidgets('with the ticked links, and a review request only once', (tester) async {
@@ -163,7 +175,9 @@ void main() {
         await settleApp(tester);
         await tester.tap(find.text('Share on WhatsApp'));
         await waitForShares(tester, count + 1);
-        return shared.last['text'] as String;
+        final text = shared.last['text'] as String;
+        await leaveAndComeBack(tester); // the message follows
+        return text;
       }
 
       // At first the message footer decides.

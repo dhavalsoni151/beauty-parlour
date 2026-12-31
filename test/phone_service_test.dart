@@ -96,9 +96,18 @@ void main() {
       await waitFor(tester, chats, 1);
       expect(chats.single['phone'], '919876543210');
       expect(chats.single['business'], isFalse);
-      expect(chats.single['text'], contains('Still to pay: ₹600'));
+      expect(chats.single['text'], isNull);
       expect(chats.single['pdfName'], 'Bill-$id.pdf');
       expect((chats.single['pdf'] as Uint8List).length, greaterThan(1000));
+
+      // WhatsApp can't take both at once, so the message follows.
+      await leaveAndComeBack(tester);
+      expect(chats, hasLength(2));
+      expect(chats.last['phone'], '919876543210');
+      expect(chats.last['pdf'], isNull);
+      expect(chats.last['text'], contains('Still to pay: ₹600'));
+      await leaveAndComeBack(tester);
+      expect(chats, hasLength(2), reason: 'it is offered once');
       expect(shared, isEmpty);
     });
 
