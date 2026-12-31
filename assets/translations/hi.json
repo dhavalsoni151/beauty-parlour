@@ -1752,5 +1752,14 @@
   "No One Here": "यहाँ कोई नहीं",
   "No customer in this group matches. Tap Groups to add some.": "इस ग्रुप में ऐसा कोई ग्राहक नहीं है। जोड़ने के लिए ग्रुप पर टैप करें।",
   "WhatsApp to Use": "कौन सा WhatsApp इस्तेमाल करें",
-  "Bills and messages open the customer's chat here. If it isn't on this phone, the other one is used.": "बिल और मैसेज के लिए ग्राहक की चैट इसी में खुलती है। अगर यह इस फ़ोन में नहीं है, तो दूसरा इस्तेमाल होगा।"
+  "Bills and messages open the customer's chat here. If it isn't on this phone, the other one is used.": "बिल और मैसेज के लिए ग्राहक की चैट इसी में खुलती है। अगर यह इस फ़ोन में नहीं है, तो दूसरा इस्तेमाल होगा।",
+  "Members": "सदस्य",
+  "Prices": "कीमतें",
+  "Price for {service}": "{service} की कीमत",
+  "Normal price: {price}": "सामान्य कीमत: {price}",
+  "Enter a whole rupee amount of 0 or more.": "0 या उससे अधिक की पूरी रुपये की राशि लिखें।",
+  "Customer Prices": "ग्राहक की कीमतें",
+  "Group Prices": "ग्रुप की कीमतें",
+  "Add a service before setting a price.": "कीमत तय करने से पहले एक सेवा जोड़ें।",
+  "Use normal": "सामान्य इस्तेमाल करें"
 }

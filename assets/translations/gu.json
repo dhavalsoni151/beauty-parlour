@@ -1752,5 +1752,14 @@
   "No One Here": "અહીં કોઈ નથી",
   "No customer in this group matches. Tap Groups to add some.": "આ ગ્રુપમાં આવો કોઈ ગ્રાહક નથી. ઉમેરવા માટે ગ્રુપ પર ટૅપ કરો.",
   "WhatsApp to Use": "કયું WhatsApp વાપરવું",
-  "Bills and messages open the customer's chat here. If it isn't on this phone, the other one is used.": "બિલ અને મેસેજ માટે ગ્રાહકની ચેટ આમાં ખૂલે છે. જો આ ફોનમાં તે ન હોય, તો બીજું વપરાશે."
+  "Bills and messages open the customer's chat here. If it isn't on this phone, the other one is used.": "બિલ અને મેસેજ માટે ગ્રાહકની ચેટ આમાં ખૂલે છે. જો આ ફોનમાં તે ન હોય, તો બીજું વપરાશે.",
+  "Members": "સભ્યો",
+  "Prices": "કિંમતો",
+  "Price for {service}": "{service} ની કિંમત",
+  "Normal price: {price}": "સામાન્ય કિંમત: {price}",
+  "Enter a whole rupee amount of 0 or more.": "0 અથવા તેથી વધુની પૂરી રૂપિયા રકમ લખો.",
+  "Customer Prices": "ગ્રાહકની કિંમતો",
+  "Group Prices": "ગ્રુપની કિંમતો",
+  "Add a service before setting a price.": "કિંમત નાખતાં પહેલાં એક સર્વિસ ઉમેરો.",
+  "Use normal": "સામાન્ય વાપરો"
 }
