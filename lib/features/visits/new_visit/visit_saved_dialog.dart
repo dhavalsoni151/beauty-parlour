@@ -14,10 +14,12 @@ import '../../../shared/widgets/design.dart';
 /// Confirms that [visit] was saved as [visitId] and offers what to do next.
 /// [context] is that of the New Visit screen, which each choice replaces.
 void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Customer customer) {
+  var shares = 0;
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.large)),
       content: SingleChildScrollView(
         child: Column(
@@ -62,13 +64,17 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => showShareBill(ctx, visitId),
+                onPressed: () async {
+                  await showShareBill(ctx, visitId);
+                  // A review may have been asked for with the bill.
+                  if (ctx.mounted) setState(() => shares++);
+                },
                 icon: const Icon(Icons.share_rounded),
                 label: Text(tr('Share Bill')),
               ),
             ),
             const SizedBox(height: 8),
-            ReviewButton(customer: customer),
+            ReviewButton(key: ValueKey(shares), customer: customer),
             ButtonRow([
               OutlinedButton(
                 onPressed: () {
@@ -95,6 +101,6 @@ void showVisitSavedDialog(BuildContext context, int visitId, Visit visit, Custom
           ],
         ),
       ),
-    ),
+    )),
   );
 }

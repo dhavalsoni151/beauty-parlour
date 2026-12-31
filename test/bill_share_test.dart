@@ -2,12 +2,16 @@ import 'dart:io';
 
 import 'package:beauty_parlour/core/database/database.dart';
 import 'package:beauty_parlour/core/models/brand.dart';
+import 'package:beauty_parlour/core/models/reminder_models.dart';
 import 'package:beauty_parlour/core/models/visit_models.dart';
+import 'package:beauty_parlour/core/providers/settings_provider.dart';
 import 'package:beauty_parlour/features/visits/visit_detail_screen.dart';
 import 'package:beauty_parlour/shared/utils/bill_receipt.dart';
 import 'package:beauty_parlour/shared/utils/brand_pdf.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'support/bills.dart';
 import 'support/new_visit.dart';
@@ -15,6 +19,8 @@ import 'support/test_database.dart';
 
 const _share = MethodChannel('dev.fluttercommunity.plus/share');
 const _paths = MethodChannel('plugins.flutter.io/path_provider');
+
+const _links = ['Instagram', 'Google Profile', 'Ask for a Review'];
 
 Future<Visit> _visit(int id) async => (await VisitDao().get(id))!;
 
@@ -58,18 +64,22 @@ void main() {
       bold: await font('Roboto-Bold'),
       logo: await File('assets/images/logo.png').readAsBytes(),
     );
-    final pdf = await buildReceiptPdf(brand, visit);
+    final pdf = await buildReceiptPdf(brand, visit,
+        links: [(label: 'Find us on Google', url: 'https://maps.example/glow')]);
     expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
+    expect(String.fromCharCodes(pdf), contains('https://maps.example/glow'));
   });
 
   group('from the bill', () {
     late List<Map<Object?, Object?>> shared;
+    late String result;
     setUp(() {
       shared = [];
+      result = 'com.whatsapp';
       final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(_share, (call) async {
         shared.add(call.arguments as Map<Object?, Object?>);
-        return 'com.whatsapp';
+        return result;
       });
       messenger.setMockMethodCallHandler(_paths, (_) async => tempDir().path);
       addTearDown(() {
@@ -98,6 +108,78 @@ void main() {
       await tester.tap(find.text('Share on WhatsApp'));
       await settleApp(tester);
       expect(shared.last['text'], contains('Still to pay: ₹600'));
+    });
+
+    testWidgets('with the ticked links, and a review request only once', (tester) async {
+      final id = (await tester.runAsync(() async {
+        final settings = SettingsDao();
+        await settings.setSetting('instagram', '@glow.studio');
+        await settings.setSetting('map_link', 'https://maps.example/glow');
+        await settings.setSetting('review_link', 'https://review.example/glow');
+        await settings.setSetting('message_footer', 'instagram');
+        return addBill(paid: 1000);
+      }))!;
+      await openScreen(tester, VisitDetailScreen(visitId: id));
+      await tester.runAsync(
+          () => tester.element(find.byType(VisitDetailScreen)).read<SettingsProvider>().loadSettings());
+      bool? isTicked(String title) =>
+          tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, title)).value;
+      Future<void> open() async {
+        await tester.tap(find.byTooltip('Share bill'));
+        await settleApp(tester);
+      }
+
+      Future<String> send() async {
+        await tester.tap(find.text('Send as a Message'));
+        await settleApp(tester);
+        await tester.tap(find.text('Share on WhatsApp'));
+        await settleApp(tester);
+        return shared.last['text'] as String;
+      }
+
+      // At first the message footer decides.
+      await open();
+      expect([for (final t in _links) isTicked(t)], [true, false, false]);
+      await tester.tap(find.text('Instagram'));
+      await tester.tap(find.text('Google Profile'));
+      await tester.tap(find.text('Ask for a Review'));
+      await tester.pump();
+      final text = await send();
+      expect(text, isNot(contains('glow.studio')));
+      expect(text, contains('Find us on Google: https://maps.example/glow'));
+      expect(text, contains('Please leave us a review: https://review.example/glow'));
+
+      await open();
+      expect([for (final t in _links) isTicked(t)], [false, true, false]);
+      expect(find.text('This customer was already asked.'), findsOneWidget);
+      await tester.tap(find.text('Instagram'));
+      await tester.pump();
+      final second = await send();
+      expect(second, contains('https://www.instagram.com/glow.studio'));
+      expect(second, isNot(contains('review.example')));
+      // It is still asked of the next customer.
+      expect(await tester.runAsync(() => SettingsDao().getSetting('bill_links')),
+          'instagram,googleProfile,review');
+    });
+
+    testWidgets('a request that was not sent can be made again', (tester) async {
+      result = '';
+      final id = (await tester.runAsync(() async {
+        await SettingsDao().setSetting('review_link', 'https://review.example/glow');
+        return addBill();
+      }))!;
+      await openScreen(tester, VisitDetailScreen(visitId: id));
+      await tester.runAsync(
+          () => tester.element(find.byType(VisitDetailScreen)).read<SettingsProvider>().loadSettings());
+      await tester.tap(find.byTooltip('Share bill'));
+      await settleApp(tester);
+      await tester.tap(find.text('Ask for a Review'));
+      await tester.tap(find.text('Send as a Message'));
+      await settleApp(tester);
+      await tester.tap(find.text('Share on WhatsApp'));
+      await settleApp(tester);
+      expect(shared, hasLength(1));
+      expect(await tester.runAsync(() => ReminderDao().lastSent(ReminderType.review)), isEmpty);
     });
 
     testWidgets('but not once it is cancelled', (tester) async {

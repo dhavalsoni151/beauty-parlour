@@ -65,8 +65,10 @@ String billMessage(Visit visit, String parlourName) {
 }
 
 /// Draws the receipt of [visit], or its tax invoice when it is one. An invoice
-/// shows [serviceCode], the SAC code of the services, unless it is empty.
-Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit, {String serviceCode = ''}) {
+/// shows [serviceCode], the SAC code of the services, unless it is empty. The
+/// [links] at the end can be tapped.
+Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit,
+    {String serviceCode = '', List<({String label, String url})> links = const []}) {
   final brand = pdf.brand;
   final colour = pdf.colour;
   const grey = PdfColors.grey700;
@@ -245,6 +247,19 @@ Future<Uint8List> buildReceiptPdf(BrandPdf pdf, Visit visit, {String serviceCode
           style: const pw.TextStyle(color: grey),
         ),
       ),
+      for (final link in links)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 8),
+          child: pw.Center(
+            child: pw.UrlLink(
+              destination: link.url,
+              child: pw.Text(
+                link.label,
+                style: pw.TextStyle(color: colour, decoration: pw.TextDecoration.underline),
+              ),
+            ),
+          ),
+        ),
     ],
   );
 }

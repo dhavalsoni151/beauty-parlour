@@ -65,13 +65,13 @@ void main() {
     }
 
     await tester.enterText(field('Instagram (Optional)'), 'glow studio');
-    await tester.enterText(field('Map Link (Optional)'), 'maps');
+    await tester.enterText(field('Google Profile Link (Optional)'), 'maps');
     await tap(find.text('Save Details'));
     expect(find.textContaining('Enter the name only'), findsOneWidget);
     expect(find.textContaining('Paste the full link'), findsOneWidget);
 
     await tester.enterText(field('Instagram (Optional)'), 'glow');
-    await tester.enterText(field('Map Link (Optional)'), '');
+    await tester.enterText(field('Google Profile Link (Optional)'), '');
     await tap(find.text('Save Details'));
     await tap(find.text('Message Footer'));
     await tap(find.widgetWithText(CheckboxListTile, 'Instagram'));
